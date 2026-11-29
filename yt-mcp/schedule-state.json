@@ -778,9 +778,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "ggXwnol23g8",
-        "publishAt": "2026-11-28T18:35:00Z",
-        "title": "Quiet Breaks Restore 30% of Lost Mental Stamina"
+        "videoId": "K7oZenOZTEQ",
+        "publishAt": "2026-11-29T18:35:00Z",
+        "title": "When Sight Fades, The Mind Sharpens"
       }
     ],
     "deepdiveDate": "2026-11-28",
@@ -911,14 +911,19 @@
         "t": "Quiet Breaks Restore 30% of Lost Mental Stamina",
         "at": "2026-11-28T18:35:00Z",
         "v": "ggXwnol23g8"
+      },
+      {
+        "t": "When Sight Fades, The Mind Sharpens",
+        "at": "2026-11-29T18:35:00Z",
+        "v": "K7oZenOZTEQ"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-11-27",
-      "count": 2
+      "date": "2026-11-28",
+      "count": 1
     },
     "clipQueue": {
       "lastRunId": "46109674685",
@@ -946,7 +951,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803418786",
           "startSec": 0.8,
           "durSec": 22.1,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4",
+          "postedAt": "2026-11-29T02:37:19.179Z"
         },
         {
           "part": 2,
@@ -977,7 +983,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-11-28",
+    "clipLastPostDate": "2026-11-29",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1000,7 +1006,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-11-28T04:56:00.510Z"
+      "checkedAt": "2026-11-29T02:37:11.938Z"
     }
   },
   "fajrofquran": {
