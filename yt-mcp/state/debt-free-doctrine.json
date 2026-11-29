@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "bxErB4wx4UE",
-      "publishAt": "2026-11-28T21:20:00Z",
-      "title": "Two‑Thirds of Rich Families Lose Wealth in 2 Generations"
+      "videoId": "O6KWftPheDE",
+      "publishAt": "2026-11-29T21:20:00Z",
+      "title": "Parents’ Early Gifts Prevent Costly Interest Traps"
     }
   ],
   "imageDate": "2026-10-20",
@@ -172,6 +172,11 @@
       "t": "Two‑Thirds of Rich Families Lose Wealth in 2 Generations",
       "at": "2026-11-28T21:20:00Z",
       "v": "bxErB4wx4UE"
+    },
+    {
+      "t": "Parents’ Early Gifts Prevent Costly Interest Traps",
+      "at": "2026-11-29T21:20:00Z",
+      "v": "O6KWftPheDE"
     }
   ],
   "usedLongSeeds": [
@@ -223,7 +228,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803369798",
         "startSec": 157.3,
         "durSec": 21.6,
-        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4",
+        "postedAt": "2026-11-29T04:07:22.234Z"
       },
       {
         "part": 3,
@@ -245,14 +251,14 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-11-28",
+  "clipLastPostDate": "2026-11-29",
   "uploadsToday": {
-    "date": "2026-11-27",
-    "count": 3
+    "date": "2026-11-28",
+    "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-11-28T07:37:48.284Z"
+    "checkedAt": "2026-11-29T04:07:16.960Z"
   }
 }
