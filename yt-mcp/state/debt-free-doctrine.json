@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "O6KWftPheDE",
-      "publishAt": "2026-11-29T21:20:00Z",
-      "title": "Parents’ Early Gifts Prevent Costly Interest Traps"
+      "videoId": "J09tNLYJ0Lw",
+      "publishAt": "2026-11-30T21:20:00Z",
+      "title": "Waiting Until Death to Gift Money Arrives Too Late"
     }
   ],
   "imageDate": "2026-10-20",
@@ -177,6 +177,11 @@
       "t": "Parents’ Early Gifts Prevent Costly Interest Traps",
       "at": "2026-11-29T21:20:00Z",
       "v": "O6KWftPheDE"
+    },
+    {
+      "t": "Waiting Until Death to Gift Money Arrives Too Late",
+      "at": "2026-11-30T21:20:00Z",
+      "v": "J09tNLYJ0Lw"
     }
   ],
   "usedLongSeeds": [
@@ -238,7 +243,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803369852",
         "startSec": 71.4,
         "durSec": 23.7,
-        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-03.mp4",
+        "postedAt": "2026-11-30T04:07:42.392Z"
       },
       {
         "part": 4,
@@ -251,14 +257,14 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-11-29",
+  "clipLastPostDate": "2026-11-30",
   "uploadsToday": {
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-11-29T04:07:16.960Z"
+    "checkedAt": "2026-11-30T04:07:36.450Z"
   }
 }
