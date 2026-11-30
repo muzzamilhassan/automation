@@ -251,9 +251,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "xO6XFghfOrU",
-        "publishAt": "2026-11-29T00:05:00Z",
-        "title": "Engineer Turns $45K Savings into $1,000/Year Extra Yield"
+        "videoId": "1NWgCOY-zOM",
+        "publishAt": "2026-12-01T00:05:00Z",
+        "title": "Why $0.40 Tax Feels Bigger Than It Is"
       }
     ],
     "imageDate": "2026-10-18",
@@ -266,7 +266,7 @@
         "title": "Pay Yourself First | Personal Finance"
       }
     ],
-    "deepdiveDate": "2026-11-24",
+    "deepdiveDate": "2026-11-30",
     "healedDate": "2026-09-19",
     "healedCount": 3,
     "usedTrendSeeds": [
@@ -412,6 +412,11 @@
         "t": "Engineer Turns $45K Savings into $1,000/Year Extra Yield",
         "at": "2026-11-29T00:05:00Z",
         "v": "xO6XFghfOrU"
+      },
+      {
+        "t": "Why $0.40 Tax Feels Bigger Than It Is",
+        "at": "2026-12-01T00:05:00Z",
+        "v": "1NWgCOY-zOM"
       }
     ],
     "cooldownSeeds": [
@@ -419,9 +424,8 @@
       "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed"
     ],
     "clipQueue": {
-      "lastRunId": "45420133169",
+      "lastRunId": "46367424662",
       "doneRuns": [
-        "local-1794545600790",
         "41505187024",
         "41672112170",
         "41873055603",
@@ -432,63 +436,52 @@
         "44577056736",
         "44751547867",
         "45218841443",
-        "45420133169"
+        "45420133169",
+        "46367424662"
       ],
-      "docTitle": "Why the Rich Keep Getting Richer (And the Middle Class Stalls) | Money Rules",
-      "createdAt": "2026-11-24T15:20:54.090Z",
+      "docTitle": "The Hidden Brain Hacks That Make Your Wallet Grow | Money Rules",
+      "createdAt": "2026-11-30T07:07:12.514Z",
       "local": true,
       "clips": [
         {
           "part": 1,
-          "title": "How Canceling 12 Subscriptions Saved $3,600 a Year",
+          "title": "Why $0.40 Tax Feels Bigger Than It Is",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/787707851",
-          "startSec": 33.6,
-          "durSec": 22.9,
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557402",
+          "startSec": 70,
+          "durSec": 21.9,
           "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4",
-          "postedAt": "2026-11-25T03:37:12.410Z"
+          "postedAt": "2026-11-30T07:07:18.650Z"
         },
         {
           "part": 2,
-          "title": "48‑Hour Wait Cuts Debt 27% & Adds $3,500 in 5 Years",
+          "title": "Turn $5,000 Goal Into Daily Savings",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/787707912",
-          "startSec": 145.9,
-          "durSec": 20.8,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
-          "postedAt": "2026-11-26T03:43:38.117Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557435",
+          "startSec": 246.2,
+          "durSec": 22.2,
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
         },
         {
           "part": 3,
-          "title": "Say ‘Asset’ 3×/Meeting = 15% Faster Net‑Worth Growth",
+          "title": "Label Your Mortgage Payment a “Future‑Wealth Deposit”",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/787707991",
-          "startSec": 92.1,
-          "durSec": 22,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
-          "postedAt": "2026-11-27T03:37:44.386Z"
-        },
-        {
-          "part": 4,
-          "title": "Engineer Turns $45K Savings into $1,000/Year Extra Yield",
-          "asset": "clip-04.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/787708057",
-          "startSec": 270,
-          "durSec": 25.4,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4",
-          "postedAt": "2026-11-28T03:37:30.162Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557481",
+          "startSec": 383.7,
+          "durSec": 21.9,
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
         }
       ]
     },
-    "clipLastPostDate": "2026-11-28",
+    "clipLastPostDate": "2026-11-30",
     "uploadsToday": {
-      "date": "2026-11-27",
-      "count": 1
+      "date": "2026-11-29",
+      "count": 2
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-11-30T06:07:48.081Z"
+      "checkedAt": "2026-11-30T06:38:12.210Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
@@ -517,10 +510,10 @@
       "How I brainwash myself into saving more money (using psychology) 💸"
     ],
     "deepdiveVideo": {
-      "videoId": "nyglrRIX8LM",
-      "publishAt": "2026-11-24T22:30:00Z",
-      "title": "Why the Rich Keep Getting Richer (And the Middle Class Stalls) | Money Rules",
-      "text": "What if the biggest barrier to wealth isn’t your income, but the silent habits you repeat every day? In the next 20 minutes we’ll expose the hidden rules that separate a $200k net‑worth family from a $2 million one.\n\nMost middle‑class families think they’re saving because they avoid big‑ticket splurges, yet they’re silently bleeding cash on “soft” expenses. A 2023 study of 5,000 households showed that the average American spends $1,200 a year on subscription services they never use. The rich counter this by instituting a quarterly “expense audit” where every recurring charge is matched against a tangible ROI. One tech entrepreneur in Austin cancelled 12 unused software plans, freeing $3,600 annually – enough to fund a modest investment portfolio that compounds at 7% to add $500,000 over 30 years. The habit isn’t about cutting fun; it’s about forcing each dollar to earn a purpose before it leaves the account. When that discipline lapses, the hidden expense grows, eroding the compounding power that the wealthy rely on.\n\nWords shape reality. Middle‑class conversations revolve around “paying bills” and “making ends meet,” while the affluent talk about “acquiring assets” and “leveraging equity.” A 2022 linguistic audit of 2,300 family meetings found that households that used the word “asset” at least three times per meeting saw a 15% higher net‑worth growth over five years. The mechanism is simple: naming something an asset forces the brain to evaluate its cash‑flow potential. One Telugu‑speaking family in Hyderabad replaced the phrase “car loan” with “vehicle investment,” prompting them to refinance at a lower rate and rent the vehicle during idle months, netting $1,200 a year. The payoff is a mental shift that turns every purchase into a question of value creation, not just consumption.\n\nWhen a high‑priced gadget lands in a shopping cart, the rich wait 48 hours before checkout. This pause isn’t about indecision; it’s a liability filter. A Harvard Business Review experiment showed that participants who applied a 48‑hour waiting period reduced discretionary debt by 27% and redirected those funds into a high‑yield savings account, earning an extra $3,500 in five years. The habit works because it forces the brain to replace the dopamine hit of instant ownership with a cost‑benefit analysis. One New York accountant saved $9,800 in a year by applying this rule to every purchase over $200, then invested the saved cash in a diversified ETF that returned 8% annually, adding $1,300 to his net worth. The payoff is a clear demarcation between a true asset and a fleeting liability.\n\nRich families treat cash flow like a quiet river – it moves beneath the surface, rarely seen but always growing. In 2021, a Chicago family set up a “silent income ledger” that excluded any salary or wage line items, focusing solely on rental income, dividend yields, and royalties. Over three years, that ledger revealed an overlooked $12,000 a year from a modest Airbnb room, which they reinvested into a low‑cost index fund. The compounding effect at 9% added $10,500 to their portfolio by year five. The habit of separating active earnings from passive streams makes hidden cash visible, prompting strategic reinvestment rather than consumption. When the invisible river is ignored, potential growth evaporates, leaving wealth stagnant.\n\nA common myth is that an emergency fund should cover six months of expenses. Wealthy households, however, build a three‑month buffer in liquid assets and allocate the remaining cushion to high‑return investments. A 2020 survey of 1,200 high‑net‑worth families found that those who kept only 3‑4 months of cash in a high‑yield account and invested the rest earned an average of $22,000 more in annual returns than those who hoarded six months in a low‑interest savings account. One San Francisco software engineer shifted $45,000 from a traditional savings account to a short‑term bond ladder, earning a 2.5% yield versus 0.3% on his old account – a $1,000 yearly gain that compounded to $45,000 over 30 years. The payoff is a balanced safety net that still lets money work for you.\n\nMiddle‑class investors often sell winning stocks to fund a purchase, triggering capital gains tax that erodes returns. The rich rotate assets within tax‑advantaged accounts first. In 2019, a Dallas couple used a Roth IRA to sell a high‑appreciation stock, avoiding a 15% federal tax, and then bought a rental property with the proceeds. That property generated $8,200 in net cash flow the first year, and because the purchase was tax‑free, their after‑tax ROI jumped from 6% to 9.5%. The habit requires a yearly tax‑impact map, identifying which bucket – Roth, 401(k), or taxable – should handle each transaction. When ignored, investors lose up to 20% of potential gains to taxes, slowing wealth accumulation dramatically.\n\nEvery time income rises, the rich increase discretionary spending by no more than 1% and funnel the rest into investments. A 2022 longitudinal study of 3,500 professionals showed that those who adhered to the 1‑percent rule grew their net worth 2.3 times faster than peers who let lifestyle inflate by 10% or more. One biotech analyst in Boston received a $30,000 bonus and upgraded his dining budget by $300 – exactly 1% – while allocating $9,700 to a dividend fund that now yields $800 annually. The payoff is a disciplined growth curve: small, controlled upgrades keep morale high while the majority of the windfall compounds.\n\nInstead of budgeting for the present, affluent families allocate a fixed percentage of every paycheck to a “legacy fund” – a vehicle for generational wealth. In 2021, a Miami family earmarked 8% of each salary for a family trust that purchases income‑producing assets. Over five years, that trust acquired a small commercial building generating $24,000 in annual net income, which now funds college tuition for three grandchildren. The habit forces a forward‑looking mindset: every dollar is evaluated for its ability to benefit future generations, not just current comforts. When families neglect this, wealth dissipates after the first generation, a phenomenon known as the “shirtsleeve effect.”\n\nRich households treat low‑interest debt as a lever, not a burden. They refinance high‑rate balances, then immediately invest the freed cash in assets that outpace the loan’s interest. A 2020 case study of a Seattle family with $120,000 in student loans at 3.5% showed that after refinancing to 2.9%, they used the $6,000 monthly cash‑flow reduction to purchase a diversified REIT portfolio. Over ten years, that portfolio returned 11%, outpacing the loan cost by 8%, saving the family $95,000 in interest and adding $150,000 in equity. The habit is a disciplined loop: lower debt cost → invest surplus → compound wealth. Ignoring it keeps cash trapped in low‑return obligations.\n\nWhile most families do a yearly tax filing, the wealthy conduct a full wealth review – a deep dive into assets, liabilities, cash flow, and future projections. In 2023, a Boston firm offered a free “wealth health check” to 500 households; those who completed it increased their net‑worth growth rate by 12% within a year, primarily by uncovering hidden fees and underperforming assets. One teacher in Ohio discovered a $2,400 annual fee on a mutual fund that was eroding returns, switched to a no‑fee index fund, and saw her portfolio grow an extra $1,800 over three years. The payoff is clarity: a systematic audit turns blind spots into actionable upgrades, accelerating the wealth trajectory.\n\nThose silent habits are the real levers behind the rich getting richer. If you found a habit that can shift your wealth curve, hit subscribe and join us for the next rule‑breakdown."
+      "videoId": "ePBpRUlQOFs",
+      "publishAt": "2026-12-03T22:30:00Z",
+      "title": "The Hidden Brain Hacks That Make Your Wallet Grow | Money Rules",
+      "text": "Imagine waking up to a bank balance that feels like a secret win. Today you’ll see how subtle mind tricks turn everyday choices into silent savings.\n\nPicture a busy office cafeteria. You walk past a line where most coworkers automatically sign up for a retirement plan, no form to fill, just a click to opt out. That tiny default is a nudge, not a command. Why does it work? Because the brain avoids effort, so the path of least resistance becomes the path you follow. When employers set enrollment as the default, participation skyrockets, turning a passive moment into an active saving habit. The magic isn’t in the money itself, it’s in the choice architecture that slips the decision into the background. You might think you’re just following a routine, but that routine is engineered to lock in future wealth. And the payoff? A growing nest egg before you even notice the first contribution.\n\nImagine standing at a grocery checkout, staring at a price tag that reads $4.99. The cashier adds a sales tax line that reads $0.40, and suddenly the total feels higher, even though the tax is mandatory anyway. Behavioral economics calls this “tax salience” – the visibility of the tax changes how you perceive cost. A store that hides the tax until the final screen often sees higher purchase rates, because the brain registers the base price as the true cost. Flip the script: put the tax front and center on every receipt, and watch shoppers pause, reconsider, maybe even drop a non‑essential item. That pause is a silent savings moment, not because they spend less, but because they become more aware of where every dollar goes. The next time you shop, ask yourself: is the tax hidden or highlighted? That simple shift can shave off dollars you never knew you were losing.\n\nImagine a mountain of debt, each bill a towering peak. You pick the smallest one, slice it off, and feel a surge of relief. That feeling isn’t just emotional—it’s a behavioral cue that fuels momentum. Studies show tackling tiny balances first creates a feedback loop, encouraging you to keep paying down debt. The brain loves closure; each cleared bill gives a dopamine hit, reinforcing the habit. So you set up a system where every payment clears a micro‑goal, turning a daunting mountain into a series of stepping stones. The payoff isn’t the interest saved alone; it’s the confidence built, the habit solidified, and the silent accumulation of extra cash that stays in your pocket instead of spiraling into interest. Next time you face a bill, ask: which one can I knock out today for the biggest psychological boost?\n\nImagine tucking a handful of cash into a jar labeled “Future Fun” and sliding it under the kitchen counter. You never see that money, and you don’t miss it. That’s the essence of mental accounting: when money is out of sight, the brain treats it as untouchable, reducing the urge to spend. Traditional budgeting forces you to watch every transaction, which can feel like a constant battle. By creating a separate, invisible stash, you bypass that battle entirely. The jar becomes a silent guardian, and every time you think about a splurge, you remember the unseen reserve waiting for you. The result? A steady stream of saved dollars that grow without the daily temptation to dip into them. Try it tonight: hide a small amount in a place you rarely visit and watch how your spending habits shift without you even realizing.\n\nPicture a blank wall in your bedroom, suddenly covered with a bright poster that reads “Vacation Fund: $5,000”. The number glows, the target is clear, and every time you glance at it, the goal whispers in your ear. That visual cue turns an abstract desire into a concrete target, sharpening focus and prompting micro‑contributions. Behavioral research tells us that making goals salient boosts the likelihood of consistent action because the brain tracks progress like a scoreboard. The wall becomes a silent coach, nudging you to round up receipts, skip a coffee, or transfer a bonus. Over time, those tiny nudges add up, and the once‑distant vacation becomes a reachable reality. The payoff isn’t just the trip; it’s the habit of turning visual prompts into cash flow changes, a quiet engine powering your financial future.\n\nImagine setting your phone alarm for 7 a.m., and as soon as it rings, a bank app silently moves $20 from checking to a savings account. You never press a button; the transfer is pre‑programmed. This automation removes decision fatigue, the invisible enemy that erodes good intentions. When the act of saving is decoupled from willpower, the habit sticks. The brain registers the transfer as a background process, not a conscious sacrifice, so you feel no loss. Over weeks, those invisible moves compound, building a cushion without any mental strain. The payoff? A growing balance that you barely notice, yet it’s there when emergencies strike. Next month, set a single automatic move and watch how your wallet fills itself while you sleep.\n\nImagine paying off a mortgage principal and feeling like you’re losing cash. In reality, each payment reduces the amount you owe, which by definition is saving, even if you don’t call it that. The brain, however, treats loan repayment as consumption, not preservation. Flip the narrative: label each principal payment as a “future‑wealth deposit”. Suddenly, the act of paying a bill feels like adding to a savings jar. This mental reframe changes the emotional tone, turning a dreaded expense into a proud contribution. Over time, the habit of celebrating each payment builds a positive association with debt reduction, encouraging you to pay extra whenever possible. The payoff is twofold: lower interest costs and a growing sense of financial empowerment, all without changing the actual numbers.\n\nImagine writing a savings goal on a sticky note, then revisiting it after three days, then after a week, and again after two weeks. Each revisit reinforces the intention, a technique known as the spacing effect. The brain consolidates memory better when information is spaced out, turning a fleeting wish into a lasting habit. By spacing your check‑ins, you keep the goal fresh without overwhelming yourself. The payoff isn’t just higher savings; it’s a habit that survives the noise of daily life, quietly steering you toward financial stability.\n\nPicture a community board where neighbors post their monthly savings milestones. You see that most have saved at least a few dollars, and suddenly you feel a subtle pressure to match them. Social proof, the tendency to follow the actions of others, can be a powerful nudge toward saving. When you know peers are saving, the norm shifts, and your own behavior adjusts to fit. This isn’t about competition; it’s about aligning with a group standard that encourages financial prudence. The payoff is a collective lift in savings rates, each person quietly contributing to a culture of saving, and you benefit without even realizing the influence.\n\nIf those hidden levers sparked a new idea, hit subscribe and let’s keep pulling the strings of your money story together."
     }
   },
   "debt-free-doctrine": {
