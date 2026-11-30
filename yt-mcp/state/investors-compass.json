@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "1odoxcjogfQ",
-      "publishAt": "2026-11-29T23:35:00Z",
-      "title": "High Markups on Odd Coins Destroy Your Wealth"
+      "videoId": "m0YJnGDQQ_4",
+      "publishAt": "2026-11-30T23:35:00Z",
+      "title": "Supply Surge Shows Gold Isn’t a Safe Haven"
     }
   ],
   "imageDate": "2026-10-17",
@@ -152,6 +152,11 @@
       "t": "High Markups on Odd Coins Destroy Your Wealth",
       "at": "2026-11-29T23:35:00Z",
       "v": "1odoxcjogfQ"
+    },
+    {
+      "t": "Supply Surge Shows Gold Isn’t a Safe Haven",
+      "at": "2026-11-30T23:35:00Z",
+      "v": "m0YJnGDQQ_4"
     }
   ],
   "cooldownSeeds": [
@@ -159,7 +164,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-11-28",
+    "date": "2026-11-29",
     "count": 1
   },
   "usedLongSeeds": [
@@ -206,7 +211,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803392379",
         "startSec": 425.5,
         "durSec": 21.9,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4",
+        "postedAt": "2026-11-30T03:08:04.055Z"
       },
       {
         "part": 3,
@@ -228,10 +234,10 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-11-29",
+  "clipLastPostDate": "2026-11-30",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-11-29T03:07:08.501Z"
+    "checkedAt": "2026-11-30T03:07:55.225Z"
   }
 }
