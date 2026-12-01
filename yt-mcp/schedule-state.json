@@ -796,9 +796,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "xnfsPHV8tlQ",
-        "publishAt": "2026-11-30T18:35:00Z",
-        "title": "Why Language Reduces Who We Are"
+        "videoId": "lhLajuYOi00",
+        "publishAt": "2026-12-01T18:35:00Z",
+        "title": "What Visual Observers Overlook"
       }
     ],
     "deepdiveDate": "2026-11-28",
@@ -939,13 +939,18 @@
         "t": "Why Language Reduces Who We Are",
         "at": "2026-11-30T18:35:00Z",
         "v": "xnfsPHV8tlQ"
+      },
+      {
+        "t": "What Visual Observers Overlook",
+        "at": "2026-12-01T18:35:00Z",
+        "v": "lhLajuYOi00"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "count": 1
     },
     "clipQueue": {
@@ -994,7 +999,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803418845",
           "startSec": 144.7,
           "durSec": 20.3,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
+          "postedAt": "2026-12-01T02:37:30.492Z"
         },
         {
           "part": 4,
@@ -1007,7 +1013,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-11-30",
+    "clipLastPostDate": "2026-12-01",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1030,7 +1036,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-11-30T02:37:19.024Z"
+      "checkedAt": "2026-12-01T02:37:24.491Z"
     }
   },
   "fajrofquran": {
