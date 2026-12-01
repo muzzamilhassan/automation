@@ -257,9 +257,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "1NWgCOY-zOM",
-        "publishAt": "2026-12-01T00:05:00Z",
-        "title": "Why $0.40 Tax Feels Bigger Than It Is"
+        "videoId": "azjqKmzurwk",
+        "publishAt": "2026-12-02T00:05:00Z",
+        "title": "Turn $5,000 Goal Into Daily Savings"
       }
     ],
     "imageDate": "2026-10-18",
@@ -423,6 +423,11 @@
         "t": "Why $0.40 Tax Feels Bigger Than It Is",
         "at": "2026-12-01T00:05:00Z",
         "v": "1NWgCOY-zOM"
+      },
+      {
+        "t": "Turn $5,000 Goal Into Daily Savings",
+        "at": "2026-12-02T00:05:00Z",
+        "v": "azjqKmzurwk"
       }
     ],
     "cooldownSeeds": [
@@ -466,7 +471,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557435",
           "startSec": 246.2,
           "durSec": 22.2,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
+          "postedAt": "2026-12-01T03:42:05.014Z"
         },
         {
           "part": 3,
@@ -479,15 +485,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-11-30",
+    "clipLastPostDate": "2026-12-01",
     "uploadsToday": {
       "date": "2026-11-30",
-      "count": 1
+      "count": 2
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-11-30T09:37:42.963Z"
+      "checkedAt": "2026-12-01T03:41:55.904Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
