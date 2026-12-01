@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "m0YJnGDQQ_4",
-      "publishAt": "2026-11-30T23:35:00Z",
-      "title": "Supply Surge Shows Gold Isn’t a Safe Haven"
+      "videoId": "OwpMNSPl-DQ",
+      "publishAt": "2026-12-01T23:35:00Z",
+      "title": "Why Market Turmoil Sends Investors to Gold"
     }
   ],
   "imageDate": "2026-10-17",
@@ -157,6 +157,11 @@
       "t": "Supply Surge Shows Gold Isn’t a Safe Haven",
       "at": "2026-11-30T23:35:00Z",
       "v": "m0YJnGDQQ_4"
+    },
+    {
+      "t": "Why Market Turmoil Sends Investors to Gold",
+      "at": "2026-12-01T23:35:00Z",
+      "v": "OwpMNSPl-DQ"
     }
   ],
   "cooldownSeeds": [
@@ -164,7 +169,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "count": 1
   },
   "usedLongSeeds": [
@@ -221,7 +226,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803392416",
         "startSec": 1,
         "durSec": 25.8,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4",
+        "postedAt": "2026-12-01T03:01:50.886Z"
       },
       {
         "part": 4,
@@ -234,10 +240,10 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-11-30",
+  "clipLastPostDate": "2026-12-01",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-11-30T03:07:55.225Z"
+    "checkedAt": "2026-12-01T03:01:46.249Z"
   }
 }
