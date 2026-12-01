@@ -9,8 +9,11 @@ Owner decision 2026-11-25: write scripts only from real sources; if the owner do
 |---|---|---|---|
 | F1 | a script is written → first collect facts word for word from Wikipedia + news (dead sources skipped) | automated | `tests/facts-first.test.mjs` buildFactPack |
 | F2 | a sentence has a number (digits or words), money, percent or year not in a source → refuse it | automated | "invented numbers", "spelled-out" |
+| F2a | (#127) each number of a sentence is found in a different related fact, or a fact states it with another unit (`15%` vs "15 countries", `$420,000` vs "420,000 people") → refuse it: ONE related fact must state every number with its unit, or the facts the sentence cite must | automated | `tests/claim-check-claims.test.mjs` |
+| F2b | (#127) a sentence cites a study, survey, audit or experiment but no supporting fact is one → refuse it | automated | same |
 | F3 | a sentence has a name or quote not in the sources → refuse it | automated | "invented names and quotes" |
 | F4 | a sentence gives advice or predicts a market → refuse it, also in the title | automated | "advice and market predictions" |
+| F4a | (#127) the advice is an allocation directive ("allocating 7% of your portfolio … now", "7% of your portfolio", "position yourself") or a conditional price prediction ("could push gold up") → refuse it | automated | `tests/claim-check-claims.test.mjs` |
 | F5 | problems are found → ask the writer again with the named sentences (3 tries), then drop bad sentences only if enough text is left | automated | "repair", "groundedScript" |
 | F6 | a channel without review has a failed check → stop, no video | automated | `yt-deepdive.mjs` |
 | F7 | a script is saved → its sources, claims and verdict are saved with it | automated | `tests/review-seams.test.mjs` |
