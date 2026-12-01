@@ -537,9 +537,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "J09tNLYJ0Lw",
-        "publishAt": "2026-11-30T21:20:00Z",
-        "title": "Waiting Until Death to Gift Money Arrives Too Late"
+        "videoId": "LHLV-vjkKuU",
+        "publishAt": "2026-12-01T21:20:00Z",
+        "title": "Head Start Without Skills = Fast Family Bankruptcy"
       }
     ],
     "imageDate": "2026-10-20",
@@ -712,6 +712,11 @@
         "t": "Waiting Until Death to Gift Money Arrives Too Late",
         "at": "2026-11-30T21:20:00Z",
         "v": "J09tNLYJ0Lw"
+      },
+      {
+        "t": "Head Start Without Skills = Fast Family Bankruptcy",
+        "at": "2026-12-01T21:20:00Z",
+        "v": "LHLV-vjkKuU"
       }
     ],
     "usedLongSeeds": [
@@ -783,19 +788,20 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803369919",
           "startSec": 343.5,
           "durSec": 20.6,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-04.mp4"
+          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-04.mp4",
+          "postedAt": "2026-12-01T04:07:21.259Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-11-30",
+    "clipLastPostDate": "2026-12-01",
     "uploadsToday": {
-      "date": "2026-11-29",
+      "date": "2026-11-30",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-11-30T04:07:36.450Z"
+      "checkedAt": "2026-12-01T04:07:13.829Z"
     }
   },
   "quotequarry": {
