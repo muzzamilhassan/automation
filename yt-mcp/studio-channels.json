@@ -308,7 +308,7 @@
         "16:35"
       ],
       "docDay": "Thu",
-      "autopilot": false,
+      "autopilot": true,
       "kit": {
         "tags": [
           "ai money",
