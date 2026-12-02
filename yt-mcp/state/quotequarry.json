@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "lhLajuYOi00",
-      "publishAt": "2026-12-01T18:35:00Z",
-      "title": "What Visual Observers Overlook"
+      "videoId": "b4smfF0QFgs",
+      "publishAt": "2026-12-02T18:35:00Z",
+      "title": "Navigating Emotional Intensity"
     }
   ],
   "deepdiveDate": "2026-11-28",
@@ -156,13 +156,18 @@
       "t": "What Visual Observers Overlook",
       "at": "2026-12-01T18:35:00Z",
       "v": "lhLajuYOi00"
+    },
+    {
+      "t": "Navigating Emotional Intensity",
+      "at": "2026-12-02T18:35:00Z",
+      "v": "b4smfF0QFgs"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-11-30",
+    "date": "2026-12-01",
     "count": 1
   },
   "clipQueue": {
@@ -221,11 +226,12 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803418876",
         "startSec": 216.7,
         "durSec": 22.3,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4",
+        "postedAt": "2026-12-02T02:38:05.390Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-01",
+  "clipLastPostDate": "2026-12-02",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -233,7 +239,8 @@
     "झूठी उम्मीद का खतरनाक जाल! 🧠 क्या आप भी इसमें फँसे हैं? 💔 #psychology #mindset #shorts",
     "100% GUARANTEED? She'll Reappear and Beg for You Again | Female Psychology | Robert Greene",
     "The Power of Solitude Will Change Your Life | Jim Rohn",
-    "The hardships of a girl without sight emotional😭😱 #ytshorts #blindgirl #emotional"
+    "The hardships of a girl without sight emotional😭😱 #ytshorts #blindgirl #emotional",
+    "10 Hidden Things Your Clutter Reveals About Your Mind! 😳"
   ],
   "todayTopic": {
     "at": "2026-11-25",
@@ -248,6 +255,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-01T02:37:24.491Z"
+    "checkedAt": "2026-12-02T02:37:55.232Z"
   }
 }
