@@ -31,7 +31,6 @@
           "21:20"
         ],
         "voice": "am_fenrir",
-        "autoApproveHours": 0,
         "docDay": "Fri",
         "handle": "@debtfreedoctrine",
         "niches": [
@@ -107,7 +106,6 @@
           "23:35"
         ],
         "voice": "bm_george",
-        "autoApproveHours": 0,
         "docDay": "Wed",
         "handle": "@investorscompasshq",
         "niches": [
@@ -186,7 +184,6 @@
         ],
         "gateCron": "21 3 * * *",
         "voice": "bm_daniel",
-        "autoApproveHours": 0,
         "description": "Money rules that quietly build wealth — one principle per Short. Pay yourself first, automate savings, kill lifestyle creep. Personal finance in 60 seconds, new rule every day. Subscribe and let the rules compound.",
         "tags": [
           "personal finance",
