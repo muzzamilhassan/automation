@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "azjqKmzurwk",
-      "publishAt": "2026-12-02T00:05:00Z",
-      "title": "Turn $5,000 Goal Into Daily Savings"
+      "videoId": "WMcq6wbDJbs",
+      "publishAt": "2026-12-03T00:05:00Z",
+      "title": "Label Your Mortgage Payment a “Future‑Wealth Deposit”"
     }
   ],
   "imageDate": "2026-10-18",
@@ -178,6 +178,11 @@
       "t": "Turn $5,000 Goal Into Daily Savings",
       "at": "2026-12-02T00:05:00Z",
       "v": "azjqKmzurwk"
+    },
+    {
+      "t": "Label Your Mortgage Payment a “Future‑Wealth Deposit”",
+      "at": "2026-12-03T00:05:00Z",
+      "v": "WMcq6wbDJbs"
     }
   ],
   "cooldownSeeds": [
@@ -231,19 +236,20 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557481",
         "startSec": 383.7,
         "durSec": 21.9,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
+        "postedAt": "2026-12-02T03:38:04.669Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-01",
+  "clipLastPostDate": "2026-12-02",
   "uploadsToday": {
-    "date": "2026-11-30",
-    "count": 2
+    "date": "2026-12-01",
+    "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-01T03:41:55.904Z"
+    "checkedAt": "2026-12-02T03:37:57.895Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
