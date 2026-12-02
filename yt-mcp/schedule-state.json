@@ -1079,5 +1079,12 @@
   },
   "fajrofquran": {
     "pausedUntil": "2099-12-31"
+  },
+  "yt-bot": {
+    "reviewGate": {
+      "assigned": true,
+      "gated": true,
+      "checkedAt": "2026-12-02T05:07:19.440Z"
+    }
   }
 }
