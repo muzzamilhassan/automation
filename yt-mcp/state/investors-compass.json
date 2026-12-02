@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "OwpMNSPl-DQ",
-      "publishAt": "2026-12-01T23:35:00Z",
-      "title": "Why Market Turmoil Sends Investors to Gold"
+      "videoId": "YuwI4o2Y5Zo",
+      "publishAt": "2026-12-02T23:35:00Z",
+      "title": "Inflation’s Vicious Circle Fuels Endless Price Rise"
     }
   ],
   "imageDate": "2026-10-17",
@@ -162,6 +162,11 @@
       "t": "Why Market Turmoil Sends Investors to Gold",
       "at": "2026-12-01T23:35:00Z",
       "v": "OwpMNSPl-DQ"
+    },
+    {
+      "t": "Inflation’s Vicious Circle Fuels Endless Price Rise",
+      "at": "2026-12-02T23:35:00Z",
+      "v": "YuwI4o2Y5Zo"
     }
   ],
   "cooldownSeeds": [
@@ -169,7 +174,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-11-30",
+    "date": "2026-12-01",
     "count": 1
   },
   "usedLongSeeds": [
@@ -178,7 +183,8 @@
     "What Happened to My GTA 6 Investment?",
     "Gold Prices: Why I Believe They're Going Much Higher",
     "Gold-Silver Crash: अब और सस्ता होगा सोना, अमेरिका की महंगाई से क्या कनेक्शन? | SAGAR SINHA",
-    "Gold Price Crash: ₹1,20,000 तक गिरेगा सोना? (Don't Buy Yet)"
+    "Gold Price Crash: ₹1,20,000 तक गिरेगा सोना? (Don't Buy Yet)",
+    "Stock Market is Falling: Should You Buy Stocks Now?"
   ],
   "todayTopic": {
     "at": "2026-11-18",
@@ -236,14 +242,15 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/803392463",
         "startSec": 352,
         "durSec": 24.5,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4",
+        "postedAt": "2026-12-02T03:07:32.797Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-01",
+  "clipLastPostDate": "2026-12-02",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-01T03:07:40.900Z"
+    "checkedAt": "2026-12-02T03:07:25.127Z"
   }
 }
