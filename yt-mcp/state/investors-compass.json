@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "YuwI4o2Y5Zo",
-      "publishAt": "2026-12-02T23:35:00Z",
-      "title": "Inflation’s Vicious Circle Fuels Endless Price Rise"
+      "videoId": "Ypf62_Dc0ts",
+      "publishAt": "2026-12-03T23:35:00Z",
+      "title": "Rapid‑fire rate cut: 75 bps, half‑year’s sixth cut"
     }
   ],
   "imageDate": "2026-10-17",
@@ -167,6 +167,11 @@
       "t": "Inflation’s Vicious Circle Fuels Endless Price Rise",
       "at": "2026-12-02T23:35:00Z",
       "v": "YuwI4o2Y5Zo"
+    },
+    {
+      "t": "Rapid‑fire rate cut: 75 bps, half‑year’s sixth cut",
+      "at": "2026-12-03T23:35:00Z",
+      "v": "Ypf62_Dc0ts"
     }
   ],
   "cooldownSeeds": [
@@ -174,8 +179,8 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-01",
-    "count": 2
+    "date": "2026-12-02",
+    "count": 1
   },
   "usedLongSeeds": [
     "The 3 Secrets to Building Wealth",
@@ -213,7 +218,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/820851892",
         "startSec": 46.6,
         "durSec": 21.1,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-01.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-01.mp4",
+        "postedAt": "2026-12-03T03:07:54.660Z"
       },
       {
         "part": 2,
@@ -226,10 +232,10 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-02",
+  "clipLastPostDate": "2026-12-03",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-02T05:37:46.732Z"
+    "checkedAt": "2026-12-03T03:07:49.691Z"
   }
 }
