@@ -4,6 +4,7 @@ import { validateRegistryMeta, loadRegistryTemplates, resolveAssignment, validat
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 import { TEMPLATES_DATA } from '../studio/lib/templates-catalog.js';
 import { CANONICAL_NICHES, NICHE_MAP, NICHE_CATALOG } from '../studio/lib/niches.js';
+import { docRenderOf, docPresentation } from '../lib/doc-storybook.mjs';
 
 const valid = {
   version: '1.0.0',
@@ -746,4 +747,27 @@ test('vocabulary pin (D17): the 3 NEW canonical strings exist in the wizard cata
     assert.ok(CANONICAL_NICHES.includes(n), `"${n}" must be in the closed vocabulary`);
     assert.ok(NICHE_CATALOG.includes(n), `"${n}" must be offered by the wizard catalog (NICHE_MAP key)`);
   }
+});
+
+// ---- Living Map (issue #128): the map-history look rides the doc lane ----
+test('living-map-atlas: a valid entry on the map-journeys family, long videos only, its own display name', () => {
+  const meta = REGISTRY_META['living-map-atlas'];
+  assert.ok(meta, 'the entry exists');
+  assert.equal(meta.template_id, 'living-map-atlas');
+  assert.equal(validateRegistryMeta(meta).ok, true, JSON.stringify(validateRegistryMeta(meta)));
+  assert.equal(meta.story_structure.doc_render, 'diagram');
+  assert.equal(meta.doc_presentation.style, 'map');
+  assert.equal(meta.deprecated, false);
+  assert.equal(meta.safety.required_sources, true);
+  assert.ok(meta.safety.disclaimers.some((d) => /borders/i.test(d)), 'maps of the past say so on screen');
+  const { templates, invalid } = loadRegistryTemplates(TEMPLATES_DATA, { 'living-map-atlas': meta });
+  assert.deepEqual(invalid, []);
+  const t = templates[0];
+  assert.equal(t.templateId, 'living-map-atlas');
+  assert.equal(t.name, 'Living Map Atlas');
+  assert.equal(t.family, 'map-journeys');
+  assert.deepEqual(t.registry.formats, ['long']);
+  // the same DATA reads the doc lane uses: this entry renders as a diagram-lane episode in the map look
+  assert.equal(docRenderOf(meta), 'diagram');
+  assert.equal(docPresentation(meta, {}).style, 'map');
 });

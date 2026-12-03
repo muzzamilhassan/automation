@@ -391,7 +391,8 @@ describe('doc_presentation.theme — palette selection is DATA, default-inert', 
   test('2026-11-21 dedupe: the 22 colour-only copies are gone and stay gone', () => {
     const gone = ['history-storybook', 'wisdom-storybook', 'science-storybook', 'investing-psychology-storybook', 'oldmoney-storybook', 'realestate-storybook', 'insurance-storybook', 'tax-storybook', 'business-storybook', 'sales-storybook', 'travel-storybook', 'ai-storybook', 'focus-storybook', 'deep-reset-storybook', 'evidence-room-storybook', 'fine-print-storybook', 'grit-code-storybook', 'heirloom-storybook', 'no-spend-30day-storybook', 'salt-and-iron-storybook', 'full-current-storybook', 'marble-quill-storybook'];
     assert.deepEqual(gone.filter((id) => id in REGISTRY_META), []);
-    assert.equal(Object.keys(REGISTRY_META).length, 19, '14 unique pickable templates + 5 base families');
+    // the count grows only on purpose: + living-map-atlas, the map-history look (issue #128)
+    assert.equal(Object.keys(REGISTRY_META).length, 20, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + 5 base families');
   });
 
   test('the engine THEMES registry carries every named palette', () => {

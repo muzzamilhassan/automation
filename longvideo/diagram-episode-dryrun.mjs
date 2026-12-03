@@ -3,10 +3,12 @@
 // Runs the SAME renderDiagramEpisode the doc lane runs (live script-brain planner,
 // the channel's voiceProfile, approved music, Remotion render) — but NEVER uploads.
 //
-// Usage: node longvideo/diagram-episode-dryrun.mjs <slug> <script.json> <template> [--plan-only] [--label "Brand"]
+// Usage: node longvideo/diagram-episode-dryrun.mjs <slug> <script.json> <template> [--plan-only] [--label "Brand"] [--accent "#RRGGBB"] [--voice kokoro_voice]
 //   script.json = { title, intro, chapters: [{title, text}], outro } (an APPROVED script)
 //   template    = a registry id (e.g. lecture-notes-paper) or a template JSON file
 //   --label     = test-only brand name on screen (e.g. a tech brand for a tech script)
+//   --accent    = test-only accent colour in place of the channel's (issue #128: a new channel's look on an existing slug)
+//   --voice     = test-only Kokoro voice in place of the channel's (e.g. bm_george)
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadEnv } from '../lib/env.mjs';
@@ -21,18 +23,29 @@ import { pickApprovedTrack } from '../music-engine.mjs';
 loadEnv();
 const ROOT = path.resolve(import.meta.dirname, '..');
 const argv = process.argv.slice(2);
+const VALUE_FLAGS = ['--label', '--accent', '--voice']; // flags that take the next argument
 const flag = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
-const [slug, scriptPath, templateArg] = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--label');
-if (!slug || !scriptPath || !templateArg) { console.error('usage: diagram-episode-dryrun.mjs <slug> <script.json> <template-id|template.json> [--plan-only] [--label "Brand"]'); process.exit(1); }
+const [slug, scriptPath, templateArg] = argv.filter((a, i) => !a.startsWith('--') && !VALUE_FLAGS.includes(argv[i - 1]));
+const USAGE = 'usage: diagram-episode-dryrun.mjs <slug> <script.json> <template-id|template.json> [--plan-only] [--label "Brand"] [--accent "#RRGGBB"] [--voice kokoro_voice]';
+if (!slug || !scriptPath || !templateArg) { console.error(USAGE); process.exit(1); }
 
 const script = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
 // a registry id is read exactly as the doc lane reads it (REGISTRY_META[id]); a path is a draft/export file
 const meta = REGISTRY_META[templateArg] || (fs.existsSync(templateArg) ? JSON.parse(fs.readFileSync(templateArg, 'utf8')) : null);
 if (!meta) { console.error(`[dryrun] unknown template "${templateArg}" (not a registry id, not a file)`); process.exit(1); }
 const label = flag('--label');
-const kit = { ...(await resolveBrand(slug)), voiceProfile: voiceProfileFor(slug), ...(label ? { label } : {}) };
+const accent = flag('--accent');
+const voice = flag('--voice');
+if (accent && !/^#[0-9A-Fa-f]{6}$/.test(accent)) { console.error(`[dryrun] --accent must look like "#E8B04B", got "${accent}"`); process.exit(1); }
+if (voice && !/^[a-z]{2}_[a-z_]+$/.test(voice)) { console.error(`[dryrun] --voice must be a Kokoro voice like bm_george, got "${voice}"`); process.exit(1); }
+const kit = {
+  ...(await resolveBrand(slug)),
+  voiceProfile: voice ? { engine: 'kokoro', voice, speed: 1 } : voiceProfileFor(slug),
+  ...(label ? { label } : {}),
+  ...(accent ? { accent } : {}),
+};
 const pres = { ...docPresentation(meta, kit), ...(label ? { brand: label } : {}) };
-console.log(`[dryrun] template ${meta.id || templateArg} · style ${pres.style || 'tile'} · brand ${pres.brand || kit.label} · voice ${kit.voiceProfile ? kit.voiceProfile.voice : 'edge'}`);
+console.log(`[dryrun] template ${meta.id || templateArg} · style ${pres.style || 'tile'} · brand ${pres.brand || kit.label} · accent ${kit.accent} · voice ${kit.voiceProfile ? kit.voiceProfile.voice : 'edge'}`);
 const APPROVED_MUSIC = JSON.parse(fs.readFileSync(path.join(ROOT, 'yt-brands', 'approved-music.json'), 'utf8'));
 const workDir = path.join(ROOT, 'longvideo', 'out', 'diagram-demo', `${slug}-dryrun`);
 const t0 = Date.now();
@@ -40,15 +53,16 @@ if (process.argv.includes('--plan-only')) {
   // planning success check only (no voice, no render): same planner, same brain
   const { diagramSkeleton, planDiagram } = await import('../lib/diagram-plan.mjs');
   const { planPaper } = await import('../lib/paper-plan.mjs');
+  const { planMap } = await import('../lib/map-plan.mjs');
   const sk = diagramSkeleton(script);
-  const plan = await (pres.style === 'paper' ? planPaper : planDiagram)(sk, {
+  const plan = await (pres.style === 'map' ? planMap : pres.style === 'paper' ? planPaper : planDiagram)(sk, {
     brand: pres.brand || kit.label, niche: kit.niche || '', log: console.log, sceneGapMs: 6000, outageWaitMs: 20000,
     call: async (prompt) => {
       const r = await callScriptBrain({ slug, jobId: `diagram-dryrun:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' });
       return r.ok ? r.parsed : null;
     },
   });
-  plan.scenes.forEach((s, i) => console.log(`  scene ${i + 1}: ${s.title ? `"${s.title}" ` : ''}${(s.nodes || []).length} nodes, ${(s.widgets || []).length} widgets, ${s.lines.reduce((n, l) => n + (l.cues || []).length, 0)} cues`));
+  plan.scenes.forEach((s, i) => console.log(`  scene ${i + 1}: ${s.title ? `"${s.title}" ` : ''}${(s.nodes || []).length} nodes, ${(s.widgets || []).length} widgets, ${s.lines.reduce((n, l) => n + (l.cues || []).length, 0)} cues${s.places ? `, ${s.places.length} candidate places` : ''}`));
   console.log(`[dryrun] plan-only OK in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
   process.exit(0);
 }
