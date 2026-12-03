@@ -1,7 +1,7 @@
 // Living Diagram planner (docs/qa/living-diagram-demo-qa.md R1-R3).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normWord, findAnchor, validatePlan, layoutScene, resolvePlan, SAFE } from '../lib/diagram-cues.mjs';
+import { normWord, findAnchor, validatePlan, layoutScene, resolvePlan, SAFE, MAP_VERBS, MAP_STATE_VERBS } from '../lib/diagram-cues.mjs';
 
 const W = (list) => list.map(([w, t0, t1]) => ({ w, t0, t1 }));
 
@@ -225,4 +225,56 @@ test('C1 P1/P2: resolvePlan carries badge, module, widgets and widget cues', () 
   assert.equal(out.scenes[0].widgets.length, 6);
   assert.equal(out.cues.find((c) => c.do === 'fill').t, 300);
   assert.equal(out.cues.find((c) => c.do === 'fill').widget, 'b');
+});
+
+// ---- Living Map (issue #128): cues name place IDS; `scene.places` is the gate ----
+const mapPlan = () => ({
+  scenes: [{
+    title: 'One *ship* was enough', badge: '01', module: 1, places: ['caffa', 'messina', 'it'], nodes: [], edges: [], widgets: [],
+    lines: [{ say: 'A ship from Caffa reached Messina in 1347.', cues: [
+      { on: 'Caffa', do: 'place', id: 'caffa' },
+      { on: 'Messina', do: 'route', from: 'caffa', to: 'messina', tone: 'bad' },
+      { on: '1347', do: 'year', to: 1347 },
+    ] }],
+  }],
+});
+
+test('map cues: required fields are named', () => {
+  const p = mapPlan();
+  p.scenes[0].lines[0].cues.push({ on: 'ship', do: 'place' }, { on: 'ship', do: 'route', from: 'caffa' }, { on: 'ship', do: 'region' }, { on: 'ship', do: 'label', id: 'caffa' }, { on: 'ship', do: 'zoom', id: 'caffa', k: 3 }, { on: 'ship', do: 'world' });
+  const errs = validatePlan(p);
+  for (const re of [/place needs "id"/, /route needs "to"/, /region needs "id"/, /label needs "text"/]) assert.ok(errs.some((e) => re.test(e)), `${re} in:\n${errs.join('\n')}`);
+  assert.ok(!errs.some((e) => /zoom|world/.test(e)), 'zoom and world are complete');
+});
+
+test('map cues: a place must be declared in scene.places when the scene declares places; inert without', () => {
+  const p = mapPlan();
+  p.scenes[0].lines[0].cues.push({ on: 'ship', do: 'place', id: 'rome' }, { on: 'ship', do: 'route', from: 'rome', to: 'messina' });
+  const errs = validatePlan(p);
+  assert.ok(errs.some((e) => /unknown place "rome"/.test(e)), errs.join('\n'));
+  assert.ok(errs.some((e) => /route points to unknown place "rome"/.test(e)), errs.join('\n'));
+  delete p.scenes[0].places;
+  assert.deepEqual(validatePlan(p), [], 'a scene without `places` (tile/glow/paper) is checked exactly as before');
+});
+
+test('map cues: year must be whole, route tone good|bad|neutral, the title is a statement not map state', () => {
+  const p = mapPlan();
+  p.scenes[0].lines[0].cues.push({ on: '1347', do: 'year', to: 1347.5 }, { on: 'ship', do: 'route', from: 'caffa', to: 'messina', tone: 'purple' }, { on: 'ship', do: 'title', text: 'One ship was enough' });
+  const errs = validatePlan(p);
+  assert.ok(errs.some((e) => /year must be a whole number/.test(e)), errs.join('\n'));
+  assert.ok(errs.some((e) => /tone must be good\|bad\|neutral/.test(e)), errs.join('\n'));
+  assert.ok(!errs.some((e) => /title/.test(e)), errs.join('\n'));
+  assert.ok(MAP_VERBS.includes('title') && !MAP_STATE_VERBS.includes('title'));
+});
+
+test('map cues: resolvePlan carries places, badge and module, and times each cue on its spoken word', () => {
+  const p = mapPlan();
+  const lines = [{ startMs: 1000, words: W([['A', 0, 100], ['ship', 100, 300], ['from', 300, 400], ['Caffa', 400, 600], ['reached', 600, 800], ['Messina', 800, 1000], ['in', 1000, 1100], ['1347.', 1100, 1400]]) }];
+  const out = resolvePlan(p, lines);
+  assert.deepEqual(out.errors, []);
+  assert.deepEqual(out.scenes[0].places, ['caffa', 'messina', 'it']);
+  assert.equal(out.scenes[0].badge, '01');
+  assert.equal(out.scenes[0].module, 1);
+  assert.deepEqual(out.cues.map((c) => [c.do, c.t]), [['place', 1400], ['route', 1800], ['year', 2100]]);
+  assert.equal(out.cues[1].tone, 'bad');
 });
