@@ -3,10 +3,8 @@ import {
   AbsoluteFill, Audio, Easing, Sequence, continueRender, delayRender,
   spring, staticFile, useCurrentFrame, useVideoConfig,
 } from "remotion";
-import { geoEquirectangular, geoGraticule, geoInterpolate, geoPath } from "d3-geo";
-import { feature } from "topojson-client";
-import atlas from "world-atlas/countries-50m.json";
-import landAtlas from "world-atlas/land-50m.json";
+import { geoInterpolate } from "d3-geo";
+import { H, K_MAX, K_MIN, PATHS, PX_PER_DEG, SEA, W, WORLD_H, WORLD_TOP, shapeId, worldsAt } from "./world";
 
 // LIVING MAP (issue #128) — one real world map for the whole video. The narration
 // moves it: cities appear at real coordinates, routes draw themselves, modern
@@ -28,14 +26,7 @@ export type MapDoc = {
   music?: string | null; musicVolume?: number;
 };
 
-const W = 1920;
-const H = 1080;
-const S = W / (2 * Math.PI); // equirectangular: the world is exactly W px wide at k = 1
-const PX_PER_DEG = W / 360;
 // night atlas — our own palette (the brand accent colours pins, routes and years)
-const SEA = "#0A1622";
-const LAND = "#1B3044";
-const COAST = "#3A5470"; // the edge of a continent
 const LIT = "#3E5F82";   // a country the narration lights up (the accent draws its edge)
 const INK = "#F3EFE6";
 const GOOD = "#2EE5A0";
@@ -52,25 +43,12 @@ const WORLD_CAM: Cam = { lon: 0, lat: 12, k: 1.15 };
 // [-W/2, 1.5W]: the map at its own place and one copy shifted right cover it
 const COPIES = [0, W];
 
-type Shape = { id?: unknown } & object;
-const topo = atlas as unknown as { objects: { countries: object } };
-const WORLD: Shape[] = (feature(topo as never, topo.objects.countries as never) as unknown as { features: Shape[] }).features;
-const landTopo = landAtlas as unknown as { objects: { land: object } };
-const LAND_SHAPE = feature(landTopo as never, landTopo.objects.land as never) as unknown as Shape; // every continent as one outline
-const shapeId = (f: Shape) => (f.id === undefined || f.id === null ? "" : String(f.id).padStart(3, "0"));
-
-// The projection never changes (the camera only moves a group), so every shape is
-// projected ONCE, here. A flat world has a cut line at 180°, so the map is drawn twice —
-// the second copy shifted one world-width to the right — and every place is put on the
-// copy nearest the camera: the cut is never on screen, wherever the camera looks.
-const PATHS = (() => {
-  const path = geoPath(geoEquirectangular().scale(S).translate([W / 2, H / 2]).precision(0.3));
-  return {
-    coast: path(LAND_SHAPE as never) || "",
-    countries: WORLD.map((f) => ({ id: shapeId(f), d: path(f as never) || "" })),
-    graticule: path(geoGraticule().step([30, 30])() as never) || "",
-  };
-})();
+// The coastlines, borders and grid lines are baked pictures (world.tsx →
+// scripts/build-map-world.mjs): a frame only chooses the sharpest one for its
+// zoom and moves it. The soft copy stands in for a blur under big statements —
+// a real blur() of the whole map cost a quarter of those frames.
+const SOFT_BLEED = 32;
+const worldHref = (level: number) => staticFile(`map/world-${level}.png`);
 
 const rgba = (hex: string, a: number) => {
   const h = hex.replace("#", "");
@@ -90,7 +68,7 @@ const defaultK = (p: GeoPlace) => (p.kind === "city" ? 3 : 2.3);
 
 // keep the poles and the map edge out of the frame
 function clampCam(c: Cam): Cam {
-  const k = Math.max(1, Math.min(6, c.k));
+  const k = Math.max(K_MIN, Math.min(K_MAX, c.k));
   const halfLat = H / 2 / (k * PX_PER_DEG);
   const halfLon = W / 2 / (k * PX_PER_DEG);
   return {
@@ -134,6 +112,21 @@ const useFonts = () => {
   }, [h]);
 };
 
+// the baked world pictures, decoded once per render tab before the first frame
+const WORLD_IMAGES = ["map/world-1.png", "map/world-2.png", "map/world-4.png", "map/world-soft.png"];
+const useWorldImages = () => {
+  const [h] = React.useState(() => delayRender("map pictures"));
+  React.useEffect(() => {
+    const load = (file: string) => new Promise<void>((done) => {
+      const im = new Image();
+      im.onload = () => { (im.decode ? im.decode().catch(() => undefined) : Promise.resolve()).then(() => done()); };
+      im.onerror = () => done();
+      im.src = staticFile(file);
+    });
+    Promise.all(WORLD_IMAGES.map(load)).finally(() => continueRender(h));
+  }, [h]);
+};
+
 // two-tone "*accent*" text → spans (each followed by a space, so words never touch)
 const twoTone = (text: string, accent: string, style: React.CSSProperties, appear: (i: number) => number, base = INK) =>
   text.split(/\s+/).map((w, i) => {
@@ -161,6 +154,7 @@ const RESERVED: Box[] = [[40, 30, 1420, 200], [1560, 40, 1900, 100], [40, 930, 1
 
 export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
   useFonts();
+  useWorldImages();
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (frame / fps) * 1000;
@@ -292,8 +286,8 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
     const col = r.tone === "bad" ? BAD : r.tone === "good" ? GOOD : A;
     return (
       <g key={i} opacity={opacity}>
-        <path d={d} fill="none" stroke={col} strokeWidth={7} strokeLinecap="round" opacity={0.16} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} vectorEffect="non-scaling-stroke" />
-        <path d={d} fill="none" stroke={col} strokeWidth={3.2} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} vectorEffect="non-scaling-stroke" style={{ filter: `drop-shadow(0 0 6px ${rgba(col, 0.8)})` }} />
+        <path d={d} fill="none" stroke={col} strokeWidth={9} strokeLinecap="round" opacity={0.2} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} vectorEffect="non-scaling-stroke" />
+        <path d={d} fill="none" stroke={col} strokeWidth={3.2} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} vectorEffect="non-scaling-stroke" />
       </g>
     );
   });
@@ -318,33 +312,39 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
     const order = [...mk.placed.entries()].sort((a, b) => a[1] - b[1]);
     const showName = new Set(order.slice(-7).map(([id]) => id));
     const xyOf = (id: string) => { const p = byId.get(id); return p ? toScreen(p) : null; };
-    // 1. pins and area names keep their own space
-    const areaBox = new Map<string, Box>();
+    // 1. every city pin keeps its own space (a pin is never hidden)
     for (const [id, t] of order) {
       const p = byId.get(id), xy = xyOf(id);
-      if (!p || !xy || spr(t, 13) <= 0.001) continue;
-      if (p.kind === "city") { taken.push([xy[0] - 11, xy[1] - 11, xy[0] + 11, xy[1] + 11]); continue; }
-      const w = p.name.length * 17.5 + 24;
-      const b: Box = [xy[0] - w / 2, xy[1] - 16, xy[0] + w / 2, xy[1] + 16];
-      taken.push(b);
-      areaBox.set(id, b);
+      if (!p || !xy || p.kind !== "city" || spr(t, 13) <= 0.001) continue;
+      taken.push([xy[0] - 11, xy[1] - 11, xy[0] + 11, xy[1] + 11]);
     }
-    // 2. tags, then city names, newest first
-    const tagBox = new Map<string, Box | null>();
+    // 2. every name and tag asks for room (tags, then city names, then area names — a city
+    //    is always named before the land around it; in each group the newest first); one
+    //    with nowhere free is left out — its pin or glow stays
+    const boxOf = new Map<string, Box>();
+    const wants: Array<{ key: string; t: number; rank: number; spots: Box[] }> = [];
     mk.labels.forEach((l, j) => {
       const xy = xyOf(l.id);
       if (!xy) return;
       const w = l.text.length * 11.4 + 26, h = 36;
-      tagBox.set(String(j), claim([[xy[0] + 14, xy[1] + 14, w, h], [xy[0] - 14 - w, xy[1] + 14, w, h], [xy[0] + 14, xy[1] - 14 - h, w, h], [xy[0] - 14 - w, xy[1] - 14 - h, w, h]]));
+      wants.push({ key: `t${j}`, t: l.t, rank: 0, spots: [[xy[0] + 14, xy[1] + 14, w, h], [xy[0] - 14 - w, xy[1] + 14, w, h], [xy[0] + 14, xy[1] - 14 - h, w, h], [xy[0] - 14 - w, xy[1] - 14 - h, w, h]] });
     });
-    const nameBox = new Map<string, Box | null>();
-    for (let i = order.length - 1; i >= 0; i--) {
-      const [id, t] = order[i];
+    for (const [id, t] of order) {
       const p = byId.get(id), xy = xyOf(id);
-      if (!p || !xy || p.kind !== "city" || !(showName.has(id) || cam.k >= 3) || spr(t, 13) <= 0.001) continue;
-      const w = p.name.length * 12.6 + 6, h = 28;
-      nameBox.set(id, claim([[xy[0] + 16, xy[1] - 14, w, h], [xy[0] - 16 - w, xy[1] - 14, w, h], [xy[0] - w / 2, xy[1] - 48, w, h], [xy[0] - w / 2, xy[1] + 20, w, h]]));
+      if (!p || !xy || spr(t, 13) <= 0.001) continue;
+      if (p.kind === "city") {
+        if (!(showName.has(id) || cam.k >= 3)) continue;
+        const w = p.name.length * 12.6 + 6, h = 28;
+        wants.push({ key: id, t, rank: 1, spots: [[xy[0] + 16, xy[1] - 14, w, h], [xy[0] - 16 - w, xy[1] - 14, w, h], [xy[0] - w / 2, xy[1] - 48, w, h], [xy[0] - w / 2, xy[1] + 20, w, h]] });
+      } else {
+        // an area names itself beside its glow: centred, or a step up, right, left, down, higher
+        const w = p.name.length * 17.5 + 24, h = 32;
+        wants.push({ key: id, t, rank: 2, spots: [[xy[0] - w / 2, xy[1] - 16, w, h], [xy[0] - w / 2, xy[1] - 56, w, h], [xy[0] + 22, xy[1] - 16, w, h], [xy[0] - 22 - w, xy[1] - 16, w, h], [xy[0] - w / 2, xy[1] + 24, w, h], [xy[0] - w / 2, xy[1] - 96, w, h]] });
+      }
     }
+    // tags first, then city names, then area names; inside each group the newest first
+    wants.sort((a, b) => a.rank - b.rank || b.t - a.t);
+    for (const wnt of wants) { const b = claim(wnt.spots); if (b) boxOf.set(wnt.key, b); }
     return (
       <>
         {order.map(([id, t]) => {
@@ -353,7 +353,7 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
           const pop = spr(t, 13);
           if (pop <= 0.001) return null;
           const area = p.kind !== "city";
-          const box = nameBox.get(id);
+          const box = boxOf.get(id);
           return (
             <React.Fragment key={id}>
               {!area && (
@@ -364,7 +364,9 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
               {area && (
                 <>
                   <div style={{ position: "absolute", left: xy[0] - 150, top: xy[1] - 150, width: 300, height: 300, borderRadius: 150, background: `radial-gradient(circle, ${rgba(A, 0.22)} 0%, rgba(0,0,0,0) 68%)`, opacity: pop * opacity }} />
-                  <div style={{ position: "absolute", left: xy[0], top: xy[1], transform: "translate(-50%, -50%)", fontFamily: MONO, fontSize: 22, fontWeight: 700, letterSpacing: 4, color: A, textShadow: "0 2px 10px rgba(0,0,0,0.9)", whiteSpace: "nowrap", opacity: pop * opacity * (0.55 + 0.45 * dim) }}>{p.name.toUpperCase()}</div>
+                  {box && (
+                    <div style={{ position: "absolute", left: box[0], top: box[1], width: box[2] - box[0], textAlign: "center", lineHeight: "32px", fontFamily: MONO, fontSize: 22, fontWeight: 700, letterSpacing: 4, color: A, textShadow: "0 2px 10px rgba(0,0,0,0.9)", whiteSpace: "nowrap", opacity: pop * opacity * (0.55 + 0.45 * dim) }}>{p.name.toUpperCase()}</div>
+                  )}
                 </>
               )}
               {!area && box && (
@@ -374,7 +376,7 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
           );
         })}
         {mk.labels.map((l, j) => {
-          const b = tagBox.get(String(j));
+          const b = boxOf.get(`t${j}`);
           if (!b) return null;
           const lp = spr(l.t, 14);
           return (
@@ -401,6 +403,9 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
     return found;
   })();
   const titleOn = titleCue ? Math.min(prog(ms, titleCue.t, 350), 1 - prog(ms, titleCue.t + TITLE_MS - 400, 400)) : 0;
+  const soft = titleOn > 0.05;
+  const worlds = soft ? [] : worldsAt(cam.k);
+  const softHref = staticFile("map/world-soft.png");
   const chipIn = sc ? spr(sc.startMs + 80, 16) : 0;
   const pct = clamp01(ms / doc.totalMs);
 
@@ -412,8 +417,8 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
 
   return (
     <AbsoluteFill style={{ background: SEA, overflow: "hidden" }}>
-      {/* the map: static shapes, moved by one camera transform */}
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - 0.55 * titleOn, filter: titleOn > 0.01 ? `blur(${2.5 * titleOn}px)` : undefined }}>
+      {/* the map: a baked world picture, moved by one camera transform */}
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, overflow: "visible", opacity: 1 - 0.55 * titleOn }}>
         <defs>
           <radialGradient id="seaGlow" cx="50%" cy="45%" r="70%">
             <stop offset="0%" stopColor="rgba(56,120,170,0.20)" />
@@ -425,10 +430,9 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
           {/* the world, twice: the second copy one world-width to the right covers the cut at 180° */}
           {COPIES.map((ox) => (
             <g key={ox} transform={`translate(${ox} 0)`}>
-              {/* every continent as one outline (so coastlines read brighter than borders), borders on top */}
-              <path d={PATHS.coast} fill={LAND} stroke={COAST} strokeWidth={1.2} vectorEffect="non-scaling-stroke" />
-              {PATHS.countries.map((f, fi) => <path key={fi} d={f.d} fill="none" stroke={rgba(INK, 0.10)} strokeWidth={1} vectorEffect="non-scaling-stroke" />)}
-              <path d={PATHS.graticule} fill="none" stroke={rgba(INK, 0.06)} strokeWidth={1} vectorEffect="non-scaling-stroke" />
+              {soft
+                ? <image href={softHref} x={-SOFT_BLEED} y={WORLD_TOP - SOFT_BLEED} width={W + 2 * SOFT_BLEED} height={WORLD_H + 2 * SOFT_BLEED} preserveAspectRatio="none" />
+                : worlds.map((w) => <image key={w.level} href={worldHref(w.level)} opacity={w.mix} x={0} y={WORLD_TOP} width={W} height={WORLD_H} preserveAspectRatio="none" />)}
             </g>
           ))}
           {/* lit countries (some atlas shapes share an ISO number, so keys are positions) */}
@@ -439,7 +443,16 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
                 if (!on) return null;
                 const p = prog(ms, on.t, 700, easeInOut) * (on.own ? 1 : outFade);
                 if (p <= 0.001) return null;
-                return <path key={fi} d={f.d} fill={LIT} opacity={0.96 * p} stroke={A} strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" style={{ filter: `drop-shadow(0 0 7px ${rgba(A, 0.4)})` }} />;
+                // the halo is three stacked translucent strokes, not a blur: a drop-shadow
+                // filter on a big country path costs a software blur per frame
+                return (
+                  <g key={fi} opacity={p}>
+                    <path d={f.d} fill="none" stroke={rgba(A, 0.05)} strokeWidth={18} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                    <path d={f.d} fill="none" stroke={rgba(A, 0.12)} strokeWidth={11} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                    <path d={f.d} fill="none" stroke={rgba(A, 0.26)} strokeWidth={6} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                    <path d={f.d} fill={LIT} fillOpacity={0.96} stroke={A} strokeWidth={1.8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                  </g>
+                );
               })}
             </g>
           ))}
