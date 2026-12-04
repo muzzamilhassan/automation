@@ -393,7 +393,14 @@ export const LivingMap: React.FC<{ doc: MapDoc }> = ({ doc }) => {
   const yMax = yearVals.length ? Math.max(...yearVals) : 0;
   const cur = now.years.length ? now.years[now.years.length - 1] : null;
   const prevY = now.years.length > 1 ? now.years[now.years.length - 2] : null;
-  const yearNow = cur ? Math.round(lerp(prevY ? prevY.y : cur.y, cur.y, prevY ? prog(ms, cur.t, 900, easeInOut) : 1)) : null;
+  // a step of a few years counts up to the new one; a big jump (1894 -> 1338) switches at
+  // once — counting through the years between only flashes meaningless numbers
+  const YEAR_ROLL = 10;
+  const yearNow = cur
+    ? prevY && Math.abs(cur.y - prevY.y) <= YEAR_ROLL
+      ? Math.round(lerp(prevY.y, cur.y, prog(ms, cur.t, 900, easeInOut)))
+      : cur.y
+    : null;
   const railPos = cur && yMax > yMin && yearNow !== null ? clamp01((yearNow - yMin) / (yMax - yMin)) : cur ? 0.5 : 0;
 
   // ---- statement, headline ----
