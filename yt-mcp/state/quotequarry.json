@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "ggROleeZo3g",
-      "publishAt": "2026-12-03T18:35:00Z",
-      "title": "A friendly nod? Your brain reads a hidden hierarchy"
+      "videoId": "M1lMVSJX1BQ",
+      "publishAt": "2026-12-04T18:35:00Z",
+      "title": "Feeling seen triggers a dopamine surge—your hidden rank detector"
     }
   ],
   "deepdiveDate": "2026-12-03",
@@ -166,14 +166,19 @@
       "t": "A friendly nod? Your brain reads a hidden hierarchy",
       "at": "2026-12-03T18:35:00Z",
       "v": "ggROleeZo3g"
+    },
+    {
+      "t": "Feeling seen triggers a dopamine surge—your hidden rank detector",
+      "at": "2026-12-04T18:35:00Z",
+      "v": "M1lMVSJX1BQ"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-02",
-    "count": 2
+    "date": "2026-12-03",
+    "count": 1
   },
   "clipQueue": {
     "lastRunId": "47040019028",
@@ -212,7 +217,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/825826749",
         "startSec": 36.5,
         "durSec": 20.4,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4",
+        "postedAt": "2026-12-04T02:37:06.275Z"
       },
       {
         "part": 3,
@@ -234,7 +240,7 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-03",
+  "clipLastPostDate": "2026-12-04",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -259,6 +265,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-03T08:37:42.646Z"
+    "checkedAt": "2026-12-04T02:37:00.659Z"
   }
 }
