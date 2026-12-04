@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "Ypf62_Dc0ts",
-      "publishAt": "2026-12-03T23:35:00Z",
-      "title": "Rapid‑fire rate cut: 75 bps, half‑year’s sixth cut"
+      "videoId": "HkhjcB9V3WA",
+      "publishAt": "2026-12-04T23:35:00Z",
+      "title": "Fed’s safety net saves money‑market funds, traders breathe"
     }
   ],
   "imageDate": "2026-10-17",
@@ -172,6 +172,11 @@
       "t": "Rapid‑fire rate cut: 75 bps, half‑year’s sixth cut",
       "at": "2026-12-03T23:35:00Z",
       "v": "Ypf62_Dc0ts"
+    },
+    {
+      "t": "Fed’s safety net saves money‑market funds, traders breathe",
+      "at": "2026-12-04T23:35:00Z",
+      "v": "HkhjcB9V3WA"
     }
   ],
   "cooldownSeeds": [
@@ -179,7 +184,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-02",
+    "date": "2026-12-03",
     "count": 1
   },
   "usedLongSeeds": [
@@ -228,14 +233,15 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/820851916",
         "startSec": 149.3,
         "durSec": 20.1,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4",
+        "postedAt": "2026-12-04T03:08:41.637Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-03",
+  "clipLastPostDate": "2026-12-04",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-03T03:07:49.691Z"
+    "checkedAt": "2026-12-04T03:08:33.112Z"
   }
 }
