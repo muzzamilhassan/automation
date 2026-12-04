@@ -43,7 +43,8 @@ permissions:
 jobs:
   dryrun:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    # a 10-minute video is ~18,000 frames; a slow look can take 2+ hours on a 4-vCPU runner
+    timeout-minutes: 240
     env:
       SLUG: ${{ inputs.slug }}
       TEMPLATE: ${{ inputs.template }}
