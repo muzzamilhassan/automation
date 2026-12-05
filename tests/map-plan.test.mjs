@@ -236,3 +236,50 @@ test('the demo scripts pass the real pre-checks: intro + chapters + outro, a pla
   assert.deepEqual(yearsOf(silk), [-138, -126, -60, 166, 366, 635, 781, 105, 751, 800, 1206, 1347, 552, 1147, 1498, 1368, 1877, 2014, 2013]);
   assert.deepEqual(yearsOf(plague), [1315, 1317, 1338, 1339, 1346, 1347, 1348, 1348, 1348, 1349, 1349, 1350, 1351, 1352, 1353, 1349, 1351, 1381, 1361, 1369, 1665, 1720, 1894, 1338, 1339, 2017, 1348]);
 });
+
+// ---- the mixed documentary (2026-12-05): every beat also chooses what fills the screen ----
+const SHOW_RAW = {
+  beats: [
+    { title: 'One *ship* was enough', from: 1, to: 2, show: { kind: 'archive', find: 'Triumph of Death fresco', caption: 'Death took rich and poor' },
+      lines: [{ n: 1, mood: 'serious', cues: [{ on: 'Caffa', do: 'place', id: 'caffa' }, { on: 'Messina', do: 'route', from: 'caffa', to: 'messina', tone: 'bad' }] },
+              { n: 2, mood: 'tense', cues: [{ on: 'dying', do: 'zoom', id: 'messina', k: 4 }] }] },
+    { title: 'The town *panics*', from: 3, to: 3, show: { kind: 'paper', title: 'The panic', lines: ['Everyone feared the sailors'] },
+      lines: [{ n: 3, mood: 'tense', cues: [] }] },
+  ],
+};
+
+test('mixed: the prompt asks for one show per beat, the kinds, and never three of one kind in a row', () => {
+  const p = mapChapterPrompt(SK, { index: 0, total: 1, brand: 'ATLAS' });
+  assert.match(p, /Every beat picks exactly ONE "show"/);
+  for (const k of ['archive', 'draw', 'paper', 'graphic', 'clip']) assert.match(p, new RegExp(`"kind":"${k}"`));
+  assert.match(p, /never the same non-map kind three beats in a row/);
+  assert.match(p, /must be a number that the SAME beat's sentences say/);
+  assert.match(p, /never people of the past/);
+});
+
+test('assembleMapChapter: a usable show block is kept and cleaned; an unusable one leaves a map beat', () => {
+  const raw = structuredClone(SHOW_RAW);
+  raw.beats[1].show.lines.push('9,000 people fled'); // a number nobody says
+  const { scenes } = assembleMapChapter(SK, raw, { places: PLACES });
+  assert.deepEqual(scenes[0].show, { kind: 'archive', find: 'Triumph of Death fresco', caption: 'Death took rich and poor' });
+  assert.deepEqual(scenes[1].show, { kind: 'paper', title: 'The panic', lines: ['Everyone feared the sailors'] });
+  assert.deepEqual(scenes[0].lines.map((l) => l.say), SK.sentences.slice(0, 2), 'the words stay the approved sentences');
+  raw.beats[0].show = { kind: 'archive' }; // nothing to look for
+  assert.equal('show' in assembleMapChapter(SK, raw, { places: PLACES }).scenes[0], false);
+});
+
+test('mixed: a beat with a show needs no map cue; three beats of one kind go back to the planner', () => {
+  const { scenes } = assembleMapChapter(SK, structuredClone(SHOW_RAW), { places: PLACES });
+  assert.ok(!mapSceneErrors(scenes).some((e) => /has no cue/.test(e)), mapSceneErrors(scenes).join('\n'));
+  const three = { beats: [1, 2, 3].map((k) => ({ title: `Note *number* ${k}`, from: k, to: k, show: { kind: 'paper', title: `Note ${k}` }, lines: [{ n: k, cues: [] }] })) };
+  const s3 = assembleMapChapter(SK, three, { places: PLACES }).scenes;
+  assert.ok(mapSceneErrors(s3).some((e) => /beats 1-3 all show "paper"/.test(e)), mapSceneErrors(s3).join('\n'));
+});
+
+test('mixed: a beat with a show and no cue survives repairMapScenes', () => {
+  const raw = structuredClone(SHOW_RAW);
+  raw.beats[1].lines[0].cues = [{ on: 'nowhere', do: 'place', id: 'london-ca' }]; // a broken cue is all it has
+  const fixed = repairMapScenes(assembleMapChapter(SK, raw, { places: PLACES }).scenes);
+  assert.equal(fixed.length, 2, 'the paper beat is not merged away');
+  assert.equal(fixed[1].show.kind, 'paper');
+});
