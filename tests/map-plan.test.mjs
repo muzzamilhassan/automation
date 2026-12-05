@@ -189,6 +189,9 @@ test('planMap: re-asks a chapter with its errors; beats flatten; chapters become
   });
   assert.equal(plan.scenes.length, 3);
   assert.match(prompts[1], /continuing at 3/);
+  // a later chapter is told what the video has shown so far, so it prefers the kinds not used yet
+  assert.doesNotMatch(prompts[0], /Kinds shown so far/);
+  assert.match(prompts[2], /Kinds shown so far in this video: map 2 — not used yet: archive, draw, paper, graphic, clip\./);
   assert.equal(plan.scenes[2].badge, '02');
   assert.deepEqual(plan.scenes[2].places, ['rome']);
   assert.ok(plan.scenes.every((s) => s.nodes.length === 0 && s.widgets.length === 0));
@@ -255,6 +258,9 @@ test('mixed: the prompt asks for one show per beat, the kinds, and never three o
   assert.match(p, /never the same non-map kind three beats in a row/);
   assert.match(p, /must be a number that the SAME beat's sentences say/);
   assert.match(p, /never people of the past/);
+  assert.doesNotMatch(p, /Kinds shown so far/, 'the first chapter has nothing to be told about');
+  const later = mapChapterPrompt(SK, { index: 2, total: 3, brand: 'ATLAS', used: 'map 2, clip 3 — not used yet: paper, graphic' });
+  assert.match(later, /Kinds shown so far in this video: map 2, clip 3 — not used yet: paper, graphic\. The whole video must use many kinds/);
 });
 
 test('assembleMapChapter: a usable show block is kept and cleaned; an unusable one leaves a map beat', () => {
