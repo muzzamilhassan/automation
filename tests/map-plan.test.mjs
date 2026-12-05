@@ -148,6 +148,14 @@ test('mapSceneErrors: a headline with an apostrophe or the wrong number of words
   assert.ok(!mapSceneErrors(scenes).some((e) => /headline/.test(e)), mapSceneErrors(scenes).join('\n'));
 });
 
+test('mapSceneErrors: a real name keeps its apostrophe ("Chang’an"); a possessive still goes back', () => {
+  const scenes = assembleMapChapter(SK, structuredClone(RAW), { places: [...PLACES, 'chang-an'] }).scenes;
+  scenes[0].title = "The *silk* leaves Chang'an";
+  assert.ok(!mapSceneErrors(scenes).some((e) => /apostrophes/.test(e)), mapSceneErrors(scenes).join('\n'));
+  scenes[0].title = "The *horses'* discovery";
+  assert.ok(mapSceneErrors(scenes).some((e) => /must not use apostrophes/));
+});
+
 test('injectYears adds a spoken year the plan left out, never twice, without touching the input', () => {
   const scenes = assembleMapChapter(SK, structuredClone(RAW), { places: PLACES }).scenes;
   const out = injectYears(scenes);
