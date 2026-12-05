@@ -1,0 +1,162 @@
+// Pictures and clips for the mixed documentary (issue #128, 2026-12-05): the free
+// picture library (old art first, bad pictures blocked), AI drawings in three
+// styles, stock clips, and fallbacks so that no beat is ever left blank.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {
+  pictureAllowed, scorePicture, pickPicture, queryTerms, relevance, agnesPrompt, agnesImage, rowsFromImageInfo, resolveSceneMedia, WIKI_UA,
+} from '../lib/scene-media.mjs';
+
+const PIC = (title, extra = {}) => ({ title, description: '', licence: 'Public domain', width: 2000, height: 1200, url: 'https://upload.wikimedia.org/x.jpg', ...extra });
+
+test('relevance: a picture must be about the search words — a Han-dynasty horse is no picture of "Byzantine silk"', () => {
+  const terms = queryTerms('The Great Silk Road caravans');
+  assert.deepEqual(terms, ['silk', 'road', 'caravan'], 'empty words like "the" and "great" are dropped, plurals folded');
+  assert.deepEqual(queryTerms(''), []);
+  assert.deepEqual(queryTerms('the old art of'), []);
+  assert.equal(relevance({ title: 'Anything.jpg' }, []).ok, true, 'no search words = nothing to check');
+  assert.equal(relevance({ title: 'A caravan on the Silk Road.jpg' }, terms).ok, true, 'two of three words is enough');
+  assert.equal(relevance({ title: 'Caves near Dunhuang.jpg' }, ['mogao', 'cave', 'dunhuang']).ok, true);
+  assert.equal(relevance({ title: 'Caves in France.jpg' }, ['mogao', 'cave', 'dunhuang']).ok, false, 'one of three is not');
+  assert.equal(relevance({ title: 'Mogao Caves at Dunhuang.jpg' }, ['mogao', 'cave', 'dunhuang']).ok, true);
+  assert.equal(relevance({ title: 'Siege of an enemy town.jpg' }, queryTerms('Siege of Caffa')).ok, false, 'one of two named things is a different thing');
+  assert.equal(relevance({ title: 'Siege of Caffa.jpg' }, queryTerms('Siege of Caffa')).ok, true);
+  const city = queryTerms('Han cities');
+  assert.equal(relevance({ title: 'The cities of the Han.jpg' }, city).hit, 2, '"city" finds "cities"');
+  assert.equal(relevance({ title: 'City walls.jpg' }, city).ok, false);
+  assert.equal(relevance({ title: 'Doutielt1.jpg', tags: 'Black Death' }, queryTerms('Black Death')).ok, true, 'a category may carry the words a bare file name lacks');
+  assert.equal(relevance({ title: 'Siege of an enemy town.jpg', tags: 'Sieges of Assyria' }, queryTerms('Siege of Caffa')).ok, false, 'but it cannot make up a missing word');
+  assert.equal(relevance({ title: 'Doutielt1.jpg', description: 'Citizens of Tournai bury the dead during the Black Death' }, queryTerms('Black Death burial')).ok, true, 'the description may carry the words');
+  const hanHorse = PIC('CMOC Treasures of Ancient China exhibit - painted figure of a cavalryman, horse detail.jpg', { description: 'painted figure, Han dynasty', licence: 'CC BY-SA 2.5' });
+  assert.equal(pickPicture([hanHorse], 'art', queryTerms('Byzantine silk')), null, 'a picture that is not about the search never wins');
+  const silk = PIC('Byzantine silk textile with elephants.jpg', { description: 'fragment of a woven silk, 8th century' });
+  assert.equal(pickPicture([hanHorse, silk], 'art', queryTerms('Byzantine silk')).title, silk.title);
+  // the picture named after all the words beats a prettier one named after half of them
+  const chinese = PIC('Court ladies pounding silk, a painting.jpg', { lead: true });
+  assert.equal(pickPicture([chinese, silk], 'art', queryTerms('Byzantine silk')).title, silk.title);
+  assert.equal(pickPicture([hanHorse], 'art'), hanHorse, 'without search words the old rule stands');
+});
+
+test('pickPicture: an old painting wins over a modern photo; bad, non-free and non-picture files never show', () => {
+  const rows = [
+    PIC('Acral gangrene due to plague.jpg'),
+    PIC('Salt transport by a camel train.jpg', { licence: 'CC BY-SA 4.0', description: 'photograph of camels in Ethiopia' }),
+    PIC('Trionfo della morte, già a palazzo sclafani.jpg', { description: 'fresco, 15th century' }),
+    PIC('Some modern view.jpg', { licence: 'CC BY-NC 2.0' }),
+    PIC('Flag of Genoa.svg'),
+    PIC('Small.jpg', { width: 600 }),
+    PIC('London locator map.png'),
+  ];
+  assert.equal(pickPicture(rows, 'art').title, 'Trionfo della morte, già a palazzo sclafani.jpg');
+  assert.equal(pickPicture(rows.filter((r) => !/Trionfo/.test(r.title)), 'art'), null, 'no old artwork = nothing (the beat falls back to a drawing)');
+  assert.equal(pickPicture(rows, 'place').title, 'Trionfo della morte, già a palazzo sclafani.jpg', 'for a place the best picture wins, art included');
+  assert.equal(pickPicture(rows.filter((r) => !/Trionfo/.test(r.title)), 'place').title, 'Salt transport by a camel train.jpg');
+  assert.equal(pictureAllowed(rows[0]).ok, false);
+  assert.match(pictureAllowed(rows[0]).why, /medical|gross/);
+  assert.equal(pictureAllowed(rows[3]).why, 'licence');
+  assert.equal(pictureAllowed(rows[4]).why, 'not a picture');
+  assert.equal(pictureAllowed(rows[5]).why, 'too small');
+  assert.equal(pictureAllowed(PIC('Antique map of Europe 1700.jpg')).ok, true, 'an old map is a fine archive picture');
+  assert.equal(pictureAllowed(PIC('Digitisation of a Dunhuang manuscript.jpg')).why, 'not a picture', 'a photo of a person at work is no scene');
+  assert.equal(pictureAllowed(PIC('Mogao Caves visitors 2019.jpg')).why, 'not a picture');
+});
+
+test('scorePicture: the title counts more than the description, a modern photo loses points', () => {
+  assert.ok(scorePicture(PIC('The Triumph of Death painting.jpg')) > scorePicture(PIC('Triumph of Death.jpg', { description: 'a painting' })));
+  assert.ok(scorePicture(PIC('Caffa.jpg', { description: 'view of the town' })) > scorePicture(PIC('Caffa photograph 2019.jpg')));
+  assert.ok(scorePicture(PIC('Tall view of a wall.jpg', { height: 3000 })) < scorePicture(PIC('Caffa.jpg'))); // a tall picture fills the screen badly
+  assert.ok(scorePicture(PIC('Portrait of a merchant.jpg')) > scorePicture(PIC('Caffa.jpg')), 'a portrait counts as old artwork');
+  assert.ok(scorePicture(PIC('Marcus Aurelius Statue, pedestal, elevation.jpg')) < scorePicture(PIC('Portrait of Marcus Aurelius.jpg')), 'the person beats a plan of the pedestal');
+  assert.match(WIKI_UA, /github\.com\/muzzamilhassan\/automation/); // the library wants a contact in the User-Agent
+});
+
+test('agnesPrompt: the three drawing styles and the photo style, each with the subject and no text in the picture', () => {
+  for (const s of ['engraving', 'flat', 'paper', 'photo']) {
+    const p = agnesPrompt('a camel caravan crossing dunes', s);
+    assert.match(p, /a camel caravan crossing dunes/);
+    assert.match(p, /no text, no letters, no words/);
+  }
+  assert.match(agnesPrompt('x', 'flat'), /navy, cream and warm gold/);
+  assert.match(agnesPrompt('x', 'engraving'), /engraving/);
+  assert.match(agnesPrompt('x', 'paper'), /torn paper/);
+  assert.match(agnesPrompt('x', 'photo'), /photograph/);
+  assert.equal(agnesPrompt('x', 'engraving'), agnesPrompt('x', 'unknown'), 'an unknown style falls back to the engraving');
+});
+
+test('rowsFromImageInfo: library answers become clean rows (no html, no tracking tail, no "File:")', () => {
+  const api = { query: { pages: {
+    a: { title: 'File:Brueghel.jpg', imageinfo: [{ url: 'https://upload.wikimedia.org/wikipedia/commons/1/1/Brueghel.jpg?utm_source=x', thumburl: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1/Brueghel.jpg/1920px-Brueghel.jpg?utm_source=y', width: 2362, height: 1683, extmetadata: { LicenseShortName: { value: 'Public domain' }, ImageDescription: { value: 'A <a href="#">painting</a> by Jan&nbsp;Brueghel' }, Artist: { value: 'Jan <b>Brueghel</b>' }, Categories: { value: '<a href="#">Dance of Death</a>; <a href="#">Paintings by Jan Brueghel</a>' } } }] },
+    b: { title: 'File:Missing.jpg', missing: '' },
+  } } };
+  const rows = rowsFromImageInfo(api, { lead: ['File:Brueghel.jpg'], of: { 'File:Brueghel.jpg': 'Dance of Death' } });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].title, 'Brueghel.jpg');
+  assert.equal(rows[0].article, 'Dance of Death');
+  assert.equal(rows[0].url, 'https://upload.wikimedia.org/wikipedia/commons/1/1/Brueghel.jpg');
+  assert.equal(rows[0].thumb, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1/Brueghel.jpg/1920px-Brueghel.jpg');
+  assert.equal(rows[0].description, 'A painting by Jan Brueghel');
+  assert.equal(rows[0].artist, 'Jan Brueghel');
+  assert.equal(rows[0].tags, 'Dance of Death ; Paintings by Jan Brueghel');
+  assert.equal(rows[0].lead, true);
+  // the main picture is listed with underscores and the file itself with spaces: still the same picture
+  const main = { query: { pages: { x: { title: 'File:Paul Fürst, Doctor Schnabel.png', imageinfo: [{ url: 'https://upload.wikimedia.org/p.png', width: 1600, height: 2200 }] } } } };
+  assert.equal(rowsFromImageInfo(main, { lead: ['File:Paul_Fürst,_Doctor_Schnabel.png'], of: { 'File:Paul_Fürst,_Doctor_Schnabel.png': 'Plague doctor' } })[0].lead, true);
+  assert.equal(rowsFromImageInfo(main, { of: { 'File:Paul_Fürst,_Doctor_Schnabel.png': 'Plague doctor' } })[0].article, 'Plague doctor');
+  assert.deepEqual(rowsFromImageInfo({}), []);
+});
+
+test('agnesImage: waits after a rate limit, sends the key only in the header, never prints it', async () => {
+  const calls = [];
+  const fake = async (url, init) => {
+    calls.push({ url, init });
+    if (calls.length === 1) return { ok: false, status: 429 };
+    return { ok: true, status: 200, json: async () => ({ data: [{ b64_json: Buffer.from('JPEGDATA').toString('base64') }] }) };
+  };
+  const key = 'secret-key-123';
+  const logs = [];
+  const waits = [];
+  const out = await agnesImage({ key, prompt: 'a ship', fetchImpl: fake, sleep: async (ms) => { waits.push(ms); }, log: (m) => logs.push(m) });
+  assert.equal(out.buf.toString(), 'JPEGDATA');
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].init.headers.Authorization, `Bearer ${key}`);
+  assert.equal(JSON.parse(calls[0].init.body).model, 'agnes-image-2.5-flash');
+  assert.ok(waits[0] >= 5000, 'a rate limit is answered with a real pause');
+  assert.ok(logs.every((l) => !l.includes(key)), 'the key never appears in a log line');
+  // an image address in the answer is downloaded
+  let got = 0;
+  const byUrl = async (url) => { got++; return url.endsWith('/generations') ? { ok: true, status: 200, json: async () => ({ data: [{ url: 'https://cdn.example/x.png' }] }) } : { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode('PNGDATA').buffer }; };
+  const o2 = await agnesImage({ key, prompt: 'a ship', fetchImpl: byUrl, sleep: async () => {}, log: () => {} });
+  assert.equal(o2.buf.toString(), 'PNGDATA');
+  assert.equal(got, 2);
+});
+
+test('resolveSceneMedia: every beat ends with a real picture or clip, or falls back to a paper card — never a blank', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-media-'));
+  const scenes = [
+    { show: { kind: 'archive', find: 'Triumph of Death', caption: 'Death won' } },     // the library has the painting
+    { show: { kind: 'archive', find: 'Caffa siege painting', caption: 'The siege' } }, // no art, no photo -> a drawing is made
+    { show: { kind: 'draw', draw: 'a rat on a ship', style: 'paper' } },               // nothing works -> paper card
+    { show: { kind: 'clip', find: 'ocean storm' } },                                   // no stock clip -> a still of the sea
+    { show: { kind: 'paper', title: 'The toll' } },
+    {},
+  ];
+  const calls = [];
+  const res = await resolveSceneMedia(scenes, {
+    outDir: dir, relDir: 'scene-media/x', log: () => {},
+    library: async (q, want) => { calls.push(`library:${want}:${q}`); return /Triumph/.test(q) || /ocean storm/.test(q) ? { buf: Buffer.from('IMG'), ext: 'jpg', credit: 'Wikimedia Commons', licence: 'Public domain' } : null; },
+    drawing: async (subject, style) => { calls.push(`drawing:${style}:${subject}`); return /Caffa/.test(subject) ? { buf: Buffer.from('AI'), ext: 'png' } : null; },
+    video: async (q) => { calls.push(`video:${q}`); return null; },
+  });
+  assert.deepEqual(scenes.map((s) => (s.show && s.show.ready ? s.show.ready.source : undefined)), ['library', 'ai', 'none', 'library', undefined, undefined]);
+  assert.deepEqual(calls, ['library:art:Triumph of Death', 'library:art:Caffa siege painting', 'library:place:Caffa siege painting', 'drawing:engraving:Caffa siege painting', 'drawing:paper:a rat on a ship', 'video:ocean storm', 'library:place:ocean storm']);
+  assert.equal(scenes[3].show.ready.as, 'still', 'a still stands in for a missing clip');
+  assert.equal(fs.readFileSync(path.join(dir, 's01-archive.jpg'), 'utf8'), 'IMG');
+  assert.equal(fs.readFileSync(path.join(dir, 's02-archive.png'), 'utf8'), 'AI');
+  assert.equal(scenes[1].show.ready.file, 'scene-media/x/s02-archive.png');
+  assert.deepEqual(res.tally, { library: 2, ai: 1, stock: 0, none: 1 });
+  assert.deepEqual(res.credits, ['scene 1: Wikimedia Commons (Public domain) — "Triumph of Death"', 'scene 2: AI illustration (Agnes) — "Caffa siege painting"', 'scene 4: Wikimedia Commons (Public domain) — "ocean storm"']);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
