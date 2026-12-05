@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  pictureAllowed, scorePicture, pickPicture, queryTerms, relevance, agnesPrompt, agnesImage, rowsFromImageInfo, resolveSceneMedia, WIKI_UA,
+  pictureAllowed, scorePicture, pickPicture, queryTerms, relevance, agnesPrompt, agnesImage, makeDrawing, pngSize, rowsFromImageInfo, resolveSceneMedia, shrinkClip, WIKI_UA,
 } from '../lib/scene-media.mjs';
 
 const PIC = (title, extra = {}) => ({ title, description: '', licence: 'Public domain', width: 2000, height: 1200, url: 'https://upload.wikimedia.org/x.jpg', ...extra });
@@ -133,6 +133,35 @@ test('agnesImage: waits after a rate limit, sends the key only in the header, ne
   assert.equal(got, 2);
 });
 
+test('makeDrawing: a drawing comes back with its real size and its maker is named on screen', async () => {
+  const png = Buffer.alloc(6000); // a PNG header says its size in bytes 16-23
+  png[0] = 0x89; png[1] = 0x50; png.writeUInt32BE(1312, 16); png.writeUInt32BE(736, 20);
+  assert.deepEqual(pngSize(png), { w: 1312, h: 736 });
+  assert.deepEqual(pngSize(Buffer.from('not a png')), {});
+  const asked = [];
+  const fake = async (url, init) => { asked.push(JSON.parse(init.body).prompt); return { ok: true, status: 200, json: async () => ({ data: [{ b64_json: png.toString('base64') }] }) }; };
+  const out = await makeDrawing({ key: 'k', subject: 'a camel caravan', style: 'flat', fetchImpl: fake, sleep: async () => {}, now: () => 1000 });
+  assert.deepEqual([out.w, out.h, out.ext], [1312, 736, 'png']);
+  assert.match(asked[0], /Flat vector editorial illustration/);
+});
+
+test('shrinkClip: a 4K stock clip becomes a 720p copy for the render; a failed copy keeps the original', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shrink-'));
+  const big = path.join(dir, 's04-clip.mp4');
+  fs.writeFileSync(big, Buffer.alloc(20000, 1));
+  const calls = [];
+  const make = (args) => { calls.push(args); fs.writeFileSync(args[args.length - 1], Buffer.alloc(30000, 2)); return { status: 0 }; };
+  const small = shrinkClip(big, { run: make });
+  assert.equal(small, path.join(dir, 's04-clip.web.mp4'));
+  assert.ok(calls[0].includes("scale='min(1280,iw)':-2"), 'never bigger than 1280 wide, the shape kept');
+  assert.ok(calls[0].includes('-an'), 'sound is dropped: the narration speaks over it');
+  assert.equal(shrinkClip(big, { run: () => ({ status: 1 }) }), big, 'a failed copy keeps the original');
+  assert.equal(shrinkClip(big, { run: () => { throw new Error('no ffmpeg'); } }), big);
+  fs.rmSync(small);
+  assert.equal(shrinkClip(big, { run: () => ({ status: 0 }) }), big, 'a copy that was not really written is not used');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('resolveSceneMedia: every beat ends with a real picture or clip, or falls back to a paper card — never a blank', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-media-'));
   const scenes = [
@@ -146,7 +175,7 @@ test('resolveSceneMedia: every beat ends with a real picture or clip, or falls b
   const calls = [];
   const res = await resolveSceneMedia(scenes, {
     outDir: dir, relDir: 'scene-media/x', log: () => {},
-    library: async (q, want) => { calls.push(`library:${want}:${q}`); return /Triumph/.test(q) || /ocean storm/.test(q) ? { buf: Buffer.from('IMG'), ext: 'jpg', credit: 'Wikimedia Commons', licence: 'Public domain' } : null; },
+    library: async (q, want) => { calls.push(`library:${want}:${q}`); return /Triumph/.test(q) || /ocean storm/.test(q) ? { buf: Buffer.from('IMG'), ext: 'jpg', credit: 'Pieter Bruegel · Wikimedia Commons', licence: 'CC BY-SA 4.0', w: 1920, h: 1473 } : null; },
     drawing: async (subject, style) => { calls.push(`drawing:${style}:${subject}`); return /Caffa/.test(subject) ? { buf: Buffer.from('AI'), ext: 'png' } : null; },
     video: async (q) => { calls.push(`video:${q}`); return null; },
   });
@@ -156,7 +185,8 @@ test('resolveSceneMedia: every beat ends with a real picture or clip, or falls b
   assert.equal(fs.readFileSync(path.join(dir, 's01-archive.jpg'), 'utf8'), 'IMG');
   assert.equal(fs.readFileSync(path.join(dir, 's02-archive.png'), 'utf8'), 'AI');
   assert.equal(scenes[1].show.ready.file, 'scene-media/x/s02-archive.png');
+  assert.deepEqual([scenes[0].show.ready.licence, scenes[0].show.ready.w, scenes[0].show.ready.h], ['CC BY-SA 4.0', 1920, 1473], 'the renderer learns the licence (it is shown) and the shape (it lays the picture out)');
   assert.deepEqual(res.tally, { library: 2, ai: 1, stock: 0, none: 1 });
-  assert.deepEqual(res.credits, ['scene 1: Wikimedia Commons (Public domain) — "Triumph of Death"', 'scene 2: AI illustration (Agnes) — "Caffa siege painting"', 'scene 4: Wikimedia Commons (Public domain) — "ocean storm"']);
+  assert.deepEqual(res.credits, ['scene 1: Pieter Bruegel · Wikimedia Commons (CC BY-SA 4.0) — "Triumph of Death"', 'scene 2: AI illustration (Agnes) — "Caffa siege painting"', 'scene 4: Pieter Bruegel · Wikimedia Commons (CC BY-SA 4.0) — "ocean storm"']);
   fs.rmSync(dir, { recursive: true, force: true });
 });
