@@ -81,6 +81,9 @@ test('mapChapterPrompt: fixed sentences, the only ids allowed, where they sit, t
   assert.match(p, /PERSON's name/);
   assert.match(p, /English merchants in Venice/);
   assert.match(p, /Chapter 2 of 3/);
+  assert.match(p, /only the first word and real names capitalised, no apostrophes/);
+  assert.match(p, /Bad: "The \*horses\* discovery", "Legend \*Leizu\* and Silk"/);
+  assert.match(p, /a big statement over the map \(a short, complete sentence in natural English\)/);
   assert.doesNotMatch(p, /previous answer was rejected/);
   const re = mapChapterPrompt(SK, { errors: ['beat 1: from/to must be consecutive integer sentence numbers continuing at 2'] });
   assert.match(re, /previous answer was rejected\. Fix exactly these problems:\n- beat 1: from\/to must be consecutive/);
@@ -131,6 +134,18 @@ test('mapSceneErrors: missing accent, no cue, unspoken anchor, unspoken year, re
   const silent = structuredClone(bad);
   silent[1].lines[0].cues = [];
   assert.ok(!mapSceneErrors(silent, { candidates: false }).some((e) => /has no cue/.test(e)), 'a chapter that names no place may show statements only');
+});
+
+test('mapSceneErrors: a headline with an apostrophe or the wrong number of words is sent back', () => {
+  const scenes = assembleMapChapter(SK, structuredClone(RAW), { places: PLACES }).scenes;
+  scenes[0].title = "The *horses'* discovery";
+  scenes[1].title = 'We *know* and map it all the time';
+  const errs = mapSceneErrors(scenes);
+  assert.ok(errs.some((e) => /^beat 1 headline "The \*horses'\* discovery" must not use apostrophes/.test(e)), errs.join('\n'));
+  assert.ok(errs.some((e) => /^beat 2 headline "We \*know\* and map it all the time" must be 3-7 words \(it has 8\)/.test(e)), errs.join('\n'));
+  scenes[0].title = 'The discovery of the *horses*';
+  scenes[1].title = 'A staggering *toll* across continents'; // 5 words is fine
+  assert.ok(!mapSceneErrors(scenes).some((e) => /headline/.test(e)), mapSceneErrors(scenes).join('\n'));
 });
 
 test('injectYears adds a spoken year the plan left out, never twice, without touching the input', () => {
