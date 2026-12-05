@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "n_E051ZbBzg",
-      "publishAt": "2026-12-04T21:20:00Z",
-      "title": "Mom’s “Loan” Was Actually a Free Gift"
+      "videoId": "__9JSZ0APGg",
+      "publishAt": "2026-12-05T21:20:00Z",
+      "title": "The Secret Ink That Grows a Fortune"
     }
   ],
   "imageDate": "2026-10-20",
@@ -192,6 +192,11 @@
       "t": "Mom’s “Loan” Was Actually a Free Gift",
       "at": "2026-12-04T21:20:00Z",
       "v": "n_E051ZbBzg"
+    },
+    {
+      "t": "The Secret Ink That Grows a Fortune",
+      "at": "2026-12-05T21:20:00Z",
+      "v": "__9JSZ0APGg"
     }
   ],
   "usedLongSeeds": [
@@ -245,7 +250,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/831130451",
         "startSec": 30.4,
         "durSec": 20.5,
-        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4",
+        "postedAt": "2026-12-05T04:07:47.086Z"
       },
       {
         "part": 3,
@@ -267,14 +273,14 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-04",
+  "clipLastPostDate": "2026-12-05",
   "uploadsToday": {
     "date": "2026-12-04",
-    "count": 2
+    "count": 3
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-04T07:47:56.484Z"
+    "checkedAt": "2026-12-05T04:07:42.528Z"
   }
 }
