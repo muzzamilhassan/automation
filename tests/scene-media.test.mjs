@@ -70,7 +70,10 @@ test('pickPicture: an old painting wins over a modern photo; bad, non-free and n
   assert.equal(pictureAllowed(rows[3]).why, 'licence');
   assert.equal(pictureAllowed(rows[4]).why, 'not a picture');
   assert.equal(pictureAllowed(rows[5]).why, 'too small');
-  assert.equal(pictureAllowed(PIC('Antique map of Europe 1700.jpg')).ok, true, 'an old map is a fine archive picture');
+  assert.equal(pictureAllowed(PIC('Antique map of Europe 1700.jpg')).why, 'not a picture', 'no map from the library: the video draws its own maps');
+  assert.equal(pictureAllowed(PIC('Han Expansion.png')).why, 'not a picture', 'a Wikipedia map with its legend was once shown as a "historic portrait"');
+  assert.equal(pictureAllowed(PIC('Xinhai china.jpg', { tags: 'Old maps of China | 1912' })).why, 'not a picture', 'nor a file that sits in "Maps of …"');
+  assert.equal(pictureAllowed(PIC('Tabula Peutingeriana.jpg', { description: 'a parchment road itinerary, 13th-century copy' })).ok, true, 'an old parchment artwork is a picture even though it shows roads');
   assert.equal(pictureAllowed(PIC('Digitisation of a Dunhuang manuscript.jpg')).why, 'not a picture', 'a photo of a person at work is no scene');
   assert.equal(pictureAllowed(PIC('Mogao Caves visitors 2019.jpg')).why, 'not a picture');
 });
@@ -221,5 +224,26 @@ test('resolveSceneMedia: one library picture is never shown twice in one video �
   assert.deepEqual(scenes.map((s) => s.show.ready.source), ['library', 'ai', 'ai']);
   assert.match(logs.join('\n'), /"Silk from Mawangdui\.jpg" is already in this video — looking for something else/);
   assert.deepEqual(res.tally, { library: 1, ai: 2, stock: 0, none: 0 });
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('resolveSceneMedia: the drawings of one video never use the same style twice in a row — all three styles appear', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-media-styles-'));
+  const scenes = [
+    { show: { kind: 'archive', find: 'The fall of a town', caption: 'A drawing' } }, // nothing found -> a drawing stands in
+    { show: { kind: 'archive', find: 'The escape', caption: 'A drawing' } },        // nothing found -> a drawing stands in
+    { show: { kind: 'draw', draw: 'a camel caravan', style: 'paper' } },            // the planner repeats the last style
+    { show: { kind: 'draw', draw: 'a ship in a storm', style: 'flat' } },
+    { show: { kind: 'clip', find: 'ocean storm' } },                                 // no clip, no still -> a photo-style drawing (not one of the three)
+    { show: { kind: 'archive', find: 'A wall', caption: 'A drawing' } },
+  ];
+  const styles = [];
+  await resolveSceneMedia(scenes, {
+    outDir: dir, relDir: 'scene-media/x', log: () => {},
+    library: async () => null,
+    drawing: async (subject, style) => { styles.push(style); return { buf: Buffer.from('AI'), ext: 'png' }; },
+    video: async () => null,
+  });
+  assert.deepEqual(styles, ['engraving', 'flat', 'paper', 'flat', 'photo', 'engraving']);
   fs.rmSync(dir, { recursive: true, force: true });
 });

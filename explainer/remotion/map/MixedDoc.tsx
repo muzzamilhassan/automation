@@ -171,7 +171,7 @@ const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
       <div style={{ position: "relative", width: 1040, transform: `rotate(-0.8deg) scale(${breathe})` }}>
         {/* the tape lies over the edge of the paper, outside its clipped face */}
         <div style={{ position: "absolute", left: "50%", top: -18, width: 180, height: 38, marginLeft: -90, background: TAPE, transform: "rotate(-2deg)", boxShadow: "0 2px 6px rgba(0,0,0,0.15)", zIndex: 1 }} />
-        <div style={{ position: "relative", minHeight: 430, padding: "54px 70px 60px 96px", background: PAPER, backgroundImage: "repeating-linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 45px, rgba(70,100,150,0.13) 45px, rgba(70,100,150,0.13) 46px)", boxShadow: "0 34px 80px rgba(0,0,0,0.6)", overflow: "hidden" }}>
+        <div style={{ position: "relative", minHeight: 430, display: "flex", flexDirection: "column", justifyContent: "center", padding: "54px 70px 60px 96px", background: PAPER, backgroundImage: "repeating-linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 45px, rgba(70,100,150,0.13) 45px, rgba(70,100,150,0.13) 46px)", boxShadow: "0 34px 80px rgba(0,0,0,0.6)", overflow: "hidden" }}>
           <div style={{ position: "absolute", left: 60, top: 0, bottom: 0, width: 2, background: "rgba(200,80,80,0.35)" }} />
         <div style={{ position: "relative", display: "flex", gap: 54, alignItems: "center" }}>
           {hasNum && pop > 0.001 && (
@@ -187,7 +187,7 @@ const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
               return (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 22, opacity: p, transform: `translateX(${(1 - p) * -26}px)` }}>
                   <div style={{ width: 15, height: 15, background: A, boxShadow: `0 0 12px ${rgba(A, 0.6)}`, flex: "0 0 auto" }} />
-                  <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 36, lineHeight: 1.2, color: PAPER_INK }}>{l}</div>
+                  <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 40, lineHeight: 1.2, color: PAPER_INK }}>{l}</div>
                 </div>
               );
             })}
@@ -228,7 +228,7 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
     const gap = n >= 4 ? 70 : 96;
     const inner = pw - 120;
     const bw = (inner - (n - 1) * gap) / n;
-    const bh = 200;
+    const bh = n <= 3 ? 236 : 200; // few steps: big boxes, easy to read from a phone
     const top = (ph - bh) / 2;
     const x0 = 60;
     const times = steps.map((s, i) => slot(s, i, n));
@@ -239,7 +239,7 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
           if (p <= 0.001) return null;
           return (
             <div key={i} style={{ ...boxStyle, left: x0 + i * (bw + gap), top, width: bw, height: bh, opacity: p, transform: `scale(${0.82 + 0.18 * p})` }}>
-              <div style={{ ...textStyle, fontSize: n >= 4 ? 34 : 38 }}>{s}</div>
+              <div style={{ ...textStyle, fontSize: n >= 4 ? 36 : 48 }}>{s}</div>
             </div>
           );
         })}

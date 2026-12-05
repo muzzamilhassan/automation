@@ -305,4 +305,8 @@ test('a headline is a phrase a person would say; a clip caption and an archive s
   assert.match(p, /"Strange \*truth\* about road"/, 'the broken headlines of the second sample are named as bad');
   assert.match(p, /never a place, a people or a season it cannot show/);
   assert.match(p, /never a description of it and never a map \(the video draws its own maps/);
+  // short beats (the third sample froze on one map corner for twenty seconds) and a minimum of variety
+  assert.match(p, /into SHORT beats of ONE or TWO consecutive sentences/);
+  assert.match(p, /a chapter with five or more beats uses at least three different kinds besides map/);
+  assert.match(p, /never repeat the style of the drawing before/);
 });

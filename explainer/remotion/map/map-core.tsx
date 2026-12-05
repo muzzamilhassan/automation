@@ -37,6 +37,7 @@ export const SERIF = "Playfair Display, Georgia, serif";
 export const MONO = "JetBrains Mono, monospace";
 export const SANS = "Inter, sans-serif";
 export const CAM_MS = 1600;
+export const VISIT_MS = 9000; // a zoom that was the last move is held this long, then the camera drifts back
 export const TITLE_MS = 3200;
 
 export type Cam = { lon: number; lat: number; k: number };
@@ -181,6 +182,34 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
   // while the camera rests on a key it keeps pushing in very slowly (2.5% over 12 s), so
   // the map is never perfectly still; every move away from the key starts from the pushed value
   const pushK = (kx: { t: number; cam: Cam }, at: number) => kx.cam.k * (1 + 0.025 * clamp01((at - (kx.t + CAM_MS)) / 12000));
+  // The camera of a chapter at `at`: the keys in order, each with the slow push. A zoom is a VISIT:
+  // when the camera has rested on a zoom-in for VISIT_MS it drifts back to the chapter's whole
+  // picture, so a long beat never freezes on one tight corner with its route running off the
+  // screen. A later key starts from where the camera really is then, so nothing jumps.
+  const camOf = (keys: Array<{ t: number; cam: Cam }>, enter: Cam, at: number): Cam => {
+    let cam = enter; // where the camera is when the next key starts
+    let rest: { t: number; cam: Cam } | null = null; // the key it rests on (its push runs until the next key starts)
+    for (let j = 0; j < keys.length; j++) {
+      const kx = keys[j];
+      if (kx.t > at) break;
+      const to = { ...kx.cam, k: pushK(kx, at) };
+      const p = prog(at, kx.t, CAM_MS, easeInOut);
+      if (p < 1) return lerpCam(rest ? { ...rest.cam, k: pushK(rest, kx.t) } : cam, to, p); // on the way to a key
+      const home = keys[0].cam;
+      if (j > 0 && kx.cam.k > home.k * 1.35 && at > kx.t + VISIT_MS) {
+        const t0 = kx.t + VISIT_MS;
+        const back = { ...home, k: pushK({ t: t0, cam: home }, at) };
+        const q = prog(at, t0, CAM_MS * 2, easeInOut);
+        if (q < 1) return lerpCam({ ...kx.cam, k: pushK(kx, t0) }, back, q); // drifting back
+        cam = back;
+        rest = null;
+      } else {
+        cam = to; // at rest the camera is exactly the key
+        rest = kx;
+      }
+    }
+    return cam;
+  };
 
   // ---- per chapter: camera keys and the camera each chapter is entered from ----
   const chapters = React.useMemo(() => {
@@ -213,13 +242,14 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
       enter = keys[keys.length - 1].cam;
       prev = mm;
     }
-    // a chapter is entered from where the previous one came to rest, slow push included
+    // a chapter is entered from where the previous one really is at that moment (slow push and
+    // the pull-back after a visit included), so nothing jumps at the change
     const list = [...out.values()];
     list.forEach((c, i) => {
       if (i === 0) return;
-      const last = list[i - 1].keys[list[i - 1].keys.length - 1];
-      c.enter = { ...last.cam, k: pushK(last, c.start) };
-      c.fromOverview = list[i - 1].keys[0].cam;
+      const before = list[i - 1];
+      c.enter = camOf(before.keys, before.enter, c.start);
+      c.fromOverview = before.keys[0].cam;
     });
     return out;
   }, [scenes, cues, byId]);
@@ -239,17 +269,7 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
       if (ch.fromOverview && ms < ch.start + CAM_MS) {
         cam = lerpCam({ ...ch.fromOverview, k: pushK({ t: ch.start - 60000, cam: ch.fromOverview }, ms) }, target, prog(ms, ch.start, CAM_MS, easeInOut));
       } else cam = target;
-    } else {
-      let i = -1;
-      ch.keys.forEach((kx, j) => { if (kx.t <= ms) i = j; });
-      if (i < 0) cam = ch.enter;
-      else {
-        const from = i > 0 ? { ...ch.keys[i - 1].cam, k: pushK(ch.keys[i - 1], ch.keys[i].t) } : ch.enter;
-        const to = { ...ch.keys[i].cam, k: pushK(ch.keys[i], ms) };
-        const p = prog(ms, ch.keys[i].t, CAM_MS, easeInOut);
-        cam = p >= 1 ? to : lerpCam(from, to, p); // at rest the camera is exactly the key
-      }
-    }
+    } else cam = camOf(ch.keys, ch.enter, ms);
   }
   // every place sits on the world copy nearest the camera (the camera may pan across the cut)
   const rel = (lon: number) => cam.lon + wrap(lon - cam.lon);
@@ -341,22 +361,45 @@ export const MapStage: React.FC<{ st: MapState; mute?: number; soft?: boolean; w
   const { ms, cam, transform, now, before, outFade, byId, A, spr, toScreen, rel, px, py, ghost } = st;
 
   // routes: great-circle lines; longitudes are unwrapped along the line, so a path that
-  // crosses the cut runs on into the neighbouring copy instead of jumping
-  const routeD = (a?: GeoPlace, b?: GeoPlace) => {
-    if (!a || !b) return "";
+  // crosses the cut runs on into the neighbouring copy instead of jumping. The draw-on is
+  // cut from the points themselves — never a dash pattern: dashes on a long, scaled path
+  // came back with a hole in the middle of the line in some frames ("the lines are not full")
+  const routePts = (a?: GeoPlace, b?: GeoPlace): Array<[number, number]> => {
+    if (!a || !b) return [];
     const ip = geoInterpolate([a.lon, a.lat], [b.lon, b.lat]);
     let lon = rel(a.lon);
-    const pts: string[] = [];
+    const pts: Array<[number, number]> = [];
     for (let i = 0; i < 48; i++) {
       const q = ip(i / 47);
       if (i > 0) lon += wrap(q[0] - lon);
-      pts.push(`${px(lon).toFixed(1)},${py(q[1]).toFixed(1)}`);
+      pts.push([px(lon), py(q[1])]);
     }
-    return `M${pts.join("L")}`;
+    return pts;
   };
+  // the first `p` of a polyline, by length
+  const cut = (pts: Array<[number, number]>, p: number): Array<[number, number]> => {
+    if (!(p < 1) || pts.length < 2) return pts;
+    const lens = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+    const want = lens.reduce((s, l) => s + l, 0) * Math.max(0, p);
+    const out = [pts[0]];
+    let run = 0;
+    for (let i = 0; i < lens.length; i++) {
+      if (run + lens[i] >= want) {
+        const f = lens[i] > 0 ? (want - run) / lens[i] : 0;
+        const a = pts[i], b = pts[i + 1];
+        out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
+        break;
+      }
+      run += lens[i];
+      out.push(pts[i + 1]);
+    }
+    return out;
+  };
+  const pathOf = (pts: Array<[number, number]>) => (pts.length ? `M${pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L")}` : "");
   const routeLayer = (mk: Marks, opacity: number) => mk.routes.map((r, i) => {
     const a = byId.get(r.from), b = byId.get(r.to);
-    const d = routeD(a, b);
+    const pts = routePts(a, b);
+    const d = pathOf(pts);
     if (!d) return null;
     const dist = a && b ? Math.hypot(a.lon - b.lon, a.lat - b.lat) : 10;
     const draw = 700 + Math.min(1900, dist * 9);
@@ -364,10 +407,11 @@ export const MapStage: React.FC<{ st: MapState; mute?: number; soft?: boolean; w
     if (p <= 0) return null;
     const col = r.tone === "bad" ? BAD : r.tone === "good" ? GOOD : A;
     const run = flow ? prog(ms, r.t + draw, 700) : 0;
+    const drawn = pathOf(cut(pts, p));
     return (
       <g key={i} opacity={opacity}>
-        <path d={d} fill="none" stroke={col} strokeWidth={9 * weight} strokeLinecap="round" opacity={0.2} pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} vectorEffect="non-scaling-stroke" />
-        <path d={d} fill="none" stroke={col} strokeWidth={3.2 * weight} strokeLinecap="round" pathLength={1} strokeDasharray="1" strokeDashoffset={1 - p} vectorEffect="non-scaling-stroke" />
+        <path d={drawn} fill="none" stroke={col} strokeWidth={9 * weight} strokeLinecap="round" opacity={0.2} vectorEffect="non-scaling-stroke" />
+        <path d={drawn} fill="none" stroke={col} strokeWidth={3.2 * weight} strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {run > 0 && (
           <path d={d} fill="none" stroke="#FFF6DE" strokeWidth={2.2 * weight} strokeLinecap="round" pathLength={1} strokeDasharray="0.011 0.06" strokeDashoffset={-(((ms - r.t) / 1000) * 0.071) % 0.071} opacity={0.85 * run} vectorEffect="non-scaling-stroke" />
         )}
