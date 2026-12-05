@@ -1,21 +1,21 @@
 {
-  "at": "2026-12-04T20:30:47.761Z",
+  "at": "2026-12-05T02:23:05.327Z",
   "problems": 0,
   "results": [
     {
       "slug": "debt-free-doctrine",
       "channel": "Debt-Free Doctrine",
       "subs": "2",
-      "totalVideos": "176",
-      "lastUploadHours": 0,
+      "totalVideos": "177",
+      "lastUploadHours": 5,
       "status": "OK"
     },
     {
       "slug": "investors-compass",
       "channel": "Investor's Compass",
       "subs": "9",
-      "totalVideos": "180",
-      "lastUploadHours": 17,
+      "totalVideos": "181",
+      "lastUploadHours": 3,
       "status": "OK"
     },
     {
@@ -23,7 +23,7 @@
       "channel": "The Money Rulebook",
       "subs": "11",
       "totalVideos": "153",
-      "lastUploadHours": 22,
+      "lastUploadHours": 28,
       "status": "OK"
     },
     {
@@ -31,7 +31,7 @@
       "channel": "QuoteQuarry",
       "subs": "219",
       "totalVideos": "379",
-      "lastUploadHours": 2,
+      "lastUploadHours": 8,
       "status": "OK"
     }
   ],
