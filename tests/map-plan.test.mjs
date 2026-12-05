@@ -298,3 +298,11 @@ test('a map beat must react in its FIRST sentence — a beat never opens on an e
   assert.ok(!mapSceneErrors(assembleMapChapter(SK, quiet, { places: PLACES }).scenes).some((e) => /first sentence/.test(e)), 'a beat that shows a picture may start quietly');
   assert.match(mapChapterPrompt(SK), /must react in its FIRST sentence/);
 });
+
+test('a headline is a phrase a person would say; a clip caption and an archive search never promise what the picture cannot be', () => {
+  const p = mapChapterPrompt(SK);
+  assert.match(p, /a headline is a phrase a person would say, not a newspaper telegram/);
+  assert.match(p, /"Strange \*truth\* about road"/, 'the broken headlines of the second sample are named as bad');
+  assert.match(p, /never a place, a people or a season it cannot show/);
+  assert.match(p, /never a description of it and never a map \(the video draws its own maps/);
+});

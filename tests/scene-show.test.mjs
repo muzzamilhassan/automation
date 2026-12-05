@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SHOW_KINDS, showOf, sameKindRun, rotateDrawStyles, mediaNeeds, motionGaps, fallbackCard,
+  SHOW_KINDS, showOf, sameKindRun, rotateDrawStyles, mediaNeeds, motionGaps, fallbackCard, spokenNumbers,
 } from '../lib/scene-show.mjs';
 
 const S = ['In October 1347 a ship from Caffa reached Messina.', 'Sailors were already dying at their ropes.'];
@@ -89,4 +89,22 @@ test('motionGaps: spoken words, cues and beat starts are events; a picture beats
   const still = motionGaps({ scenes: [{ startMs: 0, endMs: 9000 }], cues: [{ t: 1000, do: 'place' }], lines: [{ startMs: 0, words: [{ w: 'Silence', t0: 200, t1: 1000 }] }], totalMs: 9000 });
   assert.equal(still.maxGapMs, 8000);
   assert.deepEqual(still.gaps.map((g) => [g.from, g.to]), [[1000, 9000]]);
+});
+
+test('spokenNumbers: a paper note learns the word its number is said on — never a "0" long before', () => {
+  const lines = [ // word times are relative to their line
+    { startMs: 30000, ms: 3000, words: [{ w: 'Two', t0: 100, t1: 350 }, { w: 'empires', t0: 350, t1: 900 }] },
+    { startMs: 33000, ms: 4000, words: [{ w: 'Between', t0: 50, t1: 300 }, { w: 'them', t0: 300, t1: 500 }, { w: 'lay', t0: 500, t1: 700 }, { w: 'four', t0: 1020, t1: 1250 }, { w: 'thousand', t0: 1250, t1: 1750 }, { w: 'miles', t0: 1750, t1: 2100 }] },
+    { startMs: 37000, ms: 2000, words: [{ w: 'Few', t0: 100, t1: 300 }, { w: 'travellers', t0: 300, t1: 1000 }] },
+  ];
+  const scenes = [
+    { startMs: 30000, endMs: 33000, show: { kind: 'paper', title: 'Two empires', number: '2 empires' } },
+    { startMs: 33000, endMs: 37000, show: { kind: 'paper', title: 'The road', number: '4,000 miles' } },
+    { startMs: 37000, endMs: 39000, show: { kind: 'paper', title: 'The cost', number: '75 percent' } }, // said by nobody
+    { startMs: 39000, endMs: 41000, show: { kind: 'paper', title: 'A note', lines: ['No number here'] } },
+    { startMs: 41000, endMs: 43000 },
+    { startMs: 43000, endMs: 45000, show: { kind: 'archive', caption: 'A picture', number: '12' } },
+  ];
+  assert.equal(spokenNumbers(scenes, lines), scenes);
+  assert.deepEqual(scenes.map((s) => s.numAt), [30100, 33000 + 1020, null, undefined, undefined, null], 'only paper notes with a number get a time; the words of the next note are not borrowed');
 });

@@ -60,16 +60,6 @@ const saidAt = (doc: MixedDocType, sc: DocScene, text: string): number | null =>
   }
   return null;
 };
-// when a number is first spoken in this scene
-const numberAt = (doc: MixedDocType, sc: DocScene, number: string): number | null => {
-  const d = number.replace(/[\s,]/g, "").match(/\d+(?:\.\d+)?/);
-  if (!d) return null;
-  for (const l of doc.lines) {
-    if (l.startMs < sc.startMs || l.startMs >= sc.endMs || !l.words) continue;
-    for (const w of l.words) if (bare(w.w).replace(/,/g, "").startsWith(d[0])) return l.startMs + w.t0;
-  }
-  return null;
-};
 
 // who made what is on screen (it also goes into the video description)
 const creditOf = (r: Ready): string =>
@@ -167,9 +157,13 @@ const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
   const grouping = m ? /,/.test(m[1]) : false;
   const dec = m && /\./.test(m[1]) ? m[1].split(".")[1].length : 0;
   const hasNum = value !== null && Number.isFinite(value);
-  const numT = show && hasNum ? (numberAt(doc, sc, String(show.number)) ?? sc.startMs + 700) : 0;
+  // the number arrives on the word that says it (lib/scene-show.mjs found that word: written or
+  // spelled out); without word times, shortly after the note opens
+  const numT = show && hasNum ? (typeof sc.numAt === "number" ? sc.numAt : sc.startMs + 700) : 0;
   const count = hasNum ? prog(ms, numT, 1300) : 0;
   const shown = hasNum ? fmt(value * count, grouping, dec) : "";
+  // the number is not on the paper until the narration reaches it: then it pops in and counts up
+  const pop = hasNum ? spring({ frame: frame - Math.round((numT / 1000) * fps), fps, config: { damping: 14, stiffness: 180 } }) : 0;
   const beat = Math.max(1500, sc.endMs - sc.startMs);
   const breathe = 1 + 0.012 * clamp01((ms - sc.startMs) / beat);
   return (
@@ -180,8 +174,8 @@ const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
         <div style={{ position: "relative", minHeight: 430, padding: "54px 70px 60px 96px", background: PAPER, backgroundImage: "repeating-linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 45px, rgba(70,100,150,0.13) 45px, rgba(70,100,150,0.13) 46px)", boxShadow: "0 34px 80px rgba(0,0,0,0.6)", overflow: "hidden" }}>
           <div style={{ position: "absolute", left: 60, top: 0, bottom: 0, width: 2, background: "rgba(200,80,80,0.35)" }} />
         <div style={{ position: "relative", display: "flex", gap: 54, alignItems: "center" }}>
-          {hasNum && (
-            <div style={{ flex: "0 0 auto", fontFamily: SERIF, fontWeight: 800, fontSize: 116, lineHeight: 0.95, color: PAPER_INK, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+          {hasNum && pop > 0.001 && (
+            <div style={{ flex: "0 0 auto", fontFamily: SERIF, fontWeight: 800, fontSize: 116, lineHeight: 0.95, color: PAPER_INK, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", opacity: pop, transform: `scale(${0.82 + 0.18 * pop})` }}>
               {shown}
               {unit ? <span style={{ fontSize: 34, fontWeight: 700, marginLeft: 14, color: PAPER_SOFT }}>{unit}</span> : null}
             </div>

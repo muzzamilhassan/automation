@@ -29,7 +29,18 @@ test('relevance: a picture must be about the search words — a Han-dynasty hors
   assert.equal(relevance({ title: 'City walls.jpg' }, city).ok, false);
   assert.equal(relevance({ title: 'Doutielt1.jpg', tags: 'Black Death' }, queryTerms('Black Death')).ok, true, 'a category may carry the words a bare file name lacks');
   assert.equal(relevance({ title: 'Siege of an enemy town.jpg', tags: 'Sieges of Assyria' }, queryTerms('Siege of Caffa')).ok, false, 'but it cannot make up a missing word');
-  assert.equal(relevance({ title: 'Doutielt1.jpg', description: 'Citizens of Tournai bury the dead during the Black Death' }, queryTerms('Black Death burial')).ok, true, 'the description may carry the words');
+  assert.equal(relevance({ title: 'Doutielt1.jpg', description: 'Citizens of Tournai bury the dead during the Black Death' }, queryTerms('Black Death burial')).ok, true, 'the description may carry the words ("bury" is the "burial" asked for)');
+  // the last word is the thing itself: a photo of silk is no "Silk Road map", a plague doctor no burial
+  const map = queryTerms('Silk Road Map');
+  assert.deepEqual(map, ['silk', 'road', 'map']);
+  assert.equal(relevance({ title: 'Silk from Mawangdui.jpg', tags: 'Silk Road' }, map).ok, false, 'two words of three — but no map');
+  assert.equal(relevance({ title: 'A 19th century map of the Silk Road.jpg' }, map).ok, true);
+  assert.equal(relevance({ title: 'Plague doctor.jpg', tags: 'Black Death' }, queryTerms('Black Death burial')).ok, false);
+  assert.equal(relevance({ title: 'Triumph of Death Brueghel.jpg' }, queryTerms('Triumph of Death Bruegel')).ok, true, 'a long word may end differently than the planner wrote it');
+  // a picture that names none of the words itself — only its categories do — is not about them
+  const portrait = { title: '武官肖像.jpg', description: '明代寫實容像', tags: 'Clothing of China | Portrait paintings of the Ming Dynasty | Hanfu in art' };
+  assert.equal(relevance(portrait, queryTerms('Great Wall of China Han')).ok, false, 'a Ming portrait from the "Han Chinese" article is no picture of the Han wall');
+  assert.equal(relevance({ title: 'Doutielt1.jpg', description: 'Citizens of Tournai bury the dead during the Black Death' }, queryTerms('Black Death')).ok, true, 'its own description names the words');
   const hanHorse = PIC('CMOC Treasures of Ancient China exhibit - painted figure of a cavalryman, horse detail.jpg', { description: 'painted figure, Han dynasty', licence: 'CC BY-SA 2.5' });
   assert.equal(pickPicture([hanHorse], 'art', queryTerms('Byzantine silk')), null, 'a picture that is not about the search never wins');
   const silk = PIC('Byzantine silk textile with elephants.jpg', { description: 'fragment of a woven silk, 8th century' });
@@ -188,5 +199,27 @@ test('resolveSceneMedia: every beat ends with a real picture or clip, or falls b
   assert.deepEqual([scenes[0].show.ready.licence, scenes[0].show.ready.w, scenes[0].show.ready.h], ['CC BY-SA 4.0', 1920, 1473], 'the renderer learns the licence (it is shown) and the shape (it lays the picture out)');
   assert.deepEqual(res.tally, { library: 2, ai: 1, stock: 0, none: 1 });
   assert.deepEqual(res.credits, ['scene 1: Pieter Bruegel · Wikimedia Commons (CC BY-SA 4.0) — "Triumph of Death"', 'scene 2: AI illustration (Agnes) — "Caffa siege painting"', 'scene 4: Pieter Bruegel · Wikimedia Commons (CC BY-SA 4.0) — "ocean storm"']);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('resolveSceneMedia: one library picture is never shown twice in one video — the next beat goes on to another source', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-media-twice-'));
+  const scenes = [
+    { show: { kind: 'archive', find: 'Byzantine silk', caption: 'Silk' } },
+    { show: { kind: 'archive', find: 'Silk Road map', caption: 'The road' } },
+    { show: { kind: 'clip', find: 'silk road' } },
+  ];
+  const logs = [];
+  // the library answers every search with the same picture
+  const same = { buf: Buffer.from('IMG'), ext: 'jpg', of: 'Silk from Mawangdui.jpg', credit: 'Wikimedia Commons', licence: 'Public domain', w: 2000, h: 1200 };
+  const res = await resolveSceneMedia(scenes, {
+    outDir: dir, relDir: 'scene-media/x', log: (m) => logs.push(m),
+    library: async () => same,
+    drawing: async () => ({ buf: Buffer.from('AI'), ext: 'png' }),
+    video: async () => null,
+  });
+  assert.deepEqual(scenes.map((s) => s.show.ready.source), ['library', 'ai', 'ai']);
+  assert.match(logs.join('\n'), /"Silk from Mawangdui\.jpg" is already in this video — looking for something else/);
+  assert.deepEqual(res.tally, { library: 1, ai: 2, stock: 0, none: 0 });
   fs.rmSync(dir, { recursive: true, force: true });
 });

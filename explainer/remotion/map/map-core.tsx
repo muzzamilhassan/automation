@@ -17,7 +17,7 @@ import { H, K_MAX, K_MIN, PATHS, PX_PER_DEG, SEA, W, WORLD_H, WORLD_TOP, worldsA
 // MixedDoc.tsx (the map between pictures, drawings, paper notes, charts and clips).
 
 export type GeoPlace = { id: string; name: string; lat: number; lon: number; cc: string | null; kind: string; n3?: string };
-export type MapScene = { n: number; total: number; title: string; startMs: number; endMs: number; module?: number; badge?: string };
+export type MapScene = { n: number; total: number; title: string; startMs: number; endMs: number; module?: number; badge?: string; numAt?: number | null };
 export type Cue = { t: number; scene: number; do: string; id?: string; from?: string; to?: string | number; tone?: string; text?: string; k?: number };
 export type MapDoc = {
   title: string; fps: number; width: number; height: number; totalMs: number;
