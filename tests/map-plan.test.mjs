@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   yearsIn, chapterCandidates, mapChapterPrompt, assembleMapChapter, injectYears,
-  mapSceneErrors, repairMapScenes, planMap, placesFor, MAP_MAX_PLACES,
+  mapSceneErrors, repairMapScenes, repairKindRuns, repairHeadlines, planMap, placesFor, MAP_MAX_PLACES,
 } from '../lib/map-plan.mjs';
 import { diagramSkeleton } from '../lib/diagram-plan.mjs';
 
@@ -309,4 +309,33 @@ test('a headline is a phrase a person would say; a clip caption and an archive s
   assert.match(p, /into SHORT beats of ONE or TWO consecutive sentences/);
   assert.match(p, /a chapter with five or more beats uses at least three different kinds besides map/);
   assert.match(p, /never repeat the style of the drawing before/);
+});
+
+test('repairKindRuns + repairHeadlines: two slips of the planner are repaired, not asked again', () => {
+  const paper = (title, cue) => ({ title, lines: [{ say: 'A line.', cues: cue ? [{ on: 'A', do: 'place', id: 'caffa' }] : [] }], show: { kind: 'paper', title: 'A note', lines: ['One fact'] } });
+  const scenes = [paper('One *fact* after another'), paper('Two *facts* now'), paper('Three *facts* here', true), paper('Four *facts* again'), { title: 'A *map* beat', lines: [{ say: 'A line.', cues: [{ on: 'A', do: 'place', id: 'caffa' }] }] }];
+  const fixed = repairKindRuns(scenes);
+  assert.deepEqual(fixed.map((s) => (s.show ? s.show.kind : 'map')), ['paper', 'paper', 'map', 'paper', 'map'], 'the third paper in a row opens on a cue, so it stays a map beat');
+  assert.equal(repairKindRuns([paper('One *fact*'), paper('Two *facts*'), paper('Three *facts*')])[2].show.kind, 'paper', 'with no cue to open on, the beat keeps its note (the planner is asked again)');
+  assert.equal(scenes[2].show.kind, 'paper', 'the input is not changed');
+  const heads = repairHeadlines([{ title: 'Protectorate *established*' }, { title: 'The *siege*' }, { title: 'A *long* headline that goes on and on for words' }, { title: 'A *long headline that goes on and on and on for the last* word' }]);
+  assert.deepEqual(heads.map((s) => s.title), ['The Protectorate *established*', 'The *siege*', 'A *long* headline that goes on and', 'A *long headline that goes on and on and on for the last* word'], 'a two-word headline gets "The"; a long one is cut only while its accent word stays inside');
+});
+
+test('planMap: a minute without an answer costs no attempt; three notes in a row and a two-word headline are repaired without a re-ask', async () => {
+  // run 47555990025 died like this: two blank minutes (rate limits) had used half of the four attempts
+  let n = 0;
+  const plan = await planMap([SK], { call: async () => (++n <= 2 ? null : structuredClone(RAW)), attempts: 1 });
+  assert.equal(plan.scenes.length, 2);
+  assert.equal(n, 3);
+  const papers = { beats: [
+    { title: 'Protectorate *established*', from: 1, to: 1, show: { kind: 'paper', title: 'The ship', lines: ['A ship from Caffa'] }, lines: [{ n: 1, mood: 'serious', cues: [{ on: 'Caffa', do: 'place', id: 'caffa' }] }] },
+    { title: 'Sailors *dying* at the ropes', from: 2, to: 2, show: { kind: 'paper', title: 'The sailors', lines: ['Already dying'] }, lines: [{ n: 2, mood: 'tense', cues: [{ on: 'ropes', do: 'zoom', id: 'messina', k: 4 }] }] },
+    { title: 'The town *panics* now', from: 3, to: 3, show: { kind: 'paper', title: 'The town', lines: ['Panic within days'] }, lines: [{ n: 3, mood: 'tense', cues: [{ on: 'town', do: 'zoom', id: 'messina', k: 3 }] }] },
+  ] };
+  const prompts = [];
+  const p2 = await planMap([SK], { call: async (pr) => { prompts.push(pr); return structuredClone(papers); }, attempts: 2 });
+  assert.equal(prompts.length, 1, 'no re-ask');
+  assert.deepEqual(p2.scenes.map((s) => (s.show ? s.show.kind : 'map')), ['paper', 'paper', 'map']);
+  assert.equal(p2.scenes[0].title, 'The Protectorate *established*');
 });
