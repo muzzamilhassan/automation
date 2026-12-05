@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "M1lMVSJX1BQ",
-      "publishAt": "2026-12-04T18:35:00Z",
-      "title": "Feeling seen triggers a dopamine surge—your hidden rank detector"
+      "videoId": "N89x54_SkoM",
+      "publishAt": "2026-12-05T18:35:00Z",
+      "title": "A slight flips a brain switch that destroys respect"
     }
   ],
   "deepdiveDate": "2026-12-03",
@@ -171,13 +171,18 @@
       "t": "Feeling seen triggers a dopamine surge—your hidden rank detector",
       "at": "2026-12-04T18:35:00Z",
       "v": "M1lMVSJX1BQ"
+    },
+    {
+      "t": "A slight flips a brain switch that destroys respect",
+      "at": "2026-12-05T18:35:00Z",
+      "v": "N89x54_SkoM"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "count": 1
   },
   "clipQueue": {
@@ -227,7 +232,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/825826788",
         "startSec": 163.9,
         "durSec": 20.1,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
+        "postedAt": "2026-12-05T02:37:32.595Z"
       },
       {
         "part": 4,
@@ -240,7 +246,7 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-04",
+  "clipLastPostDate": "2026-12-05",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -265,6 +271,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-04T02:37:00.659Z"
+    "checkedAt": "2026-12-05T02:37:23.698Z"
   }
 }
