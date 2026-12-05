@@ -9,6 +9,7 @@
 //   --label     = test-only brand name on screen (e.g. a tech brand for a tech script)
 //   --accent    = test-only accent colour in place of the channel's (issue #128: a new channel's look on an existing slug)
 //   --voice     = test-only Kokoro voice in place of the channel's (e.g. bm_george)
+//   --max-chapters N = a short SAMPLE: the opening and the first N chapters only (no outro)
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadEnv } from '../lib/env.mjs';
@@ -23,13 +24,19 @@ import { pickApprovedTrack } from '../music-engine.mjs';
 loadEnv();
 const ROOT = path.resolve(import.meta.dirname, '..');
 const argv = process.argv.slice(2);
-const VALUE_FLAGS = ['--label', '--accent', '--voice']; // flags that take the next argument
+const VALUE_FLAGS = ['--label', '--accent', '--voice', '--max-chapters']; // flags that take the next argument
 const flag = (name) => { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : undefined; };
 const [slug, scriptPath, templateArg] = argv.filter((a, i) => !a.startsWith('--') && !VALUE_FLAGS.includes(argv[i - 1]));
-const USAGE = 'usage: diagram-episode-dryrun.mjs <slug> <script.json> <template-id|template.json> [--plan-only] [--label "Brand"] [--accent "#RRGGBB"] [--voice kokoro_voice]';
+const USAGE = 'usage: diagram-episode-dryrun.mjs <slug> <script.json> <template-id|template.json> [--plan-only] [--label "Brand"] [--accent "#RRGGBB"] [--voice kokoro_voice] [--max-chapters N]';
 if (!slug || !scriptPath || !templateArg) { console.error(USAGE); process.exit(1); }
 
 const script = JSON.parse(fs.readFileSync(scriptPath, 'utf8'));
+const maxChapters = Number(flag('--max-chapters') || 0);
+if (maxChapters > 0) { // a short sample: the opening and the first chapters only
+  script.chapters = (script.chapters || []).slice(0, maxChapters);
+  script.outro = '';
+  console.log(`[dryrun] sample: the opening and the first ${script.chapters.length} chapter(s)`);
+}
 // a registry id is read exactly as the doc lane reads it (REGISTRY_META[id]); a path is a draft/export file
 const meta = REGISTRY_META[templateArg] || (fs.existsSync(templateArg) ? JSON.parse(fs.readFileSync(templateArg, 'utf8')) : null);
 if (!meta) { console.error(`[dryrun] unknown template "${templateArg}" (not a registry id, not a file)`); process.exit(1); }
@@ -62,7 +69,7 @@ if (process.argv.includes('--plan-only')) {
       return r.ok ? r.parsed : null;
     },
   });
-  plan.scenes.forEach((s, i) => console.log(`  scene ${i + 1}: ${s.title ? `"${s.title}" ` : ''}${(s.nodes || []).length} nodes, ${(s.widgets || []).length} widgets, ${s.lines.reduce((n, l) => n + (l.cues || []).length, 0)} cues${s.places ? `, ${s.places.length} candidate places` : ''}`));
+  plan.scenes.forEach((s, i) => console.log(`  scene ${i + 1}: ${s.title ? `"${s.title}" ` : ''}${(s.nodes || []).length} nodes, ${(s.widgets || []).length} widgets, ${s.lines.reduce((n, l) => n + (l.cues || []).length, 0)} cues${s.places ? `, ${s.places.length} candidate places` : ''}${s.show ? `, shows ${s.show.kind}${s.show.find || s.show.draw ? ` "${s.show.find || s.show.draw}"` : ''}` : ''}`));
   console.log(`[dryrun] plan-only OK in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
   process.exit(0);
 }
@@ -83,4 +90,5 @@ const res = await renderDiagramEpisode({
 console.log(`\n[dryrun] DONE in ${((Date.now() - t0) / 60000).toFixed(1)} min — NOTHING uploaded`);
 console.log(`[dryrun] video   ${res.final} (${(res.total / 60).toFixed(1)} min)`);
 console.log(`[dryrun] music   ${res.music ? res.music.title : 'none'}`);
+if (res.credits) console.log(`[dryrun] pictures\n  ${res.credits.join('\n  ')}`);
 console.log(`[dryrun] chapters\n  ${res.chapterLines.join('\n  ')}`);
