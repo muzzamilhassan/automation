@@ -307,10 +307,22 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
   })();
   const titleOn = titleCue ? Math.min(prog(ms, titleCue.t, 350), 1 - prog(ms, titleCue.t + TITLE_MS - 400, 400)) : 0;
 
+  // places the current beat will name but has not named yet: they wait on the map as
+  // turning rings and light up when the narration reaches them, so a map beat never opens bare
+  const ghost = new Set<string>();
+  const beat = scenes[si];
+  if (beat) for (const c of cues) {
+    if (c.scene !== si || c.t <= ms) continue;
+    for (const id of [c.id, c.from, typeof c.to === "string" ? c.to : ""]) {
+      const p = id ? byId.get(id) : undefined;
+      if (p && !now.placed.has(p.id)) ghost.add(p.id);
+    }
+  }
+
   const chipIn = sc ? spr(sc.startMs + 80, 16) : 0;
   return {
     frame, fps, ms, theme, scenes, cues, byId, A, modOf, si, sc, m, spr, ch, cam, toScreen, transform, rel, px, py,
-    now, before, outFade, titleCue, titleOn, chipIn, yearNow, cur, yMin, yMax, railPos,
+    now, before, outFade, titleCue, titleOn, chipIn, yearNow, cur, yMin, yMax, railPos, ghost,
     soft: titleOn > 0.05,
     worlds: titleOn > 0.05 ? [] : worldsAt(cam.k),
   };
@@ -322,10 +334,11 @@ export type MapState = ReturnType<typeof useMapState>;
  * pins with their names. `weight` thickens lines and pins (a small copy of the map
  * keeps the same on-screen thickness); `flow` lets light dashes run along every
  * finished route, so a route keeps moving after it is drawn; `marks` false draws
- * the world alone (a faint backdrop).
+ * the world alone (a faint backdrop); `ghosts` shows the places the current beat
+ * is going to name as waiting rings.
  */
-export const MapStage: React.FC<{ st: MapState; mute?: number; soft?: boolean; weight?: number; flow?: boolean; names?: boolean; marks?: boolean; reserved?: Box[]; pinK?: number }> = ({ st, mute = 0, soft = false, weight = 1, flow = false, names = true, marks = true, reserved = RESERVED, pinK = 1 }) => {
-  const { ms, cam, transform, now, before, outFade, byId, A, spr, toScreen, rel, px, py } = st;
+export const MapStage: React.FC<{ st: MapState; mute?: number; soft?: boolean; weight?: number; flow?: boolean; names?: boolean; marks?: boolean; ghosts?: boolean; reserved?: Box[]; pinK?: number }> = ({ st, mute = 0, soft = false, weight = 1, flow = false, names = true, marks = true, ghosts = false, reserved = RESERVED, pinK = 1 }) => {
+  const { ms, cam, transform, now, before, outFade, byId, A, spr, toScreen, rel, px, py, ghost } = st;
 
   // routes: great-circle lines; longitudes are unwrapped along the line, so a path that
   // crosses the cut runs on into the neighbouring copy instead of jumping
@@ -513,6 +526,18 @@ export const MapStage: React.FC<{ st: MapState; mute?: number; soft?: boolean; w
       {/* pins always; names only when asked for (a small copy of the map has no room for them). One shared list of taken space, so a fading name never sits on a new one */}
       {marks && (
         <div style={{ position: "absolute", inset: 0, opacity: 1 - 0.5 * mute }}>
+          {/* the places this beat is going to name wait as turning rings (they turn about once a second) */}
+          {ghosts && [...ghost].map((id) => {
+            const p = byId.get(id);
+            const xy = p ? toScreen(p) : null;
+            if (!p || !xy) return null;
+            const pulse = 0.5 + 0.5 * Math.sin(ms / 160);
+            return (
+              <div key={`wait-${id}`} style={{ position: "absolute", left: xy[0], top: xy[1], width: 0, height: 0 }}>
+                <div style={{ position: "absolute", left: -14 * pinK, top: -14 * pinK, width: 28 * pinK, height: 28 * pinK, borderRadius: 14 * pinK, border: `${2.5 * Math.min(pinK, 1.3)}px dashed #FFE2A0`, background: rgba(A, 0.16), boxShadow: `0 0 ${18 * pinK}px ${rgba(A, 0.55)}`, opacity: 0.35 + 0.45 * pulse, transform: `scale(${1 + 0.22 * pulse}) rotate(${ms / 40}deg)` }} />
+              </div>
+            );
+          })}
           {before && pinLayer(before, outFade, 0.4, taken)}
           {pinLayer(now, 1, 1, taken)}
         </div>

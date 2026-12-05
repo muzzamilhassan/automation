@@ -289,3 +289,12 @@ test('mixed: a beat with a show and no cue survives repairMapScenes', () => {
   assert.equal(fixed.length, 2, 'the paper beat is not merged away');
   assert.equal(fixed[1].show.kind, 'paper');
 });
+
+test('a map beat must react in its FIRST sentence — a beat never opens on an empty map', () => {
+  const late = { beats: [{ title: 'The *road* opens', from: 1, to: 2, lines: [{ n: 1, mood: 'calm', cues: [] }, { n: 2, mood: 'calm', cues: [{ on: 'dying', do: 'zoom', id: 'messina', k: 4 }] }] }] };
+  const errs = mapSceneErrors(assembleMapChapter(SK, late, { places: PLACES }).scenes);
+  assert.ok(errs.some((e) => /beat 1 is a map beat but nothing happens in its first sentence/.test(e)), errs.join('\n'));
+  const quiet = { beats: [{ title: 'The *road* opens', from: 1, to: 2, show: { kind: 'paper', title: 'The road' }, lines: [{ n: 1, mood: 'calm', cues: [] }, { n: 2, mood: 'calm', cues: [] }] }] };
+  assert.ok(!mapSceneErrors(assembleMapChapter(SK, quiet, { places: PLACES }).scenes).some((e) => /first sentence/.test(e)), 'a beat that shows a picture may start quietly');
+  assert.match(mapChapterPrompt(SK), /must react in its FIRST sentence/);
+});

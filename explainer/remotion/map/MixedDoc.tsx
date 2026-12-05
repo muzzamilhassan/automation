@@ -366,7 +366,7 @@ const Inset: React.FC<{ ov: MapState; A: string }> = ({ ov, A }) => {
     <>
       <div style={{ position: "absolute", left: INSET[0], top: INSET[1], width: INSET[2] - INSET[0], height: INSET[3] - INSET[1], borderRadius: 16, overflow: "hidden", border: `1.5px solid ${rgba(A, 0.5)}`, boxShadow: "0 20px 60px rgba(0,0,0,0.55)" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transform: `scale(${INSET_SCALE})`, transformOrigin: "top left", filter: "brightness(1.2) saturate(1.1)" }}>
-          <MapStage st={ov} weight={1 / INSET_SCALE} flow names={false} reserved={[]} pinK={2.3} />
+          <MapStage st={ov} weight={1 / INSET_SCALE} flow ghosts names={false} reserved={[]} pinK={2.3} />
         </div>
       </div>
       <div style={{ position: "absolute", left: INSET[0], top: INSET[3] + 18, width: INSET[2] - INSET[0], display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -448,7 +448,7 @@ export const MixedDoc: React.FC<{ doc: MixedDocType }> = ({ doc }) => {
       {/* a map beat: the full map, with thicker lines that keep running with light once drawn */}
       {mapAlpha > 0.001 ? (
         <div style={{ position: "absolute", inset: 0, opacity: mapAlpha }}>
-          <MapStage st={st} mute={isMap ? st.titleOn : 0} soft={isMap && st.soft} weight={1.5} flow reserved={RESERVED_MIXED} />
+          <MapStage st={st} mute={isMap ? st.titleOn : 0} soft={isMap && st.soft} weight={1.5} flow ghosts reserved={RESERVED_MIXED} />
         </div>
       ) : null}
       {mapAlpha > 0.001 ? <Vignette /> : null}
