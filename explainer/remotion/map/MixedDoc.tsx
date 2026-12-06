@@ -14,19 +14,26 @@ import { H, SEA, W } from "./world";
 // A map beat is the full Living Map. Every other beat shows its picture, note or
 // chart in a big panel, with the map kept small at the right — the journey so
 // far, still growing — and the narration word by word along the bottom.
-// Something changes all the time: the words, the camera pushing in, pins
-// popping up, routes drawing and then running with light, lines and numbers
-// arriving on the paper, dots travelling between the steps of a chart, and a
-// slow light that never stops moving. Everything is a pure function of the frame.
+// THE OWNER'S RULE (2026-12-06): nothing on the screen stays the same longer
+// than two seconds. A picture beat changes every two seconds — about every six
+// seconds a new picture, in between the camera closer to a detail (lib/scene-show.mjs
+// `pictureShots`). Everywhere else the lane adds a `moves` time wherever the story
+// itself changes nothing (`restlessMoves`): the map then looks somewhere else and
+// back (map-core), the light of a note or a chart moves on, a still jumps closer.
+// Everything is a pure function of the frame.
 
 type Word = { w: string; t0: number; t1: number };
 // what the media step (lib/scene-media.mjs) found for a beat
 type Ready = { file?: string; source: "library" | "ai" | "stock" | "none"; credit?: string; licence?: string; as?: "still"; duration?: number; w?: number; h?: number; of?: string };
+// a change of a picture beat (lib/scene-show.mjs `pictureShots`): when (ms from the start of the beat), which picture, how close the camera is
+type Change = { at: number; pic: number; punch: number };
 type Show = {
   kind: "archive" | "draw" | "paper" | "graphic" | "clip";
   caption?: string; title?: string; lines?: string[]; number?: string;
   steps?: string[]; bars?: Array<{ label: string; value: number; unit?: string }>;
   style?: string; ready?: Ready;
+  next?: Ready[];   // the pictures after the first
+  shots?: Change[]; // a change every two seconds
 };
 type DocScene = MapScene & { show?: Show };
 export type MixedDocType = Omit<MapDoc, "scenes" | "lines"> & {
@@ -45,6 +52,7 @@ const INSET: Box = [1330, 196, 1856, 492];    // the small map
 const COLUMN: Box = [1330, 596, 1856, 826];   // the year under it
 const RESERVED_MIXED: Box[] = [[40, 30, 1420, 200], [1560, 40, 1900, 100], [40, 868, 1900, 1060]]; // + the captions along the bottom
 const INSET_SCALE = (INSET[2] - INSET[0]) / W;
+const PW = PANEL[2] - PANEL[0], PH = PANEL[3] - PANEL[1]; // the room of a panel
 
 const bare = (s: string) => s.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
@@ -70,6 +78,10 @@ const creditOf = (r: Ready): string =>
 
 type PanelProps = { st: MapState; doc: MixedDocType; sc: DocScene; A: string };
 
+// THE OWNER'S RULE: the changes the lane added to a beat (`moves`, ms from the start of the video)
+// because the story itself changes nothing there — those that have happened by now
+const movesBefore = (sc: DocScene, ms: number): number[] => (sc.moves || []).filter((t) => t <= ms);
+
 // the line the planner wrote for a picture or a clip, and who made it
 const CaptionBar: React.FC<{ st: MapState; at: number; caption?: string; credit: string }> = ({ st, at, caption, credit }) => {
   const slide = prog(st.ms, at, 500);
@@ -89,36 +101,43 @@ const Sweep: React.FC<{ ms: number; start: number; alpha: number }> = ({ ms, sta
   );
 };
 
+// ---- pictures ----
+// how close a punch goes and to which detail of the picture (shares of its width and height); 0 = the whole picture
+const PUNCH: Array<{ z: number; x: number; y: number } | null> = [null, { z: 1.5, x: 0.3, y: 0.34 }, { z: 1.62, x: 0.7, y: 0.66 }, { z: 1.36, x: 0.5, y: 0.5 }];
+
 /**
- * A real old picture or a made drawing. A long strip or a very tall page
- * travels across the panel; any other picture lies whole on a cream print
- * (tape at the corners) over a blurred copy of itself, and breathes: a slow
- * zoom through the whole beat.
+ * One picture of a beat on the screen. A long strip or a very tall page travels
+ * across the panel; any other picture lies whole on a cream print (tape at the
+ * corners) over a blurred copy of itself, and breathes: a slow zoom through its
+ * time on screen. `a` is how close the camera is at the start of the change and
+ * `b` how close now; `e` is how far that change has gone (a camera jump of 650 ms).
  */
-const PicturePanel: React.FC<PanelProps> = ({ st, sc }) => {
-  const { ms } = st;
-  const show = sc.show as Show;
-  const r = show.ready as Ready;
+const Shot: React.FC<{ st: MapState; r: Ready; a: number; b: number; e: number; alpha: number; t: number; tilt: number }> = ({ r, a, b, e, alpha, t, tilt }) => {
   const src = staticFile(r.file as string);
-  const beat = Math.max(1500, sc.endMs - sc.startMs);
-  const t = clamp01((ms - sc.startMs) / beat);
   const w = r.w || 16, h = r.h || 9;
   const ar = w / h;
   const wide = ar > 2.6, tall = ar < 0.6;
-  const rot = sc.n % 2 ? -0.7 : 0.7;
   // a whole picture fits the room above its caption
-  const s = Math.min(((PANEL[2] - PANEL[0]) - 150) / w, ((PANEL[3] - PANEL[1]) - 150) / h);
+  const s = Math.min((PW - 150) / w, (PH - 150) / h);
   const pw = w * s, ph = h * s;
   const cw = pw + 44, chh = ph + 44;
+  // where the camera goes: a point of the panel (a strip that fills it) or a point on the print
+  const frame = (level: number) => {
+    const p = PUNCH[level] || PUNCH[0];
+    if (!p) return { z: 1, x: PW / 2, y: PH / 2 };
+    if (wide || tall) return { z: p.z, x: p.x * PW, y: p.y * PH };
+    return { z: p.z, x: (PW - cw) / 2 + 22 + p.x * pw, y: PH / 2 - 14 - chh / 2 + 22 + p.y * ph };
+  };
+  const fa = frame(a), fb = frame(b);
   return (
-    <>
+    <div style={{ position: "absolute", inset: 0, opacity: alpha, transform: `scale(${lerp(fa.z, fb.z, e)})`, transformOrigin: `${lerp(fa.x, fb.x, e)}px ${lerp(fa.y, fb.y, e)}px` }}>
       {/* the same picture, big and blurred, fills the room around the print */}
       <Img src={src} style={{ position: "absolute", left: -50, top: -50, width: "calc(100% + 100px)", height: "calc(100% + 100px)", objectFit: "cover", filter: "blur(28px)", transform: `scale(${1.06 + 0.06 * t})` }} />
       <div style={{ position: "absolute", inset: 0, background: "rgba(10,22,34,0.38)" }} />
       {wide || tall ? (
         <Img src={src} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: wide ? `${lerp(0, 100, easeInOut(t))}% 50%` : `50% ${lerp(0, 100, easeInOut(t))}%`, transform: `scale(${1.03 + 0.04 * t})` }} />
       ) : (
-        <div style={{ position: "absolute", left: "50%", top: "50%", width: cw, height: chh, marginLeft: -cw / 2, marginTop: -chh / 2 - 14, background: PAPER, borderRadius: 6, boxShadow: "0 30px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.7)", padding: 22, transform: `rotate(${rot}deg) translateY(${-10 * t}px) scale(${1 + 0.03 * t})` }}>
+        <div style={{ position: "absolute", left: "50%", top: "50%", width: cw, height: chh, marginLeft: -cw / 2, marginTop: -chh / 2 - 14, background: PAPER, borderRadius: 6, boxShadow: "0 30px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.7)", padding: 22, transform: `rotate(${tilt}deg) translateY(${-10 * t}px) scale(${1 + 0.03 * t})` }}>
           <div style={{ width: "100%", height: "100%", overflow: "hidden", background: "#111111" }}>
             <Img src={src} style={{ width: "100%", height: "100%", objectFit: "contain", transform: `scale(${1 + 0.06 * t})` }} />
           </div>
@@ -126,8 +145,54 @@ const PicturePanel: React.FC<PanelProps> = ({ st, sc }) => {
           <div style={{ position: "absolute", right: 28, top: -16, width: 120, height: 32, background: TAPE, transform: "rotate(38deg)", boxShadow: "0 2px 6px rgba(0,0,0,0.18)" }} />
         </div>
       )}
-      <CaptionBar st={st} at={sc.startMs + 380} caption={show.caption} credit={creditOf(r)} />
+    </div>
+  );
+};
+
+/**
+ * A real old picture or a made drawing. THE OWNER'S RULE: the beat changes
+ * every two seconds (`show.shots`) — about every six seconds the next picture
+ * fades in over this one, in between the camera jumps closer to another detail
+ * of the same picture and on to the next.
+ */
+const PicturePanel: React.FC<PanelProps> = ({ st, sc }) => {
+  const { ms } = st;
+  const show = sc.show as Show;
+  const pics = [show.ready as Ready, ...(show.next || [])].filter((r) => r && r.file);
+  const list = (show.shots || []).filter((s) => s.pic < pics.length);
+  let now = -1;
+  list.forEach((s, i) => { if (sc.startMs + s.at <= ms) now = i; });
+  // no shot list (a timeline from before the rule): the first picture, whole, for the whole beat
+  const cur: Change = now >= 0 ? list[now] : { at: 0, pic: 0, punch: 0 };
+  const prev: Change | null = now > 0 ? list[now - 1] : null;
+  const jump = !!prev && prev.pic === cur.pic; // the camera goes closer to another detail of the same picture…
+  const since = prev ? sc.startMs + cur.at : sc.startMs; // …else the next picture fades in over the one before
+  const e = prev ? prog(ms, since, jump ? 650 : 700, easeInOut) : 1;
+  const next = now + 1 < list.length ? sc.startMs + list[now + 1].at : sc.endMs;
+  const tilt = (i: number) => ((sc.n + i) % 2 ? -0.7 : 0.7);
+  const credit = [...new Set(pics.map(creditOf).filter(Boolean))].join(" | ");
+  return (
+    <>
+      {prev && !jump ? <Shot st={st} r={pics[prev.pic]} a={prev.punch} b={prev.punch} e={1} alpha={1 - e} t={1} tilt={tilt(prev.pic)} /> : null}
+      <Shot st={st} r={pics[cur.pic]} a={jump && prev ? prev.punch : 0} b={cur.punch} e={jump ? e : 1} alpha={jump ? 1 : Math.min(1, e * 1.3)} t={clamp01((ms - since) / Math.max(1500, next - since))} tilt={tilt(cur.pic)} />
+      <CaptionBar st={st} at={sc.startMs + 380} caption={show.caption} credit={credit} />
     </>
+  );
+};
+
+// ---- the light that moves on when a card has said all it has to say ----
+/** Which of `items` the light stands behind after `k` moves (it goes round), and which one before. */
+const litNow = (items: string[], k: number): string | null => (k > 0 && items.length ? items[(k - 1) % items.length] : null);
+
+/** A line of a note with that light behind it: `on` = it is lit now, `was` = it was lit before the light moved at `since` (ms). */
+const Lit: React.FC<{ on: boolean; was: boolean; since: number; st: MapState; A: string; children: React.ReactNode }> = ({ on, was, since, st, A, children }) => {
+  const q = since < 0 ? 0 : spring({ frame: st.frame - Math.round((since / 1000) * st.fps), fps: st.fps, config: { damping: 16, stiffness: 170 } });
+  const alpha = on ? q : was ? 1 - q : 0;
+  return (
+    <div style={{ position: "relative", borderRadius: 10, margin: "0 -14px 0 -10px", padding: "6px 14px 6px 10px" }}>
+      {alpha > 0.001 ? <div style={{ position: "absolute", inset: 0, borderRadius: 10, background: rgba(A, 0.3), boxShadow: `inset 0 0 0 2px ${rgba(A, 0.55)}`, opacity: alpha }} /> : null}
+      <div style={{ position: "relative" }}>{children}</div>
+    </div>
   );
 };
 
@@ -135,6 +200,8 @@ const PicturePanel: React.FC<PanelProps> = ({ st, sc }) => {
  * A paper note: a title, lines that arrive one by one, and one key number that
  * counts up the moment the narration says it. A beat with no picture at all
  * falls back to the same note, made from its own title — never a blank.
+ * THE OWNER'S RULE: once everything has arrived, every two seconds the light
+ * moves behind the next line (`moves`), so the card never sits still.
  */
 const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
   const { ms, frame, fps } = st;
@@ -164,6 +231,13 @@ const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
   const shown = hasNum ? fmt(value * count, grouping, dec) : "";
   // the number is not on the paper until the narration reaches it: then it pops in and counts up
   const pop = hasNum ? spring({ frame: frame - Math.round((numT / 1000) * fps), fps, config: { damping: 14, stiffness: 180 } }) : 0;
+  // the light that moves on: number, title, then the lines, round and round
+  const mv = movesBefore(sc, ms);
+  const items = [...(hasNum ? ["num"] : []), "title", ...lines.map((_, i) => `l${i}`)];
+  const k = mv.length;
+  const lit = litNow(items, k);
+  const was = k > 1 ? items[(k - 2) % items.length] : null;
+  const since = k ? mv[k - 1] : -1;
   const beat = Math.max(1500, sc.endMs - sc.startMs);
   const breathe = 1 + 0.012 * clamp01((ms - sc.startMs) / beat);
   return (
@@ -171,23 +245,32 @@ const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
       <div style={{ position: "relative", width: 1040, transform: `rotate(-0.8deg) scale(${breathe})` }}>
         {/* the tape lies over the edge of the paper, outside its clipped face */}
         <div style={{ position: "absolute", left: "50%", top: -18, width: 180, height: 38, marginLeft: -90, background: TAPE, transform: "rotate(-2deg)", boxShadow: "0 2px 6px rgba(0,0,0,0.15)", zIndex: 1 }} />
-        <div style={{ position: "relative", minHeight: 430, display: "flex", flexDirection: "column", justifyContent: "center", padding: "54px 70px 60px 96px", background: PAPER, backgroundImage: "repeating-linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 45px, rgba(70,100,150,0.13) 45px, rgba(70,100,150,0.13) 46px)", boxShadow: "0 34px 80px rgba(0,0,0,0.6)", overflow: "hidden" }}>
+        <div style={{ position: "relative", minHeight: 430, display: "flex", flexDirection: "column", justifyContent: "center", padding: "40px 70px 46px 96px", background: PAPER, backgroundImage: "repeating-linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 45px, rgba(70,100,150,0.13) 45px, rgba(70,100,150,0.13) 46px)", boxShadow: "0 34px 80px rgba(0,0,0,0.6)", overflow: "hidden" }}>
           <div style={{ position: "absolute", left: 60, top: 0, bottom: 0, width: 2, background: "rgba(200,80,80,0.35)" }} />
         <div style={{ position: "relative", display: "flex", gap: 54, alignItems: "center" }}>
-          {hasNum && pop > 0.001 && (
-            <div style={{ flex: "0 0 auto", fontFamily: SERIF, fontWeight: 800, fontSize: 116, lineHeight: 0.95, color: PAPER_INK, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", opacity: pop, transform: `scale(${0.82 + 0.18 * pop})` }}>
-              {shown}
-              {unit ? <span style={{ fontSize: 34, fontWeight: 700, marginLeft: 14, color: PAPER_SOFT }}>{unit}</span> : null}
-            </div>
-          )}
+          {hasNum && pop > 0.001 ? (
+            <Lit on={lit === "num"} was={was === "num"} since={since} st={st} A={A}>
+              <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 116, lineHeight: 0.95, color: PAPER_INK, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", opacity: pop, transform: `scale(${0.82 + 0.18 * pop})` }}>
+                {shown}
+                {unit ? <span style={{ fontSize: 34, fontWeight: 700, marginLeft: 14, color: PAPER_SOFT }}>{unit}</span> : null}
+              </div>
+            </Lit>
+          ) : null}
           <div style={{ flex: "1 1 auto", minWidth: 0 }}>
-            <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: hasNum ? 50 : 62, lineHeight: 1.12, color: PAPER_INK }}>{title}</div>
+            <Lit on={lit === "title"} was={was === "title"} since={since} st={st} A={A}>
+              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: hasNum ? 50 : 62, lineHeight: 1.12, color: PAPER_INK }}>{title}</div>
+            </Lit>
             {lines.map((l, i) => {
               const p = spring({ frame: frame - Math.round(((sc.startMs + 520 + i * 900) / 1000) * fps), fps, config: { damping: 15, stiffness: 170 } });
+              const id = `l${i}`;
               return (
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 22, opacity: p, transform: `translateX(${(1 - p) * -26}px)` }}>
-                  <div style={{ width: 15, height: 15, background: A, boxShadow: `0 0 12px ${rgba(A, 0.6)}`, flex: "0 0 auto" }} />
-                  <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 40, lineHeight: 1.2, color: PAPER_INK }}>{l}</div>
+                <div key={i} style={{ marginTop: 10, opacity: p, transform: `translateX(${(1 - p) * -26}px)` }}>
+                  <Lit on={lit === id} was={was === id} since={since} st={st} A={A}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                      <div style={{ width: 15, height: 15, background: A, boxShadow: `0 0 12px ${rgba(A, 0.6)}`, flex: "0 0 auto" }} />
+                      <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 40, lineHeight: 1.2, color: PAPER_INK }}>{l}</div>
+                    </div>
+                  </Lit>
                 </div>
               );
             })}
@@ -204,14 +287,15 @@ const PaperPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
  * A chart: two to four steps of a process joined by arrows (a dot keeps
  * travelling along each arrow), or two to three bars of a comparison. Every box
  * and every bar arrives when the narration says its words; a band of light
- * crosses the chart so it never freezes.
+ * crosses the chart so it never freezes. THE OWNER'S RULE for bars: once they
+ * stand, every two seconds the light moves to the next bar.
  */
 const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
   const { ms, frame, fps } = st;
   const show = sc.show as Show;
   const steps = (show.steps || []).filter((s) => s && String(s).trim());
   const bars = (show.bars || []).filter((b) => b && Number.isFinite(b.value));
-  const pw = PANEL[2] - PANEL[0], ph = PANEL[3] - PANEL[1];
+  const pw = PW, ph = PH;
   const pop = (t: number) => spring({ frame: frame - Math.round((t / 1000) * fps), fps, config: { damping: 14, stiffness: 170 } });
   // when a box or a bar arrives: on its spoken word, else one after another
   const slot = (text: string, i: number, n: number) => {
@@ -269,6 +353,17 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
     const top = (ph - n * row) / 2 + 10;
     const tx = 330, tw = 590;
     const times = bars.map((b, i) => slot(b.label, i, n));
+    // the light that moves from bar to bar — only among the bars that have arrived
+    const mv = movesBefore(sc, ms);
+    const k = mv.length;
+    const q = k ? spring({ frame: frame - Math.round((mv[k - 1] / 1000) * fps), fps, config: { damping: 16, stiffness: 170 } }) : 0;
+    const litAfter = (j: number) => {
+      const here = times.map((_, i) => i).filter((i) => times[i] <= mv[j - 1]);
+      return here.length ? here[(j - 1) % here.length] : -1;
+    };
+    const on = k ? litAfter(k) : -1;
+    const was = k > 1 ? litAfter(k - 1) : -1;
+    const hot = (i: number) => (i === on ? q : i === was ? 1 - q : 0);
     body = bars.map((b, i) => {
       const p = pop(times[i]);
       if (p <= 0.001) return null;
@@ -278,6 +373,7 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
       const y = top + i * row;
       return (
         <div key={i} style={{ position: "absolute", left: 60, right: 60, top: y, height: 96, opacity: p, transform: `translateX(${(1 - p) * -30}px)` }}>
+          {hot(i) > 0.001 ? <div style={{ position: "absolute", inset: "-10px -18px", borderRadius: 16, background: rgba(A, 0.16), boxShadow: `0 0 24px ${rgba(A, 0.25)}`, opacity: hot(i) }} /> : null}
           <div style={{ position: "absolute", left: 0, top: 0, width: 250, height: 96, display: "flex", alignItems: "center", fontFamily: MONO, fontWeight: 700, fontSize: 27, lineHeight: 1.1, color: INK }}>{b.label}</div>
           <div style={{ position: "absolute", left: tx, top: 25, width: tw, height: 46, borderRadius: 23, background: "rgba(243,239,230,0.12)", overflow: "hidden" }}>
             <div style={{ width: `${Math.max(3, share * tw * p)}px`, height: "100%", borderRadius: 23, background: `linear-gradient(90deg, ${rgba(A, 0.5)}, ${A})`, boxShadow: `0 0 18px ${rgba(A, 0.5)}` }} />
@@ -299,7 +395,8 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
 /**
  * Moving footage, looping inside the beat with a slow zoom. When no clip of
  * the subject exists, the still picture the media step found stands in and
- * travels across the panel instead.
+ * travels across the panel instead — and, THE OWNER'S RULE, jumps closer to a
+ * detail and back every two seconds.
  */
 const ClipPanel: React.FC<PanelProps> = ({ st, sc }) => {
   const { ms, frame, fps } = st;
@@ -322,7 +419,14 @@ const ClipPanel: React.FC<PanelProps> = ({ st, sc }) => {
     );
   } else if (r.file) {
     const wide = (r.w || 16) / (r.h || 9) > 2.6;
-    body = <Img src={staticFile(r.file)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: wide ? `${lerp(0, 100, easeInOut(t))}% 50%` : "50% 50%", transform: zoom }} />;
+    // every other move goes closer to a detail, the next one back
+    const mv = movesBefore(sc, ms);
+    const k = mv.length;
+    const q = k ? prog(ms, mv[k - 1], 600, easeInOut) : 0;
+    const close = k % 2 === 1;
+    const spot = (close ? (k + 1) / 2 : k / 2) % 2 ? [0.68, 0.62] : [0.32, 0.38];
+    const inn = close ? q : 1 - q;
+    body = <Img src={staticFile(r.file)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: wide ? `${lerp(0, 100, easeInOut(t))}% 50%` : "50% 50%", transform: `${zoom} scale(${1 + 0.45 * inn})`, transformOrigin: `${50 + (spot[0] * 100 - 50) * inn}% ${50 + (spot[1] * 100 - 50) * inn}%` }} />;
   }
   return (
     <>
@@ -347,7 +451,7 @@ const ScenePanel: React.FC<PanelProps & { alpha: number }> = ({ st, doc, sc, A, 
   else if (kind === "clip") body = <ClipPanel {...props} />;
   else body = <PicturePanel {...props} />;
   return (
-    <div style={{ position: "absolute", left: PANEL[0], top: PANEL[1], width: PANEL[2] - PANEL[0], height: PANEL[3] - PANEL[1], borderRadius: 18, overflow: "hidden", background: SEA, boxShadow: "0 30px 80px rgba(0,0,0,0.55)", opacity: alpha * enter, transform: `translateY(${(1 - enter) * 36}px) scale(${0.965 + 0.035 * enter})` }}>
+    <div style={{ position: "absolute", left: PANEL[0], top: PANEL[1], width: PW, height: PH, borderRadius: 18, overflow: "hidden", background: SEA, boxShadow: "0 30px 80px rgba(0,0,0,0.55)", opacity: alpha * enter, transform: `translateY(${(1 - enter) * 36}px) scale(${0.965 + 0.035 * enter})` }}>
       {body}
     </div>
   );

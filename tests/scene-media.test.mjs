@@ -18,10 +18,17 @@ test('relevance: a picture must be about the search words — a Han-dynasty hors
   assert.deepEqual(queryTerms(''), []);
   assert.deepEqual(queryTerms('the old art of'), []);
   assert.equal(relevance({ title: 'Anything.jpg' }, []).ok, true, 'no search words = nothing to check');
-  assert.equal(relevance({ title: 'A caravan on the Silk Road.jpg' }, terms).ok, true, 'two of three words is enough');
-  assert.equal(relevance({ title: 'Caves near Dunhuang.jpg' }, ['mogao', 'cave', 'dunhuang']).ok, true);
+  assert.equal(relevance({ title: 'A caravan on the Silk Road.jpg' }, terms).ok, true, 'a title that names every word');
+  // three words: all three, or it is another thing (6 Dec 2026 — the portrait of a LATER Han emperor was once shown for Emperor Wu)
+  assert.deepEqual(queryTerms('Emperor Wu of Han'), ['emperor', 'wu', 'han'], 'two-letter words are names and stay');
+  assert.equal(relevance({ title: 'Han Guangwu Di.jpg' }, queryTerms('Emperor Wu of Han')).ok, false, '"Guangwu" is not "Wu": not any Han emperor is Emperor Wu');
+  assert.equal(relevance({ title: '漢武帝.jpg', description: 'Emperor Wu of Han' }, queryTerms('Emperor Wu of Han')).ok, true);
+  assert.equal(relevance({ title: 'Caves near Dunhuang.jpg' }, ['mogao', 'cave', 'dunhuang']).ok, false, 'two of three words: caves near Dunhuang are not the Mogao Caves');
   assert.equal(relevance({ title: 'Caves in France.jpg' }, ['mogao', 'cave', 'dunhuang']).ok, false, 'one of three is not');
   assert.equal(relevance({ title: 'Mogao Caves at Dunhuang.jpg' }, ['mogao', 'cave', 'dunhuang']).ok, true);
+  assert.equal(relevance({ title: 'Mogao Caves Dunhuang Grottoes.jpg' }, ['mogao', 'caves', 'dunhuang', 'grottoes']).ok, true);
+  assert.equal(relevance({ title: 'Mogao Caves Grottoes.jpg' }, ['mogao', 'caves', 'dunhuang', 'grottoes']).ok, true, 'four words: one may be missing');
+  assert.equal(relevance({ title: 'Caves near Dunhuang.jpg' }, ['mogao', 'caves', 'dunhuang', 'grottoes']).ok, false, 'but never the last one');
   assert.equal(relevance({ title: 'Siege of an enemy town.jpg' }, queryTerms('Siege of Caffa')).ok, false, 'one of two named things is a different thing');
   assert.equal(relevance({ title: 'Siege of Caffa.jpg' }, queryTerms('Siege of Caffa')).ok, true);
   const city = queryTerms('Han cities');
@@ -49,6 +56,19 @@ test('relevance: a picture must be about the search words — a Han-dynasty hors
   const chinese = PIC('Court ladies pounding silk, a painting.jpg', { lead: true });
   assert.equal(pickPicture([chinese, silk], 'art', queryTerms('Byzantine silk')).title, silk.title);
   assert.equal(pickPicture([hanHorse], 'art'), hanHorse, 'without search words the old rule stands');
+  assert.equal(pickPicture([silk, hanHorse], 'art', queryTerms('Byzantine silk'), new Set([silk.title])), null, 'a picture that is already in the video is passed over — and one that is not about the search does not take its place');
+  assert.equal(pickPicture([silk, chinese], 'art', [], new Set([silk.title])), chinese, 'without search words the next best picture takes its place');
+  // the main picture of the article on the subject beats a photo whose file name says more of the words
+  const wu = queryTerms('Emperor Wu of Han');
+  const wuPortrait = PIC('漢武帝.jpg', { description: 'Traditional portrait of Emperor Wu of Han from an ancient Chinese book', width: 450, height: 613, lead: true });
+  const tomb = PIC('Han Wudi Tomb.jpg', { description: 'Maoling: Tomb of Emperor Han Wudi, 141-87 BC, Shaanxi Province, a print of the site', licence: 'CC0', width: 5184, height: 3456 });
+  assert.equal(pickPicture([tomb, wuPortrait], 'art', wu).title, wuPortrait.title, 'the portrait of Emperor Wu, not a photo of his tomb');
+  assert.equal(pickPicture([tomb], 'art', wu).title, tomb.title, 'once the portrait is in the video, the tomb picture may follow');
+  // a museum's study of a pedestal is the last choice, even when its file name says all the words and it is free
+  const pedestal = PIC('Marcus Aurelius Statue, pedestal, elevation (recto).jpg', { description: 'Drawing; Drawings Marcus Aurelius Statue, pedestal', licence: 'CC0', width: 3579, height: 2488 });
+  const bust = PIC('MSR-ra-61-b-1-DM.jpg', { description: 'Marble bust of Roman Emperor Marcus Aurelius', licence: 'CC BY-SA 4.0', width: 3000, height: 4000, lead: true });
+  assert.equal(pickPicture([pedestal, bust], 'place', queryTerms('Marcus Aurelius')).title, bust.title, 'the bust of the emperor, not the plan of a pedestal');
+  assert.equal(pickPicture([pedestal], 'place', queryTerms('Marcus Aurelius')).title, pedestal.title, 'with nothing else, the study is still a picture of the subject');
 });
 
 test('pickPicture: an old painting wins over a modern photo; bad, non-free and non-picture files never show', () => {
@@ -70,6 +90,9 @@ test('pickPicture: an old painting wins over a modern photo; bad, non-free and n
   assert.equal(pictureAllowed(rows[3]).why, 'licence');
   assert.equal(pictureAllowed(rows[4]).why, 'not a picture');
   assert.equal(pictureAllowed(rows[5]).why, 'too small');
+  assert.equal(pictureAllowed(PIC('漢武帝.jpg', { width: 450, height: 613 })).ok, true, 'a tall page (the portrait of Emperor Wu of Han) lies whole on its print: its height is what counts');
+  assert.equal(pictureAllowed(PIC('A very thin strip.jpg', { width: 300, height: 900 })).why, 'too small', 'but not a strip that is more than about five times taller than wide');
+  assert.equal(pictureAllowed(PIC('A small page.jpg', { width: 400, height: 500 })).why, 'too small', 'nor a small page');
   assert.equal(pictureAllowed(PIC('Antique map of Europe 1700.jpg')).why, 'not a picture', 'no map from the library: the video draws its own maps');
   assert.equal(pictureAllowed(PIC('Han Expansion.png')).why, 'not a picture', 'a Wikipedia map with its legend was once shown as a "historic portrait"');
   assert.equal(pictureAllowed(PIC('Xinhai china.jpg', { tags: 'Old maps of China | 1912' })).why, 'not a picture', 'nor a file that sits in "Maps of …"');
@@ -245,5 +268,35 @@ test('resolveSceneMedia: the drawings of one video never use the same style twic
     video: async () => null,
   });
   assert.deepEqual(styles, ['engraving', 'flat', 'paper', 'flat', 'photo', 'engraving']);
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('resolveSceneMedia: a beat whose shot list asks for more pictures gets them — the next library picture, else a drawing of the same subject seen nearer or wider', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scene-media-shots-'));
+  const scenes = [
+    { show: { kind: 'archive', find: 'Triumph of Death', caption: 'Death won', shots: [{ at: 0, pic: 0, punch: 0 }, { at: 2000, pic: 0, punch: 1 }, { at: 4000, pic: 1, punch: 0 }, { at: 6000, pic: 1, punch: 1 }, { at: 8000, pic: 2, punch: 0 }] } },
+    { show: { kind: 'draw', draw: 'a camel caravan crossing dunes', style: 'flat', shots: [{ at: 0, pic: 0, punch: 0 }, { at: 2000, pic: 0, punch: 1 }, { at: 4000, pic: 1, punch: 0 }] } },
+  ];
+  const pics = [
+    { buf: Buffer.from('ONE'), ext: 'jpg', of: 'Triumph of Death Brueghel.jpg', credit: 'Pieter Bruegel · Wikimedia Commons', licence: 'Public domain', w: 1920, h: 1473 },
+    { buf: Buffer.from('TWO'), ext: 'jpg', of: 'The Triumph of Death Lazzaro.jpg', credit: 'Wikimedia Commons', licence: 'Public domain', w: 1200, h: 900 },
+  ];
+  const asks = [];
+  const res = await resolveSceneMedia(scenes, {
+    outDir: dir, relDir: 'scene-media/x', log: () => {},
+    // the library knows two paintings of the subject and never gives one that is already in the video
+    library: async (q, want, skip) => { asks.push(`${want}:${q}:${[...skip].join('+') || '-'}`); return pics.find((p) => !skip.has(p.of)) || null; },
+    drawing: async (subject, style) => { asks.push(`drawing:${style}:${subject}`); return { buf: Buffer.from(`AI:${subject}`), ext: 'png' }; },
+    video: async () => null,
+  });
+  assert.deepEqual(scenes[0].show.next.map((n) => n.source), ['library', 'ai'], 'two paintings, then a drawing stands in for the third picture');
+  assert.deepEqual([scenes[0].show.ready.file, ...scenes[0].show.next.map((n) => n.file)], ['scene-media/x/s01-archive.jpg', 'scene-media/x/s01-archive-2.jpg', 'scene-media/x/s01-archive-3.png']);
+  assert.equal(fs.readFileSync(path.join(dir, 's01-archive-2.jpg'), 'utf8'), 'TWO');
+  assert.equal(fs.readFileSync(path.join(dir, 's01-archive-3.png'), 'utf8'), 'AI:Triumph of Death');
+  assert.deepEqual(scenes[1].show.next.map((n) => n.file), ['scene-media/x/s02-draw-2.png']);
+  assert.equal(fs.readFileSync(path.join(dir, 's02-draw-2.png'), 'utf8'), 'AI:a close view of a camel caravan crossing dunes', 'the second drawing of a beat looks at the same subject nearer');
+  assert.deepEqual(asks.slice(0, 3), ['art:Triumph of Death:-', 'art:Triumph of Death:Triumph of Death Brueghel.jpg', 'art:Triumph of Death:Triumph of Death Brueghel.jpg+The Triumph of Death Lazzaro.jpg'], 'every search passes over what the video already shows');
+  assert.deepEqual(res.tally, { library: 2, ai: 3, stock: 0, none: 0 });
+  assert.equal(res.credits.length, 5, 'every picture is named for the video description');
   fs.rmSync(dir, { recursive: true, force: true });
 });

@@ -17,7 +17,9 @@ import { H, K_MAX, K_MIN, PATHS, PX_PER_DEG, SEA, W, WORLD_H, WORLD_TOP, worldsA
 // MixedDoc.tsx (the map between pictures, drawings, paper notes, charts and clips).
 
 export type GeoPlace = { id: string; name: string; lat: number; lon: number; cc: string | null; kind: string; n3?: string };
-export type MapScene = { n: number; total: number; title: string; startMs: number; endMs: number; module?: number; badge?: string; numAt?: number | null };
+// `moves` (ms from the start of the video): the changes the lane added to a map beat because the story
+// itself changes nothing there (THE OWNER'S RULE of 2026-12-06, lib/scene-show.mjs `restlessMoves`)
+export type MapScene = { n: number; total: number; title: string; startMs: number; endMs: number; module?: number; badge?: string; numAt?: number | null; moves?: number[] };
 export type Cue = { t: number; scene: number; do: string; id?: string; from?: string; to?: string | number; tone?: string; text?: string; k?: number };
 export type MapDoc = {
   title: string; fps: number; width: number; height: number; totalMs: number;
@@ -38,6 +40,8 @@ export const MONO = "JetBrains Mono, monospace";
 export const SANS = "Inter, sans-serif";
 export const CAM_MS = 1600;
 export const VISIT_MS = 9000; // a zoom that was the last move is held this long, then the camera drifts back
+export const ROAM_MS = 800;  // how long the camera takes for a look somewhere else and back (a `moves` time of a map beat)
+const REST_MS = 300;        // it rests this long on a story key before the first roam starts
 export const TITLE_MS = 3200;
 
 export type Cam = { lon: number; lat: number; k: number };
@@ -156,7 +160,9 @@ export type Box = [number, number, number, number]; // screen rectangle: left, t
 // where no city name may go: the headline, the channel mark, the year rail and counter
 export const RESERVED: Box[] = [[40, 30, 1420, 200], [1560, 40, 1900, 100], [40, 930, 1900, 1060]];
 
-type Chapter = { start: number; keys: Array<{ t: number; cam: Cam }>; enter: Cam; prev: number | null; fromOverview: Cam | null };
+// a camera move of a chapter: a key of the story (CAM_MS; the slow push runs while it rests) or a roam
+type Move = { t: number; dur: number; cam: Cam; key: boolean };
+type Chapter = { start: number; keys: Array<{ t: number; cam: Cam }>; path: Move[] | null; enter: Cam; prev: number | null; fromOverview: Cam | null };
 
 /**
  * Everything the map needs at the current frame: which scene and chapter are
@@ -210,6 +216,70 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
     }
     return cam;
   };
+  // THE OWNER'S RULE on a map beat: where the story changes nothing for two seconds, the lane adds a
+  // move (`scene.moves`). On it the camera makes a short ROAM — closer to the place the narration
+  // named last (else the one it is going to name), set a little off-centre so the picture really
+  // changes — and on the next move back to where the story framed the chapter. A visit (a zoom key)
+  // is still held VISIT_MS: until then the roams return to the zoom, after it to the whole chapter.
+  const pathOf = (keys: Array<{ t: number; cam: Cam }>, moves: number[], cs: Cue[]): Move[] | null => {
+    if (!moves.length || !keys.length) return null;
+    const ks = keys.filter((kx, i) => i === keys.length - 1 || keys[i + 1].t > kx.t); // two keys at one time: the last wins
+    const home = ks[0].cam;
+    // every place the chapter names, in the order the narration names it
+    const named: Array<{ lon: number; lat: number; t: number }> = [];
+    for (const c of [...cs].sort((a, b) => a.t - b.t)) for (const id of [c.id, c.from, typeof c.to === "string" ? c.to : ""]) {
+      const p = id ? byId.get(id) : undefined;
+      if (p) named.push({ lon: p.lon, lat: p.lat, t: c.t });
+    }
+    const target = (at: number, n: number, kx: { t: number; cam: Cam }): Cam => {
+      const zoomed = kx.cam.k > home.k * 1.35; // the story is inside a visit
+      const back = zoomed ? home : kx.cam;     // where the roams return to
+      if (n % 2 === 1) return zoomed && at < kx.t + VISIT_MS ? kx.cam : back;
+      const k = Math.min(Math.max(back.k, kx.cam.k) * 2, 4); // clearly closer: the change must be seen
+      const p = [...named].reverse().find((q) => q.t <= at) || named.find((q) => q.t > at);
+      const side = (n / 2) % 2 ? 1 : -1;
+      return clampCam({
+        lon: (p ? p.lon : back.lon + (side * 10) / back.k) + (side * W / 6) / (k * PX_PER_DEG),
+        lat: (p ? p.lat : back.lat + 4) + (H / 8) / (k * PX_PER_DEG),
+        k,
+      });
+    };
+    const path: Move[] = [];
+    let free = ks[0].t; // when the camera is next free
+    let n = 0;          // the roams so far
+    let last = ks[0];   // the story key the roams follow
+    const roam = (m: number, until: number) => {
+      const at = Math.max(m, free + REST_MS);
+      if (at + ROAM_MS + 100 > until) return; // the story moves the camera itself right after: nothing is squeezed in
+      path.push({ t: at, dur: ROAM_MS, cam: target(at, n++, last), key: false });
+      free = at + ROAM_MS;
+    };
+    let j = 0;
+    for (const kx of ks) {
+      while (j < moves.length && moves[j] < kx.t) roam(moves[j++], kx.t);
+      path.push({ t: kx.t, dur: CAM_MS, cam: kx.cam, key: true });
+      last = kx;
+      free = Math.max(free, kx.t + CAM_MS);
+    }
+    while (j < moves.length) roam(moves[j++], Infinity);
+    return path;
+  };
+  // The camera on a chapter's path: the moves in order, never overlapping. Every move starts from
+  // where the camera really is then (a story key at rest keeps its slow push), so nothing jumps.
+  const camOnPath = (path: Move[], enter: Cam, at: number): Cam => {
+    let cam = enter;
+    let rest: Move | null = null; // the story key the camera rests on
+    for (const mv of path) {
+      if (mv.t > at) break;
+      const from = rest ? { ...rest.cam, k: pushK(rest, mv.t) } : cam;
+      const p = prog(at, mv.t, mv.dur, easeInOut);
+      if (p < 1) return lerpCam(from, mv.cam, p);
+      cam = mv.key ? { ...mv.cam, k: pushK(mv, at) } : mv.cam;
+      rest = mv.key ? mv : null;
+    }
+    return cam;
+  };
+  const camAt = (c: Chapter, at: number): Cam => (c.path ? camOnPath(c.path, c.enter, at) : camOf(c.keys, c.enter, at));
 
   // ---- per chapter: camera keys and the camera each chapter is entered from ----
   const chapters = React.useMemo(() => {
@@ -220,6 +290,10 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
       const mm = modOf(s);
       if (out.has(mm)) continue;
       const cs = cues.filter((c) => scenes[c.scene] && modOf(scenes[c.scene]) === mm);
+      // the added moves of the chapter's map beats (a beat with a `show` is not on the main map)
+      const moves: number[] = [];
+      for (const x of scenes) if (modOf(x) === mm && !(x as { show?: unknown }).show) for (const t of x.moves || []) moves.push(t);
+      moves.sort((a, b) => a - b);
       const pts: Array<[number, number]> = [];
       for (const c of cs) for (const id of [c.id, c.from, typeof c.to === "string" ? c.to : ""]) {
         const p = id ? byId.get(id) : undefined;
@@ -238,17 +312,17 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
       const keys: Array<{ t: number; cam: Cam }> = [];
       let cur = enter;
       for (const kx of raw) { if (kx.cam) cur = kx.cam; keys.push({ t: kx.t, cam: cur }); }
-      out.set(mm, { start: s.startMs, keys, enter, prev, fromOverview: null });
+      out.set(mm, { start: s.startMs, keys, path: pathOf(keys, moves, cs), enter, prev, fromOverview: null });
       enter = keys[keys.length - 1].cam;
       prev = mm;
     }
-    // a chapter is entered from where the previous one really is at that moment (slow push and
-    // the pull-back after a visit included), so nothing jumps at the change
+    // a chapter is entered from where the previous one really is at that moment (slow push, a roam
+    // in progress and the look back after a visit included), so nothing jumps at the change
     const list = [...out.values()];
     list.forEach((c, i) => {
       if (i === 0) return;
       const before = list[i - 1];
-      c.enter = camOf(before.keys, before.enter, c.start);
+      c.enter = camAt(before, c.start);
       c.fromOverview = before.keys[0].cam;
     });
     return out;
@@ -269,7 +343,7 @@ export function useMapState(doc: MapDoc, { overview = false, carry = false }: { 
       if (ch.fromOverview && ms < ch.start + CAM_MS) {
         cam = lerpCam({ ...ch.fromOverview, k: pushK({ t: ch.start - 60000, cam: ch.fromOverview }, ms) }, target, prog(ms, ch.start, CAM_MS, easeInOut));
       } else cam = target;
-    } else cam = camOf(ch.keys, ch.enter, ms);
+      } else cam = camAt(ch, ms);
   }
   // every place sits on the world copy nearest the camera (the camera may pan across the cut)
   const rel = (lon: number) => cam.lon + wrap(lon - cam.lon);

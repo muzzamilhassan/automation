@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SHOW_KINDS, showOf, sameKindRun, rotateDrawStyles, mediaNeeds, motionGaps, fallbackCard, spokenNumbers,
+  pictureShots, restlessMoves, saidAt, CHANGE_MS,
 } from '../lib/scene-show.mjs';
 
 const S = ['In October 1347 a ship from Caffa reached Messina.', 'Sailors were already dying at their ropes.'];
@@ -107,4 +108,67 @@ test('spokenNumbers: a paper note learns the word its number is said on — neve
   ];
   assert.equal(spokenNumbers(scenes, lines), scenes);
   assert.deepEqual(scenes.map((s) => s.numAt), [30100, 33000 + 1020, null, undefined, undefined, null], 'only paper notes with a number get a time; the words of the next note are not borrowed');
+});
+
+// THE OWNER'S RULE (6 Dec 2026): nothing on the screen stays the same longer than two seconds
+test('pictureShots: a picture beat changes every two seconds — a new picture about every six, in between the camera closer to a detail', () => {
+  const scenes = [
+    { startMs: 0, endMs: 18000, show: { kind: 'archive' } }, // the engraving that stayed 18 seconds in the first sample
+    { startMs: 18000, endMs: 21000, show: { kind: 'draw' } },
+    { startMs: 21000, endMs: 40000, show: { kind: 'clip' } }, // footage moves by itself
+    { startMs: 40000, endMs: 60000 },                        // a map beat
+  ];
+  assert.equal(pictureShots(scenes), scenes);
+  const s = scenes[0].show.shots;
+  assert.deepEqual(s.map((x) => x.at), [0, 2000, 4000, 6000, 8000, 10000, 12000, 14000, 16000]);
+  assert.deepEqual(s.map((x) => x.pic), [0, 0, 0, 1, 1, 1, 2, 2, 2], 'three pictures, six seconds each');
+  assert.deepEqual(s.map((x) => x.punch), [0, 1, 2, 0, 1, 2, 0, 1, 2], 'whole picture, closer to a detail, another detail');
+  for (let i = 1; i < s.length; i++) assert.ok(s[i].at - s[i - 1].at <= CHANGE_MS, 'never more than two seconds between two changes');
+  assert.ok(scenes[0].endMs - s[s.length - 1].at <= CHANGE_MS + 400, 'and no still tail before the next beat');
+  assert.deepEqual(scenes[1].show.shots, [{ at: 0, pic: 0, punch: 0 }, { at: 2000, pic: 0, punch: 1 }], 'a short beat: one picture, one jump closer');
+  assert.equal(scenes[2].show.shots, undefined);
+  assert.equal(scenes[3].show, undefined);
+  assert.deepEqual(pictureShots([{ startMs: 0, endMs: 24000, show: { kind: 'draw' } }])[0].show.shots.map((x) => x.pic), [0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3], '24 seconds: four pictures, six seconds each');
+});
+
+test('saidAt: when the narration of a beat first says a word of a text', () => {
+  const lines = [ // word times are relative to their line
+    { startMs: 1000, words: [{ w: 'A', t0: 0, t1: 100 }, { w: 'plague', t0: 100, t1: 600 }, { w: 'reached', t0: 600, t1: 900 }, { w: 'Messina', t0: 900, t1: 1500 }] },
+    { startMs: 4000, words: [{ w: 'Ships', t0: 0, t1: 400 }, { w: 'sailed', t0: 400, t1: 900 }] },
+  ];
+  const sc = { startMs: 900, endMs: 4000 };
+  assert.equal(saidAt(sc, lines, 'A plague in Messina'), 1100, 'the first of its words that is said');
+  assert.equal(saidAt(sc, lines, 'Messina'), 1900);
+  assert.equal(saidAt(sc, lines, 'sailed on'), null, 'said by the next beat: not borrowed');
+  assert.equal(saidAt(sc, lines, 'an of it'), null, 'no word long enough to look for');
+  assert.equal(saidAt(sc, [{ startMs: 1000 }], 'plague'), null, 'no word times');
+});
+
+test('restlessMoves: every beat changes at least every two seconds — a map looks somewhere else, a note moves its light on, a chart its bar', () => {
+  const scenes = [
+    { startMs: 0, endMs: 10000 }, // a quiet map beat: one pin at 1 s, then nothing
+    { startMs: 10000, endMs: 16000, show: { kind: 'paper', title: 'The toll', lines: ['Nine in ten died'], number: '9 in 10' }, numAt: 12900 },
+    { startMs: 16000, endMs: 26000, show: { kind: 'graphic', bars: [{ label: 'Before', value: 4 }, { label: 'After', value: 9 }] } },
+    { startMs: 26000, endMs: 36000, show: { kind: 'clip', ready: { source: 'stock', file: 'a.mp4' } } },
+    { startMs: 36000, endMs: 54000, show: { kind: 'draw', ready: { file: 'a.png' }, shots: [{ at: 0, pic: 0, punch: 0 }, { at: 2000, pic: 0, punch: 1 }, { at: 4000, pic: 1, punch: 0 }] } },
+  ];
+  const cues = [{ t: 1000, scene: 0, do: 'place', id: 'messina' }];
+  const lines = [{ startMs: 16000, words: [{ w: 'Before', t0: 0, t1: 300 }, { w: 'the', t0: 300, t1: 500 }, { w: 'plague', t0: 500, t1: 1000 }, { w: 'came', t0: 1000, t1: 1500 }, { w: 'after', t0: 9000, t1: 9500 }] }];
+  const out = restlessMoves(scenes, cues, lines, { totalMs: 54000 });
+  assert.deepEqual(scenes[0].moves, [3000, 5000, 7000, 9000], 'the map: a move two seconds after the pin, then every two seconds');
+  assert.deepEqual(scenes[1].moves, [12520, 14900], 'the note: its line arrives at 0.5 s and its number at 2.9 s; between and after, the light moves on');
+  assert.deepEqual(scenes[2].moves, [18000, 20000, 22000, 24000], 'the bars arrive on their words (0 s and 9 s): a move every two seconds in between');
+  assert.equal(scenes[3].moves, undefined, 'real footage never stands still');
+  assert.deepEqual(scenes[4].moves, [42000, 44000, 46000, 48000, 50000, 52000], 'a beat whose second picture is missing: its changes become camera jumps, then a jump every two seconds');
+  assert.deepEqual(scenes[4].show.shots, [{ at: 0, pic: 0, punch: 0 }, { at: 2000, pic: 0, punch: 1 }, { at: 4000, pic: 0, punch: 2 }], 'a change to a picture that is not there becomes the next camera jump');
+  assert.deepEqual(out, { maxGapMs: 2000, gaps: [] }, 'the longest moment without a change in the whole video is two seconds');
+});
+
+test('restlessMoves: a moment that really is still longer than two seconds is reported, never hidden', () => {
+  // a short note (2.7 s) with one line: the next change would fall where the next panel already enters
+  const scenes = [{ startMs: 0, endMs: 2700, show: { kind: 'paper', title: 'Short', lines: ['One line'] } }];
+  const out = restlessMoves(scenes, [], [], { totalMs: 2700 });
+  assert.deepEqual(scenes[0].moves, undefined);
+  assert.deepEqual(out.gaps, [{ from: 520, to: 2700 }]);
+  assert.equal(out.maxGapMs, 2180);
 });
