@@ -543,9 +543,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "__9JSZ0APGg",
-        "publishAt": "2026-12-05T21:20:00Z",
-        "title": "The Secret Ink That Grows a Fortune"
+        "videoId": "RQvmkUMbRwQ",
+        "publishAt": "2026-12-06T21:20:00Z",
+        "title": "Quiet Duplex Turns Into a Boom‑Time Fortune"
       }
     ],
     "imageDate": "2026-10-20",
@@ -733,6 +733,11 @@
         "t": "The Secret Ink That Grows a Fortune",
         "at": "2026-12-05T21:20:00Z",
         "v": "__9JSZ0APGg"
+      },
+      {
+        "t": "Quiet Duplex Turns Into a Boom‑Time Fortune",
+        "at": "2026-12-06T21:20:00Z",
+        "v": "RQvmkUMbRwQ"
       }
     ],
     "usedLongSeeds": [
@@ -796,7 +801,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/831130494",
           "startSec": 116.8,
           "durSec": 22.1,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-03.mp4",
+          "postedAt": "2026-12-06T04:07:21.363Z"
         },
         {
           "part": 4,
@@ -809,15 +815,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-05",
+    "clipLastPostDate": "2026-12-06",
     "uploadsToday": {
-      "date": "2026-12-04",
-      "count": 3
+      "date": "2026-12-05",
+      "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-05T04:07:42.528Z"
+      "checkedAt": "2026-12-06T04:07:15.815Z"
     }
   },
   "quotequarry": {
