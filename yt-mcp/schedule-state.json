@@ -256,9 +256,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "WMcq6wbDJbs",
-        "publishAt": "2026-12-03T00:05:00Z",
-        "title": "Label Your Mortgage Payment a “Future‑Wealth Deposit”"
+        "videoId": "OJB9G5kB8uM",
+        "publishAt": "2026-12-07T00:05:00Z",
+        "title": "Pantry Never Empty Even When Prices Rise"
       }
     ],
     "imageDate": "2026-10-18",
@@ -271,7 +271,7 @@
         "title": "Pay Yourself First | Personal Finance"
       }
     ],
-    "deepdiveDate": "2026-11-30",
+    "deepdiveDate": "2026-12-06",
     "healedDate": "2026-09-19",
     "healedCount": 3,
     "usedTrendSeeds": [
@@ -432,6 +432,11 @@
         "t": "Label Your Mortgage Payment a “Future‑Wealth Deposit”",
         "at": "2026-12-03T00:05:00Z",
         "v": "WMcq6wbDJbs"
+      },
+      {
+        "t": "Pantry Never Empty Even When Prices Rise",
+        "at": "2026-12-07T00:05:00Z",
+        "v": "OJB9G5kB8uM"
       }
     ],
     "cooldownSeeds": [
@@ -439,9 +444,8 @@
       "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed"
     ],
     "clipQueue": {
-      "lastRunId": "46367424662",
+      "lastRunId": "47616172806",
       "doneRuns": [
-        "41505187024",
         "41672112170",
         "41873055603",
         "42020963212",
@@ -452,53 +456,61 @@
         "44751547867",
         "45218841443",
         "45420133169",
-        "46367424662"
+        "46367424662",
+        "47616172806"
       ],
-      "docTitle": "The Hidden Brain Hacks That Make Your Wallet Grow | Money Rules",
-      "createdAt": "2026-11-30T07:07:12.514Z",
+      "docTitle": "Winter Wallet: The Forgotten Rules That Keep Money Warm | Money Rules",
+      "createdAt": "2026-12-06T06:45:11.181Z",
       "local": true,
       "clips": [
         {
           "part": 1,
-          "title": "Why $0.40 Tax Feels Bigger Than It Is",
+          "title": "Pantry Never Empty Even When Prices Rise",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557402",
-          "startSec": 70,
-          "durSec": 21.9,
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/839830405",
+          "startSec": 79.2,
+          "durSec": 21.3,
           "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4",
-          "postedAt": "2026-11-30T07:07:18.650Z"
+          "postedAt": "2026-12-06T06:45:17.397Z"
         },
         {
           "part": 2,
-          "title": "Turn $5,000 Goal Into Daily Savings",
+          "title": "Fridge Stocked, Wallet Full, Family Never Hungry",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557435",
-          "startSec": 246.2,
-          "durSec": 22.2,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
-          "postedAt": "2026-12-01T03:42:05.014Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/839830458",
+          "startSec": 212,
+          "durSec": 20,
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
         },
         {
           "part": 3,
-          "title": "Label Your Mortgage Payment a “Future‑Wealth Deposit”",
+          "title": "Skip Coffee, Build a Winter Emergency Fund",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/811557481",
-          "startSec": 383.7,
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/839830512",
+          "startSec": 296.5,
           "durSec": 21.9,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
-          "postedAt": "2026-12-02T03:38:04.669Z"
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
+        },
+        {
+          "part": 4,
+          "title": "Silent Check Becomes Warm Blanket When Bills Spike",
+          "asset": "clip-04.mp4",
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/839830542",
+          "startSec": 375.8,
+          "durSec": 21.6,
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-02",
+    "clipLastPostDate": "2026-12-06",
     "uploadsToday": {
-      "date": "2026-12-01",
-      "count": 1
+      "date": "2026-12-05",
+      "count": 2
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-06T04:37:12.195Z"
+      "checkedAt": "2026-12-06T06:07:33.758Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
@@ -528,10 +540,10 @@
       "11 Old-Fashioned December Rules I Keep at 52 (My Small Check Lasts All Winter)"
     ],
     "deepdiveVideo": {
-      "videoId": "ePBpRUlQOFs",
-      "publishAt": "2026-12-03T22:30:00Z",
-      "title": "hidden brain hacks make wallet grow",
-      "recovered": true
+      "videoId": "EVsO-u8JuDw",
+      "publishAt": "2026-12-06T22:30:00Z",
+      "title": "Winter Wallet: The Forgotten Rules That Keep Money Warm | Money Rules",
+      "text": "Imagine the first snow of the year, the wind biting through cheap windows, and your bank account shivering. This is the moment where old‑fashioned habits become your secret heat source.\n\nBefore sunrise, a lone farmer in the colonial village lights a single candle, his pantry empty except for a crust of bread. He thinks about the next harvest, not the next payday. Back then, frugality was more than a habit; it was woven into the moral fabric of Puritan and Quaker settlers, a virtue praised as a sign of piety and prudence. You might wonder why a belief from centuries ago matters today. The answer lies in the way that belief forged a discipline that survived wars, depressions, and the rise of consumer culture. That single candle burned longer because the farmer refused to waste any flame, and that same discipline can stretch a modest paycheck through the cold months.\n\nThe preacher’s voice booms, urging the congregation to abandon excess and cling to simple living. The Great Awakening turned simple living into a public creed, reinforcing frugality as a spiritual duty. You might ask, how does a sermon shape a wallet? The answer is subtle: when a community collectively values restraint, the pressure to splurge fades, and the silent savings grow. A farmer who once bought a new plow each season now repairs his old one, stretching his resources through winter. The payoff? A pantry that never goes empty, even when the market prices climb.\n\nPicture Benjamin Franklin at his printing press, the clatter of type striking metal, his eyes scanning a ledger. He writes a reminder to himself: waste neither time nor money, but make the best use of both. That line captured his belief that industry and frugality were twin pillars of financial security. You may think that a founding father’s note is just poetry, but it became a blueprint for generations of savers. When you pair diligent work with disciplined spending, each dollar earned becomes a soldier marching toward a larger goal. The result is a buffer that feels like a warm blanket on a freezing night.\n\nImagine an Athenian kitchen in the 6th century BCE, where a lawmaker named Solon declares that leavened bread is reserved for feast days only. The rule forces households to stretch simple rations throughout the year, turning scarcity into a habit of careful planning. You might wonder why an ancient bread rule matters now. The principle is the same: limiting indulgence on ordinary days forces you to save the richer treats for moments that truly matter. When you apply that restraint to modern grocery bills, you discover that a modest pantry can sustain you through months of high prices, just as ancient Greeks survived winter with modest meals.\n\nImagine a bustling market in ancient Greece, stalls piled high with sausages, the common meat of the people, while fresh meat is saved for sacrifices. The choice to favor sausage over fresh cuts reflects a clever cost‑saving strategy that kept families fed through lean seasons. You may ask how that translates to today’s grocery aisles. The answer is simple: choosing preserved or lower‑cost proteins stretches your food budget further, allowing you to store enough for the cold months without compromising nutrition. The payoff is a fridge that stays stocked, a wallet that stays full, and a family that never feels the sting of an empty table.\n\nPicture a 1976 congressional hearing, lawmakers debating a new act that urges the nation to use resources wisely for future technology development. The policy didn’t just protect the environment; it planted a seed of frugal thinking in the public mind. You might wonder why a policy about science matters to your paycheck. Because when a society learns to value each ounce of water, each kilowatt of electricity, the household learns to do the same. Turning down the thermostat by a few degrees, fixing a leaky faucet, or unplugging idle devices all add up, turning silent savings into a warm winter reserve.\n\nImagine a Roman athlete in the ancient games, told he must avoid desserts and cold water to stay in peak condition. The strict diet rules were not about punishment; they were about preserving energy for victory. You may think a distant athlete’s regimen is irrelevant, yet the lesson is clear: disciplined consumption safeguards resources for the moments that count. When you apply that rule to your spending—skipping daily coffee runs or limiting impulse buys—you preserve cash for larger goals, like a winter emergency fund. The payoff is a sense of control that steadies you when unexpected expenses arrive like a sudden snowstorm.\n\nPicture a small town in the early 19th century, the market stalls closing as the first frost bites the fields. Merchants begin to bundle goods, offering winter bundles at a discount, a practice born from the Antebellum economic boom that encouraged clever savings strategies. The answer is timing: buying in bulk during off‑season sales, then storing items for winter, mirrors that old practice. By aligning purchases with seasonal price dips, you stockpile essentials without overspending, ensuring your pantry and wallet stay full when the cold deepens.\n\nImagine a modern apartment building, lights off at dusk, the hallway quiet as residents settle in for the night. One tenant, a quiet saver, has set aside a small check each month, letting it sit untouched until the first snow. No flashy apps, no daily alerts—just a silent reserve that grows in the dark. You may ask why silence matters. Because a hidden fund isn’t tempted by the glare of ads or the lure of instant gratification. When the first freeze hits and heating bills spike, that silent check becomes the warm blanket that keeps the apartment comfortable, proving that the oldest rule—save before you need—still works.\n\nIf you felt the chill of winter and the heat of hidden savings, hit subscribe and let us keep your wallet warm all year long."
     }
   },
   "debt-free-doctrine": {
