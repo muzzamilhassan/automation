@@ -231,7 +231,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/839830458",
         "startSec": 212,
         "durSec": 20,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
+        "postedAt": "2026-12-07T04:07:44.005Z"
       },
       {
         "part": 3,
@@ -253,15 +254,15 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-06",
+  "clipLastPostDate": "2026-12-07",
   "uploadsToday": {
-    "date": "2026-12-05",
-    "count": 2
+    "date": "2026-12-06",
+    "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-06T06:07:33.758Z"
+    "checkedAt": "2026-12-07T04:07:41.827Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
