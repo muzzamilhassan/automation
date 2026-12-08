@@ -339,7 +339,8 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
       <>
         {steps.map((s, i) => {
           const p = pop(times[i]);
-          if (p <= 0.001) return null;
+          // before its word a box waits as a faint outline: the panel is never empty
+          if (p <= 0.001) return <div key={i} style={{ position: "absolute", left: x0 + i * (bw + gap), top, width: bw, height: bh, borderRadius: 18, border: `1.5px dashed ${rgba(A, 0.45)}` }} />;
           return (
             <div key={i} style={{ ...boxStyle, left: x0 + i * (bw + gap), top, width: bw, height: bh, opacity: p, transform: `scale(${(0.82 + 0.18 * p) * (1 + 0.05 * hot(i))})`, boxShadow: `0 0 0 1px rgba(0,0,0,0.25), 0 14px 34px rgba(0,0,0,0.35), 0 0 0 ${3 * hot(i)}px ${rgba(A, 0.9)}, 0 0 ${40 * hot(i)}px ${rgba(A, 0.5 * hot(i))}` }}>
               {hot(i) > 0.001 ? <div style={{ position: "absolute", inset: 0, borderRadius: 16, background: rgba(A, 0.24), opacity: hot(i) }} /> : null}
@@ -377,11 +378,12 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
     const hot = lightOf(times, movesBefore(sc, ms), frame, fps);
     body = bars.map((b, i) => {
       const p = pop(times[i]);
-      if (p <= 0.001) return null;
+      const y = top + i * row;
+      // before its word a bar waits as an empty outline: the panel is never empty
+      if (p <= 0.001) return <div key={i} style={{ position: "absolute", left: tx, top: y + 25, width: tw, height: 46, borderRadius: 23, border: `1.5px dashed ${rgba(A, 0.45)}` }} />;
       const share = Math.max(0, b.value) / max;
       const unit = b.unit && b.unit !== "%" ? ` ${b.unit}` : "";
       const val = `${fmt(b.value * p, Math.abs(b.value) >= 1000, Number.isInteger(b.value) ? 0 : 1)}${b.unit === "%" ? "%" : unit}`;
-      const y = top + i * row;
       return (
         <div key={i} style={{ position: "absolute", left: 60, right: 60, top: y, height: 96, opacity: p, transform: `translateX(${(1 - p) * -30}px)` }}>
           {hot(i) > 0.001 ? <div style={{ position: "absolute", inset: "-10px -18px", borderRadius: 16, background: rgba(A, 0.16), boxShadow: `0 0 24px ${rgba(A, 0.25)}`, opacity: hot(i) }} /> : null}

@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   pictureAllowed, scorePicture, pickPicture, queryTerms, relevance, agnesPrompt, agnesImage, makeDrawing, pngSize, rowsFromImageInfo, resolveSceneMedia, shrinkClip, WIKI_UA,
+  greenShare, isGreenScreen, findStockClip,
 } from '../lib/scene-media.mjs';
 
 const PIC = (title, extra = {}) => ({ title, description: '', licence: 'Public domain', width: 2000, height: 1200, url: 'https://upload.wikimedia.org/x.jpg', ...extra });
@@ -196,6 +197,46 @@ test('shrinkClip: a 4K stock clip becomes a 720p copy for the render; a failed c
   assert.equal(shrinkClip(big, { run: () => { throw new Error('no ffmpeg'); } }), big);
   fs.rmSync(small);
   assert.equal(shrinkClip(big, { run: () => ({ status: 0 }) }), big, 'a copy that was not really written is not used');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('greenShare + isGreenScreen: a clip filmed on a green screen is refused — grass and leaves are not chroma green', async () => {
+  const px = (r, g, b) => [r, g, b];
+  const frame = (fill, share, w = 64, h = 36) => {
+    const out = [];
+    for (let i = 0; i < w * h; i++) out.push(...(i < w * h * share ? fill : px(120, 110, 100)));
+    return Buffer.from(out);
+  };
+  assert.ok(greenShare(frame(px(77, 255, 36), 0.6)) > 0.5, 'the chroma green of a real stock clip (measured in run 47988886511)');
+  assert.ok(greenShare(frame(px(77, 255, 36), 0.6)) < 0.65, 'only the green pixels count');
+  assert.equal(greenShare(frame(px(0, 177, 64), 1)), 1, 'the textbook chroma green too');
+  assert.equal(greenShare(frame(px(60, 140, 50), 1)), 0, 'a meadow keeps about half as much red as green');
+  assert.equal(greenShare(frame(px(110, 210, 70), 1)), 0, 'sunlit grass too');
+  assert.equal(greenShare(frame(px(230, 120, 40), 1)), 0, 'a sunset');
+  assert.equal(greenShare(Buffer.alloc(0)), 0);
+  // one small frame one second in decides; a clip that cannot be read is not refused
+  const calls = [];
+  const green = isGreenScreen('a.mp4', { run: (args) => { calls.push(args); return { status: 0, stdout: frame(px(77, 255, 36), 0.7) }; } });
+  assert.equal(green, true);
+  assert.ok(calls[0].includes('-ss') && calls[0].includes('1') && calls[0].includes('rgb24'), 'the frame is taken one second in as raw rgb');
+  assert.equal(isGreenScreen('b.mp4', { run: () => ({ status: 0, stdout: frame(px(60, 140, 50), 1) }) }), false);
+  assert.equal(isGreenScreen('c.mp4', { run: () => ({ status: 1 }) }), false, 'ffmpeg failed: not refused on a guess');
+  assert.equal(isGreenScreen('d.mp4', { run: () => { throw new Error('no ffmpeg'); } }), false);
+  // the finder deletes such a clip and reports nothing — the beat goes on to a still
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'green-clip-'));
+  const big = path.join(dir, 's23-clip.mp4');
+  fs.writeFileSync(big, Buffer.alloc(20000, 1));
+  const logs = [];
+  const none = await findStockClip({ key: 'k', query: 'horse galloping', outPath: big, shrink: (f) => f, log: (m) => logs.push(m), green: () => true,
+    fetchClip: async () => ({ file: big, duration: 9, width: 1920, height: 1080 }) });
+  assert.equal(none, null);
+  assert.equal(fs.existsSync(big), false, 'the green-screen file is not left behind');
+  assert.match(logs.join(' | '), /green screen/);
+  const okFile = path.join(dir, 's13-clip.mp4');
+  fs.writeFileSync(okFile, Buffer.alloc(20000, 1));
+  const good = await findStockClip({ key: 'k', query: 'camel caravan desert', outPath: okFile, shrink: (f) => f, log: () => {}, green: () => false,
+    fetchClip: async () => ({ file: okFile, duration: 9, width: 3840, height: 2160 }) });
+  assert.deepEqual([good.duration, good.w, good.h], [9, 3840, 2160]);
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
