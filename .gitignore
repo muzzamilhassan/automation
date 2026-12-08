@@ -116,3 +116,6 @@ colab-tools.json
 thumbnails/assets/
 
 .vercel
+
+# agent-local taste/config (per-machine, not shared)
+.commandcode/

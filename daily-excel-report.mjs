@@ -433,17 +433,20 @@ async function buildExcel(ytData, fbPages, threads, { mode = 'daily', stateDir =
   const file = path.join(reportsDir, 'daily-report-' + new Date().toISOString().slice(0, 10) + '.xlsx');
   await wb.xlsx.writeFile(file);
 
-  // NTFY push with the Excel attached (headers ASCII-only)
+  // NTFY push with the Excel attached (one sender, one shape: the phone shows
+  // what this report is and that the file is on it).
   const topic = (process.env.NTFY_TOPIC || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
   if (topic) {
-    const ntfyBody = fs.readFileSync(file);
-    const res = await fetch('https://ntfy.sh/' + topic, {
-      method: 'POST',
-      headers: ntfyHeaders(mode, ytData.length, fbPages.length),
-      body: ntfyBody
+    const headers = ntfyHeaders(mode, ytData.length, fbPages.length);
+    const { sendAlert } = await import('./lib/ntfy-alert.mjs');
+    const r = await sendAlert({
+      kind: 'info',
+      title: headers.Title,
+      message: `Numbers for ${ytData.length} YouTube and ${fbPages.length} Facebook channel${fbPages.length === 1 ? '' : 's'}, as a spreadsheet. Open the attachment to see the detail.`,
+      topic,
+      attach: { filename: headers.Filename, body: fs.readFileSync(file) },
     });
-    if (res.ok) console.log('[report] NTFY: Excel sent to phone OK');
-    else console.log('[report] NTFY failed: ' + res.status);
+    console.log(r.ok ? '[report] NTFY: Excel sent to phone OK' : '[report] NTFY: push not delivered');
   } else {
     console.log('[report] GAP: no NTFY_TOPIC — report not pushed to phone');
   }

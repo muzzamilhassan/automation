@@ -3,7 +3,7 @@
 // Creates a health report and GitHub issue if problems found.
 import fs from 'node:fs';
 import { google } from 'googleapis';
-import { asciiHeaderValue } from './lib/ntfy-alert.mjs';
+import { sendAlert, displayName } from './lib/ntfy-alert.mjs';
 import { loadEnv } from './lib/env.mjs';
 // T4d (#106): the health check covers every channel the nightlies see —
 // CHANNELS env if set, else every mapped YT_TOKEN_<SLUG> secret (CI), else
@@ -114,37 +114,32 @@ const due = sections.length > 0;
 let delivered = false;
 if (due) {
   const summary = sections.join('\n\n');
-  const title = plan.alertNow.length ? '🏥 CI Doctor: new problem' : (plan.reminders.length ? '🏥 CI Doctor: still broken' : '🏥 CI Doctor: recovered');
-  // 1. ntfy phone push
-  if (process.env.NTFY_TOPIC) {
-    try {
-      const res = await fetch(`https://ntfy.sh/${process.env.NTFY_TOPIC}`, {
-        method: 'POST',
-        // #91: the raw emoji made undici reject the header ("Cannot convert
-        // argument to a ByteString", run 39055331728) — push never reached the
-        // phone. The 🏥 icon still shows via the Tags shortcode on ntfy.
-        headers: { Title: asciiHeaderValue(title), Priority: plan.alertNow.length ? 'high' : 'default', Tags: 'hospital' },
-        body: summary.slice(0, 400),
-      });
-      console.log(`[alert] ntfy push: ${res.ok ? 'sent' : 'HTTP ' + res.status}`);
-      delivered = delivered || res.ok;
-    } catch (e) { console.log('[alert] ntfy failed:', String(e.message).slice(0, 80)); }
-  }
-  // 2. GitHub issue — comment on the open doctor issue if one exists, else create
-  try {
-    const { execFileSync } = await import('node:child_process');
-    const listing = execFileSync('gh', ['issue', 'list', '--state', 'open', '--search', 'CI Doctor in:title', '--limit', '5'], { encoding: 'utf8', timeout: 30000 });
-    const first = listing.split('\n').find((l) => l.trim());
-    if (first) {
-      const num = first.split('\t')[0];
-      execFileSync('gh', ['issue', 'comment', num, '--body', `CI Doctor at ${new Date().toISOString()}:\n\n${summary}`]);
-      console.log(`[alert] commented on existing issue #${num}`);
-    } else if (bad.length) {
-      execFileSync('gh', ['issue', 'create', '--title', '🏥 CI Doctor: channels reporting problems', '--body', `${summary}\n\n_Auto-filed by ci-doctor.mjs — see ci-doctor-report.json._`]);
-      console.log('[alert] GitHub issue created');
-    }
-    delivered = true;
-  } catch (e) { console.log('[alert] GitHub issue step failed:', String(e.message).slice(0, 80)); }
+  // One sender, one shape. A person reading the lock screen gets what broke,
+  // how many, and where to look — the slugs and hours ride `details`.
+  const flagged = [...plan.alertNow, ...plan.reminders];
+  const headline = plan.alertNow.length
+    ? `${flagged.length} channel${flagged.length === 1 ? '' : 's'} need${flagged.length === 1 ? 's' : ''} a look`
+    : plan.reminders.length
+      ? `still broken - ${flagged.length} channel${flagged.length === 1 ? '' : 's'}`
+      : 'the channels that were broken are healthy again';
+  const alert = await sendAlert({
+    kind: plan.alertNow.length || plan.reminders.length ? 'problem' : 'success',
+    title: `CI Doctor: ${headline}`,
+    message: plan.recovered.length && !flagged.length
+      ? `${plan.recovered.map((s) => displayName(s)).join(', ')} ${plan.recovered.length === 1 ? 'is' : 'are'} uploading again.`
+      : [
+        flagged.length ? `${flagged.map((r) => displayName(r.slug)).join(', ')}${flagged.length === 1 ? ' is' : ' are'} not uploading as expected.` : '',
+        plan.recovered.length ? `${plan.recovered.map((s) => displayName(s)).join(', ')} recovered.` : '',
+        'This is the daily health check across every channel.',
+      ].filter(Boolean).join(' '),
+    action: flagged.length ? 'Open the Runs page to see the latest logs.' : null,
+    details: summary,
+    // second channel: comment on the open doctor issue; only CREATE one when a
+    // channel is actually bad (a recovery note never opens a new issue)
+    issueTitle: bad.length ? '🏥 CI Doctor: channels reporting problems' : null,
+    issueSearch: 'CI Doctor in:title',
+  });
+  delivered = alert.ok;
 } else {
   console.log(bad.length ? `ongoing problem(s) already paged — next reminder within 24h (${bad.map((r) => r.slug).join(', ')})` : '✅ no problems — nothing to alert');
 }

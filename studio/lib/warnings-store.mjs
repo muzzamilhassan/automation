@@ -45,7 +45,7 @@
 // House patterns: lib/ai-adapter.mjs makeUsageWriter (ensure-schema-on-write,
 // never-throw { ok } results, injected db client), lib/ntfy-alert.mjs
 // sendAlert (write-and-alert, never throws).
-import { sendAlert } from './ntfy-alert.mjs';
+import { clip, MESSAGE_MAX, displayName, sendAlert } from './ntfy-alert.mjs';
 import { REVIEW_ALERT_CODES, scriptIdOf, slotDateOf, staleReviewReason } from './notify-policy.mjs';
 
 // §4.1/D9 ladder, low → high. Order is load-bearing for UI chips and tests.
@@ -547,31 +547,45 @@ export async function resolveStaleReviewAlerts(store, {
  * `flush()` sends ONE summary. The push still never disappears (AC-P4-11) — it
  * is batched. Deduped re-fires never reach the digest (emitWarning returns
  * before alerting), so an unchanged night sends nothing.
+ *
+ * The summary is for a person: which channels, how many each, where to look.
+ * Per-row titles and codes stay on the Warnings page (and in `details`).
+ * `max` is how many channels are named before "… and N more channels".
  */
-export function makeAlertDigest({ send = sendAlert, title = 'Pipeline warnings', max = 10 } = {}) {
+export function makeAlertDigest({ send = sendAlert, title = 'Pipeline warnings', max = 6 } = {}) {
   let items = [];
   return {
-    sendAlert: async ({ title: t, text }) => {
-      items.push({ title: String(t ?? ''), text: String(text ?? '') });
+    sendAlert: async (alert) => {
+      items.push(alert);
       return { channel: 'digest', ok: true };
     },
     async flush() {
       const batch = items;
       items = [];
       if (!batch.length) return { count: 0, alert: null };
-      const shown = batch.slice(0, max).map((i) => `- ${i.title}`);
-      const extra = batch.length > max ? [`+${batch.length - max} more`] : [];
-      const storeDown = batch.some((i) => i.text.includes('warnings store unavailable'))
-        ? ['warnings store unavailable for some rows — ntfy is the fallback record']
-        : [];
-      const text = [...shown, ...extra, ...storeDown, 'Full list: Studio /warnings'].join('\n');
+      const perChannel = new Map();
+      for (const a of batch) perChannel.set(a.channel || 'system', (perChannel.get(a.channel || 'system') || 0) + 1);
+      const listed = [...perChannel].slice(0, max);
+      const more = perChannel.size - listed.length;
+      const named = listed.map(([slug, n]) => `${displayName(slug)}${n > 1 ? ` (${n})` : ''}`).join(', ');
+      const unsaved = batch.some((a) => String(a.details || '').includes('warnings store unavailable'));
+      const n = batch.length;
       let alert;
       try {
-        alert = await send({ title: `${title}: ${batch.length} new warning${batch.length === 1 ? '' : 's'}`, text });
+        alert = await send({
+          kind: batch.some((a) => a.kind !== 'warning') ? 'problem' : 'warning',
+          title: `${title}: ${n} new problem${n === 1 ? '' : 's'}`,
+          message: [
+            `Found on ${named}${more > 0 ? `, and ${more} more channel${more === 1 ? '' : 's'}` : ''}.`,
+            unsaved ? 'These could not be saved (database unreachable), so they will not show on the Warnings page.' : '',
+          ].filter(Boolean).join(' '),
+          action: 'Open Studio › Warnings to see each one and what to do.',
+          details: batch.map((a) => `${a.channel || 'system'}: ${a.title}${a.details ? ` — ${a.details}` : ''}`).join(' | '),
+        });
       } catch (e) {
         alert = { channel: 'none', ok: false, error: redactedError(e) };
       }
-      return { count: batch.length, alert };
+      return { count: n, alert };
     },
   };
 }
@@ -619,19 +633,39 @@ export async function emitWarning(store, fields, opts = {}) {
     };
   }
 
-  const title = `[${fields?.severity ?? 'unknown'}] ${fields?.code ?? 'warning'}: ${fields?.title ?? 'pipeline warning'}`;
+  // The push is the row told to a person: what happened (title) → what it
+  // means (explanation, and whether publishing is paused) → what to do
+  // (recommended_action). The severity chip, the code and the evidence stay
+  // on the row (evidence rides `details` to the run log and the issue
+  // fallback) — they are for the dashboard, not the lock screen. A row may
+  // carry `url` + `url_label` (not stored): the tap target for "what to do".
   const parked = write.ok && fields?.blocks_publishing === true;
-  const lines = [
-    `channel: ${fields?.channel_id ?? 'system'}`,
-    `severity: ${fields?.severity ?? 'unknown'}${parked ? ' — PUBLISHING BLOCKED' : ''}`,
-    fields?.explanation ? `explanation: ${fields.explanation}` : '',
-    fields?.evidence ? `evidence: ${fields.evidence}` : '',
-    fields?.policy_url ? `source: ${fields.policy_url}` : '',
-    write.ok ? '' : `warnings store unavailable (${write.error}) — ntfy is the fallback channel (AC-P4-5)`,
-  ];
+  const details = [
+    fields?.severity && fields?.code ? `${fields.severity}/${fields.code}` : null,
+    fields?.evidence || null,
+    write.ok ? null : `warnings store unavailable (${write.error})`,
+  ].filter(Boolean).join(' — ');
   let alert = { channel: 'none', ok: false };
   try {
-    alert = await send({ title, text: lines.filter(Boolean).join('\n') });
+    alert = await send({
+      // parked = publishing stopped: its own icon. warning rungs are "still
+      // running"; every other row that pushes needs the owner.
+      kind: fields?.severity === 'warning' ? 'warning' : 'problem',
+      tag: parked ? 'no_entry' : null,
+      channel: fields?.channel_id,
+      title: fields?.title ?? 'pipeline warning',
+      // the impact sentence gets its own line, so it must never be the part
+      // a length cap takes: the explanation is shortened first, to leave room
+      message: [
+        clip(fields?.explanation, MESSAGE_MAX - 80),
+        parked ? 'Publishing is paused for this channel until this is fixed.' : '',
+        write.ok ? '' : 'This alert could not be saved, so it will not show on the Warnings page.',
+      ].filter(Boolean),
+      action: fields?.recommended_action,
+      url: fields?.url,
+      urlLabel: fields?.url_label,
+      details,
+    });
   } catch (e) {
     alert = { channel: 'none', ok: false, error: redactedError(e) };
   }

@@ -2,6 +2,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeWarningsStore, emitWarning, makeAlertDigest, SEVERITIES, PUBLISHING_PATH_CODES } from '../lib/warnings-store.mjs';
 import { PROBES, probeParkedChannels, probeChannelToken, tokenForChannel } from '../lib/warnings-probe.mjs';
+import { formatAlert } from '../lib/ntfy-alert.mjs';
+
+// What the phone shows for a recorded push (the sender formats every push
+// the same way — tests assert on that, never on the alert object's fields).
+const shown = (a) => formatAlert(a);
 
 // ---------------------------------------------------------------------------
 // Phase 4 T4 (Batch A) — S3 warnings table + emitters + parked-channel probes.
@@ -190,7 +195,7 @@ test('audit 2026-11-13 #4: the migration drops the live NOT NULL on quote_fetche
 
 test('audit 2026-11-13 #4: makeAlertDigest collects pushes and sends ONE summary per run', async () => {
   const sent = alertRecorder();
-  const digest = makeAlertDigest({ send: sent, title: 'Upload reconcile', max: 3 });
+  const digest = makeAlertDigest({ send: sent, title: 'Upload check', max: 2 });
   const db = makeWarningsDb();
   const store = makeWarningsStore(db);
   for (let i = 1; i <= 5; i++) {
@@ -202,23 +207,31 @@ test('audit 2026-11-13 #4: makeAlertDigest collects pushes and sends ONE summary
   const out = await digest.flush();
   assert.equal(sent.sends.length, 1, 'exactly one push per run');
   assert.equal(out.count, 5);
-  assert.match(sent.sends[0].title, /Upload reconcile: 5 new warning/);
-  assert.match(sent.sends[0].text, /ghost 1/);
-  assert.match(sent.sends[0].text, /\+2 more/, 'long lists are truncated with a count');
-  assert.match(sent.sends[0].text, /\/warnings/, 'points at the Studio warnings page for the full list');
+  assert.match(sent.sends[0].title, /Upload check: 5 new problems/);
+  const one = shown(sent.sends[0]);
+  assert.match(one.body, /Found on The Money Rulebook \(5\)\./, 'one line per channel with how many — read as a sentence');
+  assert.doesNotMatch(one.body, /ghost 1|upload_ghost|\[warning\]/, 'no raw codes or per-row titles in the summary');
+  assert.match(one.body, /Warnings/, 'points at the Studio warnings page for the full list');
+  // more channels than the list budget → counted, not dumped
+  for (const slug of ['quotequarry', 'investors-compass', 'debt-free-doctrine', 'yt-bot']) {
+    await emitWarning(store, { channel_id: slug, severity: 'warning', code: 'upload_ghost', title: 'ghost y', dedupe_key: `${slug}:ghost:y` }, { sendAlert: digest.sendAlert });
+  }
+  await digest.flush();
+  assert.match(shown(sent.sends[1]).body, /, and 2 more channels\./, 'channels beyond the budget are counted');
   // a deduped re-fire never reaches the digest
   await emitWarning(store, { channel_id: 'money-rulebook', severity: 'warning', code: 'upload_ghost', title: 'ghost 1', dedupe_key: 'mr:ghost:1' }, { sendAlert: digest.sendAlert });
   assert.equal((await digest.flush()).count, 0, 'flush resets; deduped re-fires add nothing');
-  assert.equal(sent.sends.length, 1, 'an empty digest sends nothing');
+  assert.equal(sent.sends.length, 2, 'an empty digest sends nothing');
 });
 
 test('audit 2026-11-13 #4: the digest says when the store was unavailable (ntfy fallback must not hide it)', async () => {
   const sent = alertRecorder();
-  const digest = makeAlertDigest({ send: sent, title: 'Upload reconcile' });
+  const digest = makeAlertDigest({ send: sent, title: 'Upload check' });
   const store = makeWarningsStore(makeWarningsDb({ fail: true }));
   await emitWarning(store, { channel_id: 'quotequarry', severity: 'warning', code: 'upload_ghost', title: 'ghost x' }, { sendAlert: digest.sendAlert });
   await digest.flush();
-  assert.match(sent.sends[0].text, /warnings store unavailable/);
+  assert.match(shown(sent.sends[0]).body, /could not be saved/, 'the owner is told these are not on the Warnings page');
+  assert.match(sent.sends[0].details, /warnings store unavailable/, 'the technical reason rides to the log');
 });
 
 // Owner policy 2026-11-19 ("just real notifications"): advisory/informational
@@ -489,8 +502,11 @@ test('never-throw: emitWarning still alerts when the STORE fails, and never thro
   assert.equal(r.ok, false);
   assert.equal(r.rejected, undefined);
   assert.equal(alert.sends.length, 1, 'ntfy is the fallback channel when the DB is dark (AC-P4-5)');
-  assert.match(alert.sends[0].title, /token_revoked/);
-  assert.match(alert.sends[0].text, /warnings store unavailable/);
+  const phone = shown(alert.sends[0]);
+  assert.match(phone.title, /: OAuth token revoked — channel parked$/, 'the push leads with the channel name and what happened');
+  assert.doesNotMatch(phone.title, /quotequarry|blocking|token_revoked/, 'no slug, severity chip or code in the title');
+  assert.match(phone.body, /could not be saved/, 'the owner is told this one is not on the Warnings page');
+  assert.match(alert.sends[0].details, /warnings store unavailable/, 'the technical reason is kept for the log');
 });
 
 // ---- emitWarning: write-and-alert, built from the WRITE RESULT (D11, AC-P4-11) ----
@@ -499,13 +515,21 @@ test('emitWarning writes the row AND fires the push on first open (AC-P4-11)', a
   const db = makeWarningsDb();
   const store = makeWarningsStore(db);
   const alert = alertRecorder();
-  const r = await emitWarning(store, tokenRevokedFields(), { sendAlert: alert });
+  const r = await emitWarning(store, { ...tokenRevokedFields(), recommended_action: 'Connect the channel again in Studio › Channels.' }, { sendAlert: alert });
   assert.equal(r.ok, true);
   assert.equal(r.deduped, false);
   assert.equal(alert.sends.length, 1);
-  assert.match(alert.sends[0].text, /quotequarry/);
-  assert.match(alert.sends[0].text, /invalid_grant/);
-  assert.match(alert.sends[0].text, /PUBLISHING BLOCKED/, 'the suffix renders only from a landed blocks_publishing row');
+  const phone = shown(alert.sends[0]);
+  assert.match(phone.title, /: OAuth token revoked — channel parked$/, 'the push leads with the channel name, then what happened');
+  // what happened → what it means → what to do, and nothing else
+  assert.equal(phone.body, [
+    'YouTube rejected the refresh token; uploads are impossible until re-auth.',
+    'Publishing is paused for this channel until this is fixed.',
+    'What to do: Connect the channel again in Studio › Channels.',
+  ].join('\n\n'));
+  assert.equal(phone.tags, 'no_entry', 'a parked channel has its own icon (publishing stopped)');
+  assert.ok(!phone.body.includes('invalid_grant'), 'raw evidence never reaches the phone');
+  assert.match(alert.sends[0].details, /invalid_grant/, 'it rides to the run log instead');
 });
 
 test('emitWarning does NOT re-alert on a deduped re-fire (once per park episode, D11)', async () => {
@@ -519,7 +543,7 @@ test('emitWarning does NOT re-alert on a deduped re-fire (once per park episode,
   assert.equal(db.rows.length, 1);
 });
 
-test('emitWarning: a park-capable code fired WITHOUT blocks_publishing renders no PUBLISHING BLOCKED suffix', async () => {
+test('emitWarning: a park-capable code fired WITHOUT blocks_publishing says nothing about paused publishing', async () => {
   const db = makeWarningsDb();
   const store = makeWarningsStore(db);
   const alert = alertRecorder();
@@ -529,7 +553,17 @@ test('emitWarning: a park-capable code fired WITHOUT blocks_publishing renders n
     auto_verifiable: false,
   }), { sendAlert: alert });
   assert.equal(r.ok, true);
-  assert.doesNotMatch(alert.sends[0].text, /PUBLISHING BLOCKED/);
+  assert.doesNotMatch(shown(alert.sends[0]).body, /Publishing is paused/);
+  assert.equal(shown(alert.sends[0]).tags, 'rotating_light', 'needs-you rows use the alert icon');
+});
+
+test('emitWarning: the row can name where to look — a link becomes the tap target, never a raw URL in the body', async () => {
+  const store = makeWarningsStore(makeWarningsDb());
+  const alert = alertRecorder();
+  await emitWarning(store, { ...tokenRevokedFields(), url: 'https://github.com/o/r/actions/runs/9', url_label: 'run log' }, { sendAlert: alert });
+  const phone = shown(alert.sends[0]);
+  assert.equal(phone.body.split('\n\n').pop(), 'Tap to open: run log.');
+  assert.ok(!phone.body.includes('https://'));
 });
 
 // ---- parked-channel probes (AC-P4-13/14, review finding 1: no deadlock) ----

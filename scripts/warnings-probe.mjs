@@ -31,8 +31,11 @@ try {
   if (!store) {
     log('[warning-probe] warnings store unavailable (no DATABASE_URL / schema failed) — cannot enumerate parked channels');
     await sendAlert({
-      title: 'warning-probe: warnings store unreachable',
-      text: 'Nightly warning probe could not open the warnings store (DATABASE_URL missing or Neon unreachable). Parked channels were NOT re-tested tonight — a dead channel stays parked, which is safe, but recovery waits for the next run (AC-P4-5: no rows on a dark-DB day, ntfy is the fallback).',
+      kind: 'warning',
+      title: 'the nightly health probe could not run',
+      message: 'The database that holds the warnings could not be opened, so no parked channel was re-checked tonight. A parked channel simply stays parked - nothing breaks, but a channel that recovered will wait until the database is back.',
+      action: 'Check that the database is reachable. No channel needs anything else.',
+      details: 'warnings store unavailable (DATABASE_URL missing or Neon unreachable) — AC-P4-5 degradation',
       issueTitle: 'warning-probe: warnings store unreachable (nightly job)',
     });
     process.exit(1);
@@ -48,8 +51,11 @@ try {
   if (!r.ok) {
     log(`[warning-probe] probe run failed: ${r.error}`);
     await sendAlert({
-      title: 'warning-probe: run failed',
-      text: `Nightly warning probe failed to enumerate/run probes${channelId ? ` for ${channelId}` : ''}: ${r.error}. Parked channels were NOT re-tested tonight.`,
+      kind: 'problem',
+      title: 'the nightly health probe failed',
+      message: `The probe could not finish${channelId ? ` for ${channelId}` : ''}, so parked channels were not re-checked tonight.`,
+      action: 'Open the warning-probe run log to see what failed.',
+      details: r.error,
       issueTitle: 'warning-probe: run failed (nightly job)',
     });
     process.exit(1);
@@ -62,8 +68,11 @@ try {
 } catch (e) {
   log(`[warning-probe] unexpected runner failure: ${String(e && e.message ? e.message : e).slice(0, 160)}`);
   await sendAlert({
-    title: 'warning-probe: runner crashed',
-    text: `Nightly warning probe crashed before completing: ${String(e && e.message ? e.message : e).slice(0, 300)}`,
+    kind: 'problem',
+    title: 'the nightly health probe crashed',
+    message: 'The probe stopped before it finished, so parked channels were not re-checked tonight. Nothing was changed.',
+    action: 'Open the warning-probe run log to see the error.',
+    details: String(e && e.message ? e.message : e).slice(0, 300),
     issueTitle: 'warning-probe: runner crashed (nightly job)',
   }).catch(() => {});
   process.exit(1);

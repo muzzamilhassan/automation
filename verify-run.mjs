@@ -24,15 +24,19 @@ const st = loadChannelState(slug);
 const claimed = (st.lastVideos || []).filter(v => v && v.videoId);
 console.log(`[verify] ${slug}: run claims ${claimed.length} upload(s), minimum expected ${MIN}`);
 
-async function alert(text) {
+async function alert(text, details = null) {
   console.log(`[verify] ALERT: ${text}`);
   // #91: the old inline push was silent-by-design — missing topic returned
   // without a word (Oct-9 ALERT died there) and `catch {}` swallowed failures
   // with no retry and no second channel. sendAlert logs every outcome, retries
   // ntfy 3x, then files a GitHub issue; a silent skip can never stay silent.
   const r = await sendAlert({
-    text,
-    title: `Upload verification FAILED: ${slug}`,
+    kind: 'problem',
+    channel: slug,
+    title: 'a video we said we posted is not on YouTube',
+    message: text,
+    action: 'Check the run log. If the video is really missing, make the slot again.',
+    details,
     issueTitle: `verify-run: upload verification FAILED (${slug})`,
     issueSearch: 'verify-run: upload verification in:title',
   });
@@ -54,16 +58,25 @@ try {
   }
 } catch (e) {
   // verifier could not even talk to YouTube — that is a failure too
-  await alert(`could not verify ${slug} (${String(e.message).slice(0, 80)}). Claims: ${claimed.map(v => v.videoId).join(', ') || 'none'}`);
+  await alert(
+    'The check could not reach YouTube, so we cannot confirm today\'s uploads. They may still be fine.',
+    `verify error: ${String(e.message).slice(0, 200)}; claimed: ${claimed.map(v => v.videoId).join(', ') || 'none'}`,
+  );
   process.exit(1);
 }
 
 if (missing.length) {
-  await alert(`${slug}: ${missing.length} claimed upload(s) MISSING from YouTube: ${missing.join(', ')}`);
+  await alert(
+    `${missing.length} video${missing.length === 1 ? ' that this run said it posted is' : 's that this run said it posted are'} not on the channel. The upload was reported as accepted but YouTube does not have it.`,
+    `missing video ids: ${missing.join(', ')}`,
+  );
   process.exit(1);
 }
 if (claimed.length < MIN) {
-  await alert(`${slug}: run produced only ${claimed.length}/${MIN} expected uploads — check the run log`);
+  await alert(
+    `This run only posted ${claimed.length} of the ${MIN} videos it should have.`,
+    `claimed ${claimed.length}/${MIN}; ids: ${claimed.map(v => v.videoId).join(', ') || 'none'}`,
+  );
   process.exit(1);
 }
 console.log(`[verify] OK — all ${claimed.length} upload(s) exist on YouTube`);

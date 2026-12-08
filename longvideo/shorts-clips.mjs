@@ -104,8 +104,16 @@ async function initCli() {
   PAD = (b.bg || '#0A0A0A').replace('#', '0x');
   log = (m) => console.log(`[clips:${slug}] ${m}`);
   fail = async (why, err) => {
-    log(`✗ ${why}${err ? ': ' + String(err.message || err).slice(0, 120) : ''}`);
-    await sendAlert({ text: `${slug} clips: ${why}${err ? ' — ' + String(err.message || err).slice(0, 200) : ''}`, title: `[${slug}] clips queue failed` });
+    const detail = err ? String(err.message || err).slice(0, 200) : null;
+    log(`✗ ${why}${detail ? ': ' + detail.slice(0, 120) : ''}`);
+    await sendAlert({
+      kind: 'problem',
+      channel: slug,
+      title: 'the clip queue could not be prepared, so no Short today',
+      message: `${why.charAt(0).toUpperCase()}${why.slice(1)}. Without a queue there is nothing to cut a Short from, so today's Short is skipped.`,
+      action: 'Open the run log for this channel and re-run once the cause is fixed.',
+      details: detail,
+    });
     process.exit(1);
   };
 }
@@ -263,9 +271,14 @@ export async function archiveAndMapClips({ slug, docRunId, clips, archive, local
     if (dropped.length) {
       // the #96 orphaned-clip failure mode was DISCOVERED via ntfy — a drop
       // must push too (sendAlert never throws; the queue save must not die here)
+      const names = dropped.map((c) => `part ${c.part} "${c.title}"`);
       await alert({
-        text: `${slug} clips: DROPPED ${dropped.map((c) => `part ${c.part} "${c.title}"`).join(', ')} — Release asset upload failed after 3 attempts. ${kept.length}/${clips.length} clips queued.`,
-        title: `[${slug}] clips: ${dropped.length} clip(s) dropped — Release upload failed`,
+        kind: 'warning',
+        channel: slug,
+        title: `${dropped.length} clip${dropped.length === 1 ? '' : 's'} could not be saved - the rest are queued`,
+        message: `${names.join(', ')} could not be stored for posting, so ${dropped.length === 1 ? 'it was' : 'they were'} dropped from the queue. A clip with no stored file would fail forever.`,
+        action: dropped.length === clips.length ? 'Re-run the clip step once GitHub is reachable.' : 'Nothing needed for the clips that saved; the rest go out as planned.',
+        details: `${names.join(', ')} — Release asset upload failed after 3 attempts. ${kept.length}/${clips.length} clips queued.`,
       });
     }
     clips = kept;
@@ -460,7 +473,14 @@ async function postNext() {
   const q = evaluate(loadAllStates(), { model: quotaModel });
   if (!q.allowed) {
     log(`[quota] upload skipped — shared pool ${q.usedUnits}/${q.dailyLimit} units today (${q.uploadsToday} uploads) — resets midnight PT`);
-    await sendAlert({ text: `${slug}: clip upload skipped — YouTube API daily budget reached (${q.usedUnits}/${q.dailyLimit} units). Resets midnight PT.`, title: `[${slug}] clip upload blocked by quota` });
+    await sendAlert({
+      kind: 'warning',
+      channel: slug,
+      title: 'no Short today - the daily upload budget is used up',
+      message: `The workspace's YouTube budget for today is spent (${q.usedUnits}/${q.dailyLimit} units), so this clip was not uploaded. It stays in the queue and goes out on a later day.`,
+      action: 'Nothing to do - the budget resets at midnight PT.',
+      details: `quota: ${q.usedUnits}/${q.dailyLimit}, ${q.uploadsToday} uploads today`,
+    });
     process.exit(CLIP_EXIT.NO_CLIP);
   }
   let queue = st.clipQueue?.clips || [];
@@ -477,7 +497,14 @@ async function postNext() {
       const stale = !dd || (Date.now() - dd) > 8 * 86400000;
       if (stale) {
         log(`clip queue empty AND docs stale (last ${st.deepdiveDate || 'never'}) — alerting`);
-        await sendAlert({ text: `${slug}: clip queue is EMPTY after a fresh ensure AND docs are stale (last: ${st.deepdiveDate || 'never'}) — no Short posted today. Check doc production.`, title: `[${slug}] clip queue empty + stale docs — Short skipped` });
+        await sendAlert({
+          kind: 'problem',
+          channel: slug,
+          title: 'no Short today - the clip queue is empty and the long videos are stale',
+          message: `There were no clips left to cut, and the last long video is from ${st.deepdiveDate || 'before any were made'}. Something is stopping the long videos from being made.`,
+          action: 'Check that the long videos are still being produced for this channel.',
+          details: `last doc: ${st.deepdiveDate || 'never'}`,
+        });
       } else {
         log(`queue consumed — next doc day will refill (last doc ${st.deepdiveDate}) — silent skip`);
       }
@@ -547,7 +574,13 @@ async function postNext() {
   const pick = nextUnposted(queue, liveTitles, isDupTitle);
   if (!pick) {
     log(`queue exhausted (all posted or dup vs live uploads) — Shorts skipped today`);
-    await sendAlert({ text: `${slug}: clip queue EXHAUSTED — every queued clip is posted or dup-flagged. Run ensure-queue after the next docDay render.`, title: `[${slug}] clip queue exhausted — Short skipped` });
+    await sendAlert({
+      kind: 'problem',
+      channel: slug,
+      title: 'no Short today - every queued clip is already used',
+      message: `All the clips in the queue have been posted or were skipped as duplicates of videos already on the channel. There is nothing left to post until the next long video is cut into clips.`,
+      action: 'A new long video will refill the queue; check that one is due soon.',
+    });
     process.exit(CLIP_EXIT.NO_CLIP);
   }
   const { clip, skipped } = pick;

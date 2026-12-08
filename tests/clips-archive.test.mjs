@@ -157,9 +157,9 @@ describe('#96 upload hardening: a clip with no servable url never reaches the qu
     // the failure mode was DISCOVERED via ntfy — a drop must push, naming the
     // dropped part/title and the remaining count
     assert.equal(alerts.length, 1, 'exactly one ntfy alert for the drop');
-    assert.equal(alerts[0].title, '[s] clips: 1 clip(s) dropped — Release upload failed');
-    assert.ok(alerts[0].text.includes('part 1 "Title 1"'), `alert text names part+title: ${alerts[0].text}`);
-    assert.ok(alerts[0].text.includes('0/1 clips queued.'), `alert text carries the remaining count: ${alerts[0].text}`);
+    assert.match(alerts[0].title, /1 clip could not be saved/, `plain-words title: ${alerts[0].title}`);
+    assert.ok(alerts[0].message.includes('part 1 "Title 1"'), `message names part+title: ${alerts[0].message}`);
+    assert.ok(alerts[0].details.includes('0/1 clips queued.'), `the remaining count rides the technical detail: ${alerts[0].details}`);
   });
 
   test('mixed: one clip uploads, one fails ⇒ only the servable one is queued (artifact path too)', async () => {
@@ -185,8 +185,8 @@ describe('#96 upload hardening: a clip with no servable url never reaches the qu
     }, 'artifact-path entries stay file-less');
     assert.ok(logs.some((l) => l.includes('[alert]') && l.includes('part 2')), 'drop logged');
     assert.equal(alerts.length, 1, 'partial drop ntfy fired');
-    assert.ok(alerts[0].text.includes('part 2 "Title 2"'), `alert names the dropped clip: ${alerts[0].text}`);
-    assert.ok(alerts[0].text.includes('1/2 clips queued.'), `remaining count in the alert: ${alerts[0].text}`);
+    assert.ok(alerts[0].message.includes('part 2 "Title 2"'), `message names the dropped clip: ${alerts[0].message}`);
+    assert.ok(alerts[0].details.includes('1/2 clips queued.'), `remaining count in the technical detail: ${alerts[0].details}`);
     for (const e of entries) assert.ok(e.url, 'every queued entry has a servable url');
   });
 

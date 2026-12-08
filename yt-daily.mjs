@@ -842,7 +842,13 @@ if (RUN_SHORTS) {
   if (slotErrors) {
     try {
       const { sendAlert } = await import('./lib/ntfy-alert.mjs');
-      await sendAlert({ text: `${slug}: ${slotErrors} Shorts slot(s) failed mid-run — state saved with error markers, remaining slots were still attempted. Check the run log.`, title: `[${slug}] Shorts slots failed` });
+      await sendAlert({
+        kind: 'problem',
+        channel: slug,
+        title: `${slotErrors} of today's videos did not finish`,
+        message: `Some slots failed part-way through, so this channel has fewer videos queued than it should. The slots that did work are saved.`,
+        action: 'Open the run log to see which slot failed and why.',
+      });
     } catch { }
     process.exit(1);
   }

@@ -411,9 +411,12 @@ fs.mkdirSync(path.dirname(HIST), { recursive: true });
 fs.writeFileSync(HIST, JSON.stringify(history.slice(-200), null, 2));
 
 try {
-  const ntopic = process.env.NTFY_TOPIC;
-  if (ntopic) {
-    await fetch(`https://ntfy.sh/${ntopic}`, { method: "POST", headers: { "Content-Type": "text/plain", Title: `Long-form rendered: ${SLUG}` }, body: `${script.title}\nReady for upload (goes public ${publishAt})` });
-  }
+  const { sendAlert } = await import('../lib/ntfy-alert.mjs');
+  await sendAlert({
+    kind: 'success',
+    channel: SLUG,
+    title: 'the long video is rendered and ready to upload',
+    message: `"${script.title}" is finished and goes public ${publishAt}. Nothing needs you.`,
+  });
 } catch { }
 console.log("[ALL DONE]");

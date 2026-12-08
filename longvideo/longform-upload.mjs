@@ -268,10 +268,15 @@ async function processChannel(slug) {
   fs.mkdirSync(path.dirname(UPL), { recursive: true });
   fs.writeFileSync(UPL, JSON.stringify(uploads, null, 2));
   try {
-    const ntopic = process.env.NTFY_TOPIC;
-    if (ntopic) {
-      await fetch(`https://ntfy.sh/${ntopic}`, { method: "POST", headers: { "Content-Type": "text/plain", Title: `Long-form uploaded: ${slug}` }, body: `${meta.title}\nGoes public ${publishAt}\nhttps://youtube.com/watch?v=${videoId}` });
-    }
+    const { sendAlert } = await import('../lib/ntfy-alert.mjs');
+    await sendAlert({
+      kind: 'success',
+      channel: slug,
+      title: 'the scheduled long video is uploading',
+      message: `"${meta.title}" went up on YouTube and goes public ${publishAt}.`,
+      url: `https://youtube.com/watch?v=${videoId}`,
+      urlLabel: 'watch it on YouTube',
+    });
   } catch { }
 }
 

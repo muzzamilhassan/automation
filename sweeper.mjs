@@ -12,6 +12,7 @@ import { applyChannelKeys, checkChannelKeys, dropChannelKeys } from './lib/chann
 import { LEGACY_SLUGS } from './lib/registry.mjs';
 import { healRouteFor, shouldDispatchHealToday } from './lib/registry-slugs.mjs';
 import { resolveBrand } from './lib/brand-resolve.mjs';
+import { sendAlert } from './lib/ntfy-alert.mjs';
 import { loadEnv, envOf } from './lib/env.mjs';
 import { engineReadiness } from './lib/readiness-gate.mjs';
 
@@ -202,9 +203,14 @@ for (const slug of CHANNEL_SLUGS) {
         log(`⚠ [keys] ${slug}: dead channel keys dropped — shared resuming: ${detail}`);
         warnings.push(`${slug}: dead channel keys dropped: ${chk.dead.map((d) => d.provider).join(', ')}`);
         if (envOf('NTFY_TOPIC') && !DRY) {
-          await fetch(`https://ntfy.sh/${envOf('NTFY_TOPIC')}`, {
-            method: 'POST', headers: { 'Title': `[${slug}] dead API keys — shared resuming` }, body: detail,
-          }).catch(() => { });
+          await sendAlert({
+            kind: 'warning',
+            channel: slug,
+            title: 'an API key stopped working - the shared key is covering',
+            message: `A saved key for this channel failed its check during the heal run, so it was dropped and the shared key took over. The missing videos are still being made.`,
+            action: 'Replace the key in Studio, then API Keys.',
+            details: detail,
+          });
         }
       }
     } catch { }
@@ -266,14 +272,18 @@ if (!hasLong && utcHour >= 13 && utcHour < 21) {
 
 // ---- 4. Phone alert when healing happened ----------------------------------
 if (healed.length && envOf('NTFY_TOPIC') && !DRY) {
-  const body = `Quarry sweeper healed: ${healed.join(', ')}. FB/IG cross-posts drained.`
-    + (warnings.length ? ` Warnings: ${warnings.length}.` : '');
-  try {
-    await fetch(`https://ntfy.sh/${envOf('NTFY_TOPIC')}`, {
-      method: 'POST', headers: { 'Title': 'Quarry Sweeper Report' }, body
-    });
-    log('✓ NTFY alert sent.');
-  } catch { log('[ntfy] alert failed (non-fatal)'); }
+  const r = await sendAlert({
+    kind: warnings.length ? 'warning' : 'success',
+    title: warnings.length
+      ? `healed ${healed.length} channel${healed.length === 1 ? '' : 's'}, with ${warnings.length} warning${warnings.length === 1 ? '' : 's'}`
+      : `healed the missing videos on ${healed.length} channel${healed.length === 1 ? '' : 's'}`,
+    message: warnings.length
+      ? `${healed.join(', ')} got the videos that were missing today, but something else went wrong along the way. Everything else is healthy.`
+      : `${healed.join(', ')} got the videos that were missing today, so the schedule is full again. Nothing needs you.`,
+    action: warnings.length ? 'Open the night run log to see what warned.' : null,
+    details: warnings.length ? warnings.join(' | ') : null,
+  });
+  log(r.ok ? '✓ NTFY alert sent.' : '[ntfy] alert not delivered (non-fatal)');
 }
 
 log('\n══ SWEEP COMPLETE ══');

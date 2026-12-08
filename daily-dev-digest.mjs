@@ -74,18 +74,20 @@ async function main() {
     console.log('\n' + body);
     return;
   }
-  // ntfy headers must be ASCII-only (body can be UTF-8)
-  const res = await fetch('https://ntfy.sh/' + topic, {
-    method: 'POST',
-    headers: {
-      'Title': 'Daily.dev digest - ' + new Date().toISOString().slice(0, 10) + ' (' + total + ' stories)',
-      'Tags': 'newspaper',
-      'Filename': 'daily-dev-' + new Date().toISOString().slice(0, 10) + '.txt'
-    },
-    body: body
+  // The digest is a reading list, so the full text rides as a .txt attachment
+  // (as it always has); the sender adds the retries and the run-log outcome.
+  const { sendAlert } = await import('./lib/ntfy-alert.mjs');
+  const date = new Date().toISOString().slice(0, 10);
+  const r = await sendAlert({
+    kind: 'info',
+    title: `your dev news digest - ${total} stor${total === 1 ? 'y' : 'ies'}`,
+    message: `${popular.length} trending and ${ai.length} AI stories from the last two days. Open the attached file to read them.`,
+    topic,
+    attach: { filename: 'daily-dev-' + date + '.txt', body },
+    log,
   });
-  if (res.ok) log('NTFY: digest sent to phone OK');
-  else { log('FAIL: NTFY HTTP ' + res.status); process.exit(1); }
+  if (!r.ok) { log('FAIL: NTFY push not delivered'); process.exit(1); }
+  log('NTFY: digest sent to phone OK');
 }
 
 main().catch(e => { log('FAIL: ' + e.message); process.exit(1); });

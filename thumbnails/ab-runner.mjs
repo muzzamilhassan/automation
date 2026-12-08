@@ -73,11 +73,14 @@ for (const [videoId, t] of Object.entries(state)) {
 }
 
 if (changes) save(state);
-if (errors.length && process.env.NTFY_TOPIC) {
-  fetch(`https://ntfy.sh/${process.env.NTFY_TOPIC}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain', Title: 'Thumbnail A/B errors' },
-    body: errors.join('\n').slice(0, 400),
-  }).catch(() => { });
+if (errors.length) {
+  const { sendAlert } = await import('../lib/ntfy-alert.mjs');
+  await sendAlert({
+    kind: 'warning',
+    title: `${errors.length} thumbnail swap${errors.length === 1 ? '' : 's'} failed`,
+    message: 'Some videos could not be given their next thumbnail variant. The videos themselves are fine and keep publishing.',
+    action: 'Open the thumbnail A/B run log if this repeats.',
+    details: errors.join(' | ').slice(0, 300),
+  });
 }
 console.log(`done — ${changes} swap(s), ${errors.length} error(s)`);

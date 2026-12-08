@@ -417,13 +417,15 @@ if (_keysApplied) {
   if (_check.dead.length) {
     dropChannelKeys(_check.dead.map((d) => d.provider));
     for (const d of _check.dead) log(`[keys] WARN ${d.provider} key DEAD (${d.detail}) - dropped, shared key covering`);
-    if (process.env.NTFY_TOPIC) {
-      fetch(`https://ntfy.sh/${process.env.NTFY_TOPIC}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain', Title: `[${slug}] dead API key - shared key covering` },
-        body: `Channel keys failed validation: ${_check.dead.map((d) => `${d.provider} (${d.detail})`).join('; ')}. Replace them in Studio > API Keys.`,
-      }).catch(() => { });
-    }
+    // One sender, one shape: what happened, what it means, what to do.
+    await sendAlert({
+      kind: 'warning',
+      channel: slug,
+      title: 'an API key stopped working - the shared key is covering',
+      message: `${_check.dead.length === 1 ? 'A saved API key' : `${_check.dead.length} saved API keys`} failed the health check, so ${_check.dead.length === 1 ? 'it was' : 'they were'} skipped and the shared key is being used instead. Nothing is lost today, but this channel is no longer using its own key.`,
+      action: 'Replace the key in Studio, then API Keys.',
+      details: _check.dead.map((d) => `${d.provider} (${d.detail})`).join('; '),
+    });
   }
   const _alive = _check.ok.filter((x) => _keysApplied.includes(x));
   log(_alive.length ? `[keys] channel overrides active: ${_alive.join(', ')}` : '[keys] channel keys all failed validation - using shared keys');
@@ -467,7 +469,14 @@ async function quotaGate(label) {
   const q = model ? evaluate(loadState(), { model }) : evaluate(loadState());
   if (q.allowed) return true;
   log(`[quota] ${label} skipped — shared pool ${q.usedUnits}/${q.dailyLimit} units today (${q.uploadsToday} uploads) — resets midnight PT`);
-  await sendAlert({ text: `${slug}: ${label} skipped — YouTube API daily budget reached (${q.usedUnits}/${q.dailyLimit} units, ${q.uploadsToday} uploads today). Resets midnight PT.`, title: `[${slug}] daily upload budget reached` });
+  await sendAlert({
+    kind: 'warning',
+    channel: slug,
+    title: `${label} skipped - today's upload budget is used up`,
+    message: `YouTube's daily API budget for the whole workspace is spent (${q.usedUnits}/${q.dailyLimit} units, ${q.uploadsToday} uploads today), so this step was skipped before spending anything. It resets at midnight Pacific time.`,
+    action: 'Nothing to do - the budget resets at midnight PT.',
+    details: `quota ledger: ${q.usedUnits}/${q.dailyLimit} units, ${q.remainingUnits} remaining, ${q.uploadsToday} uploads today`,
+  });
   // #106 T2 (D24): the durable row behind the push. H9 constraint: the LEDGER
   // gate is NOT a publishing-path emitter — severity 'warning', never
   // blocking (this is our own budget math, not a YouTube 403). The existing
@@ -543,8 +552,11 @@ if (TEMPLATE_PREFLIGHT_ENABLED) {
     // exactly as today.
     log(`[template] WARN ${pre.warning}${pre.warning_detail ? ` (${pre.warning_detail})` : ''}`);
     await sendAlert({
-      text: `${slug}: WARNING — ${pre.warning}${pre.warning_detail ? ` (${pre.warning_detail})` : ''}. No template enforcement ran; production proceeded on the legacy path.`,
-      title: `[${slug}] template preflight warning - legacy path`,
+      kind: 'warning',
+      channel: slug,
+      title: 'template check could not run - production carried on',
+      message: `${pre.warning} so the template check was skipped, and this run used the older default path. Nothing was blocked; the videos still go out.`,
+      details: pre.warning_detail || null,
     });
   }
   if (pre.mode === 'enforce') {
@@ -552,8 +564,12 @@ if (TEMPLATE_PREFLIGHT_ENABLED) {
       const codes = pre.verdict.reasons.map((r) => r.code).join(', ');
       log(`✗ template preflight BLOCKED — generation stopped before any spend (${codes})`);
       await sendAlert({
-        text: `${slug}: generation BLOCKED by template preflight — ${codes}. Fix the mismatch in Studio > Templates, or unassign the channel there.`,
-        title: `[${slug}] template preflight blocked generation`,
+        kind: 'problem',
+        channel: slug,
+        title: 'nothing was made today - the template does not fit this channel',
+        message: `Generation stopped before it started: this channel is assigned a template it cannot use (${codes}). Nothing was uploaded.`,
+        action: 'Open Studio, Templates and fix the match, or unassign the channel there.',
+        details: codes,
       });
       process.exit(1);
     }

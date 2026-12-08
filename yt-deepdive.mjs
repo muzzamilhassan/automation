@@ -361,7 +361,14 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
       console.error(`[diagram] FAILED — ${why} — falling back to the storybook look for this episode`);
       try {
         const { sendAlert } = await import('./lib/ntfy-alert.mjs');
-        await sendAlert({ text: `${slug}: Living Diagram render failed (${why}). This episode falls back to the storybook look; the slot still ships.`, title: `[${slug}] diagram fallback` });
+        await sendAlert({
+          kind: 'warning',
+          channel: slug,
+          title: 'the animated look failed - using the storybook look instead',
+          message: `The living-diagram render did not work this time, so this episode is being made in the older storybook style. It still ships; it just looks different from what you have been seeing.`,
+          action: 'Nothing to do for this one. If it repeats, check the diagram setup.',
+          details: why,
+        });
       } catch { }
       // 2026-11-27: also a row in the panel (Inbox) — a phone push alone was missed
       // and the owner saw the channel "still using the old template"
@@ -445,7 +452,14 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
     console.error(`[long] FAIL-CLOSED: ${gate.reason}`);
     try {
       const { sendAlert } = await import('./lib/ntfy-alert.mjs');
-      await sendAlert({ text: `${slug}: doc render REFUSED — ${gate.reason}. The episode was NOT uploaded. Check PIXABAY_API_KEY / b-roll queries, then re-dispatch (the script/slot is unspent).`, title: `[${slug}] doc refused: zero b-roll` });
+      await sendAlert({
+        kind: 'problem',
+        channel: slug,
+        title: 'the long video was not made - no background footage',
+        message: `The renderer refused to build this video because it found no usable background video for it. Nothing was uploaded, and the slot is still free.`,
+        action: 'Check the background-video key and searches, then dispatch the video again. This slot is not used up.',
+        details: gate.reason,
+      });
     } catch { }
     throw new Error(gate.reason);
   }
@@ -694,7 +708,14 @@ async function renderStorybookVisuals(script, pres) {
       console.warn(`::warning::[storybook] ${slug}: ${bgate.reason}`);
       try {
         const { sendAlert } = await import('./lib/ntfy-alert.mjs');
-        await sendAlert({ text: `${slug}: ${bgate.reason}. The episode still ships.`, title: `[${slug}] storybook broll coverage low` });
+        await sendAlert({
+          kind: 'warning',
+          channel: slug,
+          title: 'fewer clips than usual - the video still ships',
+          message: `Only ${clips.withVideo} of ${clips.total} shots got a video clip, so parts of this episode use still images instead. It still goes out.`,
+          action: 'Nothing to do for this one. If it keeps happening, check the clip sources.',
+          details: bgate.reason,
+        });
       } catch { }
     }
   }
@@ -711,7 +732,14 @@ async function renderStorybookVisuals(script, pres) {
     console.error(`[storybook] FAIL-CLOSED: ${gate.reason}`);
     try {
       const { sendAlert } = await import('./lib/ntfy-alert.mjs');
-      await sendAlert({ text: `${slug}: storybook render REFUSED — ${gate.reason}. Check PEXELS/PIXABAY keys, then re-dispatch (the script/slot is unspent).`, title: `[${slug}] storybook refused: zero photos` });
+      await sendAlert({
+        kind: 'problem',
+        channel: slug,
+        title: 'the long video was not made - no images for it',
+        message: `The renderer refused to build this video because it found no usable photographs at all. Nothing was uploaded, and the slot is still free.`,
+        action: 'Check the photo-source keys, then dispatch the video again. This slot is not used up.',
+        details: gate.reason,
+      });
     } catch { }
     throw new Error(gate.reason);
   }
