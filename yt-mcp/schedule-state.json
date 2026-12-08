@@ -256,9 +256,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "OJB9G5kB8uM",
-        "publishAt": "2026-12-07T00:05:00Z",
-        "title": "Pantry Never Empty Even When Prices Rise"
+        "videoId": "3O7prt9TshE",
+        "publishAt": "2026-12-09T00:05:00Z",
+        "title": "Skip Coffee, Build a Winter Emergency Fund"
       }
     ],
     "imageDate": "2026-10-18",
@@ -437,6 +437,11 @@
         "t": "Pantry Never Empty Even When Prices Rise",
         "at": "2026-12-07T00:05:00Z",
         "v": "OJB9G5kB8uM"
+      },
+      {
+        "t": "Skip Coffee, Build a Winter Emergency Fund",
+        "at": "2026-12-09T00:05:00Z",
+        "v": "3O7prt9TshE"
       }
     ],
     "cooldownSeeds": [
@@ -490,7 +495,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/839830512",
           "startSec": 296.5,
           "durSec": 21.9,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
+          "postedAt": "2026-12-08T03:37:21.005Z"
         },
         {
           "part": 4,
@@ -503,15 +509,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-07",
+    "clipLastPostDate": "2026-12-08",
     "uploadsToday": {
-      "date": "2026-12-06",
+      "date": "2026-12-07",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-07T04:07:41.827Z"
+      "checkedAt": "2026-12-08T03:37:14.721Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
