@@ -164,6 +164,18 @@ test('restlessMoves: every beat changes at least every two seconds — a map loo
   assert.deepEqual(out, { maxGapMs: 2000, gaps: [] }, 'the longest moment without a change in the whole video is two seconds');
 });
 
+test('restlessMoves: a step chart is not left to its travelling dot — the light moves from box to box', () => {
+  const scenes = [
+    { startMs: 0, endMs: 14000, show: { kind: 'graphic', steps: ['capture', 'travel', 'return'] } }, // the boxes are said at 0.3 s, 3.6 s and 6.2 s
+    { startMs: 14000, endMs: 20000, show: { kind: 'graphic', steps: ['A', 'B'] } },                    // nobody says them: one after another
+  ];
+  const lines = [{ startMs: 0, words: [{ w: 'They', t0: 0, t1: 200 }, { w: 'capture', t0: 300, t1: 800 }, { w: 'the', t0: 800, t1: 1100 }, { w: 'horses', t0: 1100, t1: 1800 }, { w: 'travel', t0: 3600, t1: 4200 }, { w: 'home', t0: 4200, t1: 4800 }, { w: 'return', t0: 6200, t1: 6800 }, { w: 'by', t0: 13000, t1: 13400 }] }];
+  const out = restlessMoves(scenes, [], lines, { totalMs: 20000 });
+  assert.deepEqual(scenes[0].moves, [2300, 5600, 8200, 10200, 12200], 'a move two seconds after each box, then every two seconds until the beat ends');
+  assert.deepEqual(scenes[1].moves, [17600, 19600], 'boxes nobody says arrive one after another (0.6 s and 1.6 s into the beat): a move from 3.6 s');
+  assert.ok(out.maxGapMs <= 2000, `longest moment without a change ${out.maxGapMs} ms`);
+});
+
 test('restlessMoves: a moment that really is still longer than two seconds is reported, never hidden', () => {
   // a short note (2.7 s) with one line: the next change would fall where the next panel already enters
   const scenes = [{ startMs: 0, endMs: 2700, show: { kind: 'paper', title: 'Short', lines: ['One line'] } }];

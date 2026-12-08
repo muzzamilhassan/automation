@@ -184,6 +184,23 @@ const PicturePanel: React.FC<PanelProps> = ({ st, sc }) => {
 /** Which of `items` the light stands behind after `k` moves (it goes round), and which one before. */
 const litNow = (items: string[], k: number): string | null => (k > 0 && items.length ? items[(k - 1) % items.length] : null);
 
+/**
+ * THE OWNER'S RULE in a chart: after every move (`moves`, ms from the start of the video) the light
+ * stands behind the next box or bar that has arrived by then (and only among those).
+ * `hot(i)` is how brightly it burns on item `i` at this frame.
+ */
+const lightOf = (times: number[], mv: number[], frame: number, fps: number) => {
+  const k = mv.length;
+  const q = k ? spring({ frame: frame - Math.round((mv[k - 1] / 1000) * fps), fps, config: { damping: 16, stiffness: 170 } }) : 0;
+  const after = (j: number) => {
+    const here = times.map((_, i) => i).filter((i) => times[i] <= mv[j - 1]);
+    return here.length ? here[(j - 1) % here.length] : -1;
+  };
+  const on = k ? after(k) : -1;
+  const was = k > 1 ? after(k - 1) : -1;
+  return (i: number) => (i === on ? q : i === was ? 1 - q : 0);
+};
+
 /** A line of a note with that light behind it: `on` = it is lit now, `was` = it was lit before the light moved at `since` (ms). */
 const Lit: React.FC<{ on: boolean; was: boolean; since: number; st: MapState; A: string; children: React.ReactNode }> = ({ on, was, since, st, A, children }) => {
   const q = since < 0 ? 0 : spring({ frame: st.frame - Math.round((since / 1000) * st.fps), fps: st.fps, config: { damping: 16, stiffness: 170 } });
@@ -316,14 +333,17 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
     const top = (ph - bh) / 2;
     const x0 = 60;
     const times = steps.map((s, i) => slot(s, i, n));
+    // the light that moves from box to box
+    const hot = lightOf(times, movesBefore(sc, ms), frame, fps);
     body = (
       <>
         {steps.map((s, i) => {
           const p = pop(times[i]);
           if (p <= 0.001) return null;
           return (
-            <div key={i} style={{ ...boxStyle, left: x0 + i * (bw + gap), top, width: bw, height: bh, opacity: p, transform: `scale(${0.82 + 0.18 * p})` }}>
-              <div style={{ ...textStyle, fontSize: n >= 4 ? 36 : 48 }}>{s}</div>
+            <div key={i} style={{ ...boxStyle, left: x0 + i * (bw + gap), top, width: bw, height: bh, opacity: p, transform: `scale(${(0.82 + 0.18 * p) * (1 + 0.05 * hot(i))})`, boxShadow: `0 0 0 1px rgba(0,0,0,0.25), 0 14px 34px rgba(0,0,0,0.35), 0 0 0 ${3 * hot(i)}px ${rgba(A, 0.9)}, 0 0 ${40 * hot(i)}px ${rgba(A, 0.5 * hot(i))}` }}>
+              {hot(i) > 0.001 ? <div style={{ position: "absolute", inset: 0, borderRadius: 16, background: rgba(A, 0.24), opacity: hot(i) }} /> : null}
+              <div style={{ ...textStyle, position: "relative", fontSize: n >= 4 ? 36 : 48 }}>{s}</div>
             </div>
           );
         })}
@@ -353,17 +373,8 @@ const GraphicPanel: React.FC<PanelProps> = ({ st, doc, sc, A }) => {
     const top = (ph - n * row) / 2 + 10;
     const tx = 330, tw = 590;
     const times = bars.map((b, i) => slot(b.label, i, n));
-    // the light that moves from bar to bar — only among the bars that have arrived
-    const mv = movesBefore(sc, ms);
-    const k = mv.length;
-    const q = k ? spring({ frame: frame - Math.round((mv[k - 1] / 1000) * fps), fps, config: { damping: 16, stiffness: 170 } }) : 0;
-    const litAfter = (j: number) => {
-      const here = times.map((_, i) => i).filter((i) => times[i] <= mv[j - 1]);
-      return here.length ? here[(j - 1) % here.length] : -1;
-    };
-    const on = k ? litAfter(k) : -1;
-    const was = k > 1 ? litAfter(k - 1) : -1;
-    const hot = (i: number) => (i === on ? q : i === was ? 1 - q : 0);
+    // the light that moves from bar to bar
+    const hot = lightOf(times, movesBefore(sc, ms), frame, fps);
     body = bars.map((b, i) => {
       const p = pop(times[i]);
       if (p <= 0.001) return null;

@@ -298,5 +298,6 @@ test('resolveSceneMedia: a beat whose shot list asks for more pictures gets them
   assert.deepEqual(asks.slice(0, 3), ['art:Triumph of Death:-', 'art:Triumph of Death:Triumph of Death Brueghel.jpg', 'art:Triumph of Death:Triumph of Death Brueghel.jpg+The Triumph of Death Lazzaro.jpg'], 'every search passes over what the video already shows');
   assert.deepEqual(res.tally, { library: 2, ai: 3, stock: 0, none: 0 });
   assert.equal(res.credits.length, 5, 'every picture is named for the video description');
+  assert.deepEqual(asks.filter((a) => a.startsWith('drawing:')).map((a) => a.split(':').slice(0, 2).join(':')).slice(1), ['drawing:flat', 'drawing:flat'], 'the drawings of one beat keep one style (the same subject nearer is the same family)');
   fs.rmSync(dir, { recursive: true, force: true });
 });
