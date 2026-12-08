@@ -1,0 +1,384 @@
+import React from "react";
+import { AbsoluteFill, Audio, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import {
+  INK, MONO, SANS, SERIF, SEA, Vignette, Film, twoTone,
+  clamp01, easeInOut, lerp, prog, rgba, useFonts,
+} from "./look";
+
+// IMAGE DOC (2026-12-08) — the owner's answer to the map look:
+//
+//   "i dont' like demo template man ... dont' add map or impove map things ...
+//    the images you added timestemp 2:38 to 2:45 are too much goo if that time
+//    of images so will be better to and full temple most all thta type of images"
+//
+// There is NO map anywhere in this film. The whole video is carried by pictures
+// that fill the frame edge to edge — the sepia engravings and old paintings the
+// 2:38-2:45 stretch showed as small prints — plus cream paper notes for the
+// numbers and the turns. No charts, no stock clips.
+//
+// The depth is 2.5D, not a 3D engine: the picture, a blown-up blurred copy of
+// itself and a grain plate move at different rates, so a slow push reads as a
+// camera in a real space instead of a slideshow. A punch to a detail every two
+// seconds keeps THE OWNER'S RULE: nothing on screen stays the same longer than
+// two seconds. Everything is a pure function of the frame (seek-safe).
+
+const W = 1920;
+const H = 1080;
+const PAPER = "#F2EAD7";
+const PAPER_INK = "#2A2722";
+const PAPER_SOFT = "#5B564B";
+const TAPE = "rgba(236,226,196,0.62)";
+// how far the frame is pushed into the picture at each punch level (0 = the whole picture)
+const PUNCH: Array<{ z: number; x: number; y: number } | null> = [
+  null,
+  { z: 1.42, x: 0.30, y: 0.36 },
+  { z: 1.56, x: 0.71, y: 0.62 },
+  { z: 1.30, x: 0.50, y: 0.48 },
+];
+
+type Word = { w: string; t0: number; t1: number };
+type Ready = { file?: string; source: "library" | "ai" | "stock" | "none"; credit?: string; licence?: string; as?: "still"; w?: number; h?: number };
+type Change = { at: number; pic: number; punch: number };
+type Show = {
+  kind: "archive" | "draw" | "paper";
+  caption?: string; title?: string; lines?: string[]; number?: string;
+  style?: string; ready?: Ready; next?: Ready[]; shots?: Change[];
+};
+type Scene = {
+  n: number; total: number; title: string; startMs: number; endMs: number;
+  badge?: string; numAt?: number | null; moves?: number[]; show?: Show;
+};
+export type ImageDocDoc = {
+  title: string; fps: number; width: number; height: number; totalMs: number;
+  theme: { bg: string; accent: string; label: string };
+  scenes: Scene[];
+  lines: Array<{ audio: string | null; startMs: number; ms: number; words?: Word[] }>;
+  music?: string | null;
+};
+
+const bare = (s: string) => s.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : "");
+const fmt = (n: number, grouping: boolean, dec: number) => (grouping ? n.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : n.toFixed(dec));
+
+// a fine film grain and the vignette live in ./look (shared, map-free)
+
+/** A soft light that drifts across the whole frame, so even a held shot breathes. */
+const Drift: React.FC<{ ms: number; A: string }> = ({ ms, A }) => {
+  const x = 50 + 32 * Math.sin((ms / 1000) * 0.37);
+  const y = 45 + 24 * Math.cos((ms / 1000) * 0.29);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none", background: `radial-gradient(900px 620px at ${x}% ${y}%, ${rgba(A, 0.09)}, rgba(0,0,0,0) 72%)` }} />
+  );
+};
+
+const creditOf = (r: Ready): string =>
+  r.source === "stock" ? "Video: Pixabay"
+    : r.source === "ai" ? (r.as === "still" ? "Picture made with AI" : "Illustration made with AI")
+      : r.source === "library" ? `Wikimedia Commons${r.licence ? ` · ${r.licence}` : ""}`
+        : "";
+
+/** The line the planner wrote, and who made the picture — full width, under the frame edge. */
+const CaptionBar: React.FC<{ at: number; ms: number; caption?: string; credit: string }> = ({ at, ms, caption, credit }) => {
+  const slide = prog(ms, at, 520);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "120px 64px 34px", background: "linear-gradient(rgba(10,22,34,0) 0%, rgba(8,16,24,0.86) 62%, rgba(6,12,18,0.94) 100%)", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 28, transform: `translateY(${(1 - slide) * 100}%)` }}>
+      <div style={{ fontFamily: SERIF, fontStyle: "italic", fontWeight: 600, fontSize: 44, lineHeight: 1.15, color: INK, textShadow: "0 2px 14px rgba(0,0,0,0.8)", maxWidth: 1320 }}>{caption || ""}</div>
+      {credit ? <div style={{ fontFamily: MONO, fontSize: 16, letterSpacing: 0.6, color: rgba(INK, 0.58), whiteSpace: "nowrap", paddingBottom: 6 }}>{credit}</div> : null}
+    </div>
+  );
+};
+
+/**
+ * One picture, doing the whole frame. Three layers move at three rates (the
+ * 2.5D depth): a blurred blown-up copy behind, the picture itself, and a grain
+ * plate in front. The picture takes a punch every two seconds — in to a detail,
+ * back out, in to another — so the eye always has something new.
+ */
+const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e: number; t: number; A: string }> = ({ r, punch, from, to, e, t, A }) => {
+  const src = staticFile(r.file as string);
+  const p = PUNCH[punch] || PUNCH[0];
+  const toward = (level: number) => {
+    const q = PUNCH[level] || PUNCH[0];
+    return q ? { z: q.z, x: q.x * 100, y: q.y * 100 } : { z: 1, x: 50, y: 50 };
+  };
+  const a = toward(from), b = toward(to);
+  const z = lerp(a.z, b.z, e);
+  const ox = lerp(a.x, b.x, e);
+  const oy = lerp(a.y, b.y, e);
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: SEA }}>
+      {/* depth 1 — a far, blurred copy: it barely moves, so the picture in front has distance */}
+      <Img
+        src={src}
+        style={{
+          position: "absolute", left: -120, top: -120, width: "calc(100% + 240px)", height: "calc(100% + 240px)",
+          objectFit: "cover", filter: "blur(46px) saturate(0.85) brightness(0.42)",
+          transform: `scale(${1.02 + 0.04 * t}) translate(${(ox - 50) * -0.22}px, ${(oy - 50) * -0.22}px)`,
+        }}
+      />
+      <AbsoluteFill style={{ background: "rgba(8,16,24,0.30)" }} />
+      {/* depth 2 — the picture itself: the slow push lives here, the punch moves the frame */}
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${z})`, transformOrigin: `${ox}% ${oy}%` }}>
+        <Img
+          src={src}
+          style={{
+            width: "100%", height: "100%", objectFit: "cover",
+            transform: `scale(${1.03 + 0.075 * t})`,
+            filter: "saturate(1.04) contrast(1.04) brightness(1.02)",
+          }}
+        />
+      </div>
+      <Vignette />
+      <Film frame={Math.round(t * 1000)} />
+      <Drift ms={Math.round(t * 1000)} A={A} />
+    </AbsoluteFill>
+  );
+};
+
+/** A beat with real pictures: full-bleed, punching every two seconds (`show.shots`). */
+const PictureBeat: React.FC<{ sc: Scene; ms: number; A: string }> = ({ sc, ms, A }) => {
+  const show = sc.show as Show;
+  const pics = [show.ready as Ready, ...(show.next || [])].filter((r) => r && r.file);
+  const list = (show.shots || []).filter((s) => s.pic < pics.length);
+  let now = -1;
+  list.forEach((s, i) => { if (sc.startMs + s.at <= ms) now = i; });
+  const cur: Change = now >= 0 ? list[now] : { at: 0, pic: 0, punch: 0 };
+  const prev: Change | null = now > 0 ? list[now - 1] : null;
+  const swap = !!prev && prev.pic !== cur.pic;         // the next picture fades in over this one
+  const since = prev ? sc.startMs + cur.at : sc.startMs;
+  const e = prev ? prog(ms, since, swap ? 820 : 700, easeInOut) : 1;
+  const beat = Math.max(1500, sc.endMs - sc.startMs);
+  const t = clamp01((ms - sc.startMs) / beat);
+  const credit = [...new Set(pics.map(creditOf).filter(Boolean))].join(" | ");
+  const fade = now < 0 ? 1 : Math.min(1, e * 1.35);
+  return (
+    <>
+      {prev && swap ? <FullBleed r={pics[prev.pic]} punch={prev.punch} from={prev.punch} to={prev.punch} e={1} t={1} A={A} /> : null}
+      <div style={{ position: "absolute", inset: 0, opacity: swap ? fade : 1 }}>
+        <FullBleed
+          r={pics[cur.pic]}
+          punch={cur.punch}
+          from={swap || !prev ? (prev ? prev.punch : 0) : prev.punch}
+          to={cur.punch}
+          e={e}
+          t={t}
+          A={A}
+        />
+      </div>
+      <CaptionBar at={sc.startMs + 420} ms={ms} caption={show.caption} credit={credit} />
+    </>
+  );
+};
+
+// when the narration of this scene first says a word of `text`
+const saidAt = (doc: ImageDocDoc, sc: Scene, text: string): number | null => {
+  const want = String(text ?? "").split(/\s+/).map(bare).filter((w) => w.length >= 3);
+  if (!want.length) return null;
+  for (const l of doc.lines) {
+    if (l.startMs < sc.startMs || l.startMs >= sc.endMs || !l.words) continue;
+    for (const w of l.words) if (want.includes(bare(w.w))) return l.startMs + w.t0;
+  }
+  return null;
+};
+
+const lightOf = (times: number[], mv: number[], frame: number, fps: number) => {
+  const k = mv.length;
+  const q = k ? spring({ frame: frame - Math.round((mv[k - 1] / 1000) * fps), fps, config: { damping: 16, stiffness: 170 } }) : 0;
+  const after = (j: number) => {
+    const here = times.map((_, i) => i).filter((i) => times[i] <= mv[j - 1]);
+    return here.length ? here[(j - 1) % here.length] : -1;
+  };
+  const on = k ? after(k) : -1;
+  const was = k > 1 ? after(k - 1) : -1;
+  return (i: number) => (i === on ? q : i === was ? 1 - q : 0);
+};
+
+const Lit: React.FC<{ on: boolean; was: boolean; since: number; frame: number; fps: number; A: string; children: React.ReactNode }> = ({ on, was, since, frame, fps, A, children }) => {
+  const q = since < 0 ? 0 : spring({ frame: frame - Math.round((since / 1000) * fps), fps, config: { damping: 16, stiffness: 170 } });
+  const alpha = on ? q : was ? 1 - q : 0;
+  return (
+    <div style={{ position: "relative", borderRadius: 10, margin: "0 -16px 0 -12px", padding: "7px 16px 7px 12px" }}>
+      {alpha > 0.001 ? <div style={{ position: "absolute", inset: 0, borderRadius: 10, background: rgba(A, 0.3), boxShadow: `inset 0 0 0 2px ${rgba(A, 0.55)}`, opacity: alpha }} /> : null}
+      <div style={{ position: "relative" }}>{children}</div>
+    </div>
+  );
+};
+
+/**
+ * A cream paper note on the dark frame: a title, lines arriving one by one and
+ * one key number that counts up on the word the narration says. It breathes a
+ * little and its light moves on, so a note never freezes either.
+ */
+const PaperBeat: React.FC<{ doc: ImageDocDoc; sc: Scene; ms: number; frame: number; fps: number; A: string }> = ({ doc, sc, ms, frame, fps, A }) => {
+  const show = sc.show && sc.show.kind === "paper" ? sc.show : null;
+  const title = (show && show.title) || sc.title.replace(/\*/g, "");
+  const lines = ((show && show.lines) || [sc.show && sc.show.caption].filter(Boolean) as string[]).slice(0, 3);
+  const m = show && show.number ? String(show.number).trim().match(/^([\d.,]+)\s*(.*)$/) : null;
+  const value = m ? Number(m[1].replace(/,/g, "")) : null;
+  const unit = m ? m[2] : "";
+  const grouping = m ? /,/.test(m[1]) : false;
+  const dec = m && /\./.test(m[1]) ? m[1].split(".").length > 1 ? m[1].split(".")[1].length : 0 : 0;
+  const hasNum = value !== null && Number.isFinite(value);
+  const numT = show && hasNum ? (typeof sc.numAt === "number" ? sc.numAt : sc.startMs + 700) : 0;
+  const count = hasNum ? prog(ms, numT, 1300) : 0;
+  const shown = hasNum ? fmt((value as number) * count, grouping, dec) : "";
+  const pop = hasNum ? spring({ frame: frame - Math.round((numT / 1000) * fps), fps, config: { damping: 14, stiffness: 180 } }) : 0;
+  const mv = (sc.moves || []).filter((x) => x <= ms);
+  const items = [...(hasNum ? ["num"] : []), "title", ...lines.map((_, i) => `l${i}`)];
+  const k = mv.length;
+  const lit = k > 0 && items.length ? items[(k - 1) % items.length] : null;
+  const was = k > 1 ? items[(k - 2) % items.length] : null;
+  const since = k ? mv[k - 1] : -1;
+  const beat = Math.max(1500, sc.endMs - sc.startMs);
+  const breathe = 1 + 0.012 * clamp01((ms - sc.startMs) / beat);
+  return (
+    <AbsoluteFill style={{ background: SEA, alignItems: "center", justifyContent: "center" }}>
+      {/* the paper lies on a soft pool of light, and the pool drifts */}
+      <Drift ms={ms} A={A} />
+      <div style={{ position: "relative", width: 1180, transform: `rotate(-0.7deg) scale(${breathe})` }}>
+        <div style={{ position: "absolute", left: "50%", top: -18, width: 200, height: 38, marginLeft: -100, background: TAPE, transform: "rotate(-2deg)", boxShadow: "0 2px 6px rgba(0,0,0,0.18)", zIndex: 1 }} />
+        <div style={{ position: "relative", minHeight: 470, display: "flex", flexDirection: "column", justifyContent: "center", padding: "46px 78px 52px 108px", background: PAPER, backgroundImage: "repeating-linear-gradient(180deg, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 49px, rgba(70,100,150,0.13) 49px, rgba(70,100,150,0.13) 50px)", boxShadow: "0 40px 90px rgba(0,0,0,0.66)", overflow: "hidden" }}>
+          <div style={{ position: "absolute", left: 66, top: 0, bottom: 0, width: 2, background: "rgba(200,80,80,0.32)" }} />
+          <div style={{ position: "relative", display: "flex", gap: 58, alignItems: "center" }}>
+            {hasNum && pop > 0.001 ? (
+              <Lit on={lit === "num"} was={was === "num"} since={since} frame={frame} fps={fps} A={A}>
+                <div style={{ fontFamily: SERIF, fontWeight: 800, fontSize: 124, lineHeight: 0.95, color: PAPER_INK, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", opacity: pop, transform: `scale(${0.82 + 0.18 * pop})` }}>
+                  {shown}
+                  {unit ? <span style={{ fontSize: 36, fontWeight: 700, marginLeft: 14, color: PAPER_SOFT }}>{unit}</span> : null}
+                </div>
+              </Lit>
+            ) : null}
+            <div style={{ flex: "1 1 auto", minWidth: 0 }}>
+              <Lit on={lit === "title"} was={was === "title"} since={since} frame={frame} fps={fps} A={A}>
+                <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: hasNum ? 54 : 66, lineHeight: 1.12, color: PAPER_INK }}>{title}</div>
+              </Lit>
+              {lines.map((l, i) => {
+                const p = spring({ frame: frame - Math.round(((sc.startMs + 520 + i * 900) / 1000) * fps), fps, config: { damping: 15, stiffness: 170 } });
+                return (
+                  <div key={i} style={{ marginTop: 12, opacity: p, transform: `translateX(${(1 - p) * -26}px)` }}>
+                    <Lit on={lit === `l${i}`} was={was === `l${i}`} since={since} frame={frame} fps={fps} A={A}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+                        <div style={{ width: 16, height: 16, background: A, boxShadow: `0 0 12px ${rgba(A, 0.6)}`, flex: "0 0 auto" }} />
+                        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 42, lineHeight: 1.2, color: PAPER_INK }}>{l}</div>
+                      </div>
+                    </Lit>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+      <Film frame={frame} strength={0.04} />
+    </AbsoluteFill>
+  );
+};
+
+/** The narration word by word along the bottom: a few words at a time, the word being said in the accent. */
+const Captions: React.FC<{ doc: ImageDocDoc; ms: number; frame: number; fps: number; A: string }> = ({ doc, ms, frame, fps, A }) => {
+  const line = doc.lines.find((l) => l.words && l.words.length && l.startMs <= ms && ms < l.startMs + l.ms);
+  if (!line || !line.words) return null;
+  const words = line.words;
+  const at = ms - line.startMs;
+  let wi = -1;
+  words.forEach((w, i) => { if (w.t0 <= at) wi = i; });
+  if (wi < 0) return null;
+  const bounds: number[] = [0];
+  let chars = 0;
+  words.forEach((w, i) => {
+    if (i > 0 && (/[.,;:!?—–]$/.test(words[i - 1].w) || i - bounds[bounds.length - 1] >= 6 || chars + w.w.length + 1 > 28)) { bounds.push(i); chars = 0; }
+    chars += w.w.length + 1;
+  });
+  let c = 0;
+  bounds.forEach((b, i) => { if (b <= wi) c = i; });
+  const from = bounds[c];
+  const to = bounds[c + 1] ?? words.length;
+  return (
+    <div style={{ position: "absolute", left: 380, right: 380, bottom: 196, display: "flex", justifyContent: "center" }}>
+      <div style={{ display: "inline-flex", flexWrap: "wrap", justifyContent: "center", gap: "0 18px", padding: "12px 32px", borderRadius: 18, background: "rgba(8,18,28,0.66)", boxShadow: "0 10px 34px rgba(0,0,0,0.4)" }}>
+        {words.slice(from, to).map((w, i) => {
+          const idx = from + i;
+          const now = idx === wi;
+          const text = idx === 0 ? cap(w.w) : w.w;
+          const pop = now ? spring({ frame: frame - Math.round(((line.startMs + w.t0) / 1000) * fps), fps, config: { damping: 12, stiffness: 220 } }) : 1;
+          return (
+            <span key={idx} style={{ fontFamily: SANS, fontWeight: 800, fontSize: 52, lineHeight: 1.15, color: now ? A : INK, opacity: idx <= wi ? 1 : 0.36, transform: now ? `translateY(${(1 - pop) * 6}px) scale(${0.92 + 0.08 * pop})` : undefined, display: "inline-block", textShadow: "0 2px 12px rgba(0,0,0,0.6)", whiteSpace: "pre" }}>{text}</span>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/** The headline at the top left and the channel mark at the top right — no map, no year rail. */
+const Chrome: React.FC<{ sc: Scene; frame: number; fps: number; ms: number; A: string; label: string; totalMs: number }> = ({ sc, frame, fps, ms, A, label, totalMs }) => {
+  const enter = spring({ frame: frame - Math.round((sc.startMs / 1000) * fps), fps, config: { damping: 16, stiffness: 150 } });
+  return (
+    <>
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(rgba(6,12,18,0.72) 0%, rgba(6,12,18,0.28) 22%, rgba(0,0,0,0) 40%)", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", left: 72, top: 44, display: "flex", alignItems: "flex-start", gap: 22, maxWidth: 1300, opacity: enter, transform: `translateX(${(1 - enter) * -28}px)` }}>
+        {sc.badge ? (
+          <div style={{ background: A, color: SEA, fontFamily: MONO, fontWeight: 700, fontSize: 30, minWidth: 66, height: 66, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center" }}>{sc.badge}</div>
+        ) : null}
+        <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 58, lineHeight: 1.1, color: INK, textShadow: "0 4px 26px rgba(0,0,0,0.9)" }}>
+          {twoTone(sc.title, A, { fontFamily: SERIF, fontWeight: 700, fontSize: 58, lineHeight: 1.1 }, (i) => spring({ frame: frame - Math.round(((sc.startMs + 120 + i * 60) / 1000) * fps), fps, config: { damping: 14, stiffness: 170 } }))}
+        </div>
+      </div>
+      <div style={{ position: "absolute", right: 72, top: 58, fontFamily: SANS, fontWeight: 800, fontSize: 18, letterSpacing: 5, color: rgba(INK, 0.5) }}>{label}</div>
+      <div style={{ position: "absolute", left: 0, bottom: 0, height: 5, width: `${clamp01(ms / Math.max(1, totalMs)) * 100}%`, background: rgba(A, 0.8) }} />
+    </>
+  );
+};
+
+/** The music bed (ducked at both ends) and every spoken line, each starting at its own time. */
+const AudioTrack: React.FC<{ doc: ImageDocDoc }> = ({ doc }) => {
+  const { fps } = useVideoConfig();
+  return (
+    <>
+      {doc.music ? (
+        <Audio src={staticFile(doc.music)} volume={(f) => {
+          const p = f / Math.max(1, (doc.totalMs / 1000) * fps);
+          return 0.16 * Math.min(1, p * 12, (1 - p) * 12);
+        }} />
+      ) : null}
+      {doc.lines.map((l, i) => (l.audio ? (
+        <Sequence key={i} from={Math.round((l.startMs / 1000) * fps)} layout="none">
+          <Audio src={staticFile(l.audio)} />
+        </Sequence>
+      ) : null))}
+    </>
+  );
+};
+
+export const ImageDoc: React.FC<{ doc: ImageDocDoc }> = ({ doc }) => {
+  useFonts();
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const ms = (frame / fps) * 1000;
+  const A = doc.theme.accent;
+  const si = Math.max(0, doc.scenes.reduce((k, s, i) => (s.startMs <= ms ? i : k), 0));
+  const sc = doc.scenes[si];
+  if (!sc) return null;
+  const kind = sc.show ? sc.show.kind : "paper";
+  const needsPicture = kind === "archive" || kind === "draw";
+  const ready = sc.show?.ready;
+  const noPicture = needsPicture && (!ready || ready.source === "none" || !ready.file);
+  const enter = spring({ frame: frame - Math.round((sc.startMs / 1000) * fps), fps, config: { damping: 16, stiffness: 150 } });
+  const prev = si > 0 ? doc.scenes[si - 1] : undefined;
+  const crossOut = prev && ms < sc.startMs + 700 ? 1 - enter : 0;
+  return (
+    <AbsoluteFill style={{ background: SEA, overflow: "hidden" }}>
+      {crossOut > 0.001 && prev
+        ? prev.show && (prev.show.kind === "archive" || prev.show.kind === "draw") && prev.show.ready?.file
+          ? <div style={{ position: "absolute", inset: 0, opacity: crossOut }}><FullBleed r={prev.show.ready} punch={0} from={0} to={0} e={1} t={1} A={A} /></div>
+          : null
+        : null}
+      <div style={{ position: "absolute", inset: 0, opacity: enter }}>
+        {kind === "paper" || noPicture ? <PaperBeat doc={doc} sc={sc} ms={ms} frame={frame} fps={fps} A={A} /> : <PictureBeat sc={sc} ms={ms} A={A} />}
+      </div>
+      <Chrome sc={sc} frame={frame} fps={fps} ms={ms} A={A} label={doc.theme.label} totalMs={doc.totalMs} />
+      <Captions doc={doc} ms={ms} frame={frame} fps={fps} A={A} />
+      <AudioTrack doc={doc} />
+    </AbsoluteFill>
+  );
+};

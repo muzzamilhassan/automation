@@ -1,0 +1,114 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  planImageDoc, assembleImageChapter, imageSceneErrors, imageChapterPrompt, IMAGE_KINDS,
+} from '../lib/image-plan.mjs';
+import { anachronisticClip, scorePicture } from '../lib/scene-media.mjs';
+import { IMAGE_SHOW_KINDS } from '../lib/scene-show.mjs';
+
+// The owner rejected the Living Map look on 2026-12-08: "dont' add map or impove map
+// things ... most all thta type of images". These tests pin the ONE rule that makes
+// that true: a beat with no picture cannot reach the screen.
+
+const sk = (sentences, title = 'A chapter') => ({ title, sentences });
+
+// a brain stand-in that answers with a scripted reply per call
+const brain = (replies) => {
+  let i = 0;
+  const prompts = [];
+  return {
+    prompts,
+    call: async (p) => { prompts.push(p); return replies[Math.min(i++, replies.length - 1)]; },
+  };
+};
+
+test('this look has exactly three shows — no map, no chart, no footage', () => {
+  assert.deepEqual(IMAGE_KINDS, ['archive', 'draw', 'paper']);
+  assert.deepEqual(IMAGE_SHOW_KINDS, ['archive', 'draw', 'paper']);
+  assert.equal(IMAGE_KINDS.includes('graphic'), false, 'a chart does not exist in this look');
+  assert.equal(IMAGE_KINDS.includes('clip'), false, 'stock footage does not exist in this look');
+});
+
+test('the prompt forbids a map outright and demands a show on every beat', () => {
+  const p = imageChapterPrompt(sk(['a', 'b']), { index: 0, total: 1, brand: 'X', niche: 'history' });
+  assert.match(p, /NO MAP ANYWHERE/);
+  assert.match(p, /EVERY beat must have a "show"/);
+  assert.match(p, /Do not use a map, a chart or video footage/);
+  // the map planner's vocabulary must not leak into this one
+  assert.equal(/pin the place|draw a route|light up a land|region\(id\)/.test(p), false, 'no map cues are asked for');
+});
+
+test('a beat with no show is refused: the map fallback does not exist here', () => {
+  const chapter = sk(['The road was long.', 'Caravans carried silk.']);
+  const out = assembleImageChapter(chapter, {
+    beats: [
+      { from: 1, to: 1, title: 'The *road* was long', show: { kind: 'map' } },
+      { from: 2, to: 2, title: 'Caravans *carried* silk', show: { kind: 'archive', find: 'Silk Road caravan painting', want: 'art', caption: 'Caravans' } },
+    ],
+  }, { chapter: 1 });
+  assert.ok(out.errors.some((e) => /no usable show/.test(e)), `a map beat must fail: ${out.errors.join(' | ')}`);
+});
+
+test('a chapter of only pictures passes and keeps the sentences verbatim', () => {
+  const chapter = sk(['The road was long.', 'Caravans carried silk to Rome.']);
+  const out = assembleImageChapter(chapter, {
+    beats: [
+      { from: 1, to: 1, title: 'The *road* was long', show: { kind: 'archive', find: 'Silk Road caravan painting', want: 'art', caption: 'Caravans on the road' } },
+      { from: 2, to: 2, title: 'Caravans *carry* silk', show: { kind: 'draw', draw: 'Han merchants loading bolts of silk onto camels', style: 'engraving', caption: 'Loading silk' } },
+    ],
+  }, { chapter: 2 });
+  assert.deepEqual(out.errors, []);
+  assert.equal(out.scenes.length, 2);
+  assert.deepEqual(out.scenes.map((s) => s.show.kind), ['archive', 'draw']);
+  // the approved narration is never rewritten
+  assert.deepEqual(out.scenes.map((s) => s.lines.map((l) => l.say)), [['The road was long.'], ['Caravans carried silk to Rome.']]);
+  assert.equal(out.scenes[0].badge, '02', 'the chapter badge is the chapter number');
+});
+
+test('the checks catch a beat that lost its show and a chart that slipped through', () => {
+  const errs = imageSceneErrors([
+    { title: 'The *road* was long', lines: [{ say: 'x', cues: [] }] },
+    { title: 'A *chart* of trade', show: { kind: 'graphic', steps: ['a', 'b'] }, lines: [{ say: 'y', cues: [] }] },
+  ]);
+  assert.ok(errs.some((e) => /has no show/.test(e)), 'a beat with no show is an error');
+  assert.ok(errs.some((e) => /does not exist in this film/.test(e)), 'a chart is not a show in this look');
+});
+
+test('planImageDoc asks again when a beat has no picture, and succeeds on the second answer', () => {
+  const chapter = sk(['The road was long.']);
+  const b = brain([
+    // first answer: a map beat (the thing this look forbids)
+    { beats: [{ from: 1, to: 1, title: 'The *road* was long', show: { kind: 'map' } }] },
+    // second answer: a real picture
+    { beats: [{ from: 1, to: 1, title: 'The *road* was long', show: { kind: 'archive', find: 'Silk Road caravan painting', want: 'art', caption: 'Caravans' } }] },
+  ]);
+  return planImageDoc([chapter], { call: b.call, attempts: 3, log: () => {} }).then((plan) => {
+    assert.equal(plan.scenes.length, 1);
+    assert.equal(plan.scenes[0].show.kind, 'archive');
+    assert.equal(b.prompts.length, 2, 'the bad answer cost exactly one attempt');
+    assert.match(b.prompts[1], /fix every one/, 'the retry carries the errors back to the planner');
+  });
+});
+
+test('planImageDoc throws when every attempt is a map beat (the caller falls back)', async () => {
+  const chapter = sk(['A sentence.']);
+  const b = brain([{ beats: [{ from: 1, to: 1, title: 'A *sentence* here', show: { kind: 'map' } }] }]);
+  await assert.rejects(() => planImageDoc([chapter], { call: b.call, attempts: 2, log: () => {} }), /failed after 2 attempts/);
+});
+
+// ---- the picture finder's two real-world fixes ---------------------------------
+
+test('anachronisticClip: a modern car is refused for a caravan scene', () => {
+  // the exact failure of run 47996140310: "Silk caravans on the steppe" showed a white car
+  assert.equal(anachronisticClip('silk caravans on the steppe', 'white car on dirt road, car, vehicle, 4x4'), true);
+  assert.equal(anachronisticClip('camel caravan desert', 'camel, caravan, desert'), false, 'a real caravan clip passes');
+  assert.equal(anachronisticClip('modern city highway', 'car, traffic, highway'), false, 'a modern scene is not this rule\'s business');
+  assert.equal(anachronisticClip('steppe grassland', 'grass, wind, plain'), false, 'no vehicle in the clip');
+});
+
+test('scorePicture: a painted portrait outranks a museum study sheet of the same subject', () => {
+  const base = { width: 1200, height: 900, licence: 'Public domain', lead: false };
+  const study = scorePicture({ ...base, title: 'Conservation study of the Leizu painting', description: '' });
+  const painting = scorePicture({ ...base, title: 'Portrait of Leizu, painted scroll', description: '' });
+  assert.ok(painting > study, `the painting must win: painting ${painting} vs study ${study}`);
+});

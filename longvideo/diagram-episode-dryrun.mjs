@@ -61,8 +61,9 @@ if (process.argv.includes('--plan-only')) {
   const { diagramSkeleton, planDiagram } = await import('../lib/diagram-plan.mjs');
   const { planPaper } = await import('../lib/paper-plan.mjs');
   const { planMap } = await import('../lib/map-plan.mjs');
+  const { planImageDoc } = await import('../lib/image-plan.mjs');
   const sk = diagramSkeleton(script);
-  const plan = await (pres.style === 'map' ? planMap : pres.style === 'paper' ? planPaper : planDiagram)(sk, {
+  const plan = await (pres.style === 'images' ? planImageDoc : pres.style === 'map' ? planMap : pres.style === 'paper' ? planPaper : planDiagram)(sk, {
     brand: pres.brand || kit.label, niche: kit.niche || '', log: console.log, sceneGapMs: 6000, outageWaitMs: 20000,
     call: async (prompt) => {
       const r = await callScriptBrain({ slug, jobId: `diagram-dryrun:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' });
@@ -71,6 +72,13 @@ if (process.argv.includes('--plan-only')) {
   });
   plan.scenes.forEach((s, i) => console.log(`  scene ${i + 1}: ${s.title ? `"${s.title}" ` : ''}${(s.nodes || []).length} nodes, ${(s.widgets || []).length} widgets, ${s.lines.reduce((n, l) => n + (l.cues || []).length, 0)} cues${s.places ? `, ${s.places.length} candidate places` : ''}${s.show ? `, shows ${s.show.kind}${s.show.find || s.show.draw ? ` "${s.show.find || s.show.draw}"` : ''}` : ''}`));
   console.log(`[dryrun] plan-only OK in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
+  if (pres.style === 'images') {
+    // THE IMAGE DOC GATE: this look has no map, so a beat without a picture is a bug
+    const bare = plan.scenes.filter((s) => !s.show || !s.show.kind);
+    const kinds = plan.scenes.reduce((m, s) => { const k = s.show ? s.show.kind : 'NONE'; m[k] = (m[k] || 0) + 1; return m; }, {});
+    console.log(`[dryrun] image doc: ${plan.scenes.length} beats — ${Object.entries(kinds).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+    if (bare.length) { console.error(`[dryrun] FAIL: ${bare.length} beat(s) with no picture (a map beat cannot exist in this look)`); process.exit(1); }
+  }
   process.exit(0);
 }
 const res = await renderDiagramEpisode({

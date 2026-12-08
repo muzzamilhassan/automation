@@ -1503,6 +1503,73 @@ export const REGISTRY_META = {
     ]
   },
 
+  // ---- IMAGE-LED DOCUMENTARY (2026-12-08) ----------------------------------
+  // The owner rejected the map look on the 3-minute Living Map sample: "dont' add
+  // map or impove map things ... the images you added timestemp 2:38 to 2:45 are
+  // too much goo if that time of images so will be better to and full temple most
+  // all thta type of images". So this template has NO MAP ANYWHERE: the whole film
+  // is carried by full-frame pictures (sepia engravings, old paintings, archive
+  // photographs, AI drawings in three styles) with cream paper notes for figures
+  // and turns. Renders through explainer/remotion/image-doc (ImageDoc) and plans
+  // through lib/image-plan.mjs, which refuses a beat that has no picture.
+  'living-images': {
+    version: '1.0.0',
+    template_id: 'living-images',
+    display_name: 'Living Archive',
+    family: 'map-journeys',
+    niches: ['History stories'],
+    formats: ['long'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'left-stack', accent_word: 'last', scrim_tint: '#0A1622' },
+    // style 'images' is what the doc lane reads (lib/diagram-episode.mjs)
+    doc_presentation: { style: 'images', music_mood: 'epic' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['cold_open', 'chapters:6', 'outro'],
+      chapter_min_words: 110,
+      beats: [
+        'slot 1 opens on ONE concrete picture of a moment — people, a place, an object — never an abstract definition',
+        'slot 2 follows the movement or the change: who or what moved, from where to where, and why',
+        'slot 3 is the turn — the thing spreads, breaks, changes hands or is forgotten',
+        'slot 4 is the takeaway — what this still changes today, two or three plain sentences, one idea each',
+      ],
+      hook_classes: [
+        'one-arrival cold open (a ship, a caravan, an army reaches a place and everything changes)',
+        'one shocking number shown on a paper note',
+        'the-thing-you-use-every-day came from here',
+      ],
+      title_patterns: [
+        'journey explainer ("The Silk Road: How the Ancient World Got Connected")',
+        'object origin ("How Paper Changed the World")',
+        'route reversal ("The Road Nobody Walked End to End")',
+      ],
+      payoff_rule: 'every chapter ends on its takeaway sentences; the episode closes on one idea in a single sentence plus a follow line — never a summary list',
+      has_chapters: true,
+      narrative_format: 'chapters',
+      format_label: 'Living Archive (image-led documentary look)',
+      format_description: 'A documentary carried entirely by pictures: sepia engravings, old paintings and archive photographs fill the frame edge to edge, with cream paper notes for the figures and the turns. There is no map and no chart — every beat shows an image, and something visible changes every two seconds.',
+    },
+    variation_rules: [
+      'distinct subject per video — the event, object or person differs from every one in the channel\'s last 5 videos',
+      'no repeated hook across the channel\'s last 5 videos',
+      'every chapter must name at least one artwork, event or object that a real picture exists of, so the image lane never falls back to a note',
+      'years and numbers are written as digits in the sentence that states them, so a note can count them on the spoken word',
+      'every date, distance and number is concrete and checkable from a cited source',
+    ],
+    review_thumb_pick: true,
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+      disclaimers: [
+        'Illustrations marked as made with AI are reconstructions, not photographs of the events.',
+        'Historical borders and appearances differed from today.',
+      ],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }],
+  },
+
   // ---- REMOVED 2026-11-04 (owner-approved catalog cleanup): 'quote-cards-premium'
   // retired WITH its family — the entry WAS the QQ shorts recipe bound to its own
   // family (owner call: retire the recipe with the family). QQ reverts to its
