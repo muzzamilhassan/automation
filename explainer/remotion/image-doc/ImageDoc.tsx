@@ -1,9 +1,18 @@
 import React from "react";
-import { AbsoluteFill, Audio, Img, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   INK, MONO, SANS, SERIF, SEA, Vignette, Film, twoTone,
   clamp01, easeInOut, lerp, prog, rgba, useFonts,
 } from "./look";
+
+// the label / annotation helpers are the same pure module the lane uses (lib/scene-vox.mjs);
+// the renderer keeps its own copy of the two tiny formatters so the bundle stays self-contained
+const labelLines = (label: string) => String(label || "").split("/").map((s) => s.trim()).filter(Boolean);
+// stepped motion: 12 fps inside the cut (Vox move 10) — quantise time to whole steps
+const stepped = (ms: number, _fps: number, step = 12) => {
+  const size = 1000 / step;
+  return Math.floor((Number(ms) || 0) / size) * size;
+};
 
 // IMAGE DOC (2026-12-08) — the owner's answer to the map look:
 //
@@ -37,12 +46,15 @@ const PUNCH: Array<{ z: number; x: number; y: number } | null> = [
 ];
 
 type Word = { w: string; t0: number; t1: number };
-type Ready = { file?: string; source: "library" | "ai" | "stock" | "none"; credit?: string; licence?: string; as?: "still"; w?: number; h?: number };
+type Ready = { file?: string; source: "library" | "ai" | "stock" | "none"; credit?: string; licence?: string; as?: "still"; w?: number; h?: number; duration?: number; of?: string };
 type Change = { at: number; pic: number; punch: number };
 type Show = {
-  kind: "archive" | "draw" | "paper";
+  kind: "archive" | "draw" | "paper" | "clip";
   caption?: string; title?: string; lines?: string[]; number?: string;
   style?: string; ready?: Ready; next?: Ready[]; shots?: Change[];
+  find?: string;
+  label?: string;                       // the highlighted label, 2-6 words
+  annotate?: Array<{ kind: string; x: number; y: number; x2?: number; y2?: number; r?: number; text?: string }>;
 };
 type Scene = {
   n: number; total: number; title: string; startMs: number; endMs: number;
@@ -152,8 +164,135 @@ const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e
   );
 };
 
+/**
+ * THE HIGHLIGHTED LABEL (Vox move 1). Two to six words, heavy uppercase, near-black on
+ * a pale yellow marker block, snapped in on the cut with a quick left-to-right swipe.
+ * It sits at the top in the quiet band the picture leaves clear.
+ */
+const HighlightLabel: React.FC<{ text: string; lines: string[]; since: number; ms: number; A: string }> = ({ text, lines, since, ms, A }) => {
+  const inP = prog(ms, since, 260, easeInOut);
+  const swipe = prog(ms, since + 80, 320, easeInOut);
+  if (!text || inP <= 0) return null;
+  return (
+    <div style={{ position: "absolute", left: 84, top: 132, maxWidth: 1180 }}>
+      {lines.map((ln, i) => (
+        <div
+          key={i}
+          style={{
+            display: "inline-block",
+            marginTop: i ? 8 : 0,
+            padding: "10px 22px 12px",
+            background: "#F5E27A",
+            color: "#16130C",
+            fontFamily: SANS,
+            fontWeight: 800,
+            fontSize: 62,
+            lineHeight: 1.02,
+            letterSpacing: 0.5,
+            textTransform: "uppercase",
+            boxShadow: "0 10px 30px rgba(0,0,0,0.42)",
+            // the marker stroke sweeps across the block, then holds
+            clipPath: `inset(0 ${(1 - swipe) * 100}% 0 0)`,
+            transform: `translateY(${(1 - inP) * -14}px) rotate(${-0.6 + i * 0.4}deg)`,
+            opacity: inP,
+          }}
+        >
+          {ln}
+        </div>
+      ))}
+      <div style={{ display: "block", height: 2 }} />
+    </div>
+  );
+};
+
+/**
+ * ANNOTATION (Vox move 4). Circles, arrows, pins and underlines draw themselves over the
+ * picture, stepped rather than gliding, in the accent colour. This is the layer that says
+ * "look here" — it is what lets an ordinary photograph carry an exact claim.
+ */
+const Annotation: React.FC<{ a: any; since: number; ms: number; A: string; W: number; H: number }> = ({ a, since, ms, A, W, H }) => {
+  const p = prog(ms, since, 480, easeInOut);
+  if (p <= 0 || !a) return null;
+  const x = a.x * W, y = a.y * H;
+  const stroke = 7;
+  const ink = A;
+  if (a.kind === "arrow") {
+    const x2 = (a.x2 ?? a.x) * W, y2 = (a.y2 ?? a.y) * H;
+    const ex = lerp(x, x2, p), ey = lerp(y, y2, p);
+    const ang = Math.atan2(y2 - y, x2 - x);
+    const head = 26 * Math.min(1, p * 2.2);
+    return (
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+        <line x1={x} y1={y} x2={ex} y2={ey} stroke={ink} strokeWidth={stroke} strokeLinecap="round" opacity={0.96} />
+        <polygon
+          points={`${ex},${ey} ${ex - head * Math.cos(ang - 0.42)},${ey - head * Math.sin(ang - 0.42)} ${ex - head * Math.cos(ang + 0.42)},${ey - head * Math.sin(ang + 0.42)}`}
+          fill={ink}
+          opacity={0.96}
+        />
+      </svg>
+    );
+  }
+  if (a.kind === "circle") {
+    const r = (a.r ?? 0.14) * Math.min(W, H) * (0.6 + 0.4 * p);
+    return (
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+        <ellipse cx={x} cy={y} rx={r} ry={r * 0.86} fill="none" stroke={ink} strokeWidth={stroke}
+          strokeDasharray={2 * Math.PI * r} strokeDashoffset={2 * Math.PI * r * (1 - p)} opacity={0.96}
+          transform={`rotate(-8 ${x} ${y})`} />
+      </svg>
+    );
+  }
+  if (a.kind === "pin") {
+    return (
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+        <circle cx={x} cy={y} r={13 * p} fill={ink} opacity={0.95} />
+        <circle cx={x} cy={y} r={30 * p} fill="none" stroke={ink} strokeWidth={4} opacity={0.55 * p} />
+      </svg>
+    );
+  }
+  if (a.kind === "underline") {
+    return (
+      <svg width={W} height={H} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+        <line x1={x - 150} y1={y} x2={x - 150 + 300 * p} y2={y + 4 * p} stroke={ink} strokeWidth={stroke} strokeLinecap="round" opacity={0.95} />
+      </svg>
+    );
+  }
+  // bracket
+  const bw = 120, bh = 90;
+  return (
+    <svg width={W} height={H} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+      <path d={`M ${x - bw / 2} ${y + bh / 2} L ${x - bw / 2} ${y - bh / 2} L ${x + bw / 2} ${y - bh / 2} L ${x + bw / 2} ${y + bh / 2}`}
+        fill="none" stroke={ink} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round"
+        strokeDasharray={2 * (bw + bh)} strokeDashoffset={2 * (bw + bh) * (1 - p)} opacity={0.95} />
+    </svg>
+  );
+};
+
+/** Moving footage, looping inside the beat with a slow push. The most alive thing on screen. */
+const ClipBeat: React.FC<{ sc: Scene; ms: number; frame: number; fps: number; A: string }> = ({ sc, ms, frame, fps, A }) => {
+  const show = sc.show as Show;
+  const r = show.ready as Ready;
+  const beat = Math.max(1500, sc.endMs - sc.startMs);
+  const t = clamp01((ms - sc.startMs) / beat);
+  if (!r || !r.file) return null;
+  const loop = Math.max(15, Math.round((r.duration || 8) * fps));
+  const startF = Math.round((sc.startMs / 1000) * fps);
+  const local = Math.max(0, frame - startF);
+  const inLoop = local % loop;
+  return (
+    <AbsoluteFill style={{ overflow: "hidden", background: SEA }}>
+      <OffthreadVideo src={staticFile(r.file)} muted
+        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.03 + 0.07 * t})` }} />
+      <Vignette />
+      <Film frame={frame} strength={0.05} />
+      <Drift ms={ms} A={A} />
+      <CaptionBar at={sc.startMs + 420} ms={ms} caption={show.caption} credit={creditOf(r)} />
+    </AbsoluteFill>
+  );
+};
+
 /** A beat with real pictures: full-bleed, punching every two seconds (`show.shots`). */
-const PictureBeat: React.FC<{ sc: Scene; ms: number; A: string }> = ({ sc, ms, A }) => {
+const PictureBeat: React.FC<{ sc: Scene; ms: number; frame: number; fps: number; A: string }> = ({ sc, ms, frame, fps, A }) => {
   const show = sc.show as Show;
   const pics = [show.ready as Ready, ...(show.next || [])].filter((r) => r && r.file);
   const list = (show.shots || []).filter((s) => s.pic < pics.length);
@@ -372,6 +511,10 @@ export const ImageDoc: React.FC<{ doc: ImageDocDoc }> = ({ doc }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ms = (frame / fps) * 1000;
+  // STEPPED MOTION (Vox move 10): graphics move at 12 fps inside a 30 fps cut, so they
+  // step rather than glide. `gms` is the stepped clock the label and annotations run on;
+  // the pictures keep the smooth clock, which is what makes the step read as deliberate.
+  const gms = stepped(ms, fps);
   const A = doc.theme.accent;
   const si = Math.max(0, doc.scenes.reduce((k, s, i) => (s.startMs <= ms ? i : k), 0));
   const sc = doc.scenes[si];
@@ -383,6 +526,9 @@ export const ImageDoc: React.FC<{ doc: ImageDocDoc }> = ({ doc }) => {
   const enter = spring({ frame: frame - Math.round((sc.startMs / 1000) * fps), fps, config: { damping: 16, stiffness: 150 } });
   const prev = si > 0 ? doc.scenes[si - 1] : undefined;
   const crossOut = prev && ms < sc.startMs + 700 ? 1 - enter : 0;
+  const label = sc.show && (sc.show as Show).label;
+  const anns = (sc.show && (sc.show as Show).annotate) || [];
+  const annAt = sc.startMs + 520; // the stroke draws just after the cut, on the first pause
   return (
     <AbsoluteFill style={{ background: SEA, overflow: "hidden" }}>
       {crossOut > 0.001 && prev
@@ -391,9 +537,18 @@ export const ImageDoc: React.FC<{ doc: ImageDocDoc }> = ({ doc }) => {
           : null
         : null}
       <div style={{ position: "absolute", inset: 0, opacity: enter }}>
-        {kind === "paper" || noPicture ? <PaperBeat doc={doc} sc={sc} ms={ms} frame={frame} fps={fps} A={A} /> : <PictureBeat sc={sc} ms={ms} A={A} />}
+        {kind === "paper" || noPicture
+          ? <PaperBeat doc={doc} sc={sc} ms={ms} frame={frame} fps={fps} A={A} />
+          : kind === "clip"
+            ? <ClipBeat sc={sc} ms={ms} frame={frame} fps={fps} A={A} />
+            : <PictureBeat sc={sc} ms={ms} frame={frame} fps={fps} A={A} />}
       </div>
+      {/* annotations sit over the picture, stepped, in the one accent colour */}
+      {anns.map((a: any, i: number) => (
+        <Annotation key={i} a={a} since={annAt + i * 260} ms={gms} A={A} W={W} H={H} />
+      ))}
       <Chrome sc={sc} frame={frame} fps={fps} ms={ms} A={A} label={doc.theme.label} totalMs={doc.totalMs} />
+      {label ? <HighlightLabel text={label} lines={labelLines(label)} since={sc.startMs + 140} ms={gms} A={A} /> : null}
       <Captions doc={doc} ms={ms} frame={frame} fps={fps} A={A} />
       <AudioTrack doc={doc} />
     </AbsoluteFill>

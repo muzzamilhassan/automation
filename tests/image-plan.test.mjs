@@ -22,18 +22,21 @@ const brain = (replies) => {
   };
 };
 
-test('this look has exactly three shows — no map, no chart, no footage', () => {
-  assert.deepEqual(IMAGE_KINDS, ['archive', 'draw', 'paper']);
-  assert.deepEqual(IMAGE_SHOW_KINDS, ['archive', 'draw', 'paper']);
+test('this look has four shows — no map, no chart; clips are allowed', () => {
+  assert.deepEqual(IMAGE_KINDS, ['archive', 'draw', 'paper', 'clip']);
+  assert.deepEqual(IMAGE_SHOW_KINDS, ['archive', 'draw', 'paper', 'clip']);
   assert.equal(IMAGE_KINDS.includes('graphic'), false, 'a chart does not exist in this look');
-  assert.equal(IMAGE_KINDS.includes('clip'), false, 'stock footage does not exist in this look');
+  // the owner asked for footage back: "also can vidoe clips"
+  assert.equal(IMAGE_KINDS.includes('clip'), true, 'real footage is allowed when the sentence is about a place');
 });
 
 test('the prompt forbids a map outright and demands a show on every beat', () => {
   const p = imageChapterPrompt(sk(['a', 'b']), { index: 0, total: 1, brand: 'X', niche: 'history' });
   assert.match(p, /NO MAP ANYWHERE/);
   assert.match(p, /EVERY beat must have a "show"/);
-  assert.match(p, /Do not use a map, a chart or video footage/);
+  assert.match(p, /Do not use a map or a chart/);
+  // the owner's own complaint, quoted into the prompt so the planner cannot drift
+  assert.match(p, /0% relevant to the words/);
   // the map planner's vocabulary must not leak into this one
   assert.equal(/pin the place|draw a route|light up a land|region\(id\)/.test(p), false, 'no map cues are asked for');
 });
