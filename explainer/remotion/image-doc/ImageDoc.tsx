@@ -362,7 +362,9 @@ const Lit: React.FC<{ on: boolean; was: boolean; since: number; frame: number; f
  */
 const PaperBeat: React.FC<{ doc: ImageDocDoc; sc: Scene; ms: number; frame: number; fps: number; A: string }> = ({ doc, sc, ms, frame, fps, A }) => {
   const show = sc.show && sc.show.kind === "paper" ? sc.show : null;
-  const title = (show && show.title) || sc.title.replace(/\*/g, "");
+  // an explicit EMPTY show.title means "no title on the card" — used when the beat headline
+  // already says it, so the card and the headline do not repeat the same words
+  const title = show && show.title !== undefined ? show.title : sc.title.replace(/\*/g, "");
   const lines = ((show && show.lines) || [sc.show && sc.show.caption].filter(Boolean) as string[]).slice(0, 3);
   const m = show && show.number ? String(show.number).trim().match(/^([\d.,]+)\s*(.*)$/) : null;
   const value = m ? Number(m[1].replace(/,/g, "")) : null;
@@ -400,9 +402,11 @@ const PaperBeat: React.FC<{ doc: ImageDocDoc; sc: Scene; ms: number; frame: numb
               </Lit>
             ) : null}
             <div style={{ flex: "1 1 auto", minWidth: 0 }}>
-              <Lit on={lit === "title"} was={was === "title"} since={since} frame={frame} fps={fps} A={A}>
-                <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: hasNum ? 54 : 66, lineHeight: 1.12, color: PAPER_INK }}>{title}</div>
-              </Lit>
+              {title ? (
+                <Lit on={lit === "title"} was={was === "title"} since={since} frame={frame} fps={fps} A={A}>
+                  <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: hasNum ? 54 : 66, lineHeight: 1.12, color: PAPER_INK }}>{title}</div>
+                </Lit>
+              ) : null}
               {lines.map((l, i) => {
                 const p = spring({ frame: frame - Math.round(((sc.startMs + 520 + i * 900) / 1000) * fps), fps, config: { damping: 15, stiffness: 170 } });
                 return (
