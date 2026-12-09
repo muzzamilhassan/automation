@@ -4,7 +4,7 @@ import {
   planImageDoc, assembleImageChapter, imageSceneErrors, imageChapterPrompt, IMAGE_KINDS,
 } from '../lib/image-plan.mjs';
 import { anachronisticClip, scorePicture, pictureAllowed } from '../lib/scene-media.mjs';
-import { IMAGE_SHOW_KINDS } from '../lib/scene-show.mjs';
+import { IMAGE_SHOW_KINDS, IMAGE_DRAW_STYLES, rotateDrawStyles } from '../lib/scene-show.mjs';
 
 // The owner rejected the Living Map look on 2026-12-08: "dont' add map or impove map
 // things ... most all thta type of images". These tests pin the ONE rule that makes
@@ -131,4 +131,24 @@ test('pictureAllowed with a full-frame floor refuses a picture too small to fill
   assert.equal(pictureAllowed({ title: 'Emperor Wu.jpg', width: 1600, height: 2200, licence: 'Public domain' }, { minW: 1400 }).ok, true);
   // without the floor the old rule still allows the tall page
   assert.equal(pictureAllowed({ title: 'Emperor Wu.jpg', width: 450, height: 613, licence: 'Public domain' }).ok, true);
+});
+
+test('the look draws in the sepia engraving at least three times in four', () => {
+  // the owner pointed at the engravings at 2:38-2:45 and asked for "most all that type of images"
+  const engravings = IMAGE_DRAW_STYLES.filter((s) => s === 'engraving').length;
+  assert.ok(engravings / IMAGE_DRAW_STYLES.length >= 0.75, `engraving share is ${engravings}/${IMAGE_DRAW_STYLES.length}`);
+  assert.equal(IMAGE_DRAW_STYLES.includes('paper'), false, 'the paper-cutout style read as a school project');
+
+  const scenes = Array.from({ length: 8 }, () => ({ show: { kind: 'draw', draw: 'x' } }));
+  rotateDrawStyles(scenes, IMAGE_DRAW_STYLES);
+  const got = scenes.map((s) => s.show.style);
+  assert.equal(got.filter((s) => s === 'engraving').length, 6, `six of eight engrave: ${got.join(',')}`);
+  assert.equal(got.includes('paper'), false);
+});
+
+test('a postage stamp is never shown as history', () => {
+  // run 48231281135 showed a perforated stamp for "Emperor Wu sends Zhang Qian"
+  for (const title of ['Emperor Wu of Han postage stamp', 'Han dynasty stamp', 'Philatelic issue']) {
+    assert.equal(pictureAllowed({ title, width: 1600, height: 2000, licence: 'Public domain' }, { minW: 1400 }).ok, false, title);
+  }
 });
