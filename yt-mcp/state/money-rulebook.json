@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "3O7prt9TshE",
-      "publishAt": "2026-12-09T00:05:00Z",
-      "title": "Skip Coffee, Build a Winter Emergency Fund"
+      "videoId": "KtL6sEqHUYA",
+      "publishAt": "2026-12-10T00:05:00Z",
+      "title": "Silent Check Becomes Warm Blanket When Bills Spike"
     }
   ],
   "imageDate": "2026-10-18",
@@ -193,6 +193,11 @@
       "t": "Skip Coffee, Build a Winter Emergency Fund",
       "at": "2026-12-09T00:05:00Z",
       "v": "3O7prt9TshE"
+    },
+    {
+      "t": "Silent Check Becomes Warm Blanket When Bills Spike",
+      "at": "2026-12-10T00:05:00Z",
+      "v": "KtL6sEqHUYA"
     }
   ],
   "cooldownSeeds": [
@@ -256,19 +261,20 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/839830542",
         "startSec": 375.8,
         "durSec": 21.6,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4",
+        "postedAt": "2026-12-09T03:37:24.199Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-08",
+  "clipLastPostDate": "2026-12-09",
   "uploadsToday": {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-08T03:37:14.721Z"
+    "checkedAt": "2026-12-09T03:37:18.442Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
