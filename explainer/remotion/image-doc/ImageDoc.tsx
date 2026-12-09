@@ -37,13 +37,9 @@ const PAPER = "#F2EAD7";
 const PAPER_INK = "#2A2722";
 const PAPER_SOFT = "#5B564B";
 const TAPE = "rgba(236,226,196,0.62)";
-// how far the frame is pushed into the picture at each punch level (0 = the whole picture)
-const PUNCH: Array<{ z: number; x: number; y: number } | null> = [
-  null,
-  { z: 1.42, x: 0.30, y: 0.36 },
-  { z: 1.56, x: 0.71, y: 0.62 },
-  { z: 1.30, x: 0.50, y: 0.48 },
-];
+// NOTE 2026-12-09: the punch table (jump the camera to a corner of the picture) was removed.
+// The owner: "the vidoe images movign oneside to another side is not got". Every picture now
+// holds still in the centre and only breathes with a slow push-in.
 
 type Word = { w: string; t0: number; t1: number };
 type Ready = { file?: string; source: "library" | "ai" | "stock" | "none"; credit?: string; licence?: string; as?: "still"; w?: number; h?: number; duration?: number; of?: string };
@@ -74,12 +70,15 @@ const fmt = (n: number, grouping: boolean, dec: number) => (grouping ? n.toLocal
 
 // a fine film grain and the vignette live in ./look (shared, map-free)
 
-/** A soft light that drifts across the whole frame, so even a held shot breathes. */
+/**
+ * A soft light that pulses gently in PLACE. It used to travel across the frame, which the
+ * owner read as the image "moving one side to another" (2026-12-09). It now only breathes
+ * at a fixed centre — the light changes strength, never position.
+ */
 const Drift: React.FC<{ ms: number; A: string }> = ({ ms, A }) => {
-  const x = 50 + 32 * Math.sin((ms / 1000) * 0.37);
-  const y = 45 + 24 * Math.cos((ms / 1000) * 0.29);
+  const glow = 0.055 + 0.03 * (0.5 + 0.5 * Math.sin((ms / 1000) * 0.5));
   return (
-    <AbsoluteFill style={{ pointerEvents: "none", background: `radial-gradient(900px 620px at ${x}% ${y}%, ${rgba(A, 0.09)}, rgba(0,0,0,0) 72%)` }} />
+    <AbsoluteFill style={{ pointerEvents: "none", background: `radial-gradient(900px 620px at 50% 46%, ${rgba(A, glow)}, rgba(0,0,0,0) 72%)` }} />
   );
 };
 
@@ -101,56 +100,50 @@ const CaptionBar: React.FC<{ at: number; ms: number; caption?: string; credit: s
 };
 
 /**
- * One picture, doing the whole frame. Three layers move at three rates (the
- * 2.5D depth): a blurred blown-up copy behind, the picture itself, and a grain
- * plate in front. The picture takes a punch every two seconds — in to a detail,
- * back out, in to another — so the eye always has something new.
+ * One picture, doing the whole frame — CALM (owner, 2026-12-09):
  *
- * A WIDE picture (a painting, a panorama) covers the frame, as a film would cut
- * to it. A TALL or square one (a statue on a plinth, a portrait, a page) is never
- * cropped to 16:9 — "The heavenly horses" showed a bronze horse with its legs and
- * head cut off. It sits whole on the frame over the blurred copy, like a big
- * print, and the punch moves into it instead of cropping it.
+ *   "the vidoe images movign oneside to another side is not got stay it or just
+ *    scale zooming it slowly or just stay calm"
+ *
+ * So there is no lateral movement anywhere: no punch to a corner, no pan across,
+ * no parallax slide. The camera is locked to the centre of the picture and only
+ * breathes — a slow, even push-in over the beat (about 2% → 7% closer). That is
+ * still motion, so a beat never freezes, but nothing travels sideways.
+ *
+ * A WIDE picture covers the frame. A TALL or square one (a statue on a plinth, a
+ * portrait, a page) is shown whole over a blurred copy rather than cropped, and a
+ * very tall page sits smaller in the middle. Same calm zoom, still centred.
  */
-const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e: number; t: number; A: string }> = ({ r, punch, from, to, e, t, A }) => {
+const FullBleed: React.FC<{ r: Ready; t: number; A: string; alpha?: number }> = ({ r, t, A, alpha = 1 }) => {
   const src = staticFile(r.file as string);
   const ar = (r.w || 16) / (r.h || 9);
   // a very tall page (a document, a narrow portrait) would be a sliver down the middle of a
   // 16:9 frame. Show it at most 62% of the width, as a print on the wall, with a paper edge.
   const whole = ar < 1.45;
   const slim = ar < 0.95;
-  const toward = (level: number) => {
-    const q = PUNCH[level] || PUNCH[0];
-    return q ? { z: q.z, x: q.x * 100, y: q.y * 100 } : { z: 1, x: 50, y: 50 };
-  };
-  const a = toward(from), b = toward(to);
-  const z = lerp(a.z, b.z, e);
-  const ox = lerp(a.x, b.x, e);
-  const oy = lerp(a.y, b.y, e);
+  // the one move: an even, centred push-in. No origin shift, so the frame never slides.
+  const breathe = 1.02 + 0.05 * clamp01(t);
   return (
-    <AbsoluteFill style={{ overflow: "hidden", background: SEA }}>
-      {/* depth 1 — a far, blurred copy: it barely moves, so the picture in front has distance */}
+    <AbsoluteFill style={{ overflow: "hidden", background: SEA, opacity: alpha }}>
+      {/* depth 1 — a still, blurred copy: it does not move at all, it only gives the print distance */}
       <Img
         src={src}
         style={{
           position: "absolute", left: -140, top: -140, width: "calc(100% + 280px)", height: "calc(100% + 280px)",
           objectFit: "cover", filter: "blur(50px) saturate(0.8) brightness(0.34)",
-          transform: `scale(${1.04 + 0.05 * t}) translate(${(ox - 50) * -0.24}px, ${(oy - 50) * -0.24}px)`,
         }}
       />
       <AbsoluteFill style={{ background: "rgba(8,16,24,0.34)" }} />
       {/* a tall picture would otherwise letterbox on to black: warm the empty sides so the
           frame reads as a lit wall with a print on it, not as a video with black bars */}
       {whole ? <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, rgba(176,132,64,0.20), rgba(10,22,34,0) 62%)" }} /> : null}
-      {/* depth 2 — the picture itself: the slow push lives here, the punch moves the frame */}
-      <div style={{ position: "absolute", inset: 0, transform: `scale(${whole ? 1 + (z - 1) * 0.55 : z})`, transformOrigin: `${ox}% ${oy}%` }}>
+      {/* depth 2 — the picture: a slow, centred push-in and nothing else */}
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${slim ? breathe * 0.62 : breathe})`, transformOrigin: "50% 50%" }}>
         <Img
           src={src}
           style={{
             width: "100%", height: "100%", objectFit: whole ? "contain" : "cover",
             padding: whole ? "42px 60px" : 0, boxSizing: "border-box",
-            // a slim picture sits in the middle at 62% width, with the paper shadow doing the framing
-            transform: slim ? `scale(${(1.02 + 0.035 * t) * 0.62})` : `scale(${1.02 + 0.045 * t})`,
             filter: whole
               ? "saturate(1.04) contrast(1.05) brightness(1.04) drop-shadow(0 40px 90px rgba(0,0,0,0.75))"
               : "saturate(1.04) contrast(1.04) brightness(1.02)",
@@ -158,8 +151,7 @@ const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e
         />
       </div>
       <Vignette />
-      <Film frame={Math.round(t * 1000)} />
-      <Drift ms={Math.round(t * 1000)} A={A} />
+      <Film frame={Math.round(t * 900)} />
     </AbsoluteFill>
   );
 };
@@ -268,7 +260,8 @@ const Annotation: React.FC<{ a: any; since: number; ms: number; A: string; W: nu
   );
 };
 
-/** Moving footage, looping inside the beat with a slow push. The most alive thing on screen. */
+/** Real footage, looping inside the beat. Same calm rule: the only move is a slow, centred
+ *  push-in — the footage itself supplies the motion, nothing is panned. */
 const ClipBeat: React.FC<{ sc: Scene; ms: number; frame: number; fps: number; A: string }> = ({ sc, ms, frame, fps, A }) => {
   const show = sc.show as Show;
   const r = show.ready as Ready;
@@ -281,8 +274,10 @@ const ClipBeat: React.FC<{ sc: Scene; ms: number; frame: number; fps: number; A:
   const inLoop = local % loop;
   return (
     <AbsoluteFill style={{ overflow: "hidden", background: SEA }}>
-      <OffthreadVideo src={staticFile(r.file)} muted
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.03 + 0.07 * t})` }} />
+      <Sequence from={startF + local - inLoop} durationInFrames={loop}>
+        <OffthreadVideo src={staticFile(r.file)} muted
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.02 + 0.05 * t})` }} />
+      </Sequence>
       <Vignette />
       <Film frame={frame} strength={0.05} />
       <Drift ms={ms} A={A} />
@@ -291,7 +286,13 @@ const ClipBeat: React.FC<{ sc: Scene; ms: number; frame: number; fps: number; A:
   );
 };
 
-/** A beat with real pictures: full-bleed, punching every two seconds (`show.shots`). */
+/**
+ * A beat with real pictures — CALM. A new picture is simply a CUT (a short cross-fade),
+ * and each one holds with the same slow centred push-in. The owner's note of 2026-12-09:
+ * "the vidoe images movign oneside to another side is not got" — so the punch to a corner
+ * is gone; the beat's own shots now only decide WHEN the picture changes, never where the
+ * camera looks. Nothing travels sideways on screen.
+ */
 const PictureBeat: React.FC<{ sc: Scene; ms: number; frame: number; fps: number; A: string }> = ({ sc, ms, frame, fps, A }) => {
   const show = sc.show as Show;
   const pics = [show.ready as Ready, ...(show.next || [])].filter((r) => r && r.file);
@@ -304,22 +305,16 @@ const PictureBeat: React.FC<{ sc: Scene; ms: number; frame: number; fps: number;
   const since = prev ? sc.startMs + cur.at : sc.startMs;
   const e = prev ? prog(ms, since, swap ? 820 : 700, easeInOut) : 1;
   const beat = Math.max(1500, sc.endMs - sc.startMs);
-  const t = clamp01((ms - sc.startMs) / beat);
   const credit = [...new Set(pics.map(creditOf).filter(Boolean))].join(" | ");
   const fade = now < 0 ? 1 : Math.min(1, e * 1.35);
+  // the calm clock: this picture's own time on screen, used for its slow centred push-in
+  const hold = Math.max(1200, (list[now + 1] ? sc.startMs + list[now + 1].at : sc.endMs) - since);
+  const t = clamp01((ms - since) / hold);
   return (
     <>
-      {prev && swap ? <FullBleed r={pics[prev.pic]} punch={prev.punch} from={prev.punch} to={prev.punch} e={1} t={1} A={A} /> : null}
+      {prev && swap ? <FullBleed r={pics[prev.pic]} t={1} A={A} alpha={1 - e} /> : null}
       <div style={{ position: "absolute", inset: 0, opacity: swap ? fade : 1 }}>
-        <FullBleed
-          r={pics[cur.pic]}
-          punch={cur.punch}
-          from={swap || !prev ? (prev ? prev.punch : 0) : prev.punch}
-          to={cur.punch}
-          e={e}
-          t={t}
-          A={A}
-        />
+        <FullBleed r={pics[cur.pic]} t={t} A={A} />
       </div>
       <CaptionBar at={sc.startMs + 420} ms={ms} caption={show.caption} credit={credit} />
     </>
@@ -411,7 +406,7 @@ const PaperBeat: React.FC<{ doc: ImageDocDoc; sc: Scene; ms: number; frame: numb
               {lines.map((l, i) => {
                 const p = spring({ frame: frame - Math.round(((sc.startMs + 520 + i * 900) / 1000) * fps), fps, config: { damping: 15, stiffness: 170 } });
                 return (
-                  <div key={i} style={{ marginTop: 12, opacity: p, transform: `translateX(${(1 - p) * -26}px)` }}>
+                  <div key={i} style={{ marginTop: 12, opacity: p }}>
                     <Lit on={lit === `l${i}`} was={was === `l${i}`} since={since} frame={frame} fps={fps} A={A}>
                       <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
                         <div style={{ width: 16, height: 16, background: A, boxShadow: `0 0 12px ${rgba(A, 0.6)}`, flex: "0 0 auto" }} />
@@ -472,7 +467,7 @@ const Chrome: React.FC<{ sc: Scene; frame: number; fps: number; ms: number; A: s
   return (
     <>
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(rgba(6,12,18,0.72) 0%, rgba(6,12,18,0.28) 22%, rgba(0,0,0,0) 40%)", pointerEvents: "none" }} />
-      <div style={{ position: "absolute", left: 72, top: 44, display: "flex", alignItems: "flex-start", gap: 22, maxWidth: 1300, opacity: enter, transform: `translateX(${(1 - enter) * -28}px)` }}>
+      <div style={{ position: "absolute", left: 72, top: 44, display: "flex", alignItems: "flex-start", gap: 22, maxWidth: 1300, opacity: enter }}>
         {sc.badge ? (
           <div style={{ background: A, color: SEA, fontFamily: MONO, fontWeight: 700, fontSize: 30, minWidth: 66, height: 66, borderRadius: 14, display: "flex", alignItems: "center", justifyContent: "center" }}>{sc.badge}</div>
         ) : null}
@@ -533,9 +528,11 @@ export const ImageDoc: React.FC<{ doc: ImageDocDoc }> = ({ doc }) => {
     <AbsoluteFill style={{ background: SEA, overflow: "hidden" }}>
       {crossOut > 0.001 && prev
         ? prev.show && (prev.show.kind === "archive" || prev.show.kind === "draw") && prev.show.ready?.file
-          ? <div style={{ position: "absolute", inset: 0, opacity: crossOut }}><FullBleed r={prev.show.ready} punch={0} from={0} to={0} e={1} t={1} A={A} /></div>
+          ? <div style={{ position: "absolute", inset: 0, opacity: crossOut }}><FullBleed r={prev.show.ready} t={1} A={A} /></div>
           : null
         : null}
+      {/* a beat enters by a soft fade ONLY — no slide, no scale-in. The picture is already
+          full-frame; moving it on entry is the "one side to another" the owner objected to */}
       <div style={{ position: "absolute", inset: 0, opacity: enter }}>
         {kind === "paper" || noPicture
           ? <PaperBeat doc={doc} sc={sc} ms={ms} frame={frame} fps={fps} A={A} />
