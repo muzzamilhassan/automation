@@ -190,8 +190,8 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-07",
-      "count": 2
+      "date": "2026-12-08",
+      "count": 1
     },
     "usedLongSeeds": [
       "The 3 Secrets to Building Wealth",
@@ -242,7 +242,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/849099926",
           "startSec": 46.1,
           "durSec": 22.1,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4",
+          "postedAt": "2026-12-09T04:07:45.368Z"
         },
         {
           "part": 3,
@@ -264,11 +265,11 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-08",
+    "clipLastPostDate": "2026-12-09",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-08T06:08:05.658Z"
+      "checkedAt": "2026-12-09T04:07:44.494Z"
     }
   },
   "money-rulebook": {
