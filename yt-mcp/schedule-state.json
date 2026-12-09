@@ -903,12 +903,12 @@
     ],
     "lastVideos": [
       {
-        "videoId": "pI-kYafN-Cs",
-        "publishAt": "2026-12-06T18:35:00Z",
-        "title": "Gut reaction to confidence? It's a brain‑generated rank test"
+        "videoId": "IgLW5ni9IJE",
+        "publishAt": "2026-12-09T18:35:00Z",
+        "title": "When a hidden motive turns a crack into a map"
       }
     ],
-    "deepdiveDate": "2026-12-03",
+    "deepdiveDate": "2026-12-09",
     "usedTrendSeeds": [
       "Stoic Philosophy | 7 Cold Behaviors That Make People Respect You Instantly #stoicism",
       "10 Stoic Lessons to Become Emotionally Untouchable |Stoicism Philosophy",
@@ -1076,19 +1076,23 @@
         "t": "Gut reaction to confidence? It's a brain‑generated rank test",
         "at": "2026-12-06T18:35:00Z",
         "v": "pI-kYafN-Cs"
+      },
+      {
+        "t": "When a hidden motive turns a crack into a map",
+        "at": "2026-12-09T18:35:00Z",
+        "v": "IgLW5ni9IJE"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-05",
-      "count": 1
+      "date": "2026-12-08",
+      "count": 2
     },
     "clipQueue": {
-      "lastRunId": "47040019028",
+      "lastRunId": "48230050068",
       "doneRuns": [
-        "40081466325",
         "local-1793176384066",
         "local-1793435644901",
         "local-1794619914616",
@@ -1099,55 +1103,53 @@
         "44850649420",
         "45534047177",
         "46109674685",
-        "47040019028"
+        "47040019028",
+        "48230050068"
       ],
-      "docTitle": "Do They Really Respect You? The Hidden Psychology of Rank | Timeless Wisdom",
-      "createdAt": "2026-12-03T06:14:41.079Z",
+      "docTitle": "When Your Shadow Becomes the Teacher | Timeless Wisdom",
+      "createdAt": "2026-12-09T05:42:13.188Z",
       "local": true,
       "clips": [
         {
           "part": 1,
-          "title": "A friendly nod? Your brain reads a hidden hierarchy",
+          "title": "When a hidden motive turns a crack into a map",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/825826698",
-          "startSec": 0.8,
-          "durSec": 21.3,
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/853923891",
+          "startSec": 79.5,
+          "durSec": 20.2,
           "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4",
-          "postedAt": "2026-12-03T06:14:48.606Z"
+          "postedAt": "2026-12-09T05:42:21.007Z"
         },
         {
           "part": 2,
-          "title": "Feeling seen triggers a dopamine surge—your hidden rank detector",
+          "title": "Balancing cold insight with the fire of compassion",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/825826749",
-          "startSec": 36.5,
-          "durSec": 20.4,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4",
-          "postedAt": "2026-12-04T02:37:06.275Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/853923938",
+          "startSec": 237.6,
+          "durSec": 23.6,
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4"
         },
         {
           "part": 3,
-          "title": "A slight flips a brain switch that destroys respect",
+          "title": "The library at dawn: a calm guide returns",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/825826788",
-          "startSec": 163.9,
-          "durSec": 20.1,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
-          "postedAt": "2026-12-05T02:37:32.595Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/853924009",
+          "startSec": 295,
+          "durSec": 21.5,
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
         },
         {
           "part": 4,
-          "title": "Gut reaction to confidence? It's a brain‑generated rank test",
+          "title": "Integration: the quiet moment you become whole",
           "asset": "clip-04.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/825826859",
-          "startSec": 217,
-          "durSec": 22.3,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4",
-          "postedAt": "2026-12-06T02:37:15.197Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/853924074",
+          "startSec": 307.1,
+          "durSec": 22.5,
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-06",
+    "clipLastPostDate": "2026-12-09",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1165,15 +1167,15 @@
       "topic": "The Power of Solitude Will Change Your Life | Jim Rohn"
     },
     "deepdiveVideo": {
-      "videoId": "6O8qXGxnTBc",
-      "publishAt": "2026-12-05T14:30:00Z",
-      "title": "Do They Really Respect You? The Hidden Psychology of Rank | Timeless Wisdom",
-      "text": "You think a friendly nod means respect, but your brain is reading a whole hierarchy. In the next hour we'll peel back the invisible rules that decide who gets honored and who gets ignored.\n\nYour pulse quickens. That split second is the brain's shortcut for assessing status, a primal gauge of dominance. It isn’t about the drink; it’s about who is placed on the higher rung of the social ladder. Researchers have shown that our nervous system lights up when we detect these subtle cues, treating them like a silent alarm. The moment you feel seen, a dopamine surge tells you you’re in the favored group, and the opposite feeling triggers a quiet alarm of exclusion. That tiny reaction is the first clue that respect is less about words and more about hidden rank.\n\nBefore you even speak, your mind is mapping the room. Who sits at the head of the table? Who laughs last? Social dominance theory argues that every gathering is a miniature caste system, with invisible layers that keep the order stable. The theory was first laid out by three psychologists who wanted to explain why groups keep their pecking order. When you notice a friend always getting the best seat, you’re actually witnessing a micro‑hierarchy in action. Your brain registers that pattern, and if you’re not at the top, you feel a subtle pressure to either climb or withdraw. That pressure is what fuels the endless quest for “respect” that many chase without seeing the real game board.\n\nNow ask yourself: why do some people seem comfortable demanding the best parking spot while others never ask? It’s not just confidence; it’s a measurable tendency called social dominance orientation. People high on this scale are more likely to back policies that keep the hierarchy intact. Their internal compass points toward preserving their own advantage, and they read every interaction through that lens. When you meet someone who never questions authority, you’re often looking at a person whose inner gauge is tuned to favor hierarchy. That hidden score can predict how they’ll treat you, whether they’ll share credit or hoard praise. Understanding that score explains why some friendships feel like a power play rather than a partnership.\n\nPicture this: you help a colleague finish a report, and the next day they ask you for a favor that feels like a favor to them, not a return. The norm of reciprocity says we should balance the books, but there’s a darker side. A negative reciprocity norm kicks in when we feel slighted, prompting us to retaliate rather than reconcile. This retaliation isn’t random; it’s a built‑in mechanism to restore balance in the social system. When you sense a slight, your brain flips a switch, preparing you to push back. That switch can turn a small disagreement into a full‑blown rivalry, eroding any respect that once existed. Knowing this hidden rule lets you spot when a simple request is actually a test of dominance.\n\nThe region lighting up strongest was the right aDLPFC, and its activity matched each participant’s dominance scores. Their brains were literally mapping status in real time. That means when you glance at someone’s posture or the way they speak, a specific part of your brain is already filing a report. This neural radar works without you noticing, turning every social cue into a data point for the hierarchy. The next time you feel a gut reaction to someone’s confidence, remember: it’s not just a feeling, it’s a brain‑generated rank assessment.\n\nThink of a manager who always praises the same employee in meetings. The applause isn’t just encouragement; it’s a signal to the rest of the team about who holds the power. This public endorsement reinforces the hierarchy, making the praised person a de‑facto authority. The rest of the group learns to align with that individual to stay in the good graces of the leader. Over time, the praised employee’s SDO score may rise, pushing them to support policies that keep them on top. The cycle tightens: respect becomes a weapon that cements the very structure that the praised individual benefits from.\n\nNow imagine you decide to treat everyone equally, regardless of rank. You start offering the same coffee, the same listening ear, to the intern and the director alike. At first, you feel vulnerable, as if you’re stepping outside the invisible rules. But research shows that when groups practice positive reciprocity, the overall system becomes more cooperative. By consistently giving respect without calculating return, you subtly shift the norm from a zero‑sum game to a shared uplift. The brain’s rank radar still fires, but it learns new patterns—one where status is fluid and generosity is the default. That shift can dissolve the hidden hierarchy, turning respect into a genuine bond.\n\nFinally, you stand at the crossroads of two paths: follow the silent script of dominance or rewrite it with intentional respect. The choice isn’t about being nice; it’s about recognizing the invisible scaffolding that guides every interaction. When you see a friend’s quiet nod, ask yourself whether it’s a genuine acknowledgment or a signal of deference. The answer reveals the hidden hierarchy at play. By spotting these cues, you gain the power to either climb the ladder or dismantle it, turning respect from a fleeting feeling into a lasting, mutual reality.\n\nIf that peek behind the curtain sparked something, hit subscribe and join the journey to master the hidden forces shaping our lives."
+      "videoId": "UTfoF4p23s8",
+      "publishAt": "2026-12-09T14:30:00Z",
+      "title": "When Your Shadow Becomes the Teacher | Timeless Wisdom",
+      "text": "You think you know yourself, but the part you hide is whispering louder than you realize. Tonight we’ll walk the night‑time corridors of your own mind.\n\nImagine a quiet library at midnight, the only light a lone desk lamp. You hear a soft footstep, but no one is there. It’s the part of you that watches your own choices, the hidden observer Jung called the shadow. That moment feels uneasy, because you’re confronting a side you’ve never named. You might wonder why the mind creates a hidden watcher. The answer lies in the way analytical psychology maps the unconscious as a mirror of our conscious life. That mirror reflects not only what we show, but the parts we refuse to admit. So the library becomes a stage where your inner critic rehearses, waiting for you to notice its script.\n\nBefore sunrise, a traveler looks into a cracked mirror and sees a distorted face. He thinks the cracks are flaws, yet they reveal the whole picture. In your psyche, every crack is a repressed memory or unwanted trait. Jung argued that these fragments form a complex, a building block of personality that he called “complex psychology”. When you ignore a feeling, it gathers weight, turning into a silent driver of behavior. That driver can make you snap at a friend without knowing why. The moment you catch the glimpse of that hidden motive, the mirror’s crack becomes a guide, not a wound. You realize the brokenness is actually a map.\n\nPicture two scholars in a cramped office, papers strewn about, voices rising. Their bond shatters when one proposes a new way to understand the mind, and the other feels betrayed. That split happened in 1913, ending a famous partnership and forcing each to walk his own path. The rupture shows how new ideas can fracture even the strongest alliances. When you hear a colleague dismiss your vision, the sting is more than ego—it’s a reminder that breaking old molds often costs relationships. The lesson is clear: innovation demands courage, but also prepares you for solitude on the road to self‑mastery.\n\nImagine standing at a crossroads, one sign pointing to “Analytical Psychology” and the other to “Psychoanalytic School.” In 1912 Jung had already named his path, while Freud’s followers kept a different banner flying. Each road offers tools for decoding the self, yet they ask different questions. When you choose a framework, you also choose the lenses through which you see your own drama. The tension between the two teaches you that no single map can capture the whole terrain of the mind.\n\nThink of a theater where every actor wears a mask labeled “Anima” or “Animus.” Modern Jungian teachers say each person carries both, a subtle inner gender that shapes perception. You might feel a sudden surge of intuition in a boardroom, or a cold calculation in a garden. Those moments are the anima or animus stepping forward, guiding you beyond the logic of the ego. When you ignore that whisper, decisions feel flat, lacking depth. Recognizing the dual current inside you adds richness to every choice, turning a simple meeting into a dance of inner opposites.\n\nPicture a courtroom where two witnesses testify: one speaks of cold facts, the other of burning feelings. Psychology calls these cold and hot empathy. A Machiavellian mind excels at the cold witness, calculating reactions without feeling the heat. You may notice someone who can predict your move but never seems moved themselves. That’s the hallmark of a strategic, self‑interested style, where understanding replaces caring. When you meet such a person, you feel the chill of calculation. The payoff comes when you learn to balance both witnesses inside yourself, using cold insight without losing the fire of compassion.\n\nEnvision a storm raging over a desert, yet inside the sand lies a seed waiting to sprout. Jung’s archetypes are those seeds—universal patterns that surface when life pushes you to the edge. When you face a crisis, the Hero archetype may rise, urging you to act despite fear. Or the Shadow may emerge, demanding you confront hidden guilt. These images are not myths; they are the mind’s shorthand for deep psychological currents. By naming the archetype that shows up, you give shape to chaos, turning a frantic storm into a story you can navigate.\n\nNow imagine the library at dawn, the lamp dimming as the sun pours in. The footstep you heard earlier returns, this time as a calm guide. You have listened to the shadow, mapped the cracks, felt both cold calculation and hot compassion, and recognized the archetype that rose. Integration is the quiet moment when all those pieces settle into a single portrait of you. It isn’t a finish line; it’s a daily practice of checking the mirror, listening to the visitor, and choosing which road to walk. That practice is the true mastery Jung invited us to seek.\n\nIf you felt a new part of yourself stir, stay tuned for the next deep dive. Subscribe and let the journey continue."
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-09T04:37:14.462Z"
+      "checkedAt": "2026-12-09T04:40:53.695Z"
     }
   },
   "fajrofquran": {
