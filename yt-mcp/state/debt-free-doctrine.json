@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "lvhl_EiNubo",
-      "publishAt": "2026-12-08T21:20:00Z",
-      "title": "The envelope that sparked a silent wealth transfer"
+      "videoId": "bNWClrFMyiY",
+      "publishAt": "2026-12-09T21:20:00Z",
+      "title": "What she did with the cash: buy, hire, save"
     }
   ],
   "imageDate": "2026-10-20",
@@ -212,6 +212,11 @@
       "t": "The envelope that sparked a silent wealth transfer",
       "at": "2026-12-08T21:20:00Z",
       "v": "lvhl_EiNubo"
+    },
+    {
+      "t": "What she did with the cash: buy, hire, save",
+      "at": "2026-12-09T21:20:00Z",
+      "v": "bNWClrFMyiY"
     }
   ],
   "usedLongSeeds": [
@@ -268,7 +273,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/849184939",
         "startSec": 48.7,
         "durSec": 23.2,
-        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4",
+        "postedAt": "2026-12-09T04:07:28.968Z"
       },
       {
         "part": 3,
@@ -290,14 +296,14 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-08",
+  "clipLastPostDate": "2026-12-09",
   "uploadsToday": {
-    "date": "2026-12-07",
-    "count": 2
+    "date": "2026-12-08",
+    "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-08T06:37:30.531Z"
+    "checkedAt": "2026-12-09T04:07:19.944Z"
   }
 }
