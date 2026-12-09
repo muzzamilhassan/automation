@@ -93,10 +93,17 @@ const CaptionBar: React.FC<{ at: number; ms: number; caption?: string; credit: s
  * 2.5D depth): a blurred blown-up copy behind, the picture itself, and a grain
  * plate in front. The picture takes a punch every two seconds — in to a detail,
  * back out, in to another — so the eye always has something new.
+ *
+ * A WIDE picture (a painting, a panorama) covers the frame, as a film would cut
+ * to it. A TALL or square one (a statue on a plinth, a portrait, a page) is never
+ * cropped to 16:9 — "The heavenly horses" showed a bronze horse with its legs and
+ * head cut off. It sits whole on the frame over the blurred copy, like a big
+ * print, and the punch moves into it instead of cropping it.
  */
 const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e: number; t: number; A: string }> = ({ r, punch, from, to, e, t, A }) => {
   const src = staticFile(r.file as string);
-  const p = PUNCH[punch] || PUNCH[0];
+  const ar = (r.w || 16) / (r.h || 9);
+  const whole = ar < 1.45; // tall, square or only slightly wide: show the whole thing
   const toward = (level: number) => {
     const q = PUNCH[level] || PUNCH[0];
     return q ? { z: q.z, x: q.x * 100, y: q.y * 100 } : { z: 1, x: 50, y: 50 };
@@ -111,20 +118,23 @@ const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e
       <Img
         src={src}
         style={{
-          position: "absolute", left: -120, top: -120, width: "calc(100% + 240px)", height: "calc(100% + 240px)",
-          objectFit: "cover", filter: "blur(46px) saturate(0.85) brightness(0.42)",
-          transform: `scale(${1.02 + 0.04 * t}) translate(${(ox - 50) * -0.22}px, ${(oy - 50) * -0.22}px)`,
+          position: "absolute", left: -140, top: -140, width: "calc(100% + 280px)", height: "calc(100% + 280px)",
+          objectFit: "cover", filter: "blur(50px) saturate(0.8) brightness(0.34)",
+          transform: `scale(${1.04 + 0.05 * t}) translate(${(ox - 50) * -0.24}px, ${(oy - 50) * -0.24}px)`,
         }}
       />
-      <AbsoluteFill style={{ background: "rgba(8,16,24,0.30)" }} />
+      <AbsoluteFill style={{ background: "rgba(8,16,24,0.34)" }} />
       {/* depth 2 — the picture itself: the slow push lives here, the punch moves the frame */}
-      <div style={{ position: "absolute", inset: 0, transform: `scale(${z})`, transformOrigin: `${ox}% ${oy}%` }}>
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${whole ? 1 + (z - 1) * 0.55 : z})`, transformOrigin: `${ox}% ${oy}%` }}>
         <Img
           src={src}
           style={{
-            width: "100%", height: "100%", objectFit: "cover",
-            transform: `scale(${1.03 + 0.075 * t})`,
-            filter: "saturate(1.04) contrast(1.04) brightness(1.02)",
+            width: "100%", height: "100%", objectFit: whole ? "contain" : "cover",
+            padding: whole ? "42px 60px" : 0, boxSizing: "border-box",
+            transform: `scale(${1.02 + 0.045 * t})`,
+            filter: whole
+              ? "saturate(1.04) contrast(1.05) brightness(1.04) drop-shadow(0 40px 90px rgba(0,0,0,0.75))"
+              : "saturate(1.04) contrast(1.04) brightness(1.02)",
           }}
         />
       </div>

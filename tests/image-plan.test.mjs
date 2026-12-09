@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   planImageDoc, assembleImageChapter, imageSceneErrors, imageChapterPrompt, IMAGE_KINDS,
 } from '../lib/image-plan.mjs';
-import { anachronisticClip, scorePicture } from '../lib/scene-media.mjs';
+import { anachronisticClip, scorePicture, pictureAllowed } from '../lib/scene-media.mjs';
 import { IMAGE_SHOW_KINDS } from '../lib/scene-show.mjs';
 
 // The owner rejected the Living Map look on 2026-12-08: "dont' add map or impove map
@@ -111,4 +111,24 @@ test('scorePicture: a painted portrait outranks a museum study sheet of the same
   const study = scorePicture({ ...base, title: 'Conservation study of the Leizu painting', description: '' });
   const painting = scorePicture({ ...base, title: 'Portrait of Leizu, painted scroll', description: '' });
   assert.ok(painting > study, `the painting must win: painting ${painting} vs study ${study}`);
+});
+
+// ---- the full-frame look's own guards (run 48133648952's flaws) ----------------
+
+test('an archive beat is always asked for old artwork — never a photograph of today', () => {
+  // run 48133648952 showed two tourists in polo shirts for "Watchtowers along the desert"
+  const out = assembleImageChapter(sk(['The towers stood far apart.']), {
+    beats: [{ from: 1, to: 1, title: 'The *towers* stood far', show: { kind: 'archive', find: 'Yumen Pass', want: 'place', caption: 'The old gate' } }],
+  }, { chapter: 1 });
+  assert.equal(out.errors.length, 0);
+  assert.equal(out.scenes[0].show.want, 'art', 'a place photo is downgraded to artwork-only, so the media step draws it instead');
+});
+
+test('pictureAllowed with a full-frame floor refuses a picture too small to fill 1920 wide', () => {
+  // the portrait of Emperor Wu: fine on a small print, mush at full screen
+  assert.equal(pictureAllowed({ title: 'Emperor Wu.jpg', width: 450, height: 613, licence: 'Public domain' }, { minW: 1400 }).ok, false);
+  // a proper scan passes
+  assert.equal(pictureAllowed({ title: 'Emperor Wu.jpg', width: 1600, height: 2200, licence: 'Public domain' }, { minW: 1400 }).ok, true);
+  // without the floor the old rule still allows the tall page
+  assert.equal(pictureAllowed({ title: 'Emperor Wu.jpg', width: 450, height: 613, licence: 'Public domain' }).ok, true);
 });
