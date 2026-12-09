@@ -1,0 +1,5 @@
+# Line endings. This repository is used from Windows (Git Bash) and from Linux (GitHub Actions).
+# Shell scripts must keep LF line endings on every system: Git Bash cannot run a script with
+# Windows line endings, and core.autocrlf=true would rewrite them on a fresh checkout.
+*.sh text eol=lf
+scripts/gh-personal text eol=lf

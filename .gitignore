@@ -91,6 +91,7 @@ studio/login-payload.json
 # 10-17 repair: owner-WIP / local tooling swept by git add -A — untracked, kept local
 .agents/
 explainer/public/lf-audio/
+explainer/public/scene-media/
 explainer/public/lf-photos/
 explainer/public/teacher-audio/
 explainer/public/tech-audio/

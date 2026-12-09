@@ -1420,6 +1420,156 @@ export const REGISTRY_META = {
     ]
   },
 
+  'living-map-atlas': {
+    "version": "1.0.0",
+    "template_id": "living-map-atlas",
+    "display_name": "Living Map Atlas",
+    "family": "map-journeys",
+    "niches": [
+      "History stories",
+      "Travel & geography explained"
+    ],
+    "formats": [
+      "long"
+    ],
+    "renderer": "remotion",
+    "required_capabilities": [
+      "script-gen",
+      "tts",
+      "captions"
+    ],
+    "thumb_design": {
+      "layout": "left-stack",
+      "accent_word": "last",
+      "scrim_tint": "#0A1622"
+    },
+    "doc_presentation": {
+      "style": "map",
+      "music_mood": "epic"
+    },
+    "story_structure": {
+      "doc_render": "diagram",
+      "sections": [
+        "cold_open",
+        "chapters:6",
+        "outro"
+      ],
+      "chapter_min_words": 110,
+      "beats": [
+        "slot 1 opens on ONE place and one moment — a port, a pass, a city — as if the viewer were standing on the map there; never an abstract definition",
+        "slot 2 follows the movement — who or what travelled, from where to where, and why; every leg names the place it starts and the place it ends",
+        "slot 3 is the turn — the route or the place changes: it spreads, breaks, changes hands or is forgotten",
+        "slot 4 is the takeaway — what this place or route still changes today, two or three plain sentences, one idea each"
+      ],
+      "hook_classes": [
+        "one-arrival cold open (a ship, a caravan, an army reaches a place and everything changes)",
+        "one shocking number with its place",
+        "the-thing-you-use-every-day came from here"
+      ],
+      "title_patterns": [
+        "journey explainer (\"The Silk Road: How the Ancient World Got Connected\")",
+        "place promise (\"How the Black Death Crossed a Continent in Six Years\")",
+        "route reversal (\"The Road Nobody Walked End to End\")"
+      ],
+      "payoff_rule": "every chapter ends on its takeaway sentences; the episode closes on one idea in a single sentence plus a follow line — never a summary list",
+      "has_chapters": true,
+      "narrative_format": "chapters",
+      "format_label": "Living Map (history atlas look)",
+      "format_description": "A documentary told on one real world map that stays on screen the whole video: cities appear at their true coordinates as the narration names them, routes draw themselves, modern countries light up, the camera travels and a year counter follows the spoken years. The narration is never rewritten — the map only reacts to its words. Name, colours and voice come from each channel's own kit."
+    },
+    "variation_rules": [
+      "distinct journey per video — the route, place or event differs from every one in the channel's last 5 videos (enforced: the variation gate similarity + seed rotation)",
+      "no repeated hook across the channel's last 5 videos (enforced: the variation gate similarity)",
+      "every chapter names real places with capital letters (cities, countries, regions) — the map can only mark a place the narration names",
+      "years are written as digits in the sentence that states them (1347, 138 BC, 635 AD) so the year counter can follow the voice; a legend or a disputed date is said to be one",
+      "no place name inside a person's name (write the person's role instead) — the map would pin the wrong spot",
+      "every date, distance and number is concrete and checkable from a cited source — prose for the author and the review desk"
+    ],
+    "review_thumb_pick": true,
+    "safety": {
+      "required_sources": true,
+      "review_required": ["all"],
+      "disclaimers": [
+        "Maps show today's borders. Historical borders and coastlines were different."
+      ]
+    },
+    "deprecated": false,
+    "changelog": [
+      {
+        "version": "1.0.0",
+        "date": "2026-12-03",
+        "note": "Map-history template (issue #128, channel research 2026-12-03: map + timeline history): the Living Map look — one real world map for the whole video, places pinned at true coordinates from a 6,000-place gazetteer (Natural Earth + a hand-written historic list; coordinates never come from the LLM), great-circle routes, lit countries, a travelling camera and a year counter on the spoken years; the doc lane plans each approved chapter into map beats with the words verbatim (lib/map-plan.mjs, explainer/remotion/map); falls back to the storybook look on any failure. Not assigned to any channel yet — test videos only."
+      }
+    ]
+  },
+
+  // ---- IMAGE-LED DOCUMENTARY (2026-12-08) ----------------------------------
+  // The owner rejected the map look on the 3-minute Living Map sample: "dont' add
+  // map or impove map things ... the images you added timestemp 2:38 to 2:45 are
+  // too much goo if that time of images so will be better to and full temple most
+  // all thta type of images". So this template has NO MAP ANYWHERE: the whole film
+  // is carried by full-frame pictures (sepia engravings, old paintings, archive
+  // photographs, AI drawings in three styles) with cream paper notes for figures
+  // and turns. Renders through explainer/remotion/image-doc (ImageDoc) and plans
+  // through lib/image-plan.mjs, which refuses a beat that has no picture.
+  'living-images': {
+    version: '1.0.0',
+    template_id: 'living-images',
+    display_name: 'Living Archive',
+    family: 'archival-documentary',
+    niches: ['History stories'],
+    formats: ['long'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'left-stack', accent_word: 'last', scrim_tint: '#0A1622' },
+    // style 'images' is what the doc lane reads (lib/diagram-episode.mjs)
+    doc_presentation: { style: 'images', music_mood: 'epic' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['cold_open', 'chapters:6', 'outro'],
+      chapter_min_words: 110,
+      beats: [
+        'slot 1 opens on ONE concrete picture of a moment — people, a place, an object — never an abstract definition',
+        'slot 2 follows the movement or the change: who or what moved, from where to where, and why',
+        'slot 3 is the turn — the thing spreads, breaks, changes hands or is forgotten',
+        'slot 4 is the takeaway — what this still changes today, two or three plain sentences, one idea each',
+      ],
+      hook_classes: [
+        'one-arrival cold open (a ship, a caravan, an army reaches a place and everything changes)',
+        'one shocking number shown on a paper note',
+        'the-thing-you-use-every-day came from here',
+      ],
+      title_patterns: [
+        'journey explainer ("The Silk Road: How the Ancient World Got Connected")',
+        'object origin ("How Paper Changed the World")',
+        'route reversal ("The Road Nobody Walked End to End")',
+      ],
+      payoff_rule: 'every chapter ends on its takeaway sentences; the episode closes on one idea in a single sentence plus a follow line — never a summary list',
+      has_chapters: true,
+      narrative_format: 'chapters',
+      format_label: 'Living Archive (image-led documentary look)',
+      format_description: 'A documentary carried entirely by pictures: sepia engravings, old paintings and archive photographs fill the frame edge to edge, with cream paper notes for the figures and the turns. There is no map and no chart — every beat shows an image, and something visible changes every two seconds.',
+    },
+    variation_rules: [
+      'distinct subject per video — the event, object or person differs from every one in the channel\'s last 5 videos',
+      'no repeated hook across the channel\'s last 5 videos',
+      'every chapter must name at least one artwork, event or object that a real picture exists of, so the image lane never falls back to a note',
+      'years and numbers are written as digits in the sentence that states them, so a note can count them on the spoken word',
+      'every date, distance and number is concrete and checkable from a cited source',
+    ],
+    review_thumb_pick: true,
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+      disclaimers: [
+        'Illustrations marked as made with AI are reconstructions, not photographs of the events.',
+        'Historical borders and appearances differed from today.',
+      ],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }],
+  },
+
   // ---- REMOVED 2026-11-04 (owner-approved catalog cleanup): 'quote-cards-premium'
   // retired WITH its family — the entry WAS the QQ shorts recipe bound to its own
   // family (owner call: retire the recipe with the family). QQ reverts to its

@@ -6,7 +6,7 @@
 
 export const TEMPLATE_CATEGORIES = [
   { id: 'all', label: 'All Templates' },
-  { id: 'documentary', label: 'Documentary & Cinema', count: 5 },
+  { id: 'documentary', label: 'Documentary & Cinema', count: 6 },
   { id: 'finance', label: 'Finance & Infographics', count: 1 },
   { id: 'shorts', label: 'Shorts', count: 2 },
 ];
@@ -120,6 +120,29 @@ export const TEMPLATES_DATA = [
       caption: 'LOS ALAMOS LABORATORY, NEW MEXICO',
     },
     accentColor: '#E2E8F0',
+  },
+
+  // The image-led documentary look (owner verdict 2026-12-08/09). It is NOT a map
+  // family: no map, no chart — full-frame archival pictures, sepia engravings and
+  // cream paper notes, with highlighted labels and drawn annotations over the image.
+  {
+    id: 'archival-documentary',
+    name: 'Archival Documentary',
+    category: 'documentary',
+    family: 'archival-documentary',
+    aspectRatios: ['16:9'],
+    status: 'ready',
+    variants: ['engraving-run', 'paper-note', 'highlight-label', 'annotated-picture', 'archival-clip'],
+    desc: 'The whole frame is the evidence: sepia engravings, old paintings and archive photographs hold still under a slow push-in, with 2-6 word highlight labels and arrows, circles and pins drawn over the detail the narration names.',
+    usedFor: 'History documentaries, object origins, and story-of-a-thing essays',
+    previewTheme: 'paper',
+    sampleProps: {
+      title: 'THE SILK ROAD',
+      label: 'NOT ONE ROAD',
+      caption: 'A web of trails, not a single highway',
+      note: 'SILK AS MONEY',
+    },
+    accentColor: '#E8B04B',
   },
 
   // ================= FINANCE & INFOGRAPHICS =================

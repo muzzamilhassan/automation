@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { numbersIn, saidNumbers, numbersSaid, groundScene } from '../lib/shown-numbers.mjs';
+import { numbersIn, saidNumbers, numbersSaid, groundScene, spokenNumberAt } from '../lib/shown-numbers.mjs';
 import { planDiagram } from '../lib/diagram-plan.mjs';
 
 const has = (t, n) => assert.ok(numbersIn(t).has(n), `${t} -> ${n}: ${[...numbersIn(t)]}`);
@@ -71,4 +71,20 @@ test('the renderer keeps a counter’s decimals', () => {
   const src = fs.readFileSync(new URL('../explainer/remotion/diagram/LivingDiagram.tsx', import.meta.url), 'utf8');
   assert.match(src, /maximumFractionDigits: dec/);
   assert.doesNotMatch(src, /Math\.round\(v\)\.toLocaleString/);
+});
+
+test('spokenNumberAt: the word a shown number is said on — written or spelled out', () => {
+  const w = (text, t0, step = 300) => text.split(' ').map((word, i) => ({ w: word, t: t0 + i * step }));
+  const words = w('Between them lay four thousand miles of sand', 37460);
+  assert.equal(spokenNumberAt(words, 4000), 37460 + 3 * 300, '"four thousand" is 4,000, and it starts on "four"');
+  assert.equal(spokenNumberAt(words, '4,000'), 37460 + 3 * 300);
+  assert.equal(spokenNumberAt(words, 4), 37460 + 3 * 300);
+  assert.equal(spokenNumberAt(words, 5000), null, 'a number nobody says has no time');
+  assert.equal(spokenNumberAt(w('Rome had 4,000 soldiers', 1000), 4000), 1600, 'the written number, when the voice times keep the written form');
+  assert.equal(spokenNumberAt(w('the year one hundred and thirty-eight bc', 0), 138), 600, '"one hundred and thirty-eight"');
+  assert.equal(spokenNumberAt(w('about one and a half million people', 0, 200), 1500000), 200);
+  assert.equal(spokenNumberAt(w('Rome grew to two million people', 0), 2000000), 900, 'on "two", the first word of the number — not on "Rome"');
+  assert.equal(spokenNumberAt([], 4000), null);
+  assert.equal(spokenNumberAt(undefined, 4000), null);
+  assert.equal(spokenNumberAt(w('nothing here', 0), 'x'), null);
 });

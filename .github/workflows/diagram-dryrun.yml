@@ -13,7 +13,7 @@ on:
         required: true
         default: "money-rulebook"
       template:
-        description: "registry template id (money-flow-diagram | systems-diagram | lecture-notes-paper) or a template JSON file"
+        description: "registry template id (money-flow-diagram | systems-diagram | lecture-notes-paper | living-map-atlas) or a template JSON file"
         required: true
         default: "money-flow-diagram"
       script:
@@ -24,10 +24,22 @@ on:
         description: "optional test-only brand name on screen (e.g. for a tech script on a money channel)"
         required: false
         default: ""
+      accent:
+        description: "optional test-only accent colour (#RRGGBB) in place of the channel's — issue #128: a new channel's look on an existing slug"
+        required: false
+        default: ""
+      voice:
+        description: "optional test-only Kokoro voice (e.g. bm_george) in place of the channel's"
+        required: false
+        default: ""
       plan_only:
         description: "1 = planning check only (no voice, no render)"
         required: false
         default: "0"
+      max_chapters:
+        description: "optional: a short SAMPLE with the opening and only the first N chapters (e.g. 2); empty = the whole script"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -35,12 +47,16 @@ permissions:
 jobs:
   dryrun:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    # a 10-minute video is ~18,000 frames; a slow look can take 2+ hours on a 4-vCPU runner
+    timeout-minutes: 240
     env:
       SLUG: ${{ inputs.slug }}
       TEMPLATE: ${{ inputs.template }}
       SCRIPT: ${{ inputs.script }}
       LABEL: ${{ inputs.label }}
+      ACCENT: ${{ inputs.accent }}
+      VOICE: ${{ inputs.voice }}
+      MAX_CHAPTERS: ${{ inputs.max_chapters }}
     steps:
       - uses: actions/checkout@v4
 
@@ -72,10 +88,12 @@ jobs:
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          AGNES_API_KEY: ${{ secrets.AGNES_API_KEY }}       # drawings for the mixed map look (issue #128)
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # stock clips for it
         run: |
           set -o pipefail   # a planner/render failure must fail THIS step, not hide behind grep
           START=$(date +%s)
-          node longvideo/diagram-episode-dryrun.mjs "$SLUG" "$SCRIPT" "$TEMPLATE" ${{ inputs.plan_only == '1' && '--plan-only' || '' }} ${LABEL:+--label "$LABEL"} 2>&1 | grep -v -E "Rendered [0-9]+/|Encoded [0-9]+/"
+          node longvideo/diagram-episode-dryrun.mjs "$SLUG" "$SCRIPT" "$TEMPLATE" ${{ inputs.plan_only == '1' && '--plan-only' || '' }} ${LABEL:+--label "$LABEL"} ${ACCENT:+--accent "$ACCENT"} ${VOICE:+--voice "$VOICE"} ${MAX_CHAPTERS:+--max-chapters "$MAX_CHAPTERS"} 2>&1 | grep -v -E "Rendered [0-9]+/|Encoded [0-9]+/"
           echo "::notice::diagram dry run wall time: $(( ($(date +%s) - START) / 60 )) min (runner: $(nproc) vCPU)"
 
       - name: ⬆️ Attach the rendered episode

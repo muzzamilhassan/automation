@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "strict": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": [],
+    "paths": {
+      "react": ["../../../studio/node_modules/@types/react"],
+      "react/jsx-runtime": ["../../../studio/node_modules/@types/react/jsx-runtime"]
+    }
+  },
+  "files": ["index.ts", "ImageDoc.tsx", "look.tsx"]
+}
