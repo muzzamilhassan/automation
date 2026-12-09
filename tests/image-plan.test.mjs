@@ -207,3 +207,17 @@ test('the archive fallback scene is optional but validated when present', () => 
   assert.equal(out.errors.length, 0);
   assert.equal(out.scenes[0].show.draw, undefined, 'a 2-word scene is not a scene');
 });
+
+// run 48341526634 drew a flat blue schematic with boxes and radiating lines for
+// "a network of desert oases, mountain passes and sea lanes linking continents"
+test('every drawing prompt forbids diagrams, maps, charts and connecting lines', async () => {
+  const { agnesPrompt } = await import('../lib/scene-media.mjs');
+  for (const style of ['engraving', 'flat', 'paper']) {
+    const p = agnesPrompt('merchants unloading silk in a stone market', style);
+    assert.match(p, /no maps/, `${style} forbids maps`);
+    assert.match(p, /no diagrams/, `${style} forbids diagrams`);
+    assert.match(p, /no connecting lines/, `${style} forbids the schematic look`);
+  }
+  // the photo prompt keeps only its own negatives (it is not an illustration)
+  assert.match(agnesPrompt('a desert at dusk', 'photo'), /no text/);
+});

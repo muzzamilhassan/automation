@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   contentWords, narrationRelevance, labelText, labelLines,
-  annotationOf, annotationsFor, stepped, ANNOTATE_KINDS,
+  annotationOf, annotationsFor, stepped, ANNOTATE_KINDS, dedupeLabels,
 } from '../lib/scene-vox.mjs';
 
 // The owner's complaint of 2026-12-08, in his words: "the images you are picks its
@@ -85,4 +85,36 @@ test('stepped: graphics step at 12 fps inside a 30 fps cut', () => {
   assert.ok(c > 0, 'by the third frame it has stepped');
   // it must be monotonic and never finer than the video's own frames
   for (let ms = 0; ms < 600; ms += 10) assert.ok(stepped(ms + 10, 30) >= stepped(ms, 30));
+});
+
+// run 48341526634 held "WEB OF TRAILS" over five beats in a row
+test('dedupeLabels: the same label never repeats within three beats', () => {
+  const scenes = [
+    { show: { label: 'WEB OF TRAILS' } },
+    { show: { label: 'web of trails' } },
+    { show: { label: 'Web  of  Trails' } },
+    { show: { label: 'A DIFFERENT ONE' } },
+    { show: { label: 'WEB OF TRAILS' } },
+  ];
+  const dropped = dedupeLabels(scenes);
+  assert.equal(dropped, 3, 'the three repeats are dropped');
+  assert.deepEqual(scenes.map((s) => s.show.label), ['WEB OF TRAILS', undefined, undefined, 'A DIFFERENT ONE', undefined]);
+});
+
+test('dedupeLabels: a label may return after three quiet beats', () => {
+  const scenes = [
+    { show: { label: 'TEN YEARS' } },
+    { show: { label: 'SILK MONEY' } },
+    { show: { label: 'NO ROAD' } },
+    { show: { label: 'THE PRIZE' } },
+    { show: { label: 'TEN YEARS' } },
+  ];
+  dedupeLabels(scenes);
+  assert.equal(scenes[4].show.label, 'TEN YEARS', 'four beats later it is allowed again');
+});
+
+test('dedupeLabels: a beat with no show or no label is untouched', () => {
+  const scenes = [{}, { show: {} }, { show: { label: '' } }, { show: { label: 'ONE THING' } }];
+  assert.equal(dedupeLabels(scenes), 0, 'nothing to dedupe');
+  assert.equal(scenes[3].show.label, 'ONE THING');
 });
