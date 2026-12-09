@@ -1,0 +1,20 @@
+Noto fonts — licence notice
+===========================
+
+The .woff2 files in this directory that begin with "Noto" are Noto fonts by Google,
+released under the SIL Open Font License 1.1 (OFL-1.1). They may be redistributed and
+embedded in software and video output, including commercially, provided the fonts are not
+sold on their own and any modified version keeps the same licence.
+
+Fonts:
+  NotoNastaliqUrdu-arabic-400.woff2      Noto Nastaliq Urdu      (Urdu / Arabic script, the book style)
+  NotoNaskhArabic-arabic-400.woff2       Noto Naskh Arabic       (Urdu / Arabic script, more legible)
+  NotoSansDevanagari-deva-400.woff2      Noto Sans Devanagari    (Hindi / Marathi / Nepali)
+  NotoSansDevanagari-deva-700.woff2      Noto Sans Devanagari Bold
+
+Full licence text: https://openfontlicense.org/open-font-license-official-text/
+Upstream:          https://notofonts.github.io/
+
+Why these live in the repo: the render runs on GitHub's Ubuntu runners, which ship no
+Urdu or Devanagari font. Without these files, Urdu text in a video would render as
+missing glyphs (boxes). Verified 2026-12-09 by rendering all three scripts in Chrome.
