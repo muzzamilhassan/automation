@@ -103,7 +103,10 @@ const CaptionBar: React.FC<{ at: number; ms: number; caption?: string; credit: s
 const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e: number; t: number; A: string }> = ({ r, punch, from, to, e, t, A }) => {
   const src = staticFile(r.file as string);
   const ar = (r.w || 16) / (r.h || 9);
-  const whole = ar < 1.45; // tall, square or only slightly wide: show the whole thing
+  // a very tall page (a document, a narrow portrait) would be a sliver down the middle of a
+  // 16:9 frame. Show it at most 62% of the width, as a print on the wall, with a paper edge.
+  const whole = ar < 1.45;
+  const slim = ar < 0.95;
   const toward = (level: number) => {
     const q = PUNCH[level] || PUNCH[0];
     return q ? { z: q.z, x: q.x * 100, y: q.y * 100 } : { z: 1, x: 50, y: 50 };
@@ -124,6 +127,9 @@ const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e
         }}
       />
       <AbsoluteFill style={{ background: "rgba(8,16,24,0.34)" }} />
+      {/* a tall picture would otherwise letterbox on to black: warm the empty sides so the
+          frame reads as a lit wall with a print on it, not as a video with black bars */}
+      {whole ? <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, rgba(176,132,64,0.20), rgba(10,22,34,0) 62%)" }} /> : null}
       {/* depth 2 — the picture itself: the slow push lives here, the punch moves the frame */}
       <div style={{ position: "absolute", inset: 0, transform: `scale(${whole ? 1 + (z - 1) * 0.55 : z})`, transformOrigin: `${ox}% ${oy}%` }}>
         <Img
@@ -131,7 +137,8 @@ const FullBleed: React.FC<{ r: Ready; punch: number; from: number; to: number; e
           style={{
             width: "100%", height: "100%", objectFit: whole ? "contain" : "cover",
             padding: whole ? "42px 60px" : 0, boxSizing: "border-box",
-            transform: `scale(${1.02 + 0.045 * t})`,
+            // a slim picture sits in the middle at 62% width, with the paper shadow doing the framing
+            transform: slim ? `scale(${(1.02 + 0.035 * t) * 0.62})` : `scale(${1.02 + 0.045 * t})`,
             filter: whole
               ? "saturate(1.04) contrast(1.05) brightness(1.04) drop-shadow(0 40px 90px rgba(0,0,0,0.75))"
               : "saturate(1.04) contrast(1.04) brightness(1.02)",
