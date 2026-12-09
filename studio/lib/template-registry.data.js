@@ -1516,7 +1516,7 @@ export const REGISTRY_META = {
     version: '1.0.0',
     template_id: 'living-images',
     display_name: 'Living Archive',
-    family: 'map-journeys',
+    family: 'archival-documentary',
     niches: ['History stories'],
     formats: ['long'],
     renderer: 'remotion',

@@ -771,3 +771,38 @@ test('living-map-atlas: a valid entry on the map-journeys family, long videos on
   assert.equal(docRenderOf(meta), 'diagram');
   assert.equal(docPresentation(meta, {}).style, 'map');
 });
+
+// ---- Living Archive (owner verdict 2026-12-08/09): the image-led documentary look ----
+test('living-images: assignable, its own family, images style, no map and no chart in its words', () => {
+  const meta = REGISTRY_META['living-images'];
+  assert.ok(meta, 'the entry exists');
+  assert.equal(meta.template_id, 'living-images');
+  assert.equal(validateRegistryMeta(meta).ok, true, JSON.stringify(validateRegistryMeta(meta)));
+  assert.equal(meta.display_name, 'Living Archive');
+  // it must NOT ride the map family: this look has no map anywhere
+  assert.equal(meta.family, 'archival-documentary');
+  assert.equal(meta.story_structure.doc_render, 'diagram');
+  assert.equal(meta.doc_presentation.style, 'images');
+  assert.equal(meta.deprecated, false);
+  assert.equal(meta.safety.required_sources, true);
+  assert.ok(meta.safety.disclaimers.some((d) => /AI/i.test(d)), 'AI reconstructions are disclosed on screen');
+  assert.deepEqual(meta.formats, ['long']);
+
+  const { templates, invalid } = loadRegistryTemplates(TEMPLATES_DATA, { 'living-images': meta });
+  assert.deepEqual(invalid, []);
+  const t = templates[0];
+  assert.equal(t.templateId, 'living-images');
+  assert.equal(t.name, 'Living Archive');
+  assert.equal(t.family, 'archival-documentary');
+  assert.deepEqual(t.registry.formats, ['long']);
+
+  // the doc lane reads exactly these two fields to pick the planner and the renderer
+  assert.equal(docRenderOf(meta), 'diagram');
+  assert.equal(docPresentation(meta, {}).style, 'images');
+
+  // and the catalog carries a real family for it (the gallery card exists)
+  const fam = TEMPLATES_DATA.find((e) => e.family === 'archival-documentary');
+  assert.ok(fam, 'the visual family exists in the template catalog');
+  assert.equal(fam.name, 'Archival Documentary');
+  assert.deepEqual(fam.aspectRatios, ['16:9']);
+});
