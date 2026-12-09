@@ -181,3 +181,29 @@ test('a postage stamp is never shown as history', () => {
     assert.equal(pictureAllowed({ title, width: 1600, height: 2000, licence: 'Public domain' }, { minW: 1400 }).ok, false, title);
   }
 });
+
+test('an archive beat keeps a fallback SCENE, so a failed lookup draws the sentence not the artwork title', () => {
+  // run 48341526634 drew pictures titled "Silk bundle in Roman market painting" — an
+  // illustration of a painting, because the fallback used the artwork's NAME
+  const out = assembleImageChapter(sk(['The envoy carried a bolt of silk into the Roman market.']), {
+    beats: [{
+      from: 1, to: 1, title: 'The *envoy* carried silk',
+      show: {
+        kind: 'archive', find: 'Silk Road Caravan painting', want: 'art',
+        draw: 'A Han envoy unrolling a bolt of silk for Roman merchants in a stone market',
+        caption: 'Silk reaches Rome',
+      },
+    }],
+  }, { chapter: 1 });
+  assert.deepEqual(out.errors, []);
+  assert.equal(out.scenes[0].show.find, 'Silk Road Caravan painting', 'the artwork is still tried first');
+  assert.match(out.scenes[0].show.draw, /Han envoy unrolling/, 'and the fallback describes the sentence');
+});
+
+test('the archive fallback scene is optional but validated when present', () => {
+  const out = assembleImageChapter(sk(['One.']), {
+    beats: [{ from: 1, to: 1, title: 'One *thing* here', show: { kind: 'archive', find: 'Silk Road Caravan painting', draw: 'too short' } }],
+  }, { chapter: 1 });
+  assert.equal(out.errors.length, 0);
+  assert.equal(out.scenes[0].show.draw, undefined, 'a 2-word scene is not a scene');
+});
