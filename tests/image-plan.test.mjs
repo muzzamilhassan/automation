@@ -74,6 +74,32 @@ test('the checks catch a beat that lost its show and a chart that slipped throug
   assert.ok(errs.some((e) => /does not exist in this film/.test(e)), 'a chart is not a show in this look');
 });
 
+// run 48238883286 never rendered: every attempt was rejected for "three draws in a row",
+// a rule that belongs to the map look and can never be satisfied by a film of pictures.
+test('three pictures in a row are the GOAL here, not an error', () => {
+  const beats = [1, 2, 3, 4].map((i) => ({
+    title: `Beat *${i}* here`,
+    show: { kind: 'draw', draw: 'a scene with people', style: 'engraving' },
+    lines: [{ say: 'x', cues: [] }],
+  }));
+  assert.deepEqual(imageSceneErrors(beats), [], 'a run of drawings must pass');
+});
+
+test('a chapter of all pictures plans in one attempt (no impossible retry loop)', async () => {
+  const chapter = { title: 'A Thread From China', sentences: ['One.', 'Two.', 'Three.', 'Four.'] };
+  const draw = 'Han merchants loading silk onto camels in a dusty market';
+  const replies = [{ beats: [
+    { from: 1, to: 1, title: 'One *thing* here', show: { kind: 'draw', draw, style: 'engraving' } },
+    { from: 2, to: 2, title: 'Two *things* here', show: { kind: 'draw', draw, style: 'engraving' } },
+    { from: 3, to: 3, title: 'Three *things* here', show: { kind: 'draw', draw, style: 'engraving' } },
+    { from: 4, to: 4, title: 'Four *things* here', show: { kind: 'draw', draw, style: 'engraving' } },
+  ] }];
+  let calls = 0;
+  const plan = await planImageDoc([chapter], { call: async () => { calls++; return replies[0]; }, attempts: 3, log: () => {} });
+  assert.equal(calls, 1, 'one attempt is enough');
+  assert.equal(plan.scenes.length, 4);
+});
+
 test('planImageDoc asks again when a beat has no picture, and succeeds on the second answer', () => {
   const chapter = sk(['The road was long.']);
   const b = brain([
