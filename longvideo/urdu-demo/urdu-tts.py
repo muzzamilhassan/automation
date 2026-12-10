@@ -11,7 +11,7 @@ import asyncio, json, os, sys
 import edge_tts
 
 VOICE = os.environ.get("URDU_VOICE", "ur-PK-AsadNeural")   # male, Pakistani Urdu
-REL_DIR = "urdu-demo"
+REL_DIR = os.environ.get("URDU_DIR", "urdu-demo")
 PUB = os.path.join("explainer", "public", REL_DIR)
 os.makedirs(PUB, exist_ok=True)
 

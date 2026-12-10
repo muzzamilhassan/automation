@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender } from "remotion";
+import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender } from "remotion";
 
 // ============ TECH VIDEO — data-driven "Dark Mode Minimalist Tech" explainer ============
 // The AI fits any topic into a fixed vocabulary of scene templates:
@@ -7,9 +7,9 @@ import { AbsoluteFill, Audio, Sequence, interpolate, spring, staticFile, useCurr
 // Props: { scenes, starts, durs, sceneWords, sceneAudio, music }
 // (starts/durs are SECONDS, converted here with fps; scene frames are sequence-relative)
 
-const BG = "#000000";
-const PANEL = "#111318";
-const CYAN = "#22D3EE";
+const BG = "#05070A";
+const PANEL = "#0E1218";
+const CYAN = "#2DE2A8";
 const GREEN = "#34D399";
 const PURPLE = "#C084FC";
 const YELLOW = "#FDE047";
@@ -18,7 +18,9 @@ const WHITE = "#F8FAFC";
 const DIM = "rgba(248,250,252,0.55)";
 const SANS = "Inter, Arial, sans-serif";
 const MONO = "'JetBrains Mono', Consolas, 'DejaVu Sans Mono', monospace";
-const ACCENTS = [CYAN, YELLOW, RED, GREEN, PURPLE, CYAN, GREEN, YELLOW];
+const ACCENTS = [CYAN, YELLOW, CYAN, PURPLE, CYAN, GREEN, YELLOW, CYAN];
+// a scene may ask for a colour by name; otherwise the rotation above picks one
+const NAMED: Record<string, string> = { mint: CYAN, cyan: CYAN, green: GREEN, purple: PURPLE, yellow: YELLOW, red: RED, white: WHITE };
 
 const loadFonts = () => {
   useEffect(() => {
@@ -297,23 +299,26 @@ const SFlow: React.FC<{ s: any; accent: string }> = ({ s, accent }) => {
   const n = nodes.length;
   const W = 1920;
   const boxW = n === 2 ? 460 : 380;
-  const gap = (W - 200 - n * boxW) / Math.max(n - 1, 1);
+  // two nodes would otherwise be flung to the edges: cap the gap and centre the group
+  const gap = n === 2 ? 240 : (W - 200 - n * boxW) / Math.max(n - 1, 1);
+  const total = n * boxW + (n - 1) * gap;
+  const startX = Math.round((W - total) / 2);
   const active = Math.floor(f / 45) % n;
   return (
     <>
       {s.label ? <SceneLabel text={s.label} /> : null}
       {nodes.map((txt, i) => (
-        <MiniNode key={i} text={txt} color={accent} active={i === active} x={100 + i * (boxW + gap)} y={380} w={boxW} />
+        <MiniNode key={i} text={txt} color={accent} active={i === active} x={startX + i * (boxW + gap)} y={380} w={boxW} />
       ))}
       {nodes.slice(0, -1).map((_, i) => (
-        <svg key={`a${i}`} width={gap + 20} height={40} style={{ position: "absolute", left: 100 + boxW + i * (boxW + gap) - 10, top: 455 }}>
+        <svg key={`a${i}`} width={gap + 20} height={40} style={{ position: "absolute", left: startX + boxW + i * (boxW + gap) - 10, top: 455 }}>
           <line x1="0" y1="20" x2={gap - 8} y2="20" stroke={DIM} strokeWidth={3} strokeDasharray="8 8" />
           <path d={`M ${gap - 16} 10 L ${gap - 4} 20 L ${gap - 16} 30`} fill="none" stroke={DIM} strokeWidth={3} strokeLinecap="round" />
         </svg>
       ))}
       {s.loop ? (
         <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-          <path d={`M ${100 + n * boxW + (n - 1) * gap - boxW / 2} 560 Q 960 760 100 + ${boxW / 2} 560`}
+          <path d={`M ${startX + (n - 1) * (boxW + gap) + boxW / 2} 560 Q 960 760 ${startX + boxW / 2} 560`}
             fill="none" stroke={accent} strokeWidth={4} strokeLinecap="round"
             strokeDasharray="16 14" strokeDashoffset={-f * 2.2} opacity={0.85} />
           <text x="960" y="740" textAnchor="middle" fill={accent} fontFamily={MONO} fontSize={26} letterSpacing="0.25em">EVENT LOOP — REPEAT FOREVER</text>
@@ -412,6 +417,147 @@ const Captions: React.FC<{ words: Array<{ w: string; t0: number; t1: number }>; 
   );
 };
 
+// ---------------- ABC additions: containers, versus, code focus, figure ----------------
+
+/** Syntax tint for one code line — keywords in the accent, strings green, flags purple. */
+const Tinted: React.FC<{ line: string; accent: string }> = ({ line, accent }) => {
+  if (line.trim().startsWith("#")) return <span style={{ color: DIM }}>{line}</span>;
+  return (
+    <span>
+      {line.split(/(\s+)/).map((p, i) => {
+        const t = p.trim();
+        let c = WHITE;
+        if (/^(FROM|RUN|COPY|WORKDIR|CMD|ENTRYPOINT|EXPOSE|ENV|ARG|AS)$/i.test(t)) c = accent;
+        else if (/^["'].*["']$/.test(t)) c = GREEN;
+        else if (/^--?[A-Za-z]/.test(t)) c = PURPLE;
+        else if (/^\d+$/.test(t)) c = YELLOW;
+        return <span key={i} style={{ color: c }}>{p}</span>;
+      })}
+    </span>
+  );
+};
+
+const SCodeFocus: React.FC<{ s: any; accent: string }> = ({ s, accent }) => {
+  const f = useCurrentFrame();
+  const lines: string[] = (s.code || []).slice(0, 12);
+  const per = 9;
+  const hi = typeof s.highlight === 'number' ? s.highlight : -1;
+  const H = 96 + lines.length * 36;
+  return (
+    <>
+      {s.label ? <SceneLabel text={s.label} /> : null}
+      <div style={{ position: "absolute", left: 360, top: 240, width: 1200, borderRadius: 16, background: PANEL, border: "1.5px solid rgba(255,255,255,0.16)", overflow: "hidden", ...glow(accent, 0.22) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "14px 20px", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
+          <div style={{ width: 12, height: 12, borderRadius: 6, background: "#FF5F57" }} />
+          <div style={{ width: 12, height: 12, borderRadius: 6, background: "#FEBC2E" }} />
+          <div style={{ width: 12, height: 12, borderRadius: 6, background: "#28C840" }} />
+          <div style={{ marginLeft: 10, fontFamily: MONO, fontSize: 19, color: DIM }}>{s.file || "Dockerfile"}</div>
+        </div>
+        <div style={{ padding: "22px 0" }}>
+          {lines.map((ln, i) => {
+            const shown = f > 6 + i * per;
+            const on = shown && i === hi;
+            return (
+              <div key={i} style={{ display: "flex", gap: 22, padding: "4px 26px", background: on ? `${accent}1f` : "transparent", borderLeft: `3px solid ${on ? accent : "transparent"}` }}>
+                <span style={{ fontFamily: MONO, fontSize: 19, color: "rgba(248,250,252,0.28)", minWidth: 30, textAlign: "right" }}>{i + 1}</span>
+                <span style={{ fontFamily: MONO, fontSize: 25, color: WHITE, opacity: shown ? 1 : 0.1, whiteSpace: "pre" }}>
+                  <Tinted line={ln} accent={accent} />
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      {s.callout ? (
+        <div style={{ position: "absolute", top: 240 + H, left: 360, width: 1200, fontFamily: MONO, fontSize: 27, color: accent, opacity: f > 8 + lines.length * per ? 1 : 0 }}>↳ {s.callout}</div>
+      ) : null}
+    </>
+  );
+};
+
+const SContainers: React.FC<{ s: any; accent: string }> = ({ s, accent }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const items: string[] = (s.items || []).slice(0, 4);
+  const hostH = s.kernel ? 470 : 380;
+  return (
+    <>
+      {s.label ? <SceneLabel text={s.label} /> : null}
+      <div style={{ position: "absolute", left: 260, top: 310, width: 1400, height: hostH, border: "1.5px solid rgba(255,255,255,0.22)", borderRadius: 20, background: PANEL }}>
+        <div style={{ position: "absolute", top: -22, left: 34, background: BG, padding: "0 14px", fontFamily: MONO, fontSize: 21, letterSpacing: "0.28em", color: DIM }}>{s.host || "HOST MACHINE"}</div>
+        <div style={{ display: "flex", gap: 26, padding: "62px 40px 0" }}>
+          {items.map((it, i) => {
+            const p = spring({ frame: f - 10 - i * 12, fps, config: { damping: 14, stiffness: 170 } });
+            const live = Math.floor(f / 40) % items.length === i;
+            return (
+              <div key={i} style={{ flex: 1, transform: `scale(${Math.max(p, 0.01)})`, background: live ? `${accent}1a` : "rgba(255,255,255,0.03)", border: `1.5px solid ${live ? accent : "rgba(255,255,255,0.18)"}`, borderRadius: 14, padding: "38px 14px", textAlign: "center", fontFamily: MONO, fontWeight: 700, fontSize: 26, color: live ? accent : WHITE, boxShadow: live ? `0 0 28px ${accent}55` : "none" }}>
+                {it}
+              </div>
+            );
+          })}
+        </div>
+        {s.kernel ? (
+          <div style={{ position: "absolute", left: 40, right: 40, bottom: 32, height: 66, borderRadius: 12, border: `1.5px dashed ${accent}`, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: MONO, fontSize: 20, letterSpacing: "0.2em", color: accent }}>{s.kernel === true ? "SHARED LINUX KERNEL" : s.kernel}</div>
+        ) : null}
+      </div>
+      {s.caption ? <div style={{ position: "absolute", top: 310 + hostH + 60, left: 260, right: 260, textAlign: "center", fontFamily: MONO, fontSize: 27, color: DIM }}>{s.caption}</div> : null}
+    </>
+  );
+};
+
+const SVersus: React.FC<{ s: any; accent: string }> = ({ s, accent }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const card = (x: number, title: string, rows: string[], pct: number, heavy: boolean, colour: string, delay: number) => {
+    const p = spring({ frame: f - delay, fps, config: { damping: 15, stiffness: 150 } });
+    const bar = spring({ frame: f - delay - 18, fps, config: { damping: 18, stiffness: 110 } });
+    return (
+      <div style={{ position: "absolute", left: x, top: 290, width: 620, opacity: Math.max(p, 0), transform: `translateY(${(1 - p) * 40}px)` }}>
+        <div style={{ background: PANEL, border: `1.5px solid ${colour}66`, borderRadius: 16, padding: "26px 28px", ...glow(colour, 0.25) }}>
+          <div style={{ fontFamily: MONO, fontSize: 20, letterSpacing: "0.26em", color: colour, marginBottom: 22 }}>{title}</div>
+          {rows.map((r, i) => (
+            <div key={i} style={{ fontFamily: MONO, fontSize: 23, color: i === 0 ? WHITE : DIM, marginBottom: 12, opacity: f > delay + 10 + i * 8 ? 1 : 0 }}>{r}</div>
+          ))}
+          <div style={{ marginTop: 34, fontFamily: MONO, fontSize: 18, color: DIM, letterSpacing: "0.2em", marginBottom: 10 }}>WEIGHT</div>
+          <div style={{ height: 30, width: 560, background: "rgba(255,255,255,0.06)", borderRadius: 8 }}>
+            <div style={{ height: 30, width: `${(pct / 100) * 560 * Math.max(bar, 0)}px`, background: `${colour}33`, border: `1.5px solid ${colour}`, borderRadius: 8, display: "flex", alignItems: "center", paddingLeft: 10, fontFamily: MONO, fontSize: 18, color: colour }}>{heavy ? "GB" : "MB"}</div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+  return (
+    <>
+      {s.label ? <SceneLabel text={s.label} /> : null}
+      {card(230, s.a || "VIRTUAL MACHINE", (s.aRows || []).slice(0, 3), 92, true, RED, 4)}
+      {card(1070, s.b || "CONTAINER", (s.bRows || []).slice(0, 3), 16, false, accent, 16)}
+      <FlowLine x1={880} y1={450} x2={1040} y2={450} delay={42} color={accent} />
+    </>
+  );
+};
+
+const SFigure: React.FC<{ s: any; accent: string }> = ({ s, accent }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = spring({ frame: f - 4, fps, config: { damping: 15, stiffness: 140 } });
+  const q = spring({ frame: f - 22, fps, config: { damping: 15, stiffness: 150 } });
+  return (
+    <>
+      {s.label ? <SceneLabel text={s.label} /> : null}
+      <div style={{ position: "absolute", left: 290, top: 270, width: 470, height: 580, borderRadius: 24, overflow: "hidden", border: `2px solid ${accent}66`, boxShadow: `0 0 70px ${accent}2e`, opacity: p, transform: `translateY(${(1 - p) * 40}px)` }}>
+        <Img src={staticFile(s.img)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </div>
+      <div style={{ position: "absolute", left: 840, top: 320, width: 780, opacity: q, transform: `translateX(${(1 - q) * 40}px)` }}>
+        <div style={{ fontFamily: SANS, fontWeight: 900, fontSize: 78, color: WHITE }}>{s.name}</div>
+        <div style={{ marginTop: 10, fontFamily: MONO, fontSize: 23, letterSpacing: "0.3em", color: accent }}>{s.role || "DEVELOPER"}</div>
+        {s.quote ? (
+          <div style={{ marginTop: 46, padding: "30px 34px", background: PANEL, borderLeft: `5px solid ${accent}`, borderRadius: 14, fontFamily: SANS, fontWeight: 700, fontSize: 44, lineHeight: 1.3, color: WHITE }}>“{s.quote}”</div>
+        ) : null}
+      </div>
+    </>
+  );
+};
+
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle,
   terminal: STerminal,
@@ -419,6 +565,10 @@ const RENDERERS: Record<string, React.FC<any>> = {
   bars: SBars,
   clash: SClash,
   code: SCode,
+  codefocus: SCodeFocus,
+  containers: SContainers,
+  versus: SVersus,
+  figure: SFigure,
   flow: SFlow,
   steps: SSteps,
   statement: SStatement,
@@ -440,7 +590,7 @@ export const TechVideo: React.FC<any> = (props) => {
     <AbsoluteFill style={{ background: BG }}>
       {scenes.map((s, i) => {
         const R = RENDERERS[s.t] || STitle;
-        const accent = ACCENTS[i % ACCENTS.length];
+        const accent = (s.accent && NAMED[s.accent]) || ACCENTS[i % ACCENTS.length];
         return (
           <Sequence key={`s${i}`} from={u(starts[i] || 0)} durationInFrames={u(durs[i] || 4)}>
             <R s={s} accent={accent} />
