@@ -601,9 +601,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "bNWClrFMyiY",
-        "publishAt": "2026-12-09T21:20:00Z",
-        "title": "What she did with the cash: buy, hire, save"
+        "videoId": "q1akKPNZhr0",
+        "publishAt": "2026-12-10T21:20:00Z",
+        "title": "Avoid $3,200 Pipe Burst, Fix Leak for $150"
       }
     ],
     "imageDate": "2026-10-20",
@@ -811,6 +811,11 @@
         "t": "What she did with the cash: buy, hire, save",
         "at": "2026-12-09T21:20:00Z",
         "v": "bNWClrFMyiY"
+      },
+      {
+        "t": "Avoid $3,200 Pipe Burst, Fix Leak for $150",
+        "at": "2026-12-10T21:20:00Z",
+        "v": "q1akKPNZhr0"
       }
     ],
     "usedLongSeeds": [
@@ -858,7 +863,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229873",
           "startSec": 239.4,
           "durSec": 23.6,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-01.mp4"
+          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-01.mp4",
+          "postedAt": "2026-12-10T04:07:35.900Z"
         },
         {
           "part": 2,
@@ -889,15 +895,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-09",
+    "clipLastPostDate": "2026-12-10",
     "uploadsToday": {
-      "date": "2026-12-08",
-      "count": 2
+      "date": "2026-12-09",
+      "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-09T06:57:15.075Z"
+      "checkedAt": "2026-12-10T04:07:30.530Z"
     }
   },
   "quotequarry": {
