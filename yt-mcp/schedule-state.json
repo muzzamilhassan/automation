@@ -898,9 +898,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "IgLW5ni9IJE",
-        "publishAt": "2026-12-09T18:35:00Z",
-        "title": "When a hidden motive turns a crack into a map"
+        "videoId": "pXSVcKaUU7I",
+        "publishAt": "2026-12-10T18:35:00Z",
+        "title": "Balancing cold insight with the fire of compassion"
       }
     ],
     "deepdiveDate": "2026-12-09",
@@ -1076,14 +1076,19 @@
         "t": "When a hidden motive turns a crack into a map",
         "at": "2026-12-09T18:35:00Z",
         "v": "IgLW5ni9IJE"
+      },
+      {
+        "t": "Balancing cold insight with the fire of compassion",
+        "at": "2026-12-10T18:35:00Z",
+        "v": "pXSVcKaUU7I"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-08",
-      "count": 3
+      "date": "2026-12-09",
+      "count": 1
     },
     "clipQueue": {
       "lastRunId": "48230050068",
@@ -1122,7 +1127,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/853923938",
           "startSec": 237.6,
           "durSec": 23.6,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4",
+          "postedAt": "2026-12-10T02:37:19.500Z"
         },
         {
           "part": 3,
@@ -1144,7 +1150,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-09",
+    "clipLastPostDate": "2026-12-10",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1170,7 +1176,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-09T06:58:52.035Z"
+      "checkedAt": "2026-12-10T02:37:14.432Z"
     }
   },
   "fajrofquran": {
