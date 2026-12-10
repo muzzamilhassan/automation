@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "KtL6sEqHUYA",
-      "publishAt": "2026-12-10T00:05:00Z",
-      "title": "Silent Check Becomes Warm Blanket When Bills Spike"
+      "videoId": "_lqiw2wFIfI",
+      "publishAt": "2026-12-11T00:05:00Z",
+      "title": "Dead Phones Pay the Bills: Cash from E‑Waste"
     }
   ],
   "imageDate": "2026-10-18",
@@ -198,6 +198,11 @@
       "t": "Silent Check Becomes Warm Blanket When Bills Spike",
       "at": "2026-12-10T00:05:00Z",
       "v": "KtL6sEqHUYA"
+    },
+    {
+      "t": "Dead Phones Pay the Bills: Cash from E‑Waste",
+      "at": "2026-12-11T00:05:00Z",
+      "v": "_lqiw2wFIfI"
     }
   ],
   "cooldownSeeds": [
@@ -231,7 +236,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854260159",
         "startSec": 166.7,
         "durSec": 20.6,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4",
+        "postedAt": "2026-12-10T03:37:58.491Z"
       },
       {
         "part": 2,
@@ -262,15 +268,15 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-09",
+  "clipLastPostDate": "2026-12-10",
   "uploadsToday": {
-    "date": "2026-12-08",
-    "count": 2
+    "date": "2026-12-09",
+    "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-09T06:56:35.646Z"
+    "checkedAt": "2026-12-10T03:37:49.751Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
