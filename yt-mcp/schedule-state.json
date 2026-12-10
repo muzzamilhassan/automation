@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "haDhbxb53OM",
-        "publishAt": "2026-12-08T23:35:00Z",
-        "title": "The Seven Silent Assets That Power Steady Growth"
+        "videoId": "AMfenXvnz9w",
+        "publishAt": "2026-12-10T23:35:00Z",
+        "title": "Buffett’s Storm‑Proof Move: Shift to Cash Equivalents"
       }
     ],
     "imageDate": "2026-10-17",
@@ -183,6 +183,11 @@
         "t": "The Seven Silent Assets That Power Steady Growth",
         "at": "2026-12-08T23:35:00Z",
         "v": "haDhbxb53OM"
+      },
+      {
+        "t": "Buffett’s Storm‑Proof Move: Shift to Cash Equivalents",
+        "at": "2026-12-10T23:35:00Z",
+        "v": "AMfenXvnz9w"
       }
     ],
     "cooldownSeeds": [
@@ -190,8 +195,8 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-08",
-      "count": 2
+      "date": "2026-12-09",
+      "count": 1
     },
     "usedLongSeeds": [
       "The 3 Secrets to Building Wealth",
@@ -252,7 +257,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/849099948",
           "startSec": 162.4,
           "durSec": 23.8,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4",
+          "postedAt": "2026-12-10T03:08:30.632Z"
         },
         {
           "part": 4,
@@ -265,11 +271,11 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-09",
+    "clipLastPostDate": "2026-12-10",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-09T06:57:16.708Z"
+      "checkedAt": "2026-12-10T03:08:21.533Z"
     }
   },
   "money-rulebook": {
