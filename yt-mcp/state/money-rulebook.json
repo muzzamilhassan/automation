@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "_lqiw2wFIfI",
-      "publishAt": "2026-12-11T00:05:00Z",
-      "title": "Dead Phones Pay the Bills: Cash from E‑Waste"
+      "videoId": "KtE_p28Fh8U",
+      "publishAt": "2026-12-12T00:05:00Z",
+      "title": "Turn Cardboard into Cash: Earn a Few Dollars"
     }
   ],
   "imageDate": "2026-10-18",
@@ -203,6 +203,11 @@
       "t": "Dead Phones Pay the Bills: Cash from E‑Waste",
       "at": "2026-12-11T00:05:00Z",
       "v": "_lqiw2wFIfI"
+    },
+    {
+      "t": "Turn Cardboard into Cash: Earn a Few Dollars",
+      "at": "2026-12-12T00:05:00Z",
+      "v": "KtE_p28Fh8U"
     }
   ],
   "cooldownSeeds": [
@@ -246,7 +251,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854260189",
         "startSec": 72.3,
         "durSec": 20.9,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
+        "postedAt": "2026-12-11T03:37:14.155Z"
       },
       {
         "part": 3,
@@ -268,15 +274,15 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-10",
+  "clipLastPostDate": "2026-12-11",
   "uploadsToday": {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-10T03:37:49.751Z"
+    "checkedAt": "2026-12-11T03:37:07.290Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
