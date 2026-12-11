@@ -916,9 +916,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "pXSVcKaUU7I",
-        "publishAt": "2026-12-10T18:35:00Z",
-        "title": "Balancing cold insight with the fire of compassion"
+        "videoId": "pMMzyfhhkbc",
+        "publishAt": "2026-12-11T18:35:00Z",
+        "title": "The library at dawn: a calm guide returns"
       }
     ],
     "deepdiveDate": "2026-12-09",
@@ -1099,13 +1099,18 @@
         "t": "Balancing cold insight with the fire of compassion",
         "at": "2026-12-10T18:35:00Z",
         "v": "pXSVcKaUU7I"
+      },
+      {
+        "t": "The library at dawn: a calm guide returns",
+        "at": "2026-12-11T18:35:00Z",
+        "v": "pMMzyfhhkbc"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "count": 1
     },
     "clipQueue": {
@@ -1155,7 +1160,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/853924009",
           "startSec": 295,
           "durSec": 21.5,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
+          "postedAt": "2026-12-11T02:37:19.083Z"
         },
         {
           "part": 4,
@@ -1168,7 +1174,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-10",
+    "clipLastPostDate": "2026-12-11",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1194,7 +1200,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-10T02:37:14.432Z"
+      "checkedAt": "2026-12-11T02:37:13.800Z"
     }
   },
   "fajrofquran": {
