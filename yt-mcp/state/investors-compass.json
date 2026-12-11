@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "AMfenXvnz9w",
-      "publishAt": "2026-12-10T23:35:00Z",
-      "title": "Buffett’s Storm‑Proof Move: Shift to Cash Equivalents"
+      "videoId": "qg23NE6h-I0",
+      "publishAt": "2026-12-11T23:35:00Z",
+      "title": "The Tax Refund Trap: Mental Accounting Bias"
     }
   ],
   "imageDate": "2026-10-17",
@@ -187,6 +187,11 @@
       "t": "Buffett’s Storm‑Proof Move: Shift to Cash Equivalents",
       "at": "2026-12-10T23:35:00Z",
       "v": "AMfenXvnz9w"
+    },
+    {
+      "t": "The Tax Refund Trap: Mental Accounting Bias",
+      "at": "2026-12-11T23:35:00Z",
+      "v": "qg23NE6h-I0"
     }
   ],
   "cooldownSeeds": [
@@ -194,7 +199,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "count": 1
   },
   "usedLongSeeds": [
@@ -266,14 +271,15 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/849099993",
         "startSec": 28.4,
         "durSec": 20.6,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4",
+        "postedAt": "2026-12-11T03:07:15.606Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-10",
+  "clipLastPostDate": "2026-12-11",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-10T03:08:21.533Z"
+    "checkedAt": "2026-12-11T03:07:08.648Z"
   }
 }
