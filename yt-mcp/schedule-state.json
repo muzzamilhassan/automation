@@ -613,9 +613,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "q1akKPNZhr0",
-        "publishAt": "2026-12-10T21:20:00Z",
-        "title": "Avoid $3,200 Pipe Burst, Fix Leak for $150"
+        "videoId": "5HzYEfoSzgM",
+        "publishAt": "2026-12-11T21:20:00Z",
+        "title": "48‑Hour Grocery Reset Cuts Spend 22% ($1,200/yr)"
       }
     ],
     "imageDate": "2026-10-20",
@@ -828,6 +828,11 @@
         "t": "Avoid $3,200 Pipe Burst, Fix Leak for $150",
         "at": "2026-12-10T21:20:00Z",
         "v": "q1akKPNZhr0"
+      },
+      {
+        "t": "48‑Hour Grocery Reset Cuts Spend 22% ($1,200/yr)",
+        "at": "2026-12-11T21:20:00Z",
+        "v": "5HzYEfoSzgM"
       }
     ],
     "usedLongSeeds": [
@@ -885,7 +890,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229910",
           "startSec": 23.7,
           "durSec": 23.9,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4",
+          "postedAt": "2026-12-11T04:07:47.940Z"
         },
         {
           "part": 3,
@@ -907,15 +913,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-10",
+    "clipLastPostDate": "2026-12-11",
     "uploadsToday": {
-      "date": "2026-12-09",
+      "date": "2026-12-10",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-10T04:07:30.530Z"
+      "checkedAt": "2026-12-11T04:07:38.302Z"
     }
   },
   "quotequarry": {
