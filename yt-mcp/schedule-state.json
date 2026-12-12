@@ -293,9 +293,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "KtE_p28Fh8U",
-        "publishAt": "2026-12-12T00:05:00Z",
-        "title": "Turn Cardboard into Cash: Earn a Few Dollars"
+        "videoId": "pm_GTf2le2Q",
+        "publishAt": "2026-12-13T00:05:00Z",
+        "title": "Sell Worm Castings for $10: Turn Rot into Revenue"
       }
     ],
     "imageDate": "2026-10-18",
@@ -494,6 +494,11 @@
         "t": "Turn Cardboard into Cash: Earn a Few Dollars",
         "at": "2026-12-12T00:05:00Z",
         "v": "KtE_p28Fh8U"
+      },
+      {
+        "t": "Sell Worm Castings for $10: Turn Rot into Revenue",
+        "at": "2026-12-13T00:05:00Z",
+        "v": "pm_GTf2le2Q"
       }
     ],
     "cooldownSeeds": [
@@ -547,7 +552,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854260215",
           "startSec": 123.2,
           "durSec": 20.1,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
+          "postedAt": "2026-12-12T03:37:41.678Z"
         },
         {
           "part": 4,
@@ -560,15 +566,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-11",
+    "clipLastPostDate": "2026-12-12",
     "uploadsToday": {
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-11T03:37:07.290Z"
+      "checkedAt": "2026-12-12T03:37:33.781Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
