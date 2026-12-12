@@ -90,6 +90,40 @@ this work.
 Video `TnoW2ZrzUWI`, 2:05:39, 1920×1080, 42 chapters. 2,513 frames sampled every 3 s; 137 visual
 changes detected; dense 10 fps passes used for animation timing.
 
+> **CORRECTIONS — re-check of `ref.mp4` on 2026-12-12 (24 frames across all 2 h + 5 fps and 2 fps
+> passes at 46:29–46:45). Where this box disagrees with §3/§4 below, this box wins.**
+>
+> 1. **Font is Montserrat ExtraBold/Black**, not Manrope (geometric `k`/`t`/`e` at full res).
+>    Data, keys, code and counters are a **JetBrains Mono–style monospace**.
+> 2. **No kicker above the headline.** Every scene: headline top-left (sentence case, ONE key term
+>    violet — can be first word, e.g. "**429**, too many requests") + a short violet underline
+>    (~170×7 px, rounded) **on every scene**, not only the title.
+> 3. **The top-left headline never animates.** It swaps whole on the cut. A new scene (new headline)
+>    every **~4–5 s**, i.e. one per spoken sentence.
+> 4. **Word-by-word is for a large spoken phrase in the body**, e.g. the intro's
+>    "System → Design → Architecture": each word fades in from a pale tint (~0.3 s), ~0.4–0.5 s apart,
+>    on the spoken word, *while* the diagram builds under it.
+> 5. **Cards are white boxes, not tinted bands.** 3–4 px slate border (`#94A3B8`), radius ~16, and a
+>    **solid offset shadow ~12 px down-right, no blur**: violet `#7C3AED` = normal, red = error/fault,
+>    slate = actors ("A client"). The tinted-band look (§4) is only one scene type, not the language.
+> 6. **Content is live, not static.** Cards enter as a ghost (≈30 % opacity) then go solid within
+>    ~0.5 s; then values count and fill on the voice (`0 / 100 → 10 → 51 → 93 → 100`, grid squares
+>    filling, a progress bar growing, rows appearing one per beat, "429" → "Too Many Requests" →
+>    `Retry-After: 30`). Arrows draw between cards after both exist.
+> 7. **One running example across the whole course** ("CxB Shop": orders, payments, stock, real
+>    product photos — backpack, mug, running shoes). Imagery comes from that through-line.
+> 8. Top-right: the channel's own logo tile (dark rounded square). Use OUR mark, never theirs.
+>
+> **Status 2026-12-13:** points 1–6 are implemented in `cxb-deck.tsx`. Elements land on the spoken
+> word via `cueTimes()`, which uses the TTS word timings the builder now passes as `scenes[i].words`.
+> Plan fields: `accent`, `phrase`/`phraseAccent` (title), `panel`, `unit`, and `cue` on any list
+> element. Video: `C:\Users\hp\Documents\cxb-style\white-editorial-demo-v2.mp4`.
+> Still open: point 7 (running example + photos) and pacing (our tree scene runs 10 s; theirs change
+> every 4–5 s).
+>
+> Evidence (not in repo): `C:\Users\hp\AppData\Local\Temp\claude\s\532125873633\scratchpad\recheck\`
+> (`ref-sheet.png`, `word-build.png`, `word-headline.png`, `z-cqrs.png`).
+
 **It is NOT dark-mode tech content.** 78 % of every frame is pure white.
 
 | Token | Value | Source |

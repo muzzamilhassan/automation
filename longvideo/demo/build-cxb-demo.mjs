@@ -9,6 +9,7 @@
 //
 // Visual rules: research/cxb-reference-blueprint-2026-12-10.md.
 // No captions on screen — in this style the voice explains and the frame shows the idea.
+// Each scene carries its TTS word timings, so the deck can time every element to the voice.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -65,7 +66,8 @@ let t = 0.35;
 BEATS.forEach((b, i) => {
   const v = timed[i];
   const { line, ...visual } = b;
-  scenes.push(visual);
+  // word timings (ms) let every element land ON the word that names it
+  scenes.push({ ...visual, words: v.words || [] });
   starts.push(Math.round(t * 100) / 100);
   const d = Math.round((v.ms / 1000 + TAIL) * 100) / 100;
   durs.push(d);

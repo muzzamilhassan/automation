@@ -1,19 +1,24 @@
 import React, { useEffect, useRef } from "react";
-import { AbsoluteFill, Audio, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
+import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
 
 // ============ CXB DECK — white editorial explainer ============
-// Reverse-engineered from Cloud X Berry's "System Design Architecture Patterns" (2 h course).
-// Measured rules:
-//   · paper is WHITE (#FFFFFF), 60-90% of the frame stays empty
-//   · one violet accent (#7C3AED) for kickers, underlines and the headline's final clause
-//   · motion is FADE ONLY — nothing slides, scales, bounces or zooms
-//   · headline words arrive one at a time, every 0.45 s, over a ~0.3 s fade
-//   · diagrams build nodes -> connectors -> labels -> legend
-//   · scene changes are hard cuts on white
+// Re-measured from the reference video itself on 2026-12-12
+// (docs/handoff/2026-12-12-CXB-DECK-HANDOFF.md, CORRECTIONS box):
+//   · paper is WHITE; the frame stays mostly empty
+//   · headline top-left in Montserrat ExtraBold, ONE key term violet, a short violet underline on
+//     every scene. It does NOT animate: it is there on the cut, and the cut is hard.
+//   · cards are WHITE with a 3 px slate border and a SOLID offset shadow (no blur) in the tone
+//     colour: violet normal, red fault, slate for actors
+//   · content is LIVE and lands on the voice: each element appears on the spoken word that names it
+//     (word timings come from the TTS), values count, bars fill, a status pill flips
+//   · word-by-word belongs to a big spoken PHRASE in the body: each word fades in pale -> full colour
+//     on the word itself
+//   · data, keys and code are monospace (JetBrains Mono)
 //
-// Props: { scenes, starts, durs, audio }  (starts/durs in SECONDS)
-// Scene types: title | map | tree | mockup | compare | bars | recap | three | end
+// Props: { scenes, starts, durs, audio }  (starts/durs in SECONDS; scenes[i].words = TTS word
+// timings in MILLISECONDS from the start of that scene's audio)
+// Scene types: title | map | tree | mockup | compare | bars | recap | three | stack | end
 
 const PAPER = "#FFFFFF";
 const INK = "#0F172A";
@@ -22,38 +27,81 @@ const BLUE = "#2563EB";
 const GREEN = "#16A34A";
 const ORANGE = "#EA580C";
 const FUCHSIA = "#C026D3";
-const RED = "#EF4444";
-const LINE = "#E5E7EB";
+const RED = "#DC2626";
+const SLATE = "#94A3B8";   // card border, measured #929FB8
+const LINE = "#E2E8F0";
 const MUTED = "#64748B";
 const SOFT = "#F8FAFC";
 
-const DISPLAY = "Manrope, Inter, Arial, sans-serif";   // headlines
-const SANS = "Inter, Arial, sans-serif";              // everything else
-const M = 96;
-const HEAD = 88;
-const WORD_STEP = 0.45;
-const FADE = 0.3;
+const DISPLAY = "Montserrat, Arial, sans-serif";
+const SANS = DISPLAY;                                  // the reference uses one family for prose
+const MONO = "'JetBrains Mono', Consolas, monospace";  // data, keys, code
+const M = 112;           // left margin, measured 113 px
+const HEAD = 64;         // headline size, measured from a 45 px cap height
+const FADE = 0.45;       // ghost -> solid
+const SHADOW = 12;       // solid offset shadow, measured 12–13 px
 
 const COLOURS: Record<string, string> = { violet: VIOLET, blue: BLUE, green: GREEN, orange: ORANGE, fuchsia: FUCHSIA, red: RED, ink: INK, muted: MUTED };
 const c = (name?: string) => COLOURS[name || "ink"] || INK;
+/** The offset-shadow colour for an entity: ink entities (actors) get slate, like "A client". */
+const toneOf = (colour: string) => (colour === INK || colour === MUTED ? SLATE : colour);
 
 const loadFonts = () => {
   useEffect(() => {
     const h = delayRender("cxb fonts");
-    Promise.all([
+    const load = (family: string, file: string, weight: string) =>
       new Promise<void>((res) => {
-        const f = new FontFace("Manrope", `url(${staticFile("fonts/manrope-var.ttf")})`, { weight: "200 800" });
+        const f = new FontFace(family, `url(${staticFile(file)})`, { weight });
         f.load().then((l) => { document.fonts.add(l); res(); }).catch(() => res());
-      }),
-      ...[600, 800, 900].map(
-        (w) => new Promise<void>((res) => {
-          const f = new FontFace("Inter", `url(${staticFile(`fonts/inter-${w}.ttf`)})`, { weight: String(w) });
-          f.load().then((l) => { document.fonts.add(l); res(); }).catch(() => res());
-        })
-      ),
+      });
+    Promise.all([
+      load("Montserrat", "fonts/montserrat-var.ttf", "100 900"),
+      load("JetBrains Mono", "fonts/jetbrains-mono.ttf", "100 800"),
     ]).then(() => continueRender(h)).catch(() => continueRender(h));
   }, []);
 };
+
+// ------------------------------------------------------------------ timing on the voice
+
+type Word = { w: string; t0: number; t1?: number };
+type Cueable = string | { text?: string; title?: string; label?: string; cue?: string } | undefined;
+
+const STOP = new Set(["the", "a", "an", "and", "of", "to", "in", "on", "for", "is", "it", "you", "your", "its", "are", "with", "that", "this", "one", "two", "who"]);
+const norm = (w: string) => String(w || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const keysOf = (text: string) => String(text || "").split(/\s+/).map(norm).filter((k) => k.length >= 3 && !STOP.has(k));
+const same = (k: string, q: string) => k === q || (k.length >= 4 && q.length >= 4 && (k.startsWith(q) || q.startsWith(k)));
+
+/**
+ * When each element appears: ON the spoken word that names it (an explicit `cue` word, or the first
+ * content word of its text), searched in order through the line. An element the voice never names
+ * lands `step` seconds after the one before. Never earlier than `start`, never out of order.
+ */
+function cueTimes(words: Word[] | undefined, items: Cueable[], start = 0.6, step = 0.4): number[] {
+  const ws = (words || []).map((x) => ({ k: norm(x.w), t: x.t0 / 1000 }));
+  let ptr = 0;
+  let prev = start - step;
+  return items.map((it) => {
+    const text = typeof it === "string" ? it : it?.text || it?.title || it?.label || "";
+    const keys = typeof it === "object" && it?.cue ? [norm(it.cue)] : keysOf(text);
+    let t: number | null = null;
+    for (let j = ptr; j < ws.length && keys.length; j++) {
+      if (keys.some((q) => same(ws[j].k, q))) { t = ws[j].t; ptr = j + 1; break; }
+    }
+    if (t === null || t < prev + 0.15) t = Math.max(t ?? 0, prev + step, start);
+    prev = t;
+    return t;
+  });
+}
+
+const useT = () => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  return f / fps;
+};
+const CLAMP = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
+const ramp = (t: number, at: number, dur = FADE) => interpolate(t, [at, at + dur], [0, 1], { ...CLAMP, easing: Easing.out(Easing.cubic) });
+
+// ------------------------------------------------------------------ atoms
 
 /** 24×24 stroke icons (Lucide-derived, MIT). Inline, so rendering has no icon dependency. */
 const ICONS: Record<string, React.ReactNode> = {
@@ -80,170 +128,154 @@ const Icon: React.FC<{ name?: string; size?: number; color?: string; stroke?: nu
   </svg>
 );
 
-/** Pure opacity fade — the only entrance this style uses. */
+/** Ghost -> solid. The only entrance this style uses. */
 const Fade: React.FC<{ at: number; dur?: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ at, dur = FADE, children, style }) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const p = interpolate(f / fps, [at, at + dur], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.out(Easing.quad) });
+  const p = ramp(useT(), at, dur);
   return <div style={{ opacity: p, ...style }}>{children}</div>;
 };
 
-const Kicker: React.FC<{ text: string; colour?: string; at?: number }> = ({ text, colour = VIOLET, at = 0.05 }) => (
-  <Fade at={at}>
-    <div style={{ position: "absolute", left: M, top: 64, fontFamily: SANS, fontWeight: 700, fontSize: 18, letterSpacing: "0.18em", textTransform: "uppercase", color: colour }}>{text}</div>
-  </Fade>
-);
-
-const Headline: React.FC<{ text: string; accentFrom?: number; top?: number; size?: number; at?: number; underline?: boolean; sub?: string }> = ({ text, accentFrom, top = 108, size = HEAD, at = 0.35, underline = true, sub }) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const t = f / fps;
-  const words = String(text).split(" ");
-  const firstEnd = words.findIndex((w) => /[,.;:]$/.test(w));
-  const accentIdx = accentFrom ?? (firstEnd >= 0 ? firstEnd + 1 : -1);
-  // 1728 px usable width; a heavy grotesque advances at roughly 0.56 em
-  const fit = Math.min(size, Math.floor(1728 / (String(text).length * 0.56)));
-  const uW = words[0].replace(/[^\p{L}\p{N}]/gu, "").length * fit * 0.56;
+/** Headline: top-left, static on the cut, ONE key term in violet, short underline beneath. */
+const Headline: React.FC<{ text: string; accent?: string }> = ({ text, accent }) => {
+  const words = String(text || "").split(" ");
+  const acc = new Set((accent ? String(accent).split(/\s+/) : [words[words.length - 1]]).map(norm));
+  const fit = Math.min(HEAD, Math.floor(1480 / (String(text).length * 0.62)));
   return (
-    <div style={{ position: "absolute", left: M, top, right: M }}>
-      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fit, lineHeight: 1.1, color: INK, letterSpacing: "-0.025em" }}>
-        {words.map((w, i) => {
-          const start = at + i * WORD_STEP;
-          const p = interpolate(t, [start, start + FADE], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-          return (
-            <span key={i} style={{ opacity: p, color: accentIdx >= 0 && i >= accentIdx ? VIOLET : INK }}>
-              {w}{i < words.length - 1 ? " " : ""}
-            </span>
-          );
-        })}
+    <div style={{ position: "absolute", left: M, top: 76 }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fit, lineHeight: 1.15, letterSpacing: "-0.01em", color: INK, whiteSpace: "nowrap" }}>
+        {words.map((w, i) => (
+          <span key={i} style={{ color: acc.has(norm(w)) ? VIOLET : INK }}>{w}{i < words.length - 1 ? " " : ""}</span>
+        ))}
       </div>
-      {underline ? (
-        <Fade at={at + 0.5} style={{ marginTop: 30 }}>
-          <div style={{ width: Math.max(uW, 60), height: 10, borderRadius: 6, background: VIOLET }} />
-        </Fade>
-      ) : null}
-      {sub ? (
-        <Fade at={at + words.length * WORD_STEP + 0.2} style={{ marginTop: 34 }}>
-          <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 30, color: MUTED }}>{sub}</div>
-        </Fade>
-      ) : null}
+      <div style={{ marginTop: 34, width: 172, height: 9, borderRadius: 5, background: VIOLET }} />
     </div>
   );
 };
 
-/** Entity chip: small solid orb + label — the atom of every diagram in this style. */
-const Chip: React.FC<{ text: string; colour: string; icon?: string; w?: number; h?: number; size?: number }> = ({ text, colour, icon, w, h = 64, size = 23 }) => (
-  <div style={{ display: "inline-flex", alignItems: "center", gap: 12, height: h, padding: "0 18px 0 12px", width: w, boxSizing: "border-box", background: PAPER, border: `1px solid ${LINE}`, borderRadius: 999, boxShadow: "0 6px 18px rgba(16,24,40,.07)" }}>
-    <span style={{ width: h * 0.56, height: h * 0.56, borderRadius: 999, background: colour, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto", boxShadow: `0 6px 14px ${colour}33` }}>
-      <Icon name={icon || "box"} size={Math.round(h * 0.3)} color={PAPER} stroke={2.2} />
-    </span>
-    <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: size, color: INK, whiteSpace: "nowrap" }}>{text}</span>
-  </div>
-);
-
-const Card: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
-  <div style={{ background: PAPER, border: `1px solid ${LINE}`, borderRadius: 16, boxShadow: "0 1px 3px rgba(16,24,40,.07)", ...style }}>{children}</div>
-);
-
-const Badge: React.FC<{ icon?: string; colour: string; size?: number; r?: number }> = ({ icon, colour, size = 40, r = 12 }) => (
-  <span style={{ width: size, height: size, borderRadius: r, background: `${colour}14`, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto" }}>
-    <Icon name={icon || "box"} size={Math.round(size * 0.5)} color={colour} />
-  </span>
-);
-
-/** Big solid circular badge with a coloured glow — the reference's signature, not a small square. */
-const Orb: React.FC<{ icon?: string; colour: string; size?: number }> = ({ icon, colour, size = 84 }) => (
-  <span style={{ width: size, height: size, borderRadius: size / 2, background: colour, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto", boxShadow: `0 12px 26px ${colour}33` }}>
-    <Icon name={icon || "box"} size={Math.round(size * 0.42)} color={PAPER} stroke={2.1} />
-  </span>
-);
-
-/**
- * The card language from the reference: a soft TINTED BAND (no border), a big solid orb,
- * a heavy title with a small tracked label under it, and a white data panel on the right
- * carrying real values plus a status pill. This is what reads as "premium" rather than a
- * thin bordered box.
- */
-const Band: React.FC<{
-  colour: string; icon?: string; title: string; label?: string;
-  fields?: Array<{ k: string; v: string }>; status?: string; width?: number;
-}> = ({ colour, icon, title, label, fields, status, width = 1180 }) => (
-  <div style={{ display: "flex", alignItems: "center", gap: 24, width, background: `${colour}0D`, borderRadius: 24, padding: "17px 24px" }}>
-    <Orb icon={icon} colour={colour} size={76} />
-    <div style={{ minWidth: 250 }}>
-      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 32, color: INK, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{title}</div>
-      {label ? <div style={{ marginTop: 6, fontFamily: SANS, fontWeight: 700, fontSize: 13, letterSpacing: "0.16em", color: colour }}>{label.toUpperCase()}</div> : null}
+/** A spoken phrase, word by word ON the voice: each word fades in pale, then settles to full colour. */
+const Phrase: React.FC<{ text: string; words?: Word[]; accent?: string; top?: number; size?: number; start?: number }> = ({ text, words, accent, top = 420, size = 104, start = 0.4 }) => {
+  const t = useT();
+  const parts = String(text || "").split(" ");
+  const acc = new Set(String(accent || "").split(/\s+/).filter(Boolean).map(norm));
+  const at = cueTimes(words, parts.map((w) => ({ text: w, cue: w })), start, 0.45);
+  return (
+    <div style={{ position: "absolute", left: M, top, right: M, fontFamily: DISPLAY, fontWeight: 800, fontSize: size, lineHeight: 1.12, letterSpacing: "-0.02em" }}>
+      {parts.map((w, i) => {
+        const full = acc.has(norm(w)) ? VIOLET : INK;
+        const pale = acc.has(norm(w)) ? "#C4B5FD" : "#CBD5E1";
+        const o = ramp(t, at[i], 0.18);
+        const col = interpolateColors(t, [at[i], at[i] + 0.45], [pale, full]);
+        return <span key={i} style={{ opacity: o, color: col }}>{w}{i < parts.length - 1 ? " " : ""}</span>;
+      })}
     </div>
-    {fields && fields.length ? (
-      <div style={{ display: "flex", alignItems: "center", gap: 30, marginLeft: "auto", background: PAPER, borderRadius: 16, padding: "12px 20px", boxShadow: "0 1px 2px rgba(16,24,40,.05)" }}>
-        {fields.map((f, i) => (
-          <div key={i}>
-            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 11, letterSpacing: "0.14em", color: MUTED }}>{f.k}</div>
-            <div style={{ marginTop: 5, fontFamily: SANS, fontWeight: 700, fontSize: 19, color: INK, whiteSpace: "nowrap" }}>{f.v}</div>
-          </div>
-        ))}
-        {status ? <div style={{ marginLeft: 8, padding: "9px 16px", borderRadius: 999, background: `${colour}16`, color: colour, fontFamily: SANS, fontWeight: 800, fontSize: 12, letterSpacing: "0.12em" }}>{status}</div> : null}
-      </div>
-    ) : null}
-  </div>
+  );
+};
+
+/** White card, 3 px slate border, SOLID offset shadow in the tone colour. The reference's card. */
+const Card: React.FC<{ tone?: string; depth?: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({ tone = VIOLET, depth = SHADOW, style, children }) => (
+  <div style={{ background: PAPER, border: `3px solid ${SLATE}`, borderRadius: 16, boxShadow: `${depth}px ${depth}px 0 0 ${tone}`, boxSizing: "border-box", ...style }}>{children}</div>
 );
+
+/** Solid rounded-square icon tile with a white glyph. */
+const Tile: React.FC<{ icon?: string; colour: string; size?: number; round?: boolean }> = ({ icon, colour, size = 44, round }) => (
+  <span style={{ width: size, height: size, borderRadius: round ? size / 2 : size * 0.28, background: colour, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto", boxShadow: `0 6px 14px ${colour}40` }}>
+    <Icon name={icon || "box"} size={Math.round(size * 0.5)} color={PAPER} stroke={2.2} />
+  </span>
+);
+
+const Pill: React.FC<{ text: string; colour: string; icon?: string }> = ({ text, colour, icon }) => (
+  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 16px", borderRadius: 999, background: `${colour}14`, border: `2px solid ${colour}40`, color: colour, fontFamily: DISPLAY, fontWeight: 700, fontSize: 17, whiteSpace: "nowrap" }}>
+    {icon ? <Icon name={icon} size={16} color={colour} stroke={2.6} /> : null}
+    {text}
+  </span>
+);
+
+/** A connector that DRAWS itself from source to target, then shows its head. */
+const Arrow: React.FC<{ pts: Array<[number, number]>; at: number; colour?: string; dur?: number }> = ({ pts, at, colour = SLATE, dur = 0.4 }) => {
+  const p = interpolate(useT(), [at, at + dur], [0, 1], CLAMP);
+  if (p <= 0 || pts.length < 2) return null;
+  const d = "M " + pts.map(([x, y]) => `${x} ${y}`).join(" L ");
+  const [x2, y2] = pts[pts.length - 1];
+  const [x1, y1] = pts[pts.length - 2];
+  const a = Math.atan2(y2 - y1, x2 - x1), L = 14, W = 8;
+  const head = `${x2},${y2} ${x2 - L * Math.cos(a) + W * Math.sin(a)},${y2 - L * Math.sin(a) - W * Math.cos(a)} ${x2 - L * Math.cos(a) - W * Math.sin(a)},${y2 - L * Math.sin(a) + W * Math.cos(a)}`;
+  return (
+    <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+      <path d={d} fill="none" stroke={colour} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} />
+      <polygon points={head} fill={colour} opacity={interpolate(p, [0.8, 1], [0, 1], CLAMP)} />
+    </svg>
+  );
+};
+
+/** A number that counts up to its value — the reference's counters are live, never static. */
+const Count: React.FC<{ to: number; at: number; dur?: number; suffix?: string }> = ({ to, at, dur = 0.9, suffix = "" }) => {
+  const p = interpolate(useT(), [at, at + dur], [0, 1], { ...CLAMP, easing: Easing.out(Easing.quad) });
+  return <>{Math.round(to * p)}{suffix}</>;
+};
 
 // ------------------------------------------------------------------ scenes
 
-const STitle: React.FC<{ s: any }> = ({ s }) => (
-  <>
-    <Kicker text={s.kicker || ""} />
-    <Headline text={s.headline} top={128} size={100} at={0.6} underline sub={s.sub} />
-  </>
-);
-
-const SMap: React.FC<{ s: any }> = ({ s }) => {
-  const cols: Array<Array<{ text: string; colour: string; icon?: string }>> = s.cols || [];
-  const links: number[][] = s.links || [];
-  const colX = [M + 40, 700, 1140, 1580];
-  const rowGap = 112;
-  const pos: Array<Array<{ x: number; y: number }>> = cols.map((col, ci) =>
-    col.map((_, ri) => ({ x: colX[Math.min(ci, colX.length - 1)], y: 545 + (ri - (col.length - 1) / 2) * rowGap }))
-  );
-  let order = 0;
-  const nodeAt = () => 0.75 + order++ * 0.22;
+const STitle: React.FC<{ s: any }> = ({ s }) => {
+  const parts = String(s.phrase || "").split(" ");
+  const last = s.phrase ? cueTimes(s.words, parts.map((w) => ({ text: w, cue: w })), 0.4, 0.45).pop() || 1 : 0.6;
   return (
     <>
-      <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={72} at={0.35} underline={false} />
-      <div style={{ position: "absolute", left: 0, top: 305, width: 1920, height: 1, background: LINE }} />
-      {cols.map((col, ci) => (
-        <Fade key={`l${ci}`} at={0.6 + ci * 0.2} style={{ position: "absolute", left: colX[Math.min(ci, colX.length - 1)] - 40, top: 335 }}>
-          <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 14, letterSpacing: "0.2em", color: MUTED }}>{s.colLabels?.[ci] || ""}</div>
+      <Headline text={s.headline} accent={s.accent} />
+      {s.phrase ? <Phrase text={s.phrase} words={s.words} accent={s.phraseAccent} /> : null}
+      {s.sub ? (
+        <Fade at={last + 0.5} style={{ position: "absolute", left: M, top: s.phrase ? 680 : 420 }}>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: MUTED }}>{s.sub}</div>
+        </Fade>
+      ) : null}
+    </>
+  );
+};
+
+const SMap: React.FC<{ s: any }> = ({ s }) => {
+  const cols: Array<Array<{ text: string; colour: string; icon?: string; cue?: string }>> = s.cols || [];
+  const links: number[][] = s.links || [];
+  const colX = [M, 640, 1110, 1580];
+  const W = 270, H = 84, rowGap = 132, midY = 610;
+  const pos = cols.map((col, ci) => col.map((_, ri) => ({ x: colX[Math.min(ci, colX.length - 1)], y: midY + (ri - (col.length - 1) / 2) * rowGap })));
+  const flat = cols.flatMap((col) => col);
+  const times = cueTimes(s.words, flat, 0.5, 0.3);
+  const at: number[][] = [];
+  let k = 0;
+  cols.forEach((col, ci) => { at[ci] = col.map(() => times[k++]); });
+  const lastNode = Math.max(...times, 0.5);
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      {cols.map((_, ci) => (
+        <Fade key={`l${ci}`} at={0.3} style={{ position: "absolute", left: colX[Math.min(ci, colX.length - 1)], top: 318 }}>
+          <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 15, letterSpacing: "0.14em", textTransform: "uppercase", color: MUTED }}>{s.colLabels?.[ci] || ""}</div>
         </Fade>
       ))}
       {links.map(([c1, r1, c2, r2], i) => {
-        const a = pos[c1][r1], b = pos[c2][r2];
-        const x1 = a.x + 252, x2 = b.x - 14;
-        const mid = (x1 + x2) / 2;
-        return (
-          <Fade key={`e${i}`} at={1.6 + i * 0.12}>
-            <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
-              <path d={`M ${x1} ${a.y} C ${mid} ${a.y} ${mid} ${b.y} ${x2} ${b.y}`} fill="none" stroke="#CBD5E1" strokeWidth={2} />
-            </svg>
-          </Fade>
-        );
+        const a = pos[c1]?.[r1], b = pos[c2]?.[r2];
+        if (!a || !b) return null;
+        const x1 = a.x + W + SHADOW + 6, x2 = b.x - 10, mid = (x1 + x2) / 2;
+        const pts: Array<[number, number]> = a.y === b.y ? [[x1, a.y], [x2, b.y]] : [[x1, a.y], [mid, a.y], [mid, b.y], [x2, b.y]];
+        return <Arrow key={`e${i}`} pts={pts} at={Math.max(at[c1][r1], at[c2][r2]) + 0.3} />;
       })}
       {cols.map((col, ci) =>
         col.map((node, ri) => {
           const p = pos[ci][ri];
+          const colour = c(node.colour);
           return (
-            <Fade key={`n${ci}-${ri}`} at={nodeAt()} style={{ position: "absolute", left: p.x - 20, top: p.y - 32 }}>
-              <Chip text={node.text} colour={c(node.colour)} icon={node.icon} w={240} />
+            <Fade key={`n${ci}-${ri}`} at={at[ci][ri]} style={{ position: "absolute", left: p.x, top: p.y - H / 2 }}>
+              <Card tone={toneOf(colour)} depth={9} style={{ width: W, height: H, display: "flex", alignItems: "center", gap: 14, padding: "0 18px" }}>
+                <Tile icon={node.icon} colour={colour} size={44} />
+                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 23, color: INK, whiteSpace: "nowrap" }}>{node.text}</span>
+              </Card>
             </Fade>
           );
         })
       )}
       {s.legend ? (
-        <Fade at={2.4} style={{ position: "absolute", left: M, bottom: 90, display: "flex", gap: 26 }}>
+        <Fade at={lastNode + 0.6} style={{ position: "absolute", left: M, bottom: 90, display: "flex", gap: 30 }}>
           {(s.legend as any[]).map((l, i) => (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: SANS, fontSize: 16, color: MUTED }}>
-              <span style={{ width: 12, height: 12, borderRadius: 3, background: c(l.colour) }} />
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, fontFamily: MONO, fontSize: 16, color: MUTED }}>
+              <span style={{ width: 14, height: 14, borderRadius: 4, background: c(l.colour) }} />
               {l.text}
             </div>
           ))}
@@ -254,165 +286,202 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
 };
 
 const STree: React.FC<{ s: any }> = ({ s }) => {
-  const kids: Array<{
-    text: string; colour: string; icon?: string; label?: string;
-    fields?: Array<{ k: string; v: string }>; status?: string;
-  }> = s.kids || [];
-  const n = kids.length;
-  const rootX = M, rootY = 640;
-  const bandX = 400;
-  const step = 126;
-  const top = 322;
+  const t = useT();
+  const kids: Array<{ text: string; colour: string; icon?: string; cue?: string; fields?: Array<{ k: string; v: string }>; status?: string }> = s.kids || [];
+  const times = cueTimes(s.words, kids, 1.0, 1.1);
+  const px = 470, py = 262, pw = 1330, rowH = 92, gap = 14, headH = 86;
+  const rootY = py + headH + ((kids.length * (rowH + gap)) - gap) / 2 + 24;
   return (
     <>
-      <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={64} at={0.35} underline={false} />
-      <Fade at={0.5} style={{ position: "absolute", left: rootX, top: rootY - 32 }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 12, height: 64, padding: "0 28px", borderRadius: 32, background: INK, color: PAPER, fontFamily: DISPLAY, fontWeight: 800, fontSize: 24, boxShadow: "0 12px 26px rgba(15,23,42,.28)" }}>{s.root}</div>
+      <Headline text={s.headline} accent={s.accent} />
+      <Fade at={0.15} style={{ position: "absolute", left: M, top: rootY - 46 }}>
+        <Card tone={SLATE} depth={8} style={{ width: 230, height: 92, display: "flex", alignItems: "center", gap: 14, padding: "0 20px" }}>
+          <Tile icon="user" colour={INK} size={44} />
+          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 24, color: INK }}>{s.root}</span>
+        </Card>
       </Fade>
-      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
-        <Fade at={0.9}>
-          <path d={`M ${rootX + 150} ${rootY} L ${bandX - 44} ${rootY} M ${bandX - 44} ${top + 60} L ${bandX - 44} ${top + (n - 1) * step + 60}`} stroke="#D8DEE8" strokeWidth={2.5} fill="none" />
-          {kids.map((_, i) => (
-            <path key={i} d={`M ${bandX - 44} ${top + i * step + 60} L ${bandX - 12} ${top + i * step + 60}`} stroke="#D8DEE8" strokeWidth={2.5} fill="none" />
-          ))}
-        </Fade>
-      </svg>
-      {kids.map((k, i) => (
-        <Fade key={i} at={1.2 + i * 1.3} style={{ position: "absolute", left: bandX, top: top + i * step }}>
-          <Band
-            colour={c(k.colour)}
-            icon={k.icon}
-            title={k.text}
-            label={k.label}
-            fields={k.fields}
-            status={k.status}
-          />
-        </Fade>
-      ))}
+      <Arrow pts={[[M + 230 + 16, rootY], [px - 12, rootY]]} at={0.5} />
+      <Fade at={0.3} style={{ position: "absolute", left: px, top: py }}>
+        <Card tone={VIOLET} style={{ width: pw, padding: "22px 26px 26px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, height: headH - 22 }}>
+            <Tile icon={s.panelIcon || "shield"} colour={VIOLET} size={46} />
+            <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 28, color: INK }}>{s.panel || "Inside"}</span>
+            <span style={{ marginLeft: "auto", fontFamily: MONO, fontSize: 16, color: MUTED, letterSpacing: "0.06em" }}>
+              {kids.filter((_, i) => t >= times[i]).length} / {kids.length} STEPS
+            </span>
+          </div>
+          {kids.map((k, i) => {
+            const colour = c(k.colour);
+            const o = ramp(t, times[i]);
+            return (
+              <div key={i} style={{ opacity: o, marginTop: gap, height: rowH, boxSizing: "border-box", border: `2px solid ${LINE}`, borderRadius: 14, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
+                <Tile icon={k.icon} colour={colour} size={46} round />
+                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 25, color: INK, minWidth: 330 }}>{k.text}</span>
+                <div style={{ display: "flex", gap: 34, marginLeft: "auto", alignItems: "center" }}>
+                  {(k.fields || []).map((f, j) => (
+                    <div key={j} style={{ opacity: ramp(t, times[i] + 0.25 + j * 0.15) }}>
+                      <div style={{ fontFamily: MONO, fontSize: 13, color: MUTED, letterSpacing: "0.04em" }}>{f.k}</div>
+                      <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 19, color: INK, marginTop: 3, whiteSpace: "nowrap" }}>{f.v}</div>
+                    </div>
+                  ))}
+                  <div style={{ width: 120, display: "flex", justifyContent: "flex-end", opacity: ramp(t, times[i] + 0.6, 0.3) }}>
+                    {k.status ? <Pill text={k.status} colour={colour} icon="check" /> : null}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </Card>
+      </Fade>
     </>
   );
 };
 
-const SMockup: React.FC<{ s: any }> = ({ s }) => (
-  <>
-    <Kicker text={s.kicker || ""} />
-    <Headline text={s.headline} size={72} at={0.35} underline={false} />
-    <Fade at={0.8} style={{ position: "absolute", left: 190, top: 330, width: 1540 }}>
-      <Card style={{ overflow: "hidden", borderRadius: 18 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 18px", borderBottom: `1px solid ${LINE}`, background: SOFT }}>
-          <span style={{ width: 11, height: 11, borderRadius: 6, background: "#FF5F57" }} />
-          <span style={{ width: 11, height: 11, borderRadius: 6, background: "#FEBC2E" }} />
-          <span style={{ width: 11, height: 11, borderRadius: 6, background: "#28C840" }} />
-          <div style={{ marginLeft: 16, flex: 1, height: 30, borderRadius: 8, border: `1px solid ${LINE}`, background: PAPER, display: "flex", alignItems: "center", gap: 10, paddingLeft: 14, fontFamily: SANS, fontSize: 15, color: MUTED }}>
-            <Icon name="lock" size={14} color={GREEN} />
-            {s.url || "app.example.com/login"}
-          </div>
-        </div>
-        <div style={{ display: "flex", minHeight: 430 }}>
-          <div style={{ width: 580, background: VIOLET, padding: "48px 44px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
-            <div style={{ width: 52, height: 52, borderRadius: 14, background: "rgba(255,255,255,0.18)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <Icon name="shield" size={26} color={PAPER} />
+const SMockup: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const [tEmail, tPass, tBtn] = cueTimes(s.words, [{ cue: "email" }, { cue: "password" }, { text: s.cta, cue: s.ctaCue || "button" }], 0.8, 0.6);
+  const pressed = t >= tBtn + 0.5;
+  const done = t >= tBtn + 1.0;
+  const fields = [
+    { label: "Email", value: s.email || "you@example.com", icon: "mail", at: tEmail },
+    { label: "Password", value: s.password || "••••••••••", icon: "lock", at: tPass },
+  ];
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <Fade at={0.2} style={{ position: "absolute", left: 250, top: 262, width: 1400 }}>
+        <Card tone={VIOLET} style={{ overflow: "hidden" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 18px", borderBottom: `2px solid ${LINE}`, background: SOFT }}>
+            {["#FF5F57", "#FEBC2E", "#28C840"].map((col) => <span key={col} style={{ width: 12, height: 12, borderRadius: 6, background: col }} />)}
+            <div style={{ marginLeft: 16, flex: 1, height: 32, borderRadius: 8, border: `2px solid ${LINE}`, background: PAPER, display: "flex", alignItems: "center", gap: 10, paddingLeft: 14, fontFamily: MONO, fontSize: 15, color: MUTED }}>
+              <Icon name="lock" size={14} color={GREEN} />
+              {s.url || "app.example.com/login"}
             </div>
-            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 38, color: PAPER, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{s.brand || "Welcome back"}</div>
-            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 18, color: "rgba(255,255,255,0.82)", lineHeight: 1.5 }}>{s.blurb || "Sign in to continue to your account."}</div>
           </div>
-          <div style={{ flex: 1, padding: "52px 64px", display: "flex", flexDirection: "column", gap: 22 }}>
-            {[
-              { label: "Email", value: s.email || "you@example.com", icon: "mail" },
-              { label: "Password", value: s.password || "••••••••••", icon: "lock" },
-            ].map((fld, i) => (
-              <Fade key={fld.label} at={1.2 + i * 0.35}>
-                <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 15, color: MUTED, marginBottom: 8 }}>{fld.label}</div>
-                <div style={{ height: 58, borderRadius: 10, border: `1px solid ${LINE}`, background: PAPER, display: "flex", alignItems: "center", gap: 12, padding: "0 18px", fontFamily: SANS, fontSize: 20, color: INK }}>
-                  <Icon name={fld.icon} size={18} color={MUTED} />
-                  {fld.value}
+          <div style={{ display: "flex", minHeight: 470 }}>
+            <div style={{ width: 520, background: SOFT, borderRight: `2px solid ${LINE}`, padding: "48px 44px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
+              <Tile icon="shield" colour={VIOLET} size={56} />
+              <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 40, color: INK, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{s.brand || "Welcome back"}</div>
+              <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 19, color: MUTED, lineHeight: 1.5 }}>{s.blurb || "Sign in to continue to your account."}</div>
+            </div>
+            <div style={{ flex: 1, padding: "50px 64px", display: "flex", flexDirection: "column", gap: 22 }}>
+              {fields.map((fld) => (
+                <Fade key={fld.label} at={fld.at}>
+                  <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 16, color: MUTED, marginBottom: 8 }}>{fld.label}</div>
+                  <div style={{ height: 60, borderRadius: 12, border: `2px solid ${LINE}`, background: PAPER, display: "flex", alignItems: "center", gap: 12, padding: "0 18px", fontFamily: MONO, fontSize: 20, color: INK }}>
+                    <Icon name={fld.icon} size={18} color={MUTED} />
+                    {fld.value}
+                  </div>
+                </Fade>
+              ))}
+              <Fade at={tBtn}>
+                <div style={{ height: 62, borderRadius: 12, background: pressed ? "#5B21B6" : VIOLET, color: PAPER, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, fontFamily: SANS, fontWeight: 800, fontSize: 21, boxShadow: pressed ? "none" : `5px 5px 0 0 ${INK}`, transform: pressed ? "translate(3px,3px)" : "none" }}>
+                  {done ? <Icon name="check" size={20} color={PAPER} stroke={3} /> : null}
+                  {done ? s.ctaDone || "Signed in" : pressed ? "Signing in…" : s.cta || "Log in"}
                 </div>
               </Fade>
-            ))}
-            <Fade at={2.1}>
-              <div style={{ height: 60, borderRadius: 10, background: VIOLET, color: PAPER, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: SANS, fontWeight: 700, fontSize: 21 }}>{s.cta || "Log in"}</div>
-            </Fade>
+              <div style={{ opacity: ramp(t, tBtn + 1.0, 0.3) }}>
+                <Pill text={s.result || "200 OK · session created"} colour={GREEN} icon="check" />
+              </div>
+            </div>
           </div>
-        </div>
-      </Card>
-    </Fade>
-  </>
-);
+        </Card>
+      </Fade>
+    </>
+  );
+};
 
 const SCompare: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const [tl, tr] = cueTimes(s.words, [s.left, s.right], 0.5, 1.2);
   const col = (x: number, side: any, at: number, fallback: string) => {
     const colour = c(side?.colour || fallback);
     return (
-      <Fade at={at} style={{ position: "absolute", left: x, top: 348, width: 700 }}>
-        <div style={{ background: `${colour}0D`, borderRadius: 24, padding: "26px 30px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20 }}>
-            <Orb icon={side?.icon} colour={colour} size={64} />
+      <Fade at={at} style={{ position: "absolute", left: x, top: 290, width: 760 }}>
+        <Card tone={colour} style={{ padding: "26px 30px 18px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 14 }}>
+            <Tile icon={side?.icon} colour={colour} size={56} />
             <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, color: INK, letterSpacing: "-0.02em" }}>{side?.title || ""}</div>
+            {side?.tag ? <span style={{ marginLeft: "auto" }}><Pill text={side.tag} colour={colour} /></span> : null}
           </div>
           {(side?.rows || []).map((r: string, i: number) => (
-            <Fade key={i} at={at + 0.3 + i * 0.25}>
-              <div style={{ display: "flex", gap: 12, marginBottom: 14, fontFamily: SANS, fontWeight: 500, fontSize: 22, color: INK, lineHeight: 1.45 }}>
-                <span style={{ width: 7, height: 7, borderRadius: 4, background: colour, marginTop: 12, flex: "0 0 auto" }} />
-                {r}
-              </div>
-            </Fade>
+            <div key={i} style={{ opacity: ramp(t, at + 0.4 + i * 0.35), display: "flex", alignItems: "center", gap: 14, padding: "16px 0", borderTop: `2px solid ${LINE}`, fontFamily: SANS, fontWeight: 600, fontSize: 23, color: INK }}>
+              <span style={{ width: 10, height: 10, borderRadius: 5, background: colour, flex: "0 0 auto" }} />
+              {r}
+            </div>
           ))}
-        </div>
+        </Card>
       </Fade>
     );
   };
   return (
     <>
-      <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={64} at={0.35} underline={false} />
-      {col(180, s.left, 0.7, "blue")}
-      {col(1030, s.right, 0.95, "violet")}
+      <Headline text={s.headline} accent={s.accent} />
+      {col(150, s.left, tl, "blue")}
+      {col(1010, s.right, tr, "violet")}
     </>
   );
 };
 
 const SBars: React.FC<{ s: any }> = ({ s }) => {
-  const bars: Array<{ label: string; v: number; colour: string }> = s.bars || [];
+  const t = useT();
+  const bars: Array<{ label: string; v: number; colour: string; cue?: string }> = s.bars || [];
   const max = Math.max(...bars.map((b) => b.v), 1);
+  const total = bars.reduce((a, b) => a + b.v, 0);
+  const unit = s.unit ? ` ${s.unit}` : "";
+  const times = cueTimes(s.words, bars.map((b) => ({ text: b.label, cue: b.cue })), 0.6, 0.35);
   return (
     <>
-      <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={64} at={0.35} underline={false} />
-      <div style={{ position: "absolute", left: M + 40, top: 420, width: 1500 }}>
-        {bars.map((b, i) => (
-          <Fade key={i} at={0.8 + i * 0.3}>
-            <div style={{ display: "flex", alignItems: "center", gap: 28, marginBottom: 28 }}>
-              <div style={{ width: 280, textAlign: "right", fontFamily: SANS, fontWeight: 600, fontSize: 22, color: INK }}>{b.label}</div>
-              <div style={{ flex: 1, height: 36, background: SOFT, borderRadius: 8, overflow: "hidden" }}>
-                <div style={{ height: 36, width: `${(b.v / max) * 100}%`, background: c(b.colour), borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "flex-end", paddingRight: 12, fontFamily: SANS, fontWeight: 700, fontSize: 16, color: PAPER }}>{b.v}</div>
+      <Headline text={s.headline} accent={s.accent} />
+      <Fade at={0.2} style={{ position: "absolute", left: M + 60, top: 290, width: 1560 }}>
+        <Card tone={VIOLET} style={{ padding: "24px 34px 30px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
+            <Tile icon="clock" colour={VIOLET} size={46} />
+            <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 28, color: INK }}>{s.panel || "Where the time goes"}</span>
+            <span style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: VIOLET }}>
+              total <Count to={total} at={times[0]} dur={Math.max(1, times[times.length - 1] - times[0] + 0.9)} suffix={unit} />
+            </span>
+          </div>
+          {bars.map((b, i) => {
+            const colour = c(b.colour);
+            const grow = interpolate(t, [times[i], times[i] + 0.9], [0, 1], { ...CLAMP, easing: Easing.out(Easing.cubic) });
+            return (
+              <div key={i} style={{ opacity: ramp(t, times[i], 0.25), display: "flex", alignItems: "center", gap: 26, marginTop: 18 }}>
+                <div style={{ width: 250, fontFamily: SANS, fontWeight: 700, fontSize: 23, color: INK }}>{b.label}</div>
+                <div style={{ flex: 1, height: 38, background: SOFT, border: `2px solid ${LINE}`, borderRadius: 10, overflow: "hidden", boxSizing: "border-box" }}>
+                  <div style={{ height: "100%", width: `${(b.v / max) * 100 * grow}%`, background: colour, borderRadius: 8 }} />
+                </div>
+                <div style={{ width: 120, textAlign: "right", fontFamily: MONO, fontWeight: 700, fontSize: 21, color: INK }}>
+                  <Count to={b.v} at={times[i]} suffix={unit} />
+                </div>
               </div>
-            </div>
-          </Fade>
-        ))}
-      </div>
+            );
+          })}
+        </Card>
+      </Fade>
     </>
   );
 };
 
 const SRecap: React.FC<{ s: any }> = ({ s }) => {
-  const items: Array<{ text: string; colour: string; icon?: string }> = s.items || [];
+  const items: Array<{ text: string; colour: string; icon?: string; cue?: string }> = s.items || [];
+  const times = cueTimes(s.words, items, 0.5, 0.3);
   return (
     <>
-      <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={64} at={0.35} underline={false} />
-      <div style={{ position: "absolute", left: M, top: 400, display: "flex", gap: 20, flexWrap: "wrap", width: 1728 }}>
-        {items.map((it, i) => (
-          <Fade key={i} at={0.8 + i * 0.3}>
-            <div style={{ display: "flex", alignItems: "center", gap: 18, width: 560, background: `${c(it.colour)}0D`, borderRadius: 20, padding: "14px 20px" }}>
-              <Orb icon={it.icon} colour={c(it.colour)} size={60} />
-              <div>
-                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 25, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
-                <div style={{ marginTop: 4, fontFamily: SANS, fontWeight: 700, fontSize: 12, letterSpacing: "0.18em", color: c(it.colour) }}>{String(i + 1).padStart(2, "0")}</div>
-              </div>
-            </div>
-          </Fade>
-        ))}
+      <Headline text={s.headline} accent={s.accent} />
+      <div style={{ position: "absolute", left: M, top: 330, display: "flex", gap: 40, flexWrap: "wrap", width: 1720 }}>
+        {items.map((it, i) => {
+          const colour = c(it.colour);
+          return (
+            <Fade key={i} at={times[i]}>
+              <Card tone={toneOf(colour)} depth={9} style={{ width: 530, height: 104, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
+                <Tile icon={it.icon} colour={colour} size={52} />
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
+                <div style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 17, color: MUTED }}>{String(i + 1).padStart(2, "0")}</div>
+              </Card>
+            </Fade>
+          );
+        })}
       </div>
     </>
   );
@@ -421,48 +490,45 @@ const SRecap: React.FC<{ s: any }> = ({ s }) => {
 /** One plate of the CSS-3D stack. Opacity must live on the SAME element as the transform:
  *  an opacity wrapper flattens `preserve-3d` and collapses the whole stack into one plate. */
 const Plate: React.FC<{ at: number; z: number; colour: string; i: number }> = ({ at, z, colour, i }) => {
-  const f = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const p = interpolate(f / fps, [at, at + FADE], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const p = ramp(useT(), at);
   return (
     <div style={{
       position: "absolute", left: 250, top: 150, width: 560, height: 380,
       transform: `translateZ(${z}px)`, opacity: p,
-      background: `${colour}12`, border: `2px solid ${colour}66`, borderRadius: 28,
+      background: `${colour}12`, border: `3px solid ${toneOf(colour)}`, borderRadius: 28,
       boxShadow: `0 26px 50px rgba(16,24,40,${0.05 + i * 0.015})`,
     }} />
   );
 };
 
-/** CSS-3D stack: the same "layers" idea as the WebGL scene, drawn in the DOM.
- *  Far faster to render and it keeps the white editorial palette, which the grey WebGL
- *  plates did not. The Three.js version stays available as scene type "three". */
+/** CSS-3D stack: the "layers" idea drawn in the DOM. Far faster than WebGL and it keeps the
+ *  white palette. The reference has no 3D at all — keep this scene rare. */
 const SStack: React.FC<{ s: any }> = ({ s }) => {
-  const layers: Array<{ text: string; colour: string; icon?: string }> = s.layers || [];
+  const layers: Array<{ text: string; colour: string; icon?: string; cue?: string }> = s.layers || [];
   const n = layers.length;
+  const times = cueTimes(s.words, layers, 0.5, 0.35);
   return (
     <>
-      <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={64} at={0.35} underline={false} />
+      <Headline text={s.headline} accent={s.accent} />
       <div style={{ position: "absolute", left: 700, top: 270, width: 1120, height: 700, perspective: 1900 }}>
         <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d", transform: "rotateX(56deg) rotateZ(-40deg)" }}>
           {layers.map((L, i) => (
-            <Plate key={i} at={0.7 + i * 0.26} z={(n - 1 - i) * 66} colour={c(L.colour)} i={i} />
+            <Plate key={i} at={times[i]} z={(n - 1 - i) * 66} colour={c(L.colour)} i={i} />
           ))}
         </div>
       </div>
-      <div style={{ position: "absolute", left: M, top: 430 }}>
+      <div style={{ position: "absolute", left: M, top: 360 }}>
         {layers.map((L, i) => (
-          <Fade key={i} at={0.9 + i * 0.26} style={{ marginBottom: 20 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <Orb icon={L.icon || "layers"} colour={c(L.colour)} size={44} />
-              <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 23, color: INK }}>{L.text}</span>
-            </div>
+          <Fade key={i} at={times[i]} style={{ marginBottom: 22 }}>
+            <Card tone={toneOf(c(L.colour))} depth={7} style={{ width: 420, height: 76, display: "flex", alignItems: "center", gap: 14, padding: "0 18px" }}>
+              <Tile icon={L.icon || "layers"} colour={c(L.colour)} size={42} />
+              <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 23, color: INK }}>{L.text}</span>
+            </Card>
           </Fade>
         ))}
         {s.caption ? (
-          <Fade at={2.2} style={{ marginTop: 16 }}>
-            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 19, color: MUTED, maxWidth: 470, lineHeight: 1.5 }}>{s.caption}</div>
+          <Fade at={Math.max(...times) + 0.5} style={{ marginTop: 18 }}>
+            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 20, color: MUTED, maxWidth: 470, lineHeight: 1.5 }}>{s.caption}</div>
           </Fade>
         ) : null}
       </div>
@@ -545,25 +611,26 @@ const ThreeStack: React.FC<{ s: any }> = ({ s }) => {
   return <canvas ref={canvas} width={R.w} height={R.h} style={{ position: "absolute", left: R.left, top: R.top, width: R.w, height: R.h }} />;
 };
 
+
 const SThree: React.FC<{ s: any }> = ({ s }) => {
   const layers: Array<{ text: string; colour: string; icon?: string }> = s.layers || [];
+  const times = cueTimes(s.words, layers, 0.6, 0.35);
   return (
     <>
-      <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={64} at={0.35} underline={false} />
+      <Headline text={s.headline} accent={s.accent} />
       <ThreeStack s={s} />
-      <div style={{ position: "absolute", left: M, top: 430 }}>
+      <div style={{ position: "absolute", left: M, top: 360 }}>
         {layers.map((L, i) => (
-          <Fade key={i} at={0.8 + i * 0.3} style={{ marginBottom: 22 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <Badge icon={L.icon || "layers"} colour={c(L.colour)} size={40} r={12} />
-              <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 24, color: INK }}>{L.text}</span>
-            </div>
+          <Fade key={i} at={times[i]} style={{ marginBottom: 22 }}>
+            <Card tone={toneOf(c(L.colour))} depth={7} style={{ width: 420, height: 76, display: "flex", alignItems: "center", gap: 14, padding: "0 18px" }}>
+              <Tile icon={L.icon || "layers"} colour={c(L.colour)} size={42} />
+              <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 23, color: INK }}>{L.text}</span>
+            </Card>
           </Fade>
         ))}
         {s.caption ? (
-          <Fade at={2.4} style={{ marginTop: 18 }}>
-            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 19, color: MUTED, maxWidth: 470, lineHeight: 1.5 }}>{s.caption}</div>
+          <Fade at={Math.max(...times) + 0.5} style={{ marginTop: 18 }}>
+            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 20, color: MUTED, maxWidth: 470, lineHeight: 1.5 }}>{s.caption}</div>
           </Fade>
         ) : null}
       </div>
@@ -571,17 +638,16 @@ const SThree: React.FC<{ s: any }> = ({ s }) => {
   );
 };
 
+/** Closing card: the headline is there on the cut, like every other headline. */
 const SEnd: React.FC<{ s: any }> = ({ s }) => (
   <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
-    <Fade at={0.2}>
-      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 96, color: INK, letterSpacing: "-0.03em" }}>{s.headline}</div>
-    </Fade>
-    <Fade at={0.9} style={{ marginTop: 26 }}>
-      <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 28, color: MUTED }}>{s.sub}</div>
-    </Fade>
-    <Fade at={1.5} style={{ marginTop: 40 }}>
-      <div style={{ width: 120, height: 10, borderRadius: 6, background: VIOLET }} />
-    </Fade>
+    <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 92, color: INK, letterSpacing: "-0.02em" }}>{s.headline}</div>
+    <div style={{ marginTop: 30, width: 172, height: 9, borderRadius: 5, background: VIOLET }} />
+    {s.sub ? (
+      <Fade at={0.6} style={{ marginTop: 30 }}>
+        <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: MUTED }}>{s.sub}</div>
+      </Fade>
+    ) : null}
   </AbsoluteFill>
 );
 
@@ -590,13 +656,13 @@ const RENDERERS: Record<string, React.FC<any>> = {
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd,
 };
 
-/** Violet rounded-square mark, top right — the only chrome in the frame. */
-const Mark: React.FC<{ at?: number }> = ({ at = 0 }) => (
-  <Fade at={at} style={{ position: "absolute", right: 76, top: 58 }}>
-    <div style={{ width: 64, height: 64, borderRadius: 18, background: VIOLET, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: 24, height: 24, borderRadius: 7, border: `3px solid ${PAPER}` }} />
+/** Our own mark, top right — the only chrome in the frame. Never the reference channel's logo. */
+const Mark: React.FC = () => (
+  <div style={{ position: "absolute", right: 76, top: 58 }}>
+    <div style={{ width: 60, height: 60, borderRadius: 16, background: VIOLET, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ width: 22, height: 22, borderRadius: 6, border: `3px solid ${PAPER}` }} />
     </div>
-  </Fade>
+  </div>
 );
 
 export const CxbDeck: React.FC<any> = (props) => {
@@ -614,7 +680,7 @@ export const CxbDeck: React.FC<any> = (props) => {
         return (
           <Sequence key={`s${i}`} from={u(starts[i] || 0)} durationInFrames={u(durs[i] || 4)}>
             <R s={s} />
-            <Mark at={0.2} />
+            <Mark />
           </Sequence>
         );
       })}
