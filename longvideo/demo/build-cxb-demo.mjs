@@ -1,119 +1,47 @@
-// ENGLISH DEMO in the Cloud X Berry visual language (white paper, violet accent, fade only).
-//   node longvideo/demo/build-cxb-demo.mjs            # voice + props + render
-//   node longvideo/demo/build-cxb-demo.mjs --props    # no render
+// Build the white-editorial deck from a PLAN FILE, not from code.
+//   node longvideo/demo/build-cxb-demo.mjs                 # validate + voice + props + render
+//   node longvideo/demo/build-cxb-demo.mjs --props         # no render
+//   node longvideo/demo/build-cxb-demo.mjs --plan=path.json
 //
-// Visual rules come from research/cxb-reference-blueprint-2026-12-10.md.
-// No captions on screen: in this style the voice explains and the frame shows the idea.
+// The plan is the template's input. Today longvideo/demo/plan.json is hand-written; when the
+// template goes live an LLM writes the same JSON from a script, and lib/cxb-plan.mjs is what
+// stops a malformed plan from reaching the renderer.
+//
+// Visual rules: research/cxb-reference-blueprint-2026-12-10.md.
+// No captions on screen — in this style the voice explains and the frame shows the idea.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { validatePlan, normalisePlan } from '../../lib/cxb-plan.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
 const PUBLIC = path.join(ROOT, 'explainer', 'public');
 const OUT_DIR = path.join(ROOT, 'longvideo', 'out', 'cxb-demo');
 const PROPS = path.join(PUBLIC, 'lf-cxb-demo.json');
-const VOICE = process.env.DEMO_VOICE || 'en-US-AndrewNeural';
 const TAIL = 0.8;
 
-const BEATS = [
-  {
-    t: 'title',
-    kicker: 'System design, one step at a time',
-    headline: 'What happens when you press Log in',
-    line: 'You press one button. Behind it, four separate services wake up.',
-  },
-  {
-    t: 'mockup',
-    kicker: '01  The button',
-    headline: 'The only part you ever see',
-    url: 'app.example.com/login',
-    brand: 'Welcome back',
-    blurb: 'Sign in to continue to your account.',
-    email: 'you@example.com',
-    password: '••••••••••',
-    cta: 'Log in',
-    line: 'This is the only part you ever see. An email field, a password field, and one button.',
-  },
-  {
-    t: 'map',
-    kicker: '02  The route',
-    headline: 'Your request has a path',
-    colLabels: ['Browser', 'Edge', 'Services', 'Data'],
-    cols: [
-      [{ text: 'Browser', colour: 'ink' }],
-      [{ text: 'API gateway', colour: 'violet' }],
-      [{ text: 'Auth service', colour: 'blue' }, { text: 'Sessions', colour: 'green' }, { text: 'Email', colour: 'fuchsia' }],
-      [{ text: 'Sessions DB', colour: 'green' }],
-    ],
-    links: [[0, 0, 1, 0], [1, 0, 2, 0], [1, 0, 2, 1], [1, 0, 2, 2], [2, 1, 3, 0]],
-    legend: [
-      { text: 'A message', colour: 'ink' },
-      { text: 'A service', colour: 'blue' },
-      { text: 'Stored state', colour: 'green' },
-    ],
-    line: 'Your browser sends one small message to the gateway, and the gateway decides who should answer.',
-  },
-  {
-    t: 'tree',
-    kicker: '03  The work',
-    headline: 'Five things happen inside',
-    root: 'Log in',
-    kids: [
-      { text: 'Validate the email', colour: 'green', note: 'format' },
-      { text: 'Check the password', colour: 'blue', note: 'hash' },
-      { text: 'Create a session', colour: 'violet', note: '15 min' },
-      { text: 'Sign an access token', colour: 'fuchsia', note: 'jwt' },
-      { text: 'Set a secure cookie', colour: 'orange', note: 'httpOnly' },
-    ],
-    line: 'Inside the auth service, five things happen, one after another. Validate the email, check the password, create a session, sign a token, and set a cookie.',
-  },
-  {
-    t: 'compare',
-    kicker: '04  The choice',
-    headline: 'Two ways to stay signed in',
-    left: { title: 'Session cookie', colour: 'blue', rows: ['The server keeps the state', 'You can revoke it instantly', 'One extra lookup per request'] },
-    right: { title: 'JWT', colour: 'violet', rows: ['The client carries the state', 'No lookup in the path', 'Revoking is painful'] },
-    line: 'You can keep that state on the server, or hand it to the client. Both work, but they fail differently.',
-  },
-  {
-    t: 'bars',
-    kicker: '05  The cost',
-    headline: 'Most of the time is the password hash',
-    bars: [
-      { label: 'Network', v: 60, colour: 'blue' },
-      { label: 'Gateway', v: 20, colour: 'violet' },
-      { label: 'Password hash', v: 140, colour: 'orange' },
-      { label: 'Database', v: 40, colour: 'green' },
-    ],
-    line: 'Most of those milliseconds are not the network. They are the password hash.',
-  },
-  {
-    t: 'recap',
-    kicker: '06  The recap',
-    headline: 'Six steps, one button',
-    items: [
-      { text: 'Press log in', colour: 'ink' },
-      { text: 'Gateway routes', colour: 'violet' },
-      { text: 'Auth checks', colour: 'blue' },
-      { text: 'Session saved', colour: 'green' },
-      { text: 'Token signed', colour: 'fuchsia' },
-      { text: 'Cookie set', colour: 'orange' },
-    ],
-    line: 'Six steps you never see. That is the whole trip.',
-  },
-  {
-    t: 'end',
-    headline: "That's the whole trip.",
-    sub: 'Six steps, one button.',
-    line: 'Six steps, one button.',
-  },
-];
+const planArg = process.argv.find((a) => a.startsWith('--plan='));
+const PLAN_PATH = planArg ? path.resolve(planArg.slice(7)) : path.join(HERE, 'plan.json');
 
+// ---------------------------------------------------------------- 1. validate
+const raw = JSON.parse(fs.readFileSync(PLAN_PATH, 'utf8'));
+const { ok, errors, warnings } = validatePlan(raw);
+warnings.forEach((w) => console.log(`[cxb] warn  ${w}`));
+if (!ok) {
+  errors.forEach((e) => console.error(`[cxb] ERROR ${e}`));
+  throw new Error(`plan rejected: ${errors.length} error(s) in ${path.basename(PLAN_PATH)}`);
+}
+const PLAN = normalisePlan(raw);
+const BEATS = PLAN.scenes;
+const VOICE = process.env.DEMO_VOICE || PLAN.voice || 'en-US-AndrewNeural';
+console.log(`[cxb] plan ok — ${BEATS.length} scenes, template ${PLAN.template}`);
+
+// ---------------------------------------------------------------- 2. voice
 function voice() {
   const dir = 'cxb-demo';
-  const lines = BEATS.map((b, i) => ({ i, urdu: b.line, roman: b.line }));
+  const lines = BEATS.map((b, i) => ({ i, urdu: b.line || '', roman: b.line || '' }));
   const inFile = path.join(HERE, '.lines.json');
   fs.writeFileSync(inFile, JSON.stringify(lines, null, 2), 'utf8');
   console.log(`[cxb] voicing ${lines.length} lines with ${VOICE}…`);
@@ -128,6 +56,7 @@ function voice() {
 const propsOnly = process.argv.includes('--props');
 const timed = voice();
 
+// ---------------------------------------------------------------- 3. timing
 const scenes = [];
 const starts = [];
 const durs = [];
@@ -144,16 +73,19 @@ BEATS.forEach((b, i) => {
   t += d;
 });
 
-const doc = { scenes, starts, durs, audio };
+const doc = { template: PLAN.template, fps: PLAN.fps || 30, scenes, starts, durs, audio };
 fs.writeFileSync(PROPS, JSON.stringify(doc, null, 2), 'utf8');
 console.log(`[cxb] ${scenes.length} scenes, ${t.toFixed(1)} s -> ${PROPS}`);
 
+// ---------------------------------------------------------------- 4. render
 if (!propsOnly) {
   fs.mkdirSync(OUT_DIR, { recursive: true });
   const out = path.join(OUT_DIR, 'cxb-style-demo.mp4');
+  // one tab only: a 3D scene opens a WebGL context, and two tabs racing for them can deadlock
+  const has3D = scenes.some((s) => s.t === 'three');
   console.log('[cxb] rendering…');
   const r = spawnSync('npx', ['remotion', 'render', 'remotion/index.ts', 'CxbDeck', out,
-    `--props=${PROPS}`, '--concurrency=2', '--timeout=300000'], { cwd: path.join(ROOT, 'explainer'), stdio: 'inherit', shell: true });
+    `--props=${PROPS}`, `--concurrency=${has3D ? 1 : 2}`, '--timeout=300000'], { cwd: path.join(ROOT, 'explainer'), stdio: 'inherit', shell: true });
   if (r.status !== 0) throw new Error('render failed');
   console.log('[cxb] done ->', out);
 }

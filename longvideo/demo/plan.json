@@ -1,0 +1,123 @@
+{
+  "template": "cxb-deck",
+  "voice": "en-US-AndrewNeural",
+  "fps": 30,
+  "scenes": [
+    {
+      "t": "title",
+      "kicker": "System design, one step at a time",
+      "headline": "What happens when you press Log in",
+      "line": "You press one button. Behind it, four separate services wake up."
+    },
+    {
+      "t": "mockup",
+      "kicker": "01  The button",
+      "headline": "The only part you ever see",
+      "url": "app.example.com/login",
+      "brand": "Welcome back",
+      "blurb": "Sign in to continue to your account.",
+      "email": "you@example.com",
+      "password": "••••••••••",
+      "cta": "Log in",
+      "line": "This is the only part you ever see. An email field, a password field, and one button."
+    },
+    {
+      "t": "map",
+      "kicker": "02  The route",
+      "headline": "Your request has a path",
+      "colLabels": ["Browser", "Edge", "Services", "Data"],
+      "cols": [
+        [{ "text": "Browser", "colour": "ink", "icon": "browser" }],
+        [{ "text": "API gateway", "colour": "violet", "icon": "gateway" }],
+        [
+          { "text": "Auth service", "colour": "blue", "icon": "shield" },
+          { "text": "Sessions", "colour": "green", "icon": "database" },
+          { "text": "Email", "colour": "fuchsia", "icon": "mail" }
+        ],
+        [{ "text": "Sessions DB", "colour": "green", "icon": "database" }]
+      ],
+      "links": [[0, 0, 1, 0], [1, 0, 2, 0], [1, 0, 2, 1], [1, 0, 2, 2], [2, 1, 3, 0]],
+      "legend": [
+        { "text": "A message", "colour": "ink" },
+        { "text": "A service", "colour": "blue" },
+        { "text": "Stored state", "colour": "green" }
+      ],
+      "line": "Your browser sends one small message to the gateway, and the gateway decides who should answer."
+    },
+    {
+      "t": "tree",
+      "kicker": "03  The work",
+      "headline": "Five things happen inside",
+      "root": "Log in",
+      "kids": [
+        { "text": "Validate the email", "colour": "green", "icon": "mail", "note": "format" },
+        { "text": "Check the password", "colour": "blue", "icon": "lock", "note": "hash" },
+        { "text": "Create a session", "colour": "violet", "icon": "database", "note": "15 min" },
+        { "text": "Sign an access token", "colour": "fuchsia", "icon": "key", "note": "jwt" },
+        { "text": "Set a secure cookie", "colour": "orange", "icon": "cookie", "note": "httpOnly" }
+      ],
+      "line": "Inside the auth service, five things happen, one after another. Validate the email, check the password, create a session, sign a token, and set a cookie."
+    },
+    {
+      "t": "three",
+      "kicker": "04  The shape",
+      "headline": "One request, four layers",
+      "layers": [
+        { "text": "Your browser", "colour": "ink", "icon": "browser" },
+        { "text": "API gateway", "colour": "violet", "icon": "gateway" },
+        { "text": "Auth service", "colour": "blue", "icon": "shield" },
+        { "text": "Session store", "colour": "green", "icon": "database" }
+      ],
+      "caption": "Each layer knows only the one below it.",
+      "line": "Four layers, one request. Each layer only knows the one below it."
+    },
+    {
+      "t": "compare",
+      "kicker": "05  The choice",
+      "headline": "Two ways to stay signed in",
+      "left": {
+        "title": "Session cookie",
+        "colour": "blue",
+        "rows": ["The server keeps the state", "You can revoke it instantly", "One extra lookup per request"]
+      },
+      "right": {
+        "title": "JWT",
+        "colour": "violet",
+        "rows": ["The client carries the state", "No lookup in the path", "Revoking is painful"]
+      },
+      "line": "You can keep that state on the server, or hand it to the client. Both work, but they fail differently."
+    },
+    {
+      "t": "bars",
+      "kicker": "06  The cost",
+      "headline": "Most of the time is the password hash",
+      "bars": [
+        { "label": "Network", "v": 60, "colour": "blue" },
+        { "label": "Gateway", "v": 20, "colour": "violet" },
+        { "label": "Password hash", "v": 140, "colour": "orange" },
+        { "label": "Database", "v": 40, "colour": "green" }
+      ],
+      "line": "Most of those milliseconds are not the network. They are the password hash."
+    },
+    {
+      "t": "recap",
+      "kicker": "07  The recap",
+      "headline": "Six steps, one button",
+      "items": [
+        { "text": "Press log in", "colour": "ink", "icon": "user" },
+        { "text": "Gateway routes", "colour": "violet", "icon": "gateway" },
+        { "text": "Auth checks", "colour": "blue", "icon": "shield" },
+        { "text": "Session saved", "colour": "green", "icon": "database" },
+        { "text": "Token signed", "colour": "fuchsia", "icon": "key" },
+        { "text": "Cookie set", "colour": "orange", "icon": "cookie" }
+      ],
+      "line": "Six steps you never see. That is the whole trip."
+    },
+    {
+      "t": "end",
+      "headline": "That's the whole trip.",
+      "sub": "Six steps, one button.",
+      "line": "Six steps, one button."
+    }
+  ]
+}
