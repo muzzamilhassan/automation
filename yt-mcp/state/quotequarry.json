@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "pMMzyfhhkbc",
-      "publishAt": "2026-12-11T18:35:00Z",
-      "title": "The library at dawn: a calm guide returns"
+      "videoId": "mmuXdgKKxi0",
+      "publishAt": "2026-12-12T18:35:00Z",
+      "title": "Integration: the quiet moment you become whole"
     }
   ],
   "deepdiveDate": "2026-12-09",
@@ -196,13 +196,18 @@
       "t": "The library at dawn: a calm guide returns",
       "at": "2026-12-11T18:35:00Z",
       "v": "pMMzyfhhkbc"
+    },
+    {
+      "t": "Integration: the quiet moment you become whole",
+      "at": "2026-12-12T18:35:00Z",
+      "v": "mmuXdgKKxi0"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "count": 1
   },
   "clipQueue": {
@@ -262,11 +267,12 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/853924074",
         "startSec": 307.1,
         "durSec": 22.5,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4",
+        "postedAt": "2026-12-12T02:37:31.968Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-11",
+  "clipLastPostDate": "2026-12-12",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -277,7 +283,8 @@
     "The hardships of a girl without sight emotional😭😱 #ytshorts #blindgirl #emotional",
     "10 Hidden Things Your Clutter Reveals About Your Mind! 😳",
     "Do Your Friends REALLY Respect You? 🤯 3 Psychology Tests#shorts",
-    "ASMR Carl Jung & Analytical Psychology | Soft Spoken Teacher Roleplay"
+    "ASMR Carl Jung & Analytical Psychology | Soft Spoken Teacher Roleplay",
+    "10 Cold Rules to Command Respect and Build Unshakable Confidence | #shorts #lifelessons"
   ],
   "todayTopic": {
     "at": "2026-11-25",
@@ -292,6 +299,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-11T02:37:13.800Z"
+    "checkedAt": "2026-12-12T02:37:24.848Z"
   }
 }
