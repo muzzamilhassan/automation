@@ -50,16 +50,21 @@
       "headline": "Five things happen inside",
       "root": "Log in",
       "kids": [
-        { "text": "Validate the email", "colour": "green", "icon": "mail", "note": "format" },
-        { "text": "Check the password", "colour": "blue", "icon": "lock", "note": "hash" },
-        { "text": "Create a session", "colour": "violet", "icon": "database", "note": "15 min" },
-        { "text": "Sign an access token", "colour": "fuchsia", "icon": "key", "note": "jwt" },
-        { "text": "Set a secure cookie", "colour": "orange", "icon": "cookie", "note": "httpOnly" }
+        { "text": "Validate the email", "colour": "green", "icon": "mail", "label": "email",
+          "fields": [{ "k": "to", "v": "you@example.com" }, { "k": "format", "v": "valid" }], "status": "OK" },
+        { "text": "Check the password", "colour": "blue", "icon": "lock", "label": "password",
+          "fields": [{ "k": "hash", "v": "bcrypt" }, { "k": "cost", "v": "12" }], "status": "PASS" },
+        { "text": "Create a session", "colour": "violet", "icon": "database", "label": "session",
+          "fields": [{ "k": "id", "v": "sess_8f21" }, { "k": "ttl", "v": "15 min" }], "status": "NEW" },
+        { "text": "Sign an access token", "colour": "fuchsia", "icon": "key", "label": "token",
+          "fields": [{ "k": "alg", "v": "HS256" }, { "k": "exp", "v": "15 min" }], "status": "JWT" },
+        { "text": "Set a secure cookie", "colour": "orange", "icon": "cookie", "label": "cookie",
+          "fields": [{ "k": "flags", "v": "httpOnly" }, { "k": "max-age", "v": "900" }], "status": "SET" }
       ],
       "line": "Inside the auth service, five things happen, one after another. Validate the email, check the password, create a session, sign a token, and set a cookie."
     },
     {
-      "t": "three",
+      "t": "stack",
       "kicker": "04  The shape",
       "headline": "One request, four layers",
       "layers": [
@@ -78,11 +83,13 @@
       "left": {
         "title": "Session cookie",
         "colour": "blue",
+        "icon": "cookie",
         "rows": ["The server keeps the state", "You can revoke it instantly", "One extra lookup per request"]
       },
       "right": {
         "title": "JWT",
         "colour": "violet",
+        "icon": "key",
         "rows": ["The client carries the state", "No lookup in the path", "Revoking is painful"]
       },
       "line": "You can keep that state on the server, or hand it to the client. Both work, but they fail differently."

@@ -131,11 +131,11 @@ const Headline: React.FC<{ text: string; accentFrom?: number; top?: number; size
   );
 };
 
-/** Entity chip: icon badge + label — the atom of every diagram in this style. */
+/** Entity chip: small solid orb + label — the atom of every diagram in this style. */
 const Chip: React.FC<{ text: string; colour: string; icon?: string; w?: number; h?: number; size?: number }> = ({ text, colour, icon, w, h = 64, size = 23 }) => (
-  <div style={{ display: "inline-flex", alignItems: "center", gap: 12, height: h, padding: "0 18px 0 10px", width: w, boxSizing: "border-box", background: PAPER, border: `1px solid ${LINE}`, borderRadius: 12, boxShadow: "0 1px 2px rgba(16,24,40,.06)" }}>
-    <span style={{ width: h * 0.52, height: h * 0.52, borderRadius: 9, background: `${colour}14`, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto" }}>
-      <Icon name={icon || "box"} size={Math.round(h * 0.32)} color={colour} />
+  <div style={{ display: "inline-flex", alignItems: "center", gap: 12, height: h, padding: "0 18px 0 12px", width: w, boxSizing: "border-box", background: PAPER, border: `1px solid ${LINE}`, borderRadius: 999, boxShadow: "0 6px 18px rgba(16,24,40,.07)" }}>
+    <span style={{ width: h * 0.56, height: h * 0.56, borderRadius: 999, background: colour, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto", boxShadow: `0 6px 14px ${colour}33` }}>
+      <Icon name={icon || "box"} size={Math.round(h * 0.3)} color={PAPER} stroke={2.2} />
     </span>
     <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: size, color: INK, whiteSpace: "nowrap" }}>{text}</span>
   </div>
@@ -149,6 +149,43 @@ const Badge: React.FC<{ icon?: string; colour: string; size?: number; r?: number
   <span style={{ width: size, height: size, borderRadius: r, background: `${colour}14`, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto" }}>
     <Icon name={icon || "box"} size={Math.round(size * 0.5)} color={colour} />
   </span>
+);
+
+/** Big solid circular badge with a coloured glow — the reference's signature, not a small square. */
+const Orb: React.FC<{ icon?: string; colour: string; size?: number }> = ({ icon, colour, size = 84 }) => (
+  <span style={{ width: size, height: size, borderRadius: size / 2, background: colour, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto", boxShadow: `0 12px 26px ${colour}33` }}>
+    <Icon name={icon || "box"} size={Math.round(size * 0.42)} color={PAPER} stroke={2.1} />
+  </span>
+);
+
+/**
+ * The card language from the reference: a soft TINTED BAND (no border), a big solid orb,
+ * a heavy title with a small tracked label under it, and a white data panel on the right
+ * carrying real values plus a status pill. This is what reads as "premium" rather than a
+ * thin bordered box.
+ */
+const Band: React.FC<{
+  colour: string; icon?: string; title: string; label?: string;
+  fields?: Array<{ k: string; v: string }>; status?: string; width?: number;
+}> = ({ colour, icon, title, label, fields, status, width = 1180 }) => (
+  <div style={{ display: "flex", alignItems: "center", gap: 24, width, background: `${colour}0D`, borderRadius: 24, padding: "17px 24px" }}>
+    <Orb icon={icon} colour={colour} size={76} />
+    <div style={{ minWidth: 250 }}>
+      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 32, color: INK, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{title}</div>
+      {label ? <div style={{ marginTop: 6, fontFamily: SANS, fontWeight: 700, fontSize: 13, letterSpacing: "0.16em", color: colour }}>{label.toUpperCase()}</div> : null}
+    </div>
+    {fields && fields.length ? (
+      <div style={{ display: "flex", alignItems: "center", gap: 30, marginLeft: "auto", background: PAPER, borderRadius: 16, padding: "12px 20px", boxShadow: "0 1px 2px rgba(16,24,40,.05)" }}>
+        {fields.map((f, i) => (
+          <div key={i}>
+            <div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 11, letterSpacing: "0.14em", color: MUTED }}>{f.k}</div>
+            <div style={{ marginTop: 5, fontFamily: SANS, fontWeight: 700, fontSize: 19, color: INK, whiteSpace: "nowrap" }}>{f.v}</div>
+          </div>
+        ))}
+        {status ? <div style={{ marginLeft: 8, padding: "9px 16px", borderRadius: 999, background: `${colour}16`, color: colour, fontFamily: SANS, fontWeight: 800, fontSize: 12, letterSpacing: "0.12em" }}>{status}</div> : null}
+      </div>
+    ) : null}
+  </div>
 );
 
 // ------------------------------------------------------------------ scenes
@@ -217,33 +254,40 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
 };
 
 const STree: React.FC<{ s: any }> = ({ s }) => {
-  const kids: Array<{ text: string; colour: string; icon?: string; note?: string }> = s.kids || [];
-  const rootX = M + 40, rootY = 500;
-  const kidX = 700;
-  const step = 104;
-  const top = rootY - ((kids.length - 1) * step) / 2;
+  const kids: Array<{
+    text: string; colour: string; icon?: string; label?: string;
+    fields?: Array<{ k: string; v: string }>; status?: string;
+  }> = s.kids || [];
+  const n = kids.length;
+  const rootX = M, rootY = 640;
+  const bandX = 400;
+  const step = 126;
+  const top = 322;
   return (
     <>
       <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={72} at={0.35} underline={false} />
-      <Fade at={0.5} style={{ position: "absolute", left: rootX, top: rootY - 30 }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 12, height: 60, padding: "0 26px", borderRadius: 30, background: INK, color: PAPER, fontFamily: SANS, fontWeight: 700, fontSize: 22 }}>{s.root}</div>
+      <Headline text={s.headline} size={64} at={0.35} underline={false} />
+      <Fade at={0.5} style={{ position: "absolute", left: rootX, top: rootY - 32 }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 12, height: 64, padding: "0 28px", borderRadius: 32, background: INK, color: PAPER, fontFamily: DISPLAY, fontWeight: 800, fontSize: 24, boxShadow: "0 12px 26px rgba(15,23,42,.28)" }}>{s.root}</div>
       </Fade>
       <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
         <Fade at={0.9}>
-          <path d={`M ${rootX + 150} ${rootY} L ${kidX - 46} ${rootY} M ${kidX - 46} ${top + 38} L ${kidX - 46} ${top + (kids.length - 1) * step + 38}`} stroke="#CBD5E1" strokeWidth={2} fill="none" />
+          <path d={`M ${rootX + 150} ${rootY} L ${bandX - 44} ${rootY} M ${bandX - 44} ${top + 60} L ${bandX - 44} ${top + (n - 1) * step + 60}`} stroke="#D8DEE8" strokeWidth={2.5} fill="none" />
           {kids.map((_, i) => (
-            <path key={i} d={`M ${kidX - 46} ${top + i * step + 38} L ${kidX - 18} ${top + i * step + 38}`} stroke="#CBD5E1" strokeWidth={2} fill="none" />
+            <path key={i} d={`M ${bandX - 44} ${top + i * step + 60} L ${bandX - 12} ${top + i * step + 60}`} stroke="#D8DEE8" strokeWidth={2.5} fill="none" />
           ))}
         </Fade>
       </svg>
       {kids.map((k, i) => (
-        <Fade key={i} at={1.2 + i * 1.35} style={{ position: "absolute", left: kidX, top: top + i * step - 6 }}>
-          <Card style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 20px", width: 700 }}>
-            <Badge icon={k.icon} colour={c(k.colour)} size={38} r={10} />
-            <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 26, color: INK }}>{k.text}</span>
-            {k.note ? <span style={{ marginLeft: "auto", fontFamily: SANS, fontWeight: 600, fontSize: 15, color: MUTED }}>{k.note}</span> : null}
-          </Card>
+        <Fade key={i} at={1.2 + i * 1.3} style={{ position: "absolute", left: bandX, top: top + i * step }}>
+          <Band
+            colour={c(k.colour)}
+            icon={k.icon}
+            title={k.text}
+            label={k.label}
+            fields={k.fields}
+            status={k.status}
+          />
         </Fade>
       ))}
     </>
@@ -297,27 +341,33 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => (
 );
 
 const SCompare: React.FC<{ s: any }> = ({ s }) => {
-  const col = (x: number, title: string, colour: string, rows: string[], at: number) => (
-    <Fade at={at} style={{ position: "absolute", left: x, top: 350, width: 700 }}>
-      <Card style={{ padding: "34px 38px", borderTop: `4px solid ${colour}` }}>
-        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 38, color: INK, marginBottom: 24, letterSpacing: "-0.02em" }}>{title}</div>
-        {rows.map((r, i) => (
-          <Fade key={i} at={at + 0.3 + i * 0.25}>
-            <div style={{ display: "flex", gap: 12, marginBottom: 16, fontFamily: SANS, fontSize: 23, color: INK, lineHeight: 1.45 }}>
-              <span style={{ width: 8, height: 8, borderRadius: 4, background: colour, marginTop: 12, flex: "0 0 auto" }} />
-              {r}
-            </div>
-          </Fade>
-        ))}
-      </Card>
-    </Fade>
-  );
+  const col = (x: number, side: any, at: number, fallback: string) => {
+    const colour = c(side?.colour || fallback);
+    return (
+      <Fade at={at} style={{ position: "absolute", left: x, top: 348, width: 700 }}>
+        <div style={{ background: `${colour}0D`, borderRadius: 24, padding: "26px 30px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20 }}>
+            <Orb icon={side?.icon} colour={colour} size={64} />
+            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, color: INK, letterSpacing: "-0.02em" }}>{side?.title || ""}</div>
+          </div>
+          {(side?.rows || []).map((r: string, i: number) => (
+            <Fade key={i} at={at + 0.3 + i * 0.25}>
+              <div style={{ display: "flex", gap: 12, marginBottom: 14, fontFamily: SANS, fontWeight: 500, fontSize: 22, color: INK, lineHeight: 1.45 }}>
+                <span style={{ width: 7, height: 7, borderRadius: 4, background: colour, marginTop: 12, flex: "0 0 auto" }} />
+                {r}
+              </div>
+            </Fade>
+          ))}
+        </div>
+      </Fade>
+    );
+  };
   return (
     <>
       <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={72} at={0.35} underline={false} />
-      {col(200, s.left?.title || "", c(s.left?.colour || "blue"), s.left?.rows || [], 0.7)}
-      {col(1020, s.right?.title || "", c(s.right?.colour || "violet"), s.right?.rows || [], 0.95)}
+      <Headline text={s.headline} size={64} at={0.35} underline={false} />
+      {col(180, s.left, 0.7, "blue")}
+      {col(1030, s.right, 0.95, "violet")}
     </>
   );
 };
@@ -350,17 +400,71 @@ const SRecap: React.FC<{ s: any }> = ({ s }) => {
   return (
     <>
       <Kicker text={s.kicker || ""} />
-      <Headline text={s.headline} size={72} at={0.35} underline={false} />
-      <div style={{ position: "absolute", left: M, top: 430, display: "flex", gap: 18, flexWrap: "wrap", width: 1728 }}>
+      <Headline text={s.headline} size={64} at={0.35} underline={false} />
+      <div style={{ position: "absolute", left: M, top: 400, display: "flex", gap: 20, flexWrap: "wrap", width: 1728 }}>
         {items.map((it, i) => (
-          <Fade key={i} at={0.8 + i * 0.35}>
-            <Card style={{ display: "flex", alignItems: "center", gap: 14, padding: "18px 22px", width: 560 }}>
-              <Badge icon={it.icon} colour={c(it.colour)} size={40} r={12} />
-              <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 22, color: INK }}>{it.text}</span>
-              <span style={{ marginLeft: "auto", fontFamily: SANS, fontWeight: 700, fontSize: 15, color: "#CBD5E1" }}>{String(i + 1).padStart(2, "0")}</span>
-            </Card>
+          <Fade key={i} at={0.8 + i * 0.3}>
+            <div style={{ display: "flex", alignItems: "center", gap: 18, width: 560, background: `${c(it.colour)}0D`, borderRadius: 20, padding: "14px 20px" }}>
+              <Orb icon={it.icon} colour={c(it.colour)} size={60} />
+              <div>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 25, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
+                <div style={{ marginTop: 4, fontFamily: SANS, fontWeight: 700, fontSize: 12, letterSpacing: "0.18em", color: c(it.colour) }}>{String(i + 1).padStart(2, "0")}</div>
+              </div>
+            </div>
           </Fade>
         ))}
+      </div>
+    </>
+  );
+};
+
+/** One plate of the CSS-3D stack. Opacity must live on the SAME element as the transform:
+ *  an opacity wrapper flattens `preserve-3d` and collapses the whole stack into one plate. */
+const Plate: React.FC<{ at: number; z: number; colour: string; i: number }> = ({ at, z, colour, i }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const p = interpolate(f / fps, [at, at + FADE], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <div style={{
+      position: "absolute", left: 250, top: 150, width: 560, height: 380,
+      transform: `translateZ(${z}px)`, opacity: p,
+      background: `${colour}12`, border: `2px solid ${colour}66`, borderRadius: 28,
+      boxShadow: `0 26px 50px rgba(16,24,40,${0.05 + i * 0.015})`,
+    }} />
+  );
+};
+
+/** CSS-3D stack: the same "layers" idea as the WebGL scene, drawn in the DOM.
+ *  Far faster to render and it keeps the white editorial palette, which the grey WebGL
+ *  plates did not. The Three.js version stays available as scene type "three". */
+const SStack: React.FC<{ s: any }> = ({ s }) => {
+  const layers: Array<{ text: string; colour: string; icon?: string }> = s.layers || [];
+  const n = layers.length;
+  return (
+    <>
+      <Kicker text={s.kicker || ""} />
+      <Headline text={s.headline} size={64} at={0.35} underline={false} />
+      <div style={{ position: "absolute", left: 700, top: 270, width: 1120, height: 700, perspective: 1900 }}>
+        <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d", transform: "rotateX(56deg) rotateZ(-40deg)" }}>
+          {layers.map((L, i) => (
+            <Plate key={i} at={0.7 + i * 0.26} z={(n - 1 - i) * 66} colour={c(L.colour)} i={i} />
+          ))}
+        </div>
+      </div>
+      <div style={{ position: "absolute", left: M, top: 430 }}>
+        {layers.map((L, i) => (
+          <Fade key={i} at={0.9 + i * 0.26} style={{ marginBottom: 20 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <Orb icon={L.icon || "layers"} colour={c(L.colour)} size={44} />
+              <span style={{ fontFamily: SANS, fontWeight: 600, fontSize: 23, color: INK }}>{L.text}</span>
+            </div>
+          </Fade>
+        ))}
+        {s.caption ? (
+          <Fade at={2.2} style={{ marginTop: 16 }}>
+            <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 19, color: MUTED, maxWidth: 470, lineHeight: 1.5 }}>{s.caption}</div>
+          </Fade>
+        ) : null}
       </div>
     </>
   );
@@ -483,7 +587,7 @@ const SEnd: React.FC<{ s: any }> = ({ s }) => (
 
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
-  compare: SCompare, bars: SBars, recap: SRecap, three: SThree, end: SEnd,
+  compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd,
 };
 
 /** Violet rounded-square mark, top right — the only chrome in the frame. */
