@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "5HzYEfoSzgM",
-      "publishAt": "2026-12-11T21:20:00Z",
-      "title": "48‑Hour Grocery Reset Cuts Spend 22% ($1,200/yr)"
+      "videoId": "7FRwOGy5XoQ",
+      "publishAt": "2026-12-12T21:20:00Z",
+      "title": "Sell Unworn Clothes, Cut $1,300 Expenses in 12 Months"
     }
   ],
   "imageDate": "2026-10-20",
@@ -227,6 +227,11 @@
       "t": "48‑Hour Grocery Reset Cuts Spend 22% ($1,200/yr)",
       "at": "2026-12-11T21:20:00Z",
       "v": "5HzYEfoSzgM"
+    },
+    {
+      "t": "Sell Unworn Clothes, Cut $1,300 Expenses in 12 Months",
+      "at": "2026-12-12T21:20:00Z",
+      "v": "7FRwOGy5XoQ"
     }
   ],
   "usedLongSeeds": [
@@ -294,7 +299,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229949",
         "startSec": 86.7,
         "durSec": 20.6,
-        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-03.mp4",
+        "postedAt": "2026-12-12T04:07:15.997Z"
       },
       {
         "part": 4,
@@ -307,14 +313,14 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-11",
+  "clipLastPostDate": "2026-12-12",
   "uploadsToday": {
-    "date": "2026-12-10",
+    "date": "2026-12-11",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-11T04:07:38.302Z"
+    "checkedAt": "2026-12-12T04:07:11.636Z"
   }
 }
