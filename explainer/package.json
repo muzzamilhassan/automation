@@ -11,7 +11,7 @@
     "render": "remotion render remotion/index.ts Explainer out/demo.mp4"
   },
   "dependencies": {
-    "@remotion/cli": "^4.0.524",
+    "@remotion/cli": "^4.0.549",
     "@remotion/paths": "4.0.524",
     "@remotion/rough-notation": "4.0.524",
     "@types/three": "^0.169.0",
