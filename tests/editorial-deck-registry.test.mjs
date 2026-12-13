@@ -7,6 +7,7 @@ import { TEMPLATES_DATA } from '../studio/lib/templates-catalog.js';
 import { loadRegistryTemplates } from '../studio/lib/template-registry.js';
 import { CANONICAL_NICHES } from '../studio/lib/niches.js';
 import { docRenderOf, docPresentation } from '../lib/doc-storybook.mjs';
+import { docStoryPlan, docStoryPlanLines, docHookSpec } from '../lib/doc-template.mjs';
 import { isDiagramPlanReply } from '../lib/diagram-episode.mjs';
 
 const meta = REGISTRY_META['editorial-deck'];
@@ -47,4 +48,21 @@ test('E13: the plan-reply check accepts the editorial reply, and still the other
   assert.ok(isDiagramPlanReply({ nodes: [], lines: [] }));
   assert.ok(isDiagramPlanReply({ beats: [] }));
   assert.ok(!isDiagramPlanReply({ foo: 1 }));
+});
+
+test('E22: the template asks the script writer for a 30-second hook (70-85 words)', () => {
+  const plan = docStoryPlan(meta);
+  assert.deepEqual(plan.hook, { seconds: 30, minWords: 69, maxWords: 84 });
+  const spec = docHookSpec(plan);
+  assert.match(spec, /69-84 word HOOK, about 30 seconds/);
+  assert.ok(!spec.includes('"'), 'sits inside a JSON example: no double quotes');
+  assert.match(docStoryPlanLines(plan), /hook -> outro/);
+});
+
+test('E22: templates without a hook are untouched (no key, no hook brief)', () => {
+  for (const id of ['systems-diagram', 'money-flow-diagram', 'living-map-atlas']) {
+    const plan = docStoryPlan(REGISTRY_META[id]);
+    assert.ok(plan && !('hook' in plan), id);
+    assert.equal(docHookSpec(plan), null);
+  }
 });

@@ -1,6 +1,6 @@
 {
   "title": "What Happens When You Send a Message",
-  "intro": "You type a message and press send. Less than a second later, it lands on your friend's phone. In between, at least four different machines touch it. This is the trip it takes.",
+  "intro": "Press send, and in under 1 second your words cross 4 different machines. First your phone wraps them into a small packet. Then a gateway checks who you are. Then a server saves the message before anything else happens. And last, a push service wakes your friend's phone. One of those 4 machines is the reason a message almost never gets lost. By the end of this video, you will know exactly which one, and why.",
   "chapters": [
     {
       "title": "The first hop",

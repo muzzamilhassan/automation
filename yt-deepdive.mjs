@@ -27,7 +27,7 @@ import { bySlug } from './yt-brands/brands.mjs';
 // P5-T2e (D15/AC-P5-15/16): the doc lane's template reads — the assigned doc
 // template's section plan and the foreign-format loud skip. Pure helpers: this
 // module executes top-level code, so the logic lives in lib/ for the suite.
-import { docStoryPlan, docStoryPlanLines, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
+import { docStoryPlan, docStoryPlanLines, docHookSpec, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
 // TRANSPARENT chapter lower-third (the old opaque card covered the b-roll
 // under overlay=0:0) and the fail-closed b-roll gate (zero clips = refuse).
@@ -197,7 +197,7 @@ Episode theme: ${theme}.
 STRICT RULES: every chapter delivers concrete, specific ${b.niches[0]} insight — stories, mechanisms, numbers, mistakes, consequences. NO generic motivation, NO repetition between chapters. Documentary storytelling: each chapter opens a tension and closes a payoff.
 ${STORYTELLER_RULES}
 Return ONLY valid JSON:
-{"title":"episode title <=60 chars, curiosity gap","intro":"2 sentence cold-open that sets stakes","chapters":[{"title":"<=40 chars","text":"120-150 words of spoken-style narration"}],"outro":"2 sentences with a natural subscribe push"}
+{"title":"episode title <=60 chars, curiosity gap","intro":"${docHookSpec(docPlan) || '2 sentence cold-open that sets stakes'}","chapters":[{"title":"<=40 chars","text":"120-150 words of spoken-style narration"}],"outro":"2 sentences with a natural subscribe push"}
 ${docPlan ? docStoryPlanLines(docPlan) : 'Exactly 8 chapters. Every chapter text MUST be 120-150 words.'}`;
 
 function sh(args, timeout = 900000) {

@@ -1,7 +1,7 @@
 # QA — Editorial Deck template (#128)
 
 *Spec: [2026-12-13-editorial-deck-template-design.md](../superpowers/specs/2026-12-13-editorial-deck-template-design.md) · Run 2026-12-13.
-Evidence: tests/editorial-plan.test.mjs (13/13), tests/editorial-deck-registry.test.mjs (4/4), local dry run
+Evidence: tests/editorial-plan.test.mjs (19/19), tests/editorial-deck-registry.test.mjs (6/6); full suite: no new failures (15 failing, all also failing on the clean tree), local dry run
 `longvideo/diagram-episode-dryrun.mjs yt-bot longvideo/diagram-demo/editorial-chat-message.script.json editorial-deck --max-chapters 2`.*
 
 **What this feature is, in one line:** the white editorial look becomes a template you pick for
@@ -25,9 +25,16 @@ narration is never rewritten.
 | 13 | Several voice lines per scene play in order, music under them (E15) | Render of the dry run, listened to | PASS (measured, not yet heard by the owner) — AAC track, voice at −20 to −30 dB through the episode, music bed alone at −38 dB after the last line |
 | 14 | The old hand-made demo still renders (E16) | `node longvideo/demo/build-cxb-demo.mjs` renders | PASS — one still of the old demo rendered with the changed deck (violet by default). The full demo was not re-rendered |
 | 15 | The dry-run tools accept the new template (E17) | Local dry run renders an episode MP4 | PASS — local dry run: 1.2 min episode, 12 scenes, 1 safe fallback, rendered in 2.3 min, nothing uploaded. Plan-only run of the full script: 16 scenes, all usable |
+| 16 | The first 30 seconds are a hook made of moving diagrams, opening on the travelling-token scene, never a text screen (E19) | Planner tests + frames from the hook of a real dry run | PASS — E19 tests + dry run: the 33 s hook planned as flow, map, flow, stack, tree (no text). Frame by frame: outlines + the "Packet" token at 0 s, first card at 1 s, "1 s" counter on the spoken "1 second" at 2 s, each card goes solid with a tick as it is named |
+| 17 | A scene the AI gets wrong joins the diagram next to it instead of becoming a text screen (E20) | Planner tests (merge order, words kept) | PASS — E20 tests (previous diagram first, else the next; words stay in order; text only when a chapter has no diagram). Dry run: "1 joined a neighbouring diagram" |
+| 18 | Fallback headlines read in sentence case, names keep their capitals (E21) | Planner test | PASS — E21 test ("What Happens When You…" → "What happens when you…", Nvidia/OpenAI/AI kept) |
+| 19 | The script writer is asked for a 30-second hook; other templates' prompts are unchanged (E22) | Registry tests + doc-template tests | PASS — E22 tests: 69–84 word hook brief for editorial-deck; systems-diagram, money-flow-diagram and living-map-atlas get no hook key and an unchanged prompt |
+| 20 | No empty frames: outlines from the cut, packets moving on the arrows, maps centred (E23) | Frames sampled every second from the dry run | PASS — frames every second: no empty frame in the first 33 s; packets move on every connector; "Encrypted packet" fits (font shrinks instead of cutting); a 3-node map uses big cards |
 
 ## What you'll see
 
+- The video opens on a 30-second hook drawn as moving diagrams: the whole journey as cards, a token travelling
+  card to card on the voice, a counter landing on its spoken number. No text screen in the hook.
 - In Studio, **Editorial Deck** is in the template list. Assign it to any channel whose niche is one of its 14 niches.
   Nothing else changes for that channel: you still approve the script at Review.
 - The channel's own name, badge (initials) and colour appear. A pale colour is darkened so it reads on white.

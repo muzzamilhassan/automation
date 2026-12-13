@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  groupSentences, planEditorial, editorialChapterPrompt, fallbackScene, sceneProblems, sanitiseScene, numbersIn,
+  groupSentences, planEditorial, editorialChapterPrompt, mergeIntoDiagrams, sentenceCase, HOOK_TYPES, fallbackScene, sceneProblems, sanitiseScene, numbersIn,
   readableAccent, contrast, editorialDeckProps, PLANNER_TYPES, EDITORIAL_PACING,
 } from '../lib/editorial-plan.mjs';
 import { validatePlan } from '../lib/cxb-plan.mjs';
@@ -51,7 +51,8 @@ test('E5: one brain call per chapter; narration the brain writes is thrown away'
       { n: 2, t: 'recap', headline: 'Three bills', items: [{ text: 'Chips', colour: 'blue', icon: 'box' }, { text: 'Power', colour: 'orange', icon: 'zap' }, { text: 'Buildings', colour: 'green', icon: 'database' }] },
     ] };
   };
-  const plan = await planEditorial([SK[0]], { call });
+  // a normal chapter (the hook has its own rules, tested below)
+  const plan = await planEditorial([{ ...SK[0], key: 'ch1' }], { call });
   assert.equal(calls, 1);
   assert.ok(plan.scenes.every((sc) => !/REWRITTEN/.test(JSON.stringify(sc))));
   // the first two sentences are short together, so they share scene 1
@@ -152,4 +153,65 @@ test('E10: each scene gets the word timings of its own lines, in ms from the sce
   assert.equal(p.scenes[0].line, undefined, 'the words travel as audio + timings, not as on-screen text');
   assert.equal(p.lines.length, 3);
   assert.equal(p.theme.accent, '#123456');
+});
+
+const FLOW = { t: 'flow', headline: 'Who pays for the answer', accent: 'pays', token: { text: 'Answer', icon: 'zap' },
+  steps: [{ text: 'Chips', colour: 'blue', icon: 'box' }, { text: 'Power', colour: 'orange', icon: 'zap' }, { text: 'Buildings', colour: 'green', icon: 'database' }] };
+
+test('E19: the hook never shows a text-only scene and opens on a flow', () => {
+  const spoken = SK[0].sentences.join(' ');
+  assert.ok(!HOOK_TYPES.includes('title'));
+  assert.deepEqual(sceneProblems({ ...FLOW, line: spoken }, spoken, { hook: true, first: true }), []);
+  assert.match(sceneProblems({ t: 'title', headline: 'Hi', line: spoken }, spoken, { hook: true }).join(' '), /never a "title"/);
+  const map = { t: 'map', headline: 'The path', cols: [[{ text: 'Phone', colour: 'blue' }], [{ text: 'Server', colour: 'green' }]], links: [[0, 0, 1, 0]], line: spoken };
+  assert.match(sceneProblems(map, spoken, { hook: true, first: true }).join(' '), /open on a "flow"/);
+  assert.deepEqual(sceneProblems(map, spoken, { hook: true, first: false }), []);
+});
+
+test('E19: the hook prompt asks for pictures only and a flow first; other chapters do not', () => {
+  const hook = editorialChapterPrompt({ key: 'intro', title: 'T', sentences: ['One.'] }, [['One.']], { index: 0 });
+  assert.match(hook, /THIS CHAPTER IS THE HOOK/);
+  const ch = editorialChapterPrompt({ key: 'ch1', title: 'T', sentences: ['One.'] }, [['One.']], { index: 1 });
+  assert.doesNotMatch(ch, /THIS CHAPTER IS THE HOOK/);
+});
+
+test('E20: a scene the AI got wrong joins the diagram next to it instead of becoming text', () => {
+  const ok = (t) => ({ sc: { t, headline: t, line: '' }, ok: true });
+  const bad = { sc: { t: 'title', headline: 'x', line: '' }, ok: false };
+  const out = mergeIntoDiagrams([
+    { ...ok('flow'), sentences: ['A.'] },
+    { ...bad, sentences: ['B.'] },
+    { ...ok('map'), sentences: ['C.'] },
+  ]);
+  assert.deepEqual(out.map((o) => o.sc.t), ['flow', 'map']);
+  assert.deepEqual(out[0].sentences, ['A.', 'B.']);
+  assert.equal(out[0].sc.line, 'A. B.');
+  // a failure at the start joins the NEXT diagram, words still in order
+  const first = mergeIntoDiagrams([{ ...bad, sentences: ['A.'] }, { ...ok('tree'), sentences: ['B.'] }]);
+  assert.deepEqual(first.map((o) => [o.sc.t, o.sentences]), [['tree', ['A.', 'B.']]]);
+  // no diagram at all: text stays, nothing is lost
+  const none = mergeIntoDiagrams([{ ...bad, sentences: ['A.'] }, { ...bad, sentences: ['B.'] }]);
+  assert.equal(none.length, 2);
+});
+
+test('E20: with merging, every sentence is still in exactly one scene, in order', async () => {
+  const call = async () => ({ scenes: [{ n: 1, ...FLOW }, { n: 2, t: 'tree', headline: 'Broken' }] });
+  const plan = await planEditorial([SK[0]], { call, attempts: 1 });
+  assert.deepEqual(plan.scenes.flatMap((sc) => sc.lines.map((l) => l.say)), SK[0].sentences);
+  assert.equal(plan.scenes[0].deck.t, 'flow');
+  assert.ok(plan.scenes.every((sc) => sc.deck.t !== 'title'), 'the failed hook scene joined the flow, no text screen');
+});
+
+test('E21: fallback headlines are sentence case, names keep their capitals', () => {
+  assert.equal(sentenceCase('What Happens When You Send a Message'), 'What happens when you send a message');
+  assert.equal(sentenceCase('Why Nvidia Owns The AI Boom', 'Today Nvidia sells most chips.'), 'Why Nvidia owns the AI boom');
+  assert.equal(sentenceCase('How OpenAI Pays'), 'How OpenAI pays');
+});
+
+test('flow scenes are validated: 3–5 steps, a real counter number, short labels', () => {
+  assert.deepEqual(validatePlan({ scenes: [{ ...FLOW, line: 'x' }] }).errors, []);
+  assert.ok(validatePlan({ scenes: [{ ...FLOW, steps: FLOW.steps.slice(0, 2), line: 'x' }] }).errors.length > 0);
+  assert.ok(validatePlan({ scenes: [{ ...FLOW, counter: { label: 'Cost', v: 0 }, line: 'x' }] }).errors.length > 0);
+  const spoken = 'It costs 300 dollars.';
+  assert.match(sceneProblems({ ...FLOW, counter: { label: 'Cost', v: 999 }, line: spoken }, spoken).join(' '), /999/);
 });

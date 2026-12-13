@@ -81,6 +81,23 @@ approved script ──► diagramSkeleton (sentences, verbatim)
 - E17. The local dry run (`longvideo/diagram-episode-dryrun.mjs`) and the "Diagram dry run"
   workflow shall accept `editorial-deck`.
 
+**The hook and the opening** (owner, 2026-12-13: "the 30 second hook is not added, and at the
+start it's showing text which is not good — I want graphics and animated diagrams")
+- E19. Every scene of the hook (the script's intro) shall be an animated diagram, never a text-only
+  `title` scene. The first scene shall be `flow`: big step cards, a token that travels card to
+  card on the spoken words, and a counter when the narration says a number.
+- E20. If a planned scene is unusable, then the planner shall first join its sentences to the
+  neighbouring diagram in the same chapter (at most 3 groups per diagram). It shall use a text
+  scene only when the chapter has no usable diagram. Every sentence stays in one scene, in order.
+- E21. A text fallback's headline shall be sentence case. Words the narration capitalises
+  mid-sentence (names) keep their capitals.
+- E22. When a template declares `story_structure.hook = { seconds }`, the script writer shall be
+  asked for a timed hook (about 2.3–2.8 words per second) instead of a 2-sentence cold open.
+  Templates without it shall get a byte-identical prompt.
+- E23. No frame shall be empty while the voice speaks. Every card shows as a faint outline from
+  the cut and goes solid on its word. Connectors keep carrying moving packets once drawn. Maps
+  centre on the columns they use.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images

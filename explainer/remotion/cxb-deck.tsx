@@ -91,8 +91,14 @@ const same = (k: string, q: string) => k === q || (k.length >= 4 && q.length >= 
  * content word of its text), searched in order through the line. An element the voice never names
  * lands `step` seconds after the one before. Never earlier than `start`, never out of order.
  */
+/** Spoken words as single normalised pieces with their start time in seconds. */
+function spokenPieces(words: Word[] | undefined) {
+  return (words || []).flatMap((x) => String(x.w).split(/\s+/).map((piece) => ({ k: norm(piece), t: x.t0 / 1000 })));
+}
+
 function cueTimes(words: Word[] | undefined, items: Cueable[], start = 0.6, step = 0.4): number[] {
-  const ws = (words || []).map((x) => ({ k: norm(x.w), t: x.t0 / 1000 }));
+  // the voice sometimes reports two words as one ("1 second"): every piece keeps that word's time
+  const ws = spokenPieces(words);
   let ptr = 0;
   let prev = start - step;
   return items.map((it) => {
@@ -141,6 +147,12 @@ const Icon: React.FC<{ name?: string; size?: number; color?: string; stroke?: nu
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" style={{ flex: "0 0 auto" }}>
     {ICONS[name || "box"] || ICONS.box}
   </svg>
+);
+
+/** Opacity of an element that is a faint outline from the cut and goes solid on its word. */
+const ghost = (t: number, at: number) => Math.max(interpolate(t, [0.1, 0.4], [0, 0.18], CLAMP), ramp(t, at));
+const Ghost: React.FC<{ at: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ at, children, style }) => (
+  <div style={{ opacity: ghost(useT(), at), ...style }}>{children}</div>
 );
 
 /** Ghost -> solid. The only entrance this style uses. */
@@ -208,8 +220,24 @@ const Pill: React.FC<{ text: string; colour: string; icon?: string }> = ({ text,
 );
 
 /** A connector that DRAWS itself from source to target, then shows its head. */
-const Arrow: React.FC<{ pts: Array<[number, number]>; at: number; colour?: string; dur?: number }> = ({ pts, at, colour = SLATE, dur = 0.4 }) => {
-  const p = interpolate(useT(), [at, at + dur], [0, 1], CLAMP);
+/** The point a fraction f (0…1) of the way along a polyline. */
+const along = (pts: Array<[number, number]>, f: number): [number, number] => {
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+  let d = Math.max(0, Math.min(1, f)) * seg.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < seg.length; i++) {
+    if (d <= seg[i] || i === seg.length - 1) {
+      const k = seg[i] ? Math.min(1, d / seg[i]) : 0;
+      return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+    }
+    d -= seg[i];
+  }
+  return pts[pts.length - 1];
+};
+
+const Arrow: React.FC<{ pts: Array<[number, number]>; at: number; colour?: string; dur?: number; flow?: boolean }> = ({ pts, at, colour = SLATE, dur = 0.4, flow }) => {
+  const t = useT();
+  const A = useA();
+  const p = interpolate(t, [at, at + dur], [0, 1], CLAMP);
   if (p <= 0 || pts.length < 2) return null;
   const d = "M " + pts.map(([x, y]) => `${x} ${y}`).join(" L ");
   const [x2, y2] = pts[pts.length - 1];
@@ -220,6 +248,13 @@ const Arrow: React.FC<{ pts: Array<[number, number]>; at: number; colour?: strin
     <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
       <path d={d} fill="none" stroke={colour} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} />
       <polygon points={head} fill={colour} opacity={interpolate(p, [0.8, 1], [0, 1], CLAMP)} />
+      {flow && p >= 1
+        ? [0, 0.5].map((off) => {
+            // live data on the wire: packets keep travelling once the connector exists
+            const [x, y] = along(pts, (((t - at - dur) / 1.6 + off) % 1 + 1) % 1);
+            return <circle key={off} cx={x} cy={y} r={7} fill={A} stroke={PAPER} strokeWidth={3} />;
+          })
+        : null}
     </svg>
   );
 };
@@ -227,7 +262,9 @@ const Arrow: React.FC<{ pts: Array<[number, number]>; at: number; colour?: strin
 /** A number that counts up to its value — the reference's counters are live, never static. */
 const Count: React.FC<{ to: number; at: number; dur?: number; suffix?: string }> = ({ to, at, dur = 0.9, suffix = "" }) => {
   const p = interpolate(useT(), [at, at + dur], [0, 1], { ...CLAMP, easing: Easing.out(Easing.quad) });
-  return <>{Math.round(to * p)}{suffix}</>;
+  if (Number.isInteger(to) && to < 10) return <>{to}{suffix}</>; // "1 s" lands whole; counting 0 -> 1 reads as a glitch
+  const dp = Math.min(2, (String(to).split(".")[1] || "").length); // 0.3 s counts as 0.0 … 0.3, never "0"
+  return <>{(to * p).toFixed(dp)}{suffix}</>;
 };
 
 // ------------------------------------------------------------------ scenes
@@ -251,9 +288,17 @@ const STitle: React.FC<{ s: any }> = ({ s }) => {
 const SMap: React.FC<{ s: any }> = ({ s }) => {
   const cols: Array<Array<{ text: string; colour: string; icon?: string; cue?: string }>> = s.cols || [];
   const links: number[][] = s.links || [];
-  const colX = [M, 640, 1110, 1580];
-  const W = 270, H = 84, rowGap = 132, midY = 610;
-  const pos = cols.map((col, ci) => col.map((_, ri) => ({ x: colX[Math.min(ci, colX.length - 1)], y: midY + (ri - (col.length - 1) / 2) * rowGap })));
+  // centred on the columns it actually uses (a 3-column map no longer leaves the right third empty)
+  const n = Math.max(1, cols.length);
+  const big = cols.flat().length <= 4;   // a small map gets big cards, never a thin line in a white frame
+  const W = big ? 390 : 310, H = big ? 116 : 96, rowGap = big ? 168 : 146, midY = 630, TILE = big ? 62 : 52;
+  const fitFont = (txt: string) => Math.max(17, Math.min(big ? 30 : 25, Math.floor((W - TILE - 60) / (String(txt).length * 0.6))));
+  const gap = n > 1 ? Math.min(250, (1920 - 2 * M - SHADOW - n * W) / (n - 1)) : 0;
+  const x0 = (1920 - (n * W + (n - 1) * gap)) / 2;
+  const colX = cols.map((_, ci) => x0 + ci * (W + gap));
+  const maxRows = Math.max(1, ...cols.map((col) => col.length));
+  const labelY = midY - ((maxRows - 1) / 2) * rowGap - H / 2 - 62;
+  const pos = cols.map((col, ci) => col.map((_, ri) => ({ x: colX[ci], y: midY + (ri - (col.length - 1) / 2) * rowGap })));
   const flat = cols.flatMap((col) => col);
   const times = cueTimes(s.words, flat, 0.5, 0.3);
   const at: number[][] = [];
@@ -264,8 +309,8 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
     <>
       <Headline text={s.headline} accent={s.accent} />
       {cols.map((_, ci) => (
-        <Fade key={`l${ci}`} at={0.3} style={{ position: "absolute", left: colX[Math.min(ci, colX.length - 1)], top: 318 }}>
-          <div style={{ fontFamily: MONO, fontWeight: 500, fontSize: 15, letterSpacing: "0.14em", textTransform: "uppercase", color: MUTED }}>{s.colLabels?.[ci] || ""}</div>
+        <Fade key={`l${ci}`} at={0.2} style={{ position: "absolute", left: colX[ci], top: labelY, width: W, textAlign: "center" }}>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 18, letterSpacing: "0.14em", textTransform: "uppercase", color: "#475569" }}>{s.colLabels?.[ci] || ""}</div>
         </Fade>
       ))}
       {links.map(([c1, r1, c2, r2], i) => {
@@ -273,19 +318,19 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
         if (!a || !b) return null;
         const x1 = a.x + W + SHADOW + 6, x2 = b.x - 10, mid = (x1 + x2) / 2;
         const pts: Array<[number, number]> = a.y === b.y ? [[x1, a.y], [x2, b.y]] : [[x1, a.y], [mid, a.y], [mid, b.y], [x2, b.y]];
-        return <Arrow key={`e${i}`} pts={pts} at={Math.max(at[c1][r1], at[c2][r2]) + 0.3} />;
+        return <Arrow key={`e${i}`} pts={pts} at={Math.max(at[c1][r1], at[c2][r2]) + 0.3} flow />;
       })}
       {cols.map((col, ci) =>
         col.map((node, ri) => {
           const p = pos[ci][ri];
           const colour = c(node.colour);
           return (
-            <Fade key={`n${ci}-${ri}`} at={at[ci][ri]} style={{ position: "absolute", left: p.x, top: p.y - H / 2 }}>
-              <Card tone={toneOf(colour)} depth={9} style={{ width: W, height: H, display: "flex", alignItems: "center", gap: 14, padding: "0 18px" }}>
-                <Tile icon={node.icon} colour={colour} size={44} />
-                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 23, color: INK, whiteSpace: "nowrap" }}>{node.text}</span>
+            <Ghost key={`n${ci}-${ri}`} at={at[ci][ri]} style={{ position: "absolute", left: p.x, top: p.y - H / 2 }}>
+              <Card tone={toneOf(colour)} depth={10} style={{ width: W, height: H, display: "flex", alignItems: "center", gap: 16, padding: "0 20px" }}>
+                <Tile icon={node.icon} colour={colour} size={TILE} />
+                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: fitFont(node.text), color: INK, whiteSpace: "nowrap" }}>{node.text}</span>
               </Card>
-            </Fade>
+            </Ghost>
           );
         })
       )}
@@ -308,18 +353,19 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
   const A = useA();
   const kids: Array<{ text: string; colour: string; icon?: string; cue?: string; fields?: Array<{ k: string; v: string }>; status?: string }> = s.kids || [];
   const times = cueTimes(s.words, kids, 1.0, 1.1);
-  const px = 470, py = 262, pw = 1330, rowH = 92, gap = 14, headH = 86;
+  const rootW = Math.max(230, Math.round(String(s.root || "").length * 15.5 + 104));
+  const px = M + rootW + 72, py = 262, pw = 1920 - M - SHADOW - (M + rootW + 72), rowH = 92, gap = 14, headH = 86;
   const rootY = py + headH + ((kids.length * (rowH + gap)) - gap) / 2 + 24;
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
       <Fade at={0.15} style={{ position: "absolute", left: M, top: rootY - 46 }}>
-        <Card tone={SLATE} depth={8} style={{ width: 230, height: 92, display: "flex", alignItems: "center", gap: 14, padding: "0 20px" }}>
+        <Card tone={SLATE} depth={8} style={{ width: rootW, height: 92, display: "flex", alignItems: "center", gap: 14, padding: "0 20px" }}>
           <Tile icon="user" colour={INK} size={44} />
-          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 24, color: INK }}>{s.root}</span>
+          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 24, color: INK, whiteSpace: "nowrap" }}>{s.root}</span>
         </Card>
       </Fade>
-      <Arrow pts={[[M + 230 + 16, rootY], [px - 12, rootY]]} at={0.5} />
+      <Arrow pts={[[M + rootW + 16, rootY], [px - 12, rootY]]} at={0.5} flow />
       <Fade at={0.3} style={{ position: "absolute", left: px, top: py }}>
         <Card style={{ width: pw, padding: "22px 26px 26px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, height: headH - 22 }}>
@@ -331,7 +377,7 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
           </div>
           {kids.map((k, i) => {
             const colour = c(k.colour);
-            const o = ramp(t, times[i]);
+            const o = ghost(t, times[i]);
             return (
               <div key={i} style={{ opacity: o, marginTop: gap, height: rowH, boxSizing: "border-box", border: `2px solid ${LINE}`, borderRadius: 14, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
                 <Tile icon={k.icon} colour={colour} size={46} round />
@@ -417,7 +463,7 @@ const SCompare: React.FC<{ s: any }> = ({ s }) => {
   const col = (x: number, side: any, at: number, fallback: string) => {
     const colour = c(side?.colour || fallback);
     return (
-      <Fade at={at} style={{ position: "absolute", left: x, top: 290, width: 760 }}>
+      <Ghost at={at} style={{ position: "absolute", left: x, top: 290, width: 760 }}>
         <Card tone={colour} style={{ padding: "26px 30px 18px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 14 }}>
             <Tile icon={side?.icon} colour={colour} size={56} />
@@ -431,7 +477,7 @@ const SCompare: React.FC<{ s: any }> = ({ s }) => {
             </div>
           ))}
         </Card>
-      </Fade>
+      </Ghost>
     );
   };
   return (
@@ -494,16 +540,91 @@ const SRecap: React.FC<{ s: any }> = ({ s }) => {
         {items.map((it, i) => {
           const colour = c(it.colour);
           return (
-            <Fade key={i} at={times[i]}>
+            <Ghost key={i} at={times[i]}>
               <Card tone={toneOf(colour)} depth={9} style={{ width: 530, height: 104, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
                 <Tile icon={it.icon} colour={colour} size={52} />
                 <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
                 <div style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 17, color: MUTED }}>{String(i + 1).padStart(2, "0")}</div>
               </Card>
-            </Fade>
+            </Ghost>
           );
         })}
       </div>
+    </>
+  );
+};
+
+/**
+ * The HOOK scene: 3–5 big step cards across the frame, a token (what travels: "Message", "$1")
+ * moving card to card ON the voice — it reaches each card on the word that names it, the card
+ * goes solid and gets a tick — and an optional counter that counts up once the trip is done.
+ * Faint outlines of every card are there from the cut, so the opening is never an empty frame.
+ */
+const SFlow: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const steps: Array<{ text: string; sub?: string; colour?: string; icon?: string; cue?: string }> = (s.steps || []).slice(0, 5);
+  const n = Math.max(1, steps.length);
+  const times = cueTimes(s.words, steps, 0.6, 0.8);
+  // the journey starts ON THE CUT: the first card and the token are there while the hook's first line is said
+  if (times.length) times[0] = Math.min(times[0], 0.5);
+  const W = n <= 3 ? 380 : n === 4 ? 330 : 280, H = 230;
+  const gap = n > 1 ? Math.min(140, (1920 - 2 * M - SHADOW - n * W) / (n - 1)) : 0;
+  const x0 = (1920 - (n * W + (n - 1) * gap)) / 2;
+  const top = 420, cy = top + H / 2;
+  const cx = steps.map((_, i) => x0 + i * (W + gap) + W / 2);
+  // the token sits on card i from times[i]; it travels during the 0.55 s before the next card's word
+  const keysT: number[] = [], keysX: number[] = [];
+  steps.forEach((_, i) => {
+    if (i > 0) { keysT.push(Math.max(times[i] - 0.55, keysT[keysT.length - 1] + 0.01)); keysX.push(cx[i - 1]); }
+    keysT.push(i > 0 ? Math.max(times[i], keysT[keysT.length - 1] + 0.01) : times[0]); keysX.push(cx[i]);
+  });
+  const tokenX = keysT.length > 1 ? interpolate(t, keysT, keysX, { ...CLAMP, easing: Easing.inOut(Easing.cubic) }) : cx[0];
+  const tokenO = ramp(t, times[0] - 0.2, 0.3);
+  const last = times[times.length - 1] || 1;
+  // the counter lands ON its spoken number (a hook usually says it in the first line), not at the end
+  const said = s.counter ? spokenPieces(s.words).find((w) => w.k === norm(String(s.counter.cue || s.counter.v))) : null;
+  const cAt = s.counter ? (said ? said.t : last + 0.3) : 0;
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      {steps.slice(1).map((_, i) => (
+        <Arrow key={`fa${i}`} pts={[[cx[i] + W / 2 + SHADOW + 10, cy], [cx[i + 1] - W / 2 - 12, cy]]} at={0.3} flow />
+      ))}
+      {steps.map((st, i) => {
+        const colour = c(st.colour || "violet");
+        const done = t >= times[i];
+        return (
+          <div key={i} style={{ position: "absolute", left: cx[i] - W / 2, top, opacity: ghost(t, times[i]) }}>
+            <Card tone={toneOf(colour)} style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: "0 18px", textAlign: "center" }}>
+              <Tile icon={st.icon} colour={colour} size={78} />
+              <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: n >= 5 ? 24 : 28, color: INK, lineHeight: 1.15 }}>{st.text}</div>
+              {st.sub ? <div style={{ fontFamily: MONO, fontSize: 17, color: MUTED }}>{st.sub}</div> : null}
+            </Card>
+            <div style={{ position: "absolute", right: -6, top: -14, opacity: done ? ramp(t, times[i] + 0.15, 0.25) : 0 }}>
+              <span style={{ width: 40, height: 40, borderRadius: 20, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${PAPER}` }}>
+                <Icon name="check" size={20} color={PAPER} stroke={3} />
+              </span>
+            </div>
+          </div>
+        );
+      })}
+      {s.token ? (
+        <div style={{ position: "absolute", left: tokenX, top: top - 86, transform: "translateX(-50%)", opacity: tokenO }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 22px", borderRadius: 999, background: A, color: PAPER, fontFamily: DISPLAY, fontWeight: 800, fontSize: 22, whiteSpace: "nowrap", boxShadow: `0 10px 24px ${A}55` }}>
+            <Icon name={s.token.icon || "zap"} size={20} color={PAPER} stroke={2.4} />
+            {s.token.text}
+          </div>
+        </div>
+      ) : null}
+      {s.counter ? (
+        <Fade at={cAt} style={{ position: "absolute", left: 0, right: 0, top: top + H + 70, textAlign: "center" }}>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 18, letterSpacing: "0.14em", textTransform: "uppercase", color: MUTED }}>{s.counter.label}</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: A, letterSpacing: "-0.02em", marginTop: 4 }}>
+            <Count to={Number(s.counter.v) || 0} at={cAt} dur={1.1} />{s.counter.unit ? <span style={{ fontSize: 44, marginLeft: 10 }}>{s.counter.unit}</span> : null}
+          </div>
+        </Fade>
+      ) : null}
     </>
   );
 };
@@ -677,7 +798,7 @@ const SEnd: React.FC<{ s: any }> = ({ s }) => {
 
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
-  compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd,
+  compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd, flow: SFlow,
 };
 
 /** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its
