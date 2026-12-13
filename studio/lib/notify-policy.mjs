@@ -24,6 +24,20 @@ export function isRealSeverity(severity) {
 // you" — the approval queue already counts those (needsYou below).
 export const REVIEW_ALERT_CODES = ['review_hold', 'review_timeout', 'approved_not_published', 'approval_dispatch_failed'];
 export const APPROVAL_WAIT_CODES = ['review_hold', 'review_timeout'];
+// 2026-12-13 audit (bug 2): "its facts could not be verified" asks the owner to DECIDE a script; once
+// that script is approved, published or rejected the alert is answered. It was never in the sweep,
+// so a 3 Dec alert kept the channel's red "Has a problem" after the video went out on 10 Dec.
+// Kept OUT of REVIEW_ALERT_CODES (that list also drives links and counts elsewhere).
+export const DECISION_ALERT_CODES = ['script_facts_unverified'];
+
+/** The script a decision alert is about — its dedupe key ends in the script id. */
+export function decisionScriptIdOf(w) {
+  if (!w || !DECISION_ALERT_CODES.includes(w.code)) return null;
+  const key = String(w.dedupe_key || '');
+  const marker = ':' + w.code + ':';
+  const at = key.lastIndexOf(marker);
+  return at >= 0 ? key.slice(at + marker.length).trim() || null : null;
+}
 
 // Script ids are UUIDs; the evidence reads "script <id> …". Hex-only so
 // "no script record" never reads as an id.
@@ -61,6 +75,9 @@ function outcomeNote(s) {
  *   dispatchedScriptId — a resume dispatch for this script just succeeded
  */
 export function staleReviewReason(w, { script = null, slotScripts = null, dispatchedScriptId = null } = {}) {
+  if (w && DECISION_ALERT_CODES.includes(w.code)) {
+    return script && script.status !== 'awaiting_review' && script.status !== 'draft' ? outcomeNote(script) : null;
+  }
   if (!w || !REVIEW_ALERT_CODES.includes(w.code)) return null;
   const consumed = script?.status === 'consumed' ? outcomeNote(script) : null;
 

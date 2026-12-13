@@ -46,7 +46,7 @@
 // never-throw { ok } results, injected db client), lib/ntfy-alert.mjs
 // sendAlert (write-and-alert, never throws).
 import { clip, MESSAGE_MAX, displayName, sendAlert } from './ntfy-alert.mjs';
-import { REVIEW_ALERT_CODES, scriptIdOf, slotDateOf, staleReviewReason } from './notify-policy.mjs';
+import { REVIEW_ALERT_CODES, DECISION_ALERT_CODES, scriptIdOf, decisionScriptIdOf, slotDateOf, staleReviewReason } from './notify-policy.mjs';
 
 // §4.1/D9 ladder, low → high. Order is load-bearing for UI chips and tests.
 export const SEVERITIES = ['advisory', 'warning', 'action_required', 'blocking', 'informational'];
@@ -510,13 +510,13 @@ export async function resolveStaleReviewAlerts(store, {
 } = {}) {
   try {
     if (!store || typeof store.listOpenByCodes !== 'function') return { ok: false, error: 'warnings_store_unavailable' };
-    const open = await store.listOpenByCodes({ codes: REVIEW_ALERT_CODES, channelId });
+    const open = await store.listOpenByCodes({ codes: [...REVIEW_ALERT_CODES, ...DECISION_ALERT_CODES], channelId });
     if (!open.ok) return { ok: false, error: open.error };
     const scripts = new Map();
     const slots = new Map();
     const resolved = [];
     for (const w of open.rows ?? []) {
-      const sid = scriptIdOf(w);
+      const sid = scriptIdOf(w) || decisionScriptIdOf(w);
       if (sid && !scripts.has(sid)) scripts.set(sid, await getScript(sid));
       const day = w.code === 'review_hold' ? slotDateOf(w) : null;
       const slotKey = day ? `${w.channel_id}::${day}` : null;

@@ -186,6 +186,18 @@ describe('#106 T5 review gate — approval states (AC-P4-18) + M2 risk flags nev
     assert.equal(r.reason, 'rejected');
   });
 
+  test('2026-12-13 audit bug 1: gated + today\'s script already PUBLISHED -> quiet HOLD, NO "waiting for your approval" alert', async () => {
+    const emit = fakeEmit();
+    const r = await evaluateReviewGate(gatedOpts({
+      emit,
+      scriptStore: fakeScriptStore({ slotScripts: [AWAITING({ status: 'consumed', video_id: 'vid-1' })] }),
+    }));
+    assert.equal(r.action, 'hold');
+    assert.equal(r.reason, 'no_approved_script', 'same reason as before: the pipeline (clips Shorts, generate-only) is unchanged');
+    assert.equal(r.published, true);
+    assert.equal(emit.rows.filter((e) => e.code === 'review_hold').length, 0, 'a published slot never claims to be waiting');
+  });
+
   test('gated + APPROVED script -> RUN (approval is the only key that un-holds a gated slot)', async () => {
     const r = await evaluateReviewGate(gatedOpts({
       scriptStore: fakeScriptStore({ slotScripts: [AWAITING({ status: 'approved' })] }),

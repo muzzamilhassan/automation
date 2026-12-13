@@ -87,13 +87,22 @@ function isHeld(row) {
   return row?.status === 'skipped' && typeof row.error === 'string' && row.error.startsWith('held:');
 }
 
+// 2026-12-13 audit (docs/audits/2026-12-13-admin-panel-audit.md, bug 1): the review gate holds a run
+// for several reasons (channel-pipeline.mjs: `held: <gate.reason>`). Only some of them mean a
+// script is waiting for the owner. A later heartbeat run that holds because today's script was
+// REJECTED, or because there is nothing to approve, must not say "Waiting for your OK".
+const NOT_WAITING = { rejected: "You rejected today's script", no_approved_script: 'Nothing to approve today', consumed: "Today's video is already out" };
+function heldReason(row) {
+  return isHeld(row) ? row.error.slice('held:'.length).trim().split(/\s+/)[0] : null;
+}
+
 function isAuto(row) {
   return row?.status === 'skipped' && typeof row.error === 'string' && row.error.startsWith('auto:');
 }
 
 /** One job_steps row → display state (skipped + `held:` = the review hold). */
 export function stepState(row) {
-  if (isHeld(row)) return 'needs_you';
+  if (isHeld(row)) return NOT_WAITING[heldReason(row)] ? 'skipped' : 'needs_you';
   return stateFromStepStatus(row?.status);
 }
 
@@ -136,7 +145,7 @@ export function pickForJob(rows, job) {
 function rowToStation(key, row) {
   const state = stepState(row);
   let detail = null;
-  if (key === 'approval' && isHeld(row)) detail = 'Waiting for your OK';
+  if (key === 'approval' && isHeld(row)) detail = NOT_WAITING[heldReason(row)] || 'Waiting for your OK';
   else if (key === 'approval' && isAuto(row)) detail = 'No approval needed';
   else if (state === 'failed' || state === 'skipped') detail = shortError(row.error);
   const at = state === 'running' ? toIso(row.started_at) : toIso(row.finished_at) ?? toIso(row.started_at);
@@ -228,9 +237,19 @@ export function deriveStrip({ job = null, steps = [], scripts, intents, script, 
     return { key, state: 'not_yet', at: null, detail: null };
   });
 
-  const theScript = pickForJob(scripts ?? (script ? [script] : []), job);
+  const all = scripts ?? (script ? [script] : []);
+  const theScript = pickForJob(all, job);
   const approval = theScript && scriptToApproval(theScript);
-  if (approval) strip[strip.findIndex((s) => s.key === 'approval')] = { key: 'approval', ...approval };
+  const ai = strip.findIndex((s) => s.key === 'approval');
+  if (approval) strip[ai] = { key: 'approval', ...approval };
+  else if (isHeld(rows.get('approval'))) {
+    // the run held at the gate (waiting, nothing to approve, rejected…) but today's script belongs to
+    // an earlier run of the day and has since been decided (approved / published / rejected): show
+    // what really happened instead of the hold
+    const newest = [...all].sort((a, b) => rowTime(b) - rowTime(a))[0];
+    const decided = newest && newest.status !== 'awaiting_review' && scriptToApproval(newest);
+    if (decided) strip[ai] = { key: 'approval', ...decided };
+  }
 
   const theIntent = pickForJob(intents ?? (intent ? [intent] : []), job);
   const upload = theIntent && intentToUpload(theIntent);

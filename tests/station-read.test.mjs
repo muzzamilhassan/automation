@@ -459,3 +459,52 @@ test('WHEN the owner skipped the script from the Inbox (rejected + "skipped…" 
   assert.equal(byKey(r.stations).approval.detail, 'You skipped it');
   assert.doesNotMatch(r.summary, /Failed/);
 });
+
+// ---- 2026-12-13 audit, bug 1: "Waiting for your OK" when nothing is waiting --------------------
+test('audit bug 1: a heartbeat run held because today\'s script was REJECTED does not say "waiting"', () => {
+  const r = deriveStrip({ job: job({ id: 'j-late', status: 'held', finished_at: at(2) }), steps: [st('approval', 'skipped', { error: 'held: rejected' })] });
+  const a = r.stations.find((s) => s.key === 'approval');
+  assert.equal(a.state, 'skipped');
+  assert.equal(a.detail, "You rejected today's script");
+  assert.notEqual(r.summary, 'Waiting for your OK on the script');
+  assert.equal(stepState({ status: 'skipped', error: 'held: rejected' }), 'skipped');
+});
+
+test('audit bug 1: held with nothing to approve says so, never "waiting"', () => {
+  const r = deriveStrip({ job: job({ status: 'held', finished_at: at(2) }), steps: [st('approval', 'skipped', { error: 'held: no_approved_script' })] });
+  assert.equal(r.stations.find((s) => s.key === 'approval').detail, 'Nothing to approve today');
+  assert.notEqual(r.summary, 'Waiting for your OK on the script');
+});
+
+test('audit bug 1: a run held while waiting shows the script\'s REAL outcome once an earlier run\'s script was decided', () => {
+  // the late heartbeat held "awaiting_review", but today's script (written by an earlier job) is now published
+  const late = job({ id: 'j-late', status: 'held', started_at: at(60), finished_at: at(61) });
+  const steps = [st('approval', 'skipped', { error: 'held: awaiting_review' })];
+  const published = { status: 'consumed', job_id: 'j-early', created_at: at(0), approval_at: at(30), updated_at: at(90) };
+  const r = deriveStrip({ job: late, steps, scripts: [published] });
+  assert.equal(r.stations.find((s) => s.key === 'approval').state, 'done');
+  assert.notEqual(r.summary, 'Waiting for your OK on the script');
+  const rejected = { status: 'rejected', job_id: 'j-early', created_at: at(0), rejected_at: at(30), updated_at: at(30) };
+  assert.equal(deriveStrip({ job: late, steps, scripts: [rejected] }).stations.find((s) => s.key === 'approval').detail, 'You rejected it');
+});
+
+test('audit bug 1: a script that IS still waiting keeps "Waiting for your OK" (no false all-clear)', () => {
+  const late = job({ id: 'j-late', status: 'held', started_at: at(60), finished_at: at(61) });
+  const waiting = { status: 'awaiting_review', job_id: 'j-early', created_at: at(0), updated_at: at(0) };
+  const r = deriveStrip({ job: late, steps: [st('approval', 'skipped', { error: 'held: awaiting_review' })], scripts: [waiting] });
+  assert.equal(r.stations.find((s) => s.key === 'approval').state, 'needs_you');
+  assert.equal(r.summary, 'Waiting for your OK on the script');
+});
+
+test('audit bug 1: held because today\'s video is already out -> says so, never "waiting"', () => {
+  const r = deriveStrip({ job: job({ status: 'held', finished_at: at(2) }), steps: [st('approval', 'skipped', { error: 'held: consumed' })] });
+  assert.equal(r.stations.find((s) => s.key === 'approval').detail, "Today's video is already out");
+  assert.notEqual(r.summary, 'Waiting for your OK on the script');
+});
+
+test('audit bug 1: a later run holding "nothing to approve" on a day whose video is already out shows it as done', () => {
+  const late = job({ id: 'j-late', status: 'held', started_at: at(60), finished_at: at(61) });
+  const published = { status: 'consumed', job_id: 'j-early', created_at: at(0), approval_at: at(30), updated_at: at(90) };
+  const r = deriveStrip({ job: late, steps: [st('approval', 'skipped', { error: 'held: no_approved_script' })], scripts: [published] });
+  assert.equal(r.stations.find((s) => s.key === 'approval').state, 'done');
+});
