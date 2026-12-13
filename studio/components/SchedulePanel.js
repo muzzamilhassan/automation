@@ -38,7 +38,7 @@ import SlotTimeline from '@/components/SlotTimeline';
 import PublishTimeInput from '@/components/PublishTimeInput';
 import { parseDailyCron, cronFromUtc, parseHHMM, takenHours, suggestStartHours, scheduleDirty, parsePublishTimes, MAX_SHORT_TIMES } from '@/lib/slot-planner.mjs';
 import { shiftHHMM } from '@/lib/wizard-steps.mjs';
-import { AUTO_APPROVE_CHOICES, AUTO_APPROVE_DEFAULT_HOURS } from '@/lib/auto-approve.mjs';
+import { AUTO_APPROVE_CHOICES, AUTO_APPROVE_DEFAULT_HOURS, AUTO_APPROVE_NOW } from '@/lib/auto-approve.mjs';
 import { plainScheduleWarnings, longPublicText, shortsPublicText } from '@/lib/channel-overview.mjs';
 
 const TONE_INK = { error: 'var(--bad-ink)', warn: 'var(--warn-ink)', ok: 'var(--ok-ink)' };
@@ -305,19 +305,21 @@ export default function SchedulePanel({ slug, frame }) {
       </section>
 
       {/* 2026-11-25 (docs/qa/facts-first-qa.md): unanswered scripts */}
-      <section aria-label="Scripts I don't answer" className="min-w-0">
-        <label htmlFor={`approve-${slug}`} className="block t-13 font-semibold text-ink mb-2">If I don&apos;t answer a script</label>
+      <section aria-label="Script approval" className="min-w-0">
+        <label htmlFor={`approve-${slug}`} className="block t-13 font-semibold text-ink mb-2">Script approval</label>
         <select
           id={`approve-${slug}`}
           className="input w-full sm:w-auto"
           value={approveHours}
           disabled={!schedule}
-          onChange={(e) => setApproveHours(Number(e.target.value))}
+          aria-describedby={`approve-help-${slug}`}
+          onChange={(e) => setApproveHours(e.target.value === AUTO_APPROVE_NOW ? AUTO_APPROVE_NOW : Number(e.target.value))}
         >
           {AUTO_APPROVE_CHOICES.map((h) => (
-            <option key={h} value={h}>{h === 0 ? 'Wait for me' : `Approve it after ${h} hour${h === 1 ? '' : 's'}, if its facts check out`}</option>
+            <option key={h} value={h}>{h === 0 ? 'Wait for me — I approve every script' : h === AUTO_APPROVE_NOW ? 'Approve automatically right away, if its facts check out' : `Wait for me up to ${h} hour${h === 1 ? '' : 's'}, then approve if its facts check out`}</option>
           ))}
         </select>
+        <p id={`approve-help-${slug}`} className="t-12 text-muted mt-1">A script with a fact nobody could source always waits for you.</p>
       </section>
 
       <SlotTimeline

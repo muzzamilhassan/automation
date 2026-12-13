@@ -18,7 +18,8 @@
     "e2e:factory": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/factory-video",
     "e2e:schedule": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/schedule-days",
     "e2e:review": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/review-script",
-    "e2e:audit": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/audit-panel"
+    "e2e:audit": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/audit-panel",
+    "e2e:approval": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/script-approval"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",

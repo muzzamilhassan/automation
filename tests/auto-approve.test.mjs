@@ -54,6 +54,45 @@ test('the Review line says what will happen', () => {
   assert.match(autoApproveLine(script(), { autoApproveHours: 0 }, NOW), /always waits/);
 });
 
+// docs/qa/approve-right-away-qa.md rows 1–5 (spec AR1–AR5)
+test("AR1 'right away': a fresh script with checked facts is approved at once", () => {
+  const now = ch({ kit: { autoApproveHours: 'now' } });
+  const d = decideAutoApprove({ script: script({ created_at: ago(0) }), channel: now, now: NOW });
+  assert.equal(d.action, 'approve');
+  assert.match(d.reason, /approved right away; every number has a source/);
+  assert.equal(act(script({ created_at: ago(0.1) }), now), 'approve');
+});
+
+test("AR2 'right away': an unsourced fact still waits for the owner", () => {
+  const now = ch({ kit: { autoApproveHours: 'now' } });
+  assert.equal(act(script({ created_at: ago(0) }, { ...OK, status: 'failed', problems: ['chapter 3: Shanghai lab'] }), now), 'needs_you');
+  assert.equal(act(script({ created_at: ago(0) }, { ...OK, sources: 0 }), now), 'needs_you');
+});
+
+test("AR3 'right away': off / paused / stale / unchecked / one already on its way → not approved", () => {
+  const now = (o = {}) => ch({ kit: { autoApproveHours: 'now' }, ...o });
+  assert.equal(act(script(), now({ autopilot: false })), 'skip');
+  assert.equal(act(script(), now(), { pausedUntil: '2099-12-31' }), 'skip');
+  assert.equal(act(script({ created_at: ago(60) }), now()), 'skip');
+  assert.equal(act(script({}, null), now()), 'skip');
+  assert.equal(act(script(), now(), { alreadyApproved: true }), 'wait');
+});
+
+test("AR4 the setting: 'now' is kept, the route parser accepts it, junk falls back / is refused", () => {
+  assert.equal(autoApproveHours({ autoApproveHours: 'now' }), 'now');
+  assert.deepEqual(parseAutoApproveHours('now'), { ok: true, value: 'now' });
+  assert.deepEqual(parseAutoApproveHours('2'), { ok: true, value: 2 });
+  assert.equal(parseAutoApproveHours('soon').ok, false);
+  assert.equal(parseAutoApproveHours('').ok, false);
+  assert.equal(parseAutoApproveHours(null).ok, false);
+});
+
+test("AR5 the Review line for a 'right away' channel names no time", () => {
+  const line = autoApproveLine(script({ created_at: ago(0) }), { autoApproveHours: 'now' }, NOW, () => 'X');
+  assert.match(line, /4 sources\. It is approved on the next check/);
+  assert.doesNotMatch(line, /NaN|Invalid/);
+});
+
 function rig(scripts, { approved = {}, states = {} } = {}) {
   const calls = { approve: [], emit: [] };
   return {
