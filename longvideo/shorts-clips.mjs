@@ -717,12 +717,16 @@ async function postNext() {
   } catch { }
 
   // archive the render (09-14 pattern) so the clip is never YouTube-dependent
+  let archivedOk = false;
   try {
     if (process.env.GH_TOKEN || process.env.GITHUB_PAT) {
       const { archiveUpload } = await import('../yt-archive.mjs');
       await archiveUpload(videoId, file, (m) => log('  ' + m));
+      archivedOk = true;
     }
   } catch (e) { log(`  [archive] skipped: ${String(e.message).slice(0, 60)}`); }
+  // #132 social distribution — fail-open; a no-op unless SOCIAL_V2=shadow
+  try { await (await import('../lib/social/enqueue.mjs')).enqueueSafe({ slug, videoId, kind: 'clip', title: clipUploadTitle, description, archived: archivedOk, jobId: process.env.PIPELINE_JOB_ID || null }); } catch { }
 
   // proof-of-publication — verify-run alerts + exits non-zero on a miss
   const v = spawnSync('node', ['verify-run.mjs', slug], { stdio: 'inherit', timeout: 300000 });

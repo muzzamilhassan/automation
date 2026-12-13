@@ -323,11 +323,15 @@ async function resumeApprovedScript({ slug, jobId, b }) {
   try {
     await yt.commentThreads.insert({ part: 'snippet', requestBody: { snippet: { videoId, topLevelComment: { snippet: { textOriginal: `Which one hit hardest? 👇 Subscribe for daily ${b.kwShort}.` } } } } });
   } catch { }
+  let archivedOk = false;
   try {
     if (process.env.GH_TOKEN || process.env.GITHUB_PAT) {
       await archiveUpload(videoId, mp4Path, (m) => console.log('  ' + m));
+      archivedOk = true;
     }
   } catch (e) { console.log(`  [archive] skipped: ${String(e.message).slice(0, 60)}`); }
+  // #132 social distribution — fail-open; a no-op unless SOCIAL_V2=shadow
+  try { await (await import('./lib/social/enqueue.mjs')).enqueueSafe({ slug, videoId, kind: 'short', title: meta.title, description: meta.description, archived: archivedOk, jobId: process.env.PIPELINE_JOB_ID || null }); } catch { }
   // the videoId landed — NOW the record retires (SEAM 3, by id: this IS the row)
   try {
     const mc = await store.markConsumed(found.script.id, videoId);
@@ -756,11 +760,15 @@ if (RUN_SHORTS) {
     } catch { }
     // archive the render (GitHub Release asset, <videoId>.mp4) so the recycler
     // never needs to download from YouTube
+    let archivedOk = false;
     try {
       if (process.env.GH_TOKEN || process.env.GITHUB_PAT) {
         await archiveUpload(videoId, `fb-outbox/${slug}/${stamp}.mp4`, (m) => console.log('  ' + m));
+        archivedOk = true;
       }
     } catch (e) { console.log(`  [archive] skipped: ${String(e.message).slice(0, 60)}`); }
+    // #132 social distribution — fail-open; a no-op unless SOCIAL_V2=shadow
+    try { await (await import('./lib/social/enqueue.mjs')).enqueueSafe({ slug, videoId, kind: 'short', title: meta.title, description: meta.description, archived: archivedOk, jobId: process.env.PIPELINE_JOB_ID || null }); } catch { }
     // #105 AC-P3-17: carry the script text in state — the shorts script never
     // had a durable home; the pipeline embeds it into the Brain at publish
     // time (only uploaded slots get here, so ghosts are never captured).

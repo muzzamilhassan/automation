@@ -1,0 +1,47 @@
+# 📣 Social publisher (#132). Claims due `publications` rows in Neon and hands
+# each to its platform adapter, recording attempts and outcomes.
+#
+# PHASE 1 (shadow): every platform maps to the dry-run adapter — NOTHING is
+# posted anywhere; shadow rows end as held/shadow. Manual dispatch only, no
+# schedule. Phase 2 adds the Facebook adapter and a cron.
+name: 📣 Social publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Max publications to process this run"
+        required: false
+        default: "20"
+
+permissions:
+  contents: read
+
+concurrency:
+  # One publisher at a time; the DB claim (FOR UPDATE SKIP LOCKED) is the
+  # real guard, this keeps runs from overlapping needlessly.
+  group: social-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: 📦 Install dependencies
+        run: npm install
+
+      - name: 📣 Process due publications
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          LIMIT: ${{ inputs.limit }}
+        run: node social-publisher.mjs --limit "${LIMIT:-20}"
