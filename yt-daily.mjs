@@ -204,6 +204,11 @@ async function resumeApprovedScript({ slug, jobId, b }) {
     log(`resume: script store read failed (${found.error}) — refusing to re-generate (fail-closed)`);
     return false;
   }
+  if (found.shipped) {
+    log(`resume: job ${String(jobId).slice(0, 12)}… — its script already shipped (${found.videoId || 'video'}) in another run; nothing to render`);
+    return true;
+  }
+  if (found.skippedUnrelated) log(`resume: approved script ${found.skippedUnrelated} belongs to another day — not rendered for this job`);
   if (!found.script) {
     log(`resume: no approved script for job ${String(jobId).slice(0, 12)}… / ${slug} — nothing to render (already consumed, or the approval never landed)`);
     return false;

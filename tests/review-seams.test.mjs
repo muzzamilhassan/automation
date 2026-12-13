@@ -207,6 +207,42 @@ describe('#106 T5b — findResumableScript (the approval lookup)', () => {
     assert.equal(r2.script.id, 's2');
   });
 
+  // 2026-12-13 live: auto-approve dispatched a resume AND the same tick's
+  // produce job shipped the script first. The resume then found the job's row
+  // CONSUMED, fell to the channel lookup and began rendering a 6-Dec approved
+  // script nobody ordered for today (killed only by the 15-min timeout).
+  test("the job's own script already SHIPPED -> nothing to render, shipped:true, the channel lookup never runs", async () => {
+    const calls = [];
+    const store = {
+      async latestApprovedForJob() { calls.push('latestApprovedForJob'); return { ok: true, script: null }; },
+      async latestForJob() { calls.push('latestForJob'); return { ok: true, script: { ...APPROVED_ROW, status: 'consumed', video_id: 'VID', slot_date: '2026-12-13' } }; },
+      async latestApproved() { calls.push('latestApproved'); return { ok: true, script: { ...APPROVED_ROW, id: 'stale', job_id: 'old', slot_date: '2026-12-06' } }; },
+    };
+    const r = await findResumableScript({ scriptStore: store, jobId: 'j1', channelId: SLUG });
+    assert.equal(r.ok, true);
+    assert.equal(r.script, null, 'a stale approved script must never stand in for a shipped one');
+    assert.equal(r.shipped, true);
+    assert.equal(r.videoId, 'VID');
+    assert.deepEqual(calls, ['latestApprovedForJob', 'latestForJob']);
+  });
+
+  test("the channel lookup never borrows an approved script from ANOTHER day than the job's own row", async () => {
+    const store = {
+      async latestForJob() { return { ok: true, script: { ...APPROVED_ROW, status: 'awaiting_review', slot_date: '2026-12-13' } }; },
+      async latestApproved() { return { ok: true, script: { ...APPROVED_ROW, id: 'stale', job_id: 'old', slot_date: '2026-12-06' } }; },
+    };
+    const r = await findResumableScript({ scriptStore: store, jobId: 'j1', channelId: SLUG });
+    assert.equal(r.ok, true);
+    assert.equal(r.script, null);
+    assert.equal(r.skippedUnrelated, 'stale');
+    // same day is still fine (a re-written script for the same slot)
+    const same = {
+      async latestForJob() { return { ok: true, script: { ...APPROVED_ROW, status: 'awaiting_review', slot_date: '2026-12-13' } }; },
+      async latestApproved() { return { ok: true, script: { ...APPROVED_ROW, id: 's2', job_id: 'other', slot_date: '2026-12-13' } }; },
+    };
+    assert.equal((await findResumableScript({ scriptStore: same, jobId: 'j1', channelId: SLUG })).script.id, 's2');
+  });
+
   test('nothing approved anywhere -> { ok:true, script:null } (nothing to render); store ERROR -> { ok:false } (fail-closed)', async () => {
     const empty = { async latestApproved() { return { ok: true, script: null }; } };
     assert.deepEqual((await findResumableScript({ scriptStore: empty, jobId: 'j1', channelId: SLUG })).script, null);
