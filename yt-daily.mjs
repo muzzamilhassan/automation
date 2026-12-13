@@ -11,6 +11,7 @@ import { google } from 'googleapis';
 import { containsSyntheticMediaFor, scriptDisclosureAnswers } from './lib/synthetic-media.mjs';
 import { loadAllStates, saveChannelState } from './lib/state.mjs';
 import { fbPageId } from './lib/registry.mjs';
+import { GRAPH_BASE } from './lib/social/graph-version.mjs';
 
 // NEVER crash the CI mid-production — log and continue, but leave a NON-ZERO
 // exit code (#35: a silent exit 0 made verify-run verify yesterday's uploads).
@@ -773,7 +774,7 @@ if (RUN_SHORTS) {
       const videoFile = `fb-outbox/${slug}/${stamp}.mp4`;
       const pageId = fbPageId(slug); // canonical map — lib/registry.mjs (was drifted: QQ pointed at the retired page, #38)
       if (pageId && process.env.FB_PAGE_TOKEN) {
-        const pageTokenRes = await fetch(`https://graph.facebook.com/v20.0/me/accounts?fields=access_token&access_token=${process.env.FB_PAGE_TOKEN}`);
+        const pageTokenRes = await fetch(`${GRAPH_BASE}/me/accounts?fields=access_token&access_token=${process.env.FB_PAGE_TOKEN}`);
         const pageData = (await pageTokenRes.json()).data || [];
         const pageToken = pageData.find(p => p.id === pageId)?.access_token || process.env.FB_PAGE_TOKEN;
 
@@ -786,7 +787,7 @@ if (RUN_SHORTS) {
           const form = new FormData();
           form.append('source', new Blob([fs.readFileSync(frameFile)], { type: 'image/jpeg' }), 'post.jpg');
           form.append('caption', `${meta.title}\n\nFollow for daily ${b.kwShort}. ${b.hashtags || ''}`.slice(0, 3000));
-          const photoRes = await fetch(`https://graph.facebook.com/v20.0/${pageId}/photos?access_token=${encodeURIComponent(pageToken)}`, { method: 'POST', body: form });
+          const photoRes = await fetch(`${GRAPH_BASE}/${pageId}/photos?access_token=${encodeURIComponent(pageToken)}`, { method: 'POST', body: form });
           const photoData = await photoRes.json();
           if (photoData.id) console.log(`  ✓ FB image posted (${photoData.id})`);
           break; // only post 1 frame per Short (don't spam)

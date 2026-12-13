@@ -18,6 +18,7 @@ import { pathToFileURL } from 'node:url';
 import ExcelJS from 'exceljs';
 import { google } from 'googleapis';
 import { fbPageId as registryFbPageId, destinationsFor, normHandle } from './lib/registry.mjs';
+import { GRAPH_BASE } from './lib/social/graph-version.mjs';
 import { activeRegistryChannels, loadRegistryChannels } from './lib/registry-slugs.mjs';
 import { loadEnv } from './lib/env.mjs';
 
@@ -161,7 +162,7 @@ async function fetchAll(channels = CHANNELS) {
   let fbPages = [];
   if (FB_TOKEN) {
     try {
-      const res = await fetch('https://graph.facebook.com/v20.0/me/accounts?fields=id,name,username,fan_count,followers_count,instagram_business_account{username,followers_count,media_count}&limit=100&access_token=' + FB_TOKEN);
+      const res = await fetch(GRAPH_BASE + '/me/accounts?fields=id,name,username,fan_count,followers_count,instagram_business_account{username,followers_count,media_count}&limit=100&access_token=' + FB_TOKEN);
       const d = await res.json();
       if (d.error) console.log('[report] FB API error: ' + d.error.message);
       const all = d.data || [];

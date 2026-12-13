@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 
 import { loadEnv } from './lib/env.mjs';
+import { GRAPH_BASE } from './lib/social/graph-version.mjs';
 loadEnv();
 const FB_PAGE_TOKEN = process.env.FB_PAGE_TOKEN || '';
 const APPLY = process.argv.includes('--apply');
@@ -16,7 +17,7 @@ const PAGES = {
 };
 
 (async () => {
-  const r = await fetch(`https://graph.facebook.com/v20.0/me/accounts?fields=id,name,access_token&access_token=${FB_PAGE_TOKEN}`);
+  const r = await fetch(`${GRAPH_BASE}/me/accounts?fields=id,name,access_token&access_token=${FB_PAGE_TOKEN}`);
   const tokens = {};
   for (const p of (await r.json()).data || []) tokens[p.id] = p.access_token;
   let deleted = 0;
@@ -25,7 +26,7 @@ const PAGES = {
     if (!tk) { console.log(`${name}: no page token`); continue; }
     // #64: follow paging.next — the first-100 scan silently missed older dups
     let vids = [];
-    let url = `https://graph.facebook.com/v20.0/${id}/videos?fields=id,created_time,description,length&limit=100&access_token=${tk}`;
+    let url = `${GRAPH_BASE}/${id}/videos?fields=id,created_time,description,length&limit=100&access_token=${tk}`;
     for (let page = 0; url && page < 10; page++) {
       const res = await fetch(url);
       const j = await res.json().catch(() => ({}));
@@ -55,7 +56,7 @@ const PAGES = {
     for (const d of dups) {
       console.log(`   ${APPLY ? 'deleting' : 'would delete'} ${d.id} (${d.created_time.slice(0, 16)}) — ${(d.description || '').slice(0, 48).replace(/\n/g, ' ')}`);
       if (APPLY) {
-        const del = await fetch(`https://graph.facebook.com/v20.0/${d.id}?access_token=${tk}`, { method: 'DELETE' });
+        const del = await fetch(`${GRAPH_BASE}/${d.id}?access_token=${tk}`, { method: 'DELETE' });
         const dj = await del.json();
         if (dj.success) { deleted++; console.log('   -> deleted'); }
         else console.log('   -> FAILED:', JSON.stringify(dj).slice(0, 90));

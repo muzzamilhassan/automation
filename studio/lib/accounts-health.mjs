@@ -8,7 +8,9 @@
 // never a guess. Tokens, secrets and raw error bodies never leave this module:
 // errors are reduced to a classification before they reach a row.
 //
-// No imports (the panel's client component reads the UI helpers too).
+// No imports except the pure graph-version constants (#132) — the panel's
+// client component reads the UI helpers too, so nothing server-only here.
+import { GRAPH_BASE } from './graph-version.mjs';
 
 export const STATUS_WORDS = Object.freeze({
   connected: 'Connected',
@@ -111,7 +113,7 @@ function shapePage(p) {
  */
 export async function checkFacebook({ token, fetchImpl = globalThis.fetch, timeoutMs = 5000 } = {}) {
   if (!str(token)) return { state: 'unreadable' };
-  const base = 'https://graph.facebook.com/v20.0';
+  const base = GRAPH_BASE;
   const get = async (pathAndQuery) => {
     const res = await fetchImpl(`${base}/${pathAndQuery}&access_token=${encodeURIComponent(str(token))}`, {
       signal: AbortSignal.timeout(timeoutMs),

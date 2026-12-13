@@ -11,6 +11,7 @@ import path from 'node:path';
 import { buildFbVariant } from './fb-variant.mjs';
 import { fbPageId as registryFbPageId } from './lib/registry.mjs';
 import { BRANDS } from './yt-brands/brands.mjs';
+import { GRAPH_BASE, GRAPH_VERSION } from './lib/social/graph-version.mjs';
 
 const brandOf = (slug) => BRANDS.find(b => b.slug === slug);
 
@@ -44,7 +45,7 @@ Content-Type: video/mp4
 `;
     const body = Buffer.concat([Buffer.from(pre), fileBuf, Buffer.from('\r\n--' + B + '--')]);
     const req = https.request({
-      hostname: 'graph.facebook.com', path: `/v20.0/${pageId}/videos`, method: 'POST',
+      hostname: 'graph.facebook.com', path: `/${GRAPH_VERSION}/${pageId}/videos`, method: 'POST',
       headers: { 'Content-Type': `multipart/form-data; boundary=${B}`, 'Content-Length': body.length },
       timeout: 900000
     }, (res) => { let d = ''; res.on('data', c => d += c); res.on('end', () => { try { resolve(JSON.parse(d)); } catch { resolve({ error: d.slice(0, 200) }); } }); });
@@ -58,7 +59,7 @@ let pageTokensCache = null;
 async function getPageToken(pageId) {
   if (!pageTokensCache) {
     pageTokensCache = {};
-    const res = await fetch(`https://graph.facebook.com/v20.0/me/accounts?fields=id,name,access_token&limit=500&access_token=${FB_PAGE_TOKEN}`);
+    const res = await fetch(`${GRAPH_BASE}/me/accounts?fields=id,name,access_token&limit=500&access_token=${FB_PAGE_TOKEN}`);
     const data = await res.json();
     for (const p of data.data || []) pageTokensCache[p.id] = p.access_token;
   }
@@ -85,7 +86,7 @@ async function reelAlreadyPosted(slug, title) {
   if (!pageId || !title) return null;
   try {
     const token = await getPageToken(pageId);
-    const r = await fetch(`https://graph.facebook.com/v20.0/${pageId}/videos?fields=title&limit=25&access_token=${encodeURIComponent(token)}`);
+    const r = await fetch(`${GRAPH_BASE}/${pageId}/videos?fields=title&limit=25&access_token=${encodeURIComponent(token)}`);
     const j = await r.json();
     const hit = (j.data || []).find((v) => v.title === title);
     return hit ? hit.id : null;

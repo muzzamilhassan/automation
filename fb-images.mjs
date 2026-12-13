@@ -10,6 +10,7 @@ import { loadAllStates, saveChannelState } from './lib/state.mjs';
 import { loadEnv } from './lib/env.mjs';
 import { activeRegistryChannels, loadRegistryChannels } from './lib/registry-slugs.mjs';
 import { destinationsFor, channelHashtags } from './lib/registry.mjs';
+import { GRAPH_BASE } from './lib/social/graph-version.mjs';
 
 loadEnv();
 
@@ -119,7 +120,7 @@ Return ONLY JSON: {"headline":"punchy <=5 word line in title case (MUST fit 3 sh
     continue;
   }
 
-  const pageTokenRes = await fetch(`https://graph.facebook.com/v20.0/me/accounts?fields=access_token&limit=500&access_token=${process.env.FB_PAGE_TOKEN}`);
+  const pageTokenRes = await fetch(`${GRAPH_BASE}/me/accounts?fields=access_token&limit=500&access_token=${process.env.FB_PAGE_TOKEN}`);
   const pj = await pageTokenRes.json().catch(() => ({}));
   if (pj.error) throw new Error(`me/accounts: ${String(pj.error.message).slice(0, 80)}`);
   const pages = pj.data || [];
@@ -127,7 +128,7 @@ Return ONLY JSON: {"headline":"punchy <=5 word line in title case (MUST fit 3 sh
   const form = new FormData();
   form.append('source', new Blob([fs.readFileSync(out)], { type: 'image/jpeg' }), 'post.jpg');
   form.append('caption', caption.slice(0, 4000));
-  const res = await fetch(`https://graph.facebook.com/v20.0/${job.pageId}/photos?access_token=${encodeURIComponent(pt)}`, { method: 'POST', body: form });
+  const res = await fetch(`${GRAPH_BASE}/${job.pageId}/photos?access_token=${encodeURIComponent(pt)}`, { method: 'POST', body: form });
   const data = await res.json();
   if (data.id) {
     console.log(`  ✓ FB image live on page ${job.pageId} — "${post.headline}" (post ${data.id})`);
