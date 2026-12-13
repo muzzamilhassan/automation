@@ -134,7 +134,8 @@
           "human": true,
           "mood": "warm",
           "speed": 1
-        }
+        },
+        "autoApproveHours": "now"
       },
       "destinations": null,
       "ownerEmail": "",
