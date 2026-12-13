@@ -627,9 +627,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "7FRwOGy5XoQ",
-        "publishAt": "2026-12-12T21:20:00Z",
-        "title": "Sell Unworn Clothes, Cut $1,300 Expenses in 12 Months"
+        "videoId": "7X150aCdFUE",
+        "publishAt": "2026-12-13T21:20:00Z",
+        "title": "Daily Finance Pulse Boosts Savings Rate 9%"
       }
     ],
     "imageDate": "2026-10-20",
@@ -852,6 +852,11 @@
         "t": "Sell Unworn Clothes, Cut $1,300 Expenses in 12 Months",
         "at": "2026-12-12T21:20:00Z",
         "v": "7FRwOGy5XoQ"
+      },
+      {
+        "t": "Daily Finance Pulse Boosts Savings Rate 9%",
+        "at": "2026-12-13T21:20:00Z",
+        "v": "7X150aCdFUE"
       }
     ],
     "usedLongSeeds": [
@@ -929,19 +934,20 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229999",
           "startSec": 477.3,
           "durSec": 21,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-04.mp4"
+          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-04.mp4",
+          "postedAt": "2026-12-13T04:07:27.602Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-12",
+    "clipLastPostDate": "2026-12-13",
     "uploadsToday": {
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-12T04:07:11.636Z"
+      "checkedAt": "2026-12-13T04:07:19.919Z"
     }
   },
   "quotequarry": {
