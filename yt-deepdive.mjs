@@ -1370,6 +1370,8 @@ const grounded = await groundedScript({
   prompt: LONG_PROMPT(b, theme, docPlan),
   theme,
   kit: { label: b.label, niche: b.niche, niches: b.niches },
+  // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
+  minIntroWords: docPlan && docPlan.hook ? Math.round(docPlan.hook.minWords * 0.85) : 0,
   write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),
   ask: async (p) => {
     const r = await callScriptBrain({ slug, jobId: `facts:${slug}:${today()}`, prompt: p, isValidJson: validQueries, maxAttempts: 1 });
