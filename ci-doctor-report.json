@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-13T04:06:04.509Z",
+  "at": "2026-12-13T08:28:21.572Z",
   "problems": 0,
   "results": [
     {
@@ -7,7 +7,7 @@
       "channel": "Debt-Free Doctrine",
       "subs": "3",
       "totalVideos": "187",
-      "lastUploadHours": 7,
+      "lastUploadHours": 4,
       "status": "OK"
     },
     {
@@ -15,7 +15,7 @@
       "channel": "Investor's Compass",
       "subs": "9",
       "totalVideos": "187",
-      "lastUploadHours": 29,
+      "lastUploadHours": 3,
       "status": "OK"
     },
     {
@@ -23,15 +23,15 @@
       "channel": "The Money Rulebook",
       "subs": "11",
       "totalVideos": "162",
-      "lastUploadHours": 0,
+      "lastUploadHours": 2,
       "status": "OK"
     },
     {
       "slug": "quotequarry",
       "channel": "QuoteQuarry",
-      "subs": "219",
+      "subs": "220",
       "totalVideos": "388",
-      "lastUploadHours": 1,
+      "lastUploadHours": 6,
       "status": "OK"
     }
   ],
