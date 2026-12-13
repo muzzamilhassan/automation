@@ -9,11 +9,12 @@
     "test": "node --test \"tests/**/*.test.mjs\"",
     "ci-doctor": "node ci-doctor.mjs",
     "image-tools": "node image-tools/server.js",
-    "e2e": "playwright test -c e2e/playwright.config.mjs --project=chromium",
+    "e2e": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/panel-health",
     "e2e:all": "playwright test -c e2e/playwright.config.mjs --project=chromium --project=firefox --project=webkit --project=mobile",
     "e2e:ui": "playwright test -c e2e/playwright.config.mjs --ui",
     "e2e:report": "playwright show-report e2e/.report",
-    "e2e:codegen": "playwright codegen https://quarry-studio.vercel.app"
+    "e2e:codegen": "playwright codegen https://quarry-studio.vercel.app",
+    "e2e:assign": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/assign-template"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",
