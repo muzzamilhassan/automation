@@ -66,3 +66,15 @@ test('Editorial Deck has its gallery preview (poster + video)', async ({ page },
   await expect(card.locator('img, video').first()).toBeVisible();
   await info.attach('editorial-card.png', { body: await card.screenshot(), contentType: 'image/png' });
 });
+
+test('Today never says "Waiting for your OK" unless a script really waits at Review', async ({ page }, info) => {
+  const st = await (await page.request.get('/api/stations')).json();
+  const review = await (await page.request.get('/api/review')).json();
+  const waiting = new Set((review.scripts || []).map((s) => s.channel_id));
+  const rows = Object.entries(st.channels || {}).map(([slug, c]) => `${slug.padEnd(20)} ${c.summary}`);
+  console.log(`\n${rows.join('\n')}\n(scripts awaiting review: ${waiting.size ? [...waiting].join(', ') : 'none'})\n`);
+  await info.attach('today-strips.txt', { body: rows.join('\n'), contentType: 'text/plain' });
+  for (const [slug, c] of Object.entries(st.channels || {})) {
+    if (/Waiting for your OK/.test(c.summary || '')) expect(waiting.has(slug), `${slug} says "Waiting for your OK" but Review has nothing for it`).toBeTruthy();
+  }
+});
