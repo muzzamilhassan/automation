@@ -361,7 +361,8 @@
           "human": false,
           "mood": "warm",
           "speed": 1.1
-        }
+        },
+        "autoApproveHours": "now"
       },
       "destinations": null,
       "ytDescription": "",
