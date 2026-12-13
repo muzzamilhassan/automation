@@ -52,3 +52,17 @@ test('the template list offers Editorial Deck (deployed + synced)', async ({ pag
   await expect(page.getByText('Editorial Deck').first()).toBeVisible();
   await info.attach('templates-page.png', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
 });
+
+test('Editorial Deck has its gallery preview (poster + video)', async ({ page }, info) => {
+  const r = await page.request.get('/api/template-previews');
+  expect(r.ok(), 'previews API').toBeTruthy();
+  const body = JSON.stringify(await r.json());
+  expect(body, 'a stored preview for editorial-deck').toContain('editorial-deck');
+  await page.goto('/channels/yt-bot');
+  await page.getByRole('button', { name: /^Templates\b/ }).first().click();
+  const card = page.getByRole('dialog').locator('article').filter({ hasText: 'Editorial Deck' }).first();
+  await expect(card).toBeVisible({ timeout: 30_000 });
+  await expect(card.getByText('Preview not rendered yet')).toHaveCount(0);
+  await expect(card.locator('img, video').first()).toBeVisible();
+  await info.attach('editorial-card.png', { body: await card.screenshot(), contentType: 'image/png' });
+});
