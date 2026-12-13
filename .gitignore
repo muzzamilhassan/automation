@@ -124,3 +124,7 @@ thumbnails/assets/
 
 # agent-local taste/config (per-machine, not shared)
 .commandcode/
+# Playwright: the signed-in session (secret), results, reports
+e2e/.auth/
+e2e/.results/
+e2e/.report/

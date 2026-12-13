@@ -8,7 +8,12 @@
     "start": "node channel-pipeline.mjs",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "ci-doctor": "node ci-doctor.mjs",
-    "image-tools": "node image-tools/server.js"
+    "image-tools": "node image-tools/server.js",
+    "e2e": "playwright test -c e2e/playwright.config.mjs --project=chromium",
+    "e2e:all": "playwright test -c e2e/playwright.config.mjs --project=chromium --project=firefox --project=webkit --project=mobile",
+    "e2e:ui": "playwright test -c e2e/playwright.config.mjs --ui",
+    "e2e:report": "playwright show-report e2e/.report",
+    "e2e:codegen": "playwright codegen https://quarry-studio.vercel.app"
   },
   "dependencies": {
     "@vercel/blob": "^2.8.2",
@@ -25,6 +30,7 @@
     "undici": "^8.10.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "hyperframes": "^0.10.39"
   }
 }
