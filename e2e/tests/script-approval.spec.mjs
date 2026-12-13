@@ -36,7 +36,7 @@ test(`script approval -> ${MODE || '<mode>'} on ${WANTED || '<channels>'}${CONFI
     await page.goto(`/channels/${slug}`);
     await page.getByRole('button', { name: /^Schedule\b/ }).first().click();
     const drawer = page.getByRole('dialog');
-    const select = drawer.getByLabel('Script approval');
+    const select = drawer.getByRole('combobox', { name: 'Script approval' });
     await expect(select).toBeEnabled({ timeout: 30_000 });
     const before = await select.inputValue();
     await select.selectOption(MODE);
@@ -56,7 +56,7 @@ test(`script approval -> ${MODE || '<mode>'} on ${WANTED || '<channels>'}${CONFI
     // AR6: after a reload the drawer still shows the saved choice
     await page.reload();
     await page.getByRole('button', { name: /^Schedule\b/ }).first().click();
-    await expect(page.getByRole('dialog').getByLabel('Script approval')).toHaveValue(MODE, { timeout: 30_000 });
+    await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Script approval' })).toHaveValue(MODE, { timeout: 30_000 });
     await shot('2-after-reload.png');
     results.push(`${slug}: ${before} -> ${MODE} (saved, checked after reload)`);
   }
