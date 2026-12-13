@@ -946,9 +946,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "mmuXdgKKxi0",
-        "publishAt": "2026-12-12T18:35:00Z",
-        "title": "Integration: the quiet moment you become whole"
+        "videoId": "ZvmjEjzxUTs",
+        "publishAt": "2026-12-13T18:35:00Z",
+        "title": "When You Build Real Competence, Resistance Collapses"
       }
     ],
     "deepdiveDate": "2026-12-12",
@@ -1139,14 +1139,19 @@
         "t": "Integration: the quiet moment you become whole",
         "at": "2026-12-12T18:35:00Z",
         "v": "mmuXdgKKxi0"
+      },
+      {
+        "t": "When You Build Real Competence, Resistance Collapses",
+        "at": "2026-12-13T18:35:00Z",
+        "v": "ZvmjEjzxUTs"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-11",
-      "count": 2
+      "date": "2026-12-12",
+      "count": 1
     },
     "clipQueue": {
       "lastRunId": "48934342682",
@@ -1175,7 +1180,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/868902659",
           "startSec": 176.5,
           "durSec": 20.1,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4",
+          "postedAt": "2026-12-13T02:37:53.987Z"
         },
         {
           "part": 2,
@@ -1206,7 +1212,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-12",
+    "clipLastPostDate": "2026-12-13",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1233,7 +1239,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-12T05:07:26.728Z"
+      "checkedAt": "2026-12-13T02:37:44.996Z"
     }
   },
   "fajrofquran": {
