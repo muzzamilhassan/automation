@@ -393,7 +393,8 @@ describe('doc_presentation.theme — palette selection is DATA, default-inert', 
     assert.deepEqual(gone.filter((id) => id in REGISTRY_META), []);
     // the count grows only on purpose: + living-map-atlas (the map-history look, issue #128)
     // and + living-images (the image-led documentary look, owner verdict 2026-12-08)
-    assert.equal(Object.keys(REGISTRY_META).length, 21, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + 5 base families');
+    // and + editorial-deck (the white editorial look, owner 2026-12-13, any channel from the admin panel)
+    assert.equal(Object.keys(REGISTRY_META).length, 22, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + editorial-deck + 5 base families');
   });
 
   test('the engine THEMES registry carries every named palette', () => {

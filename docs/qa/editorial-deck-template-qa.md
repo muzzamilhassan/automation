@@ -1,0 +1,43 @@
+# QA — Editorial Deck template (#128)
+
+*Spec: [2026-12-13-editorial-deck-template-design.md](../superpowers/specs/2026-12-13-editorial-deck-template-design.md) · Run 2026-12-13.
+Evidence: tests/editorial-plan.test.mjs (13/13), tests/editorial-deck-registry.test.mjs (4/4), local dry run
+`longvideo/diagram-episode-dryrun.mjs yt-bot longvideo/diagram-demo/editorial-chat-message.script.json editorial-deck --max-chapters 2`.*
+
+**What this feature is, in one line:** the white editorial look becomes a template you pick for
+any channel in the admin panel. Each channel keeps its own name, colour and voice, and the
+narration is never rewritten.
+
+| # | What we check | How we know it works | Result |
+|---|---|---|---|
+| 1 | The template is in the registry, uses only approved niche names and says "long videos" (E1) | Registry test loads it through the real validator | PASS — `tests/editorial-deck-registry.test.mjs` E1 |
+| 2 | No channel name, slug or colour is written in the template (E2) | Test scans the entry for every known channel slug and label | PASS — E2 test checks every slug, label, handle and accent in both channel lists |
+| 3 | Every approved sentence lands in exactly one scene, in order, word for word (E3) | Planner test: joined scene lines equal the script's sentences | PASS — `tests/editorial-plan.test.mjs` E3 |
+| 4 | Scenes stay short: at most 2 sentences / about 32 words (E4) | Planner test on a long chapter | PASS — E4 test |
+| 5 | One AI call per chapter; anything the AI writes as narration is thrown away (E5) | Planner test with a fake AI that tries to rewrite the words | PASS — E5 test (the fake AI's "REWRITTEN" text never reaches a scene) |
+| 6 | A bad or missing AI scene becomes a safe title scene, never a blank screen (E6) | Planner test with broken AI replies | PASS — E6 test (every fallback passes the validator) |
+| 7 | With the AI completely down, the episode still plans and renders (E7) | Planner test with an AI that returns nothing | PASS — E7 test (AI throws on every call: the episode still plans) |
+| 8 | The slow 3D (WebGL) scene is never used in real episodes (E8) | Planner test: an AI reply asking for it is replaced | PASS — E8 test |
+| 9 | Picking this template switches the look; every other template is untouched (E9) | Lane test on the style switch + full test suite green | PASS — full suite: the only new failure was the deliberate template count (21 → 22, updated). The other 15 failures also fail on the clean tree (factory, thumbnails, reports) and are not touched here |
+| 10 | Things appear on the word that names them in real episodes too (E10) | Lane test of per-scene word timings + frames from a real render | PASS — E10 test + dry-run frames: rows, nodes and pills land on their spoken words |
+| 11 | The channel's colour is used, and a pale colour (yellow, beige) is darkened so it reads on white (E11, E14) | Test of the contrast helper on every live channel accent + a render with a non-violet accent | PASS — tested on every live accent (all ≥ 4.5:1). Dry run as the tech channel: `#38BDF8` → `#257BA1`, badge "BTA" top right |
+| 12 | Captions and chapter times still come out (E12) | Dry-run output contains episode.srt and chapter lines | PASS — dry run wrote `episode.srt` (captions from the word timings) and chapter lines `00:00 / 00:13 / 00:40` |
+| 13 | Several voice lines per scene play in order, music under them (E15) | Render of the dry run, listened to | PASS (measured, not yet heard by the owner) — AAC track, voice at −20 to −30 dB through the episode, music bed alone at −38 dB after the last line |
+| 14 | The old hand-made demo still renders (E16) | `node longvideo/demo/build-cxb-demo.mjs` renders | PASS — one still of the old demo rendered with the changed deck (violet by default). The full demo was not re-rendered |
+| 15 | The dry-run tools accept the new template (E17) | Local dry run renders an episode MP4 | PASS — local dry run: 1.2 min episode, 12 scenes, 1 safe fallback, rendered in 2.3 min, nothing uploaded. Plan-only run of the full script: 16 scenes, all usable |
+
+## What you'll see
+
+- In Studio, **Editorial Deck** is in the template list. Assign it to any channel whose niche is one of its 14 niches.
+  Nothing else changes for that channel: you still approve the script at Review.
+- The channel's own name, badge (initials) and colour appear. A pale colour is darkened so it reads on white.
+- If the AI's plan for a scene is broken, that scene shows a plain headline with spoken words. If the whole look fails,
+  the episode falls back to the storybook look and you get an alert, as with the other diagram templates.
+
+## Known limits (not in this feature)
+
+- No photos yet. The reference uses a running example with product photos; per channel, that needs your rule that
+  images match the spoken words.
+- The AI sometimes needs its second try for a scene (a too-long label, a map arrow to a missing box). The checks catch
+  this and send the problems back to the AI.
+- Local machines need ffmpeg on PATH for the voice step (the GitHub runners have it).

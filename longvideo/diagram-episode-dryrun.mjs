@@ -62,15 +62,16 @@ if (process.argv.includes('--plan-only')) {
   const { planPaper } = await import('../lib/paper-plan.mjs');
   const { planMap } = await import('../lib/map-plan.mjs');
   const { planImageDoc } = await import('../lib/image-plan.mjs');
+  const { planEditorial } = await import('../lib/editorial-plan.mjs');
   const sk = diagramSkeleton(script);
-  const plan = await (pres.style === 'images' ? planImageDoc : pres.style === 'map' ? planMap : pres.style === 'paper' ? planPaper : planDiagram)(sk, {
+  const plan = await (pres.style === 'editorial' ? planEditorial : pres.style === 'images' ? planImageDoc : pres.style === 'map' ? planMap : pres.style === 'paper' ? planPaper : planDiagram)(sk, {
     brand: pres.brand || kit.label, niche: kit.niche || '', log: console.log, sceneGapMs: 6000, outageWaitMs: 20000,
     call: async (prompt) => {
       const r = await callScriptBrain({ slug, jobId: `diagram-dryrun:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' });
       return r.ok ? r.parsed : null;
     },
   });
-  plan.scenes.forEach((s, i) => console.log(`  scene ${i + 1}: ${s.title ? `"${s.title}" ` : ''}${(s.nodes || []).length} nodes, ${(s.widgets || []).length} widgets, ${s.lines.reduce((n, l) => n + (l.cues || []).length, 0)} cues${s.places ? `, ${s.places.length} candidate places` : ''}${s.show ? `, shows ${s.show.kind}${s.show.find || s.show.draw ? ` "${s.show.find || s.show.draw}"` : ''}` : ''}`));
+  plan.scenes.forEach((s, i) => console.log(s.deck ? `  scene ${i + 1}: "${s.title}" ${s.deck.t} — ${s.deck.headline} (${s.lines.length} line${s.lines.length > 1 ? 's' : ''})` : `  scene ${i + 1}: ${s.title ? `"${s.title}" ` : ''}${(s.nodes || []).length} nodes, ${(s.widgets || []).length} widgets, ${s.lines.reduce((n, l) => n + (l.cues || []).length, 0)} cues${s.places ? `, ${s.places.length} candidate places` : ''}${s.show ? `, shows ${s.show.kind}${s.show.find || s.show.draw ? ` "${s.show.find || s.show.draw}"` : ''}` : ''}`));
   console.log(`[dryrun] plan-only OK in ${((Date.now() - t0) / 60000).toFixed(1)} min`);
   if (pres.style === 'images') {
     // THE IMAGE DOC GATE: this look has no map, so a beat without a picture is a bug

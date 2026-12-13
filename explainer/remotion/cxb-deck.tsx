@@ -43,6 +43,21 @@ const SHADOW = 12;       // solid offset shadow, measured 12–13 px
 
 const COLOURS: Record<string, string> = { violet: VIOLET, blue: BLUE, green: GREEN, orange: ORANGE, fuchsia: FUCHSIA, red: RED, ink: INK, muted: MUTED };
 const c = (name?: string) => COLOURS[name || "ink"] || INK;
+
+/** The channel's brand, from props.theme (the kit DATA — no channel is named in this file).
+ *  accent = every brand element (headline key word, underline, panel shadows, the mark);
+ *  entity colours (blue, green…) stay fixed so diagrams read the same on every channel. */
+const Brand = React.createContext<{ accent: string; badge?: string; label?: string }>({ accent: VIOLET });
+const useA = () => React.useContext(Brand).accent;
+/** #RRGGBB mixed toward white (k = 0 … 1) or toward black (k < 0). */
+const tint = (hex: string, k: number) => {
+  const ok = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : VIOLET;
+  return "#" + [1, 3, 5].map((i) => {
+    const v = parseInt(ok.slice(i, i + 2), 16);
+    const out = k >= 0 ? v + (255 - v) * k : v * (1 + k);
+    return Math.round(Math.max(0, Math.min(255, out))).toString(16).padStart(2, "0");
+  }).join("");
+};
 /** The offset-shadow colour for an entity: ink entities (actors) get slate, like "A client". */
 const toneOf = (colour: string) => (colour === INK || colour === MUTED ? SLATE : colour);
 
@@ -139,14 +154,15 @@ const Headline: React.FC<{ text: string; accent?: string }> = ({ text, accent })
   const words = String(text || "").split(" ");
   const acc = new Set((accent ? String(accent).split(/\s+/) : [words[words.length - 1]]).map(norm));
   const fit = Math.min(HEAD, Math.floor(1480 / (String(text).length * 0.62)));
+  const A = useA();
   return (
     <div style={{ position: "absolute", left: M, top: 76 }}>
       <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fit, lineHeight: 1.15, letterSpacing: "-0.01em", color: INK, whiteSpace: "nowrap" }}>
         {words.map((w, i) => (
-          <span key={i} style={{ color: acc.has(norm(w)) ? VIOLET : INK }}>{w}{i < words.length - 1 ? " " : ""}</span>
+          <span key={i} style={{ color: acc.has(norm(w)) ? A : INK }}>{w}{i < words.length - 1 ? " " : ""}</span>
         ))}
       </div>
-      <div style={{ marginTop: 34, width: 172, height: 9, borderRadius: 5, background: VIOLET }} />
+      <div style={{ marginTop: 34, width: 172, height: 9, borderRadius: 5, background: A }} />
     </div>
   );
 };
@@ -154,14 +170,15 @@ const Headline: React.FC<{ text: string; accent?: string }> = ({ text, accent })
 /** A spoken phrase, word by word ON the voice: each word fades in pale, then settles to full colour. */
 const Phrase: React.FC<{ text: string; words?: Word[]; accent?: string; top?: number; size?: number; start?: number }> = ({ text, words, accent, top = 420, size = 104, start = 0.4 }) => {
   const t = useT();
+  const A = useA();
   const parts = String(text || "").split(" ");
   const acc = new Set(String(accent || "").split(/\s+/).filter(Boolean).map(norm));
   const at = cueTimes(words, parts.map((w) => ({ text: w, cue: w })), start, 0.45);
   return (
     <div style={{ position: "absolute", left: M, top, right: M, fontFamily: DISPLAY, fontWeight: 800, fontSize: size, lineHeight: 1.12, letterSpacing: "-0.02em" }}>
       {parts.map((w, i) => {
-        const full = acc.has(norm(w)) ? VIOLET : INK;
-        const pale = acc.has(norm(w)) ? "#C4B5FD" : "#CBD5E1";
+        const full = acc.has(norm(w)) ? A : INK;
+        const pale = acc.has(norm(w)) ? tint(A, 0.6) : "#CBD5E1";
         const o = ramp(t, at[i], 0.18);
         const col = interpolateColors(t, [at[i], at[i] + 0.45], [pale, full]);
         return <span key={i} style={{ opacity: o, color: col }}>{w}{i < parts.length - 1 ? " " : ""}</span>;
@@ -171,9 +188,10 @@ const Phrase: React.FC<{ text: string; words?: Word[]; accent?: string; top?: nu
 };
 
 /** White card, 3 px slate border, SOLID offset shadow in the tone colour. The reference's card. */
-const Card: React.FC<{ tone?: string; depth?: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({ tone = VIOLET, depth = SHADOW, style, children }) => (
-  <div style={{ background: PAPER, border: `3px solid ${SLATE}`, borderRadius: 16, boxShadow: `${depth}px ${depth}px 0 0 ${tone}`, boxSizing: "border-box", ...style }}>{children}</div>
-);
+const Card: React.FC<{ tone?: string; depth?: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({ tone, depth = SHADOW, style, children }) => {
+  const A = useA();
+  return <div style={{ background: PAPER, border: `3px solid ${SLATE}`, borderRadius: 16, boxShadow: `${depth}px ${depth}px 0 0 ${tone || A}`, boxSizing: "border-box", ...style }}>{children}</div>;
+};
 
 /** Solid rounded-square icon tile with a white glyph. */
 const Tile: React.FC<{ icon?: string; colour: string; size?: number; round?: boolean }> = ({ icon, colour, size = 44, round }) => (
@@ -287,6 +305,7 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
 
 const STree: React.FC<{ s: any }> = ({ s }) => {
   const t = useT();
+  const A = useA();
   const kids: Array<{ text: string; colour: string; icon?: string; cue?: string; fields?: Array<{ k: string; v: string }>; status?: string }> = s.kids || [];
   const times = cueTimes(s.words, kids, 1.0, 1.1);
   const px = 470, py = 262, pw = 1330, rowH = 92, gap = 14, headH = 86;
@@ -302,9 +321,9 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
       </Fade>
       <Arrow pts={[[M + 230 + 16, rootY], [px - 12, rootY]]} at={0.5} />
       <Fade at={0.3} style={{ position: "absolute", left: px, top: py }}>
-        <Card tone={VIOLET} style={{ width: pw, padding: "22px 26px 26px" }}>
+        <Card style={{ width: pw, padding: "22px 26px 26px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, height: headH - 22 }}>
-            <Tile icon={s.panelIcon || "shield"} colour={VIOLET} size={46} />
+            <Tile icon={s.panelIcon || "shield"} colour={A} size={46} />
             <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 28, color: INK }}>{s.panel || "Inside"}</span>
             <span style={{ marginLeft: "auto", fontFamily: MONO, fontSize: 16, color: MUTED, letterSpacing: "0.06em" }}>
               {kids.filter((_, i) => t >= times[i]).length} / {kids.length} STEPS
@@ -340,6 +359,7 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
 const SMockup: React.FC<{ s: any }> = ({ s }) => {
   const t = useT();
   const [tEmail, tPass, tBtn] = cueTimes(s.words, [{ cue: "email" }, { cue: "password" }, { text: s.cta, cue: s.ctaCue || "button" }], 0.8, 0.6);
+  const A = useA();
   const pressed = t >= tBtn + 0.5;
   const done = t >= tBtn + 1.0;
   const fields = [
@@ -350,7 +370,7 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => {
     <>
       <Headline text={s.headline} accent={s.accent} />
       <Fade at={0.2} style={{ position: "absolute", left: 250, top: 262, width: 1400 }}>
-        <Card tone={VIOLET} style={{ overflow: "hidden" }}>
+        <Card style={{ overflow: "hidden" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "14px 18px", borderBottom: `2px solid ${LINE}`, background: SOFT }}>
             {["#FF5F57", "#FEBC2E", "#28C840"].map((col) => <span key={col} style={{ width: 12, height: 12, borderRadius: 6, background: col }} />)}
             <div style={{ marginLeft: 16, flex: 1, height: 32, borderRadius: 8, border: `2px solid ${LINE}`, background: PAPER, display: "flex", alignItems: "center", gap: 10, paddingLeft: 14, fontFamily: MONO, fontSize: 15, color: MUTED }}>
@@ -360,7 +380,7 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => {
           </div>
           <div style={{ display: "flex", minHeight: 470 }}>
             <div style={{ width: 520, background: SOFT, borderRight: `2px solid ${LINE}`, padding: "48px 44px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 18 }}>
-              <Tile icon="shield" colour={VIOLET} size={56} />
+              <Tile icon="shield" colour={A} size={56} />
               <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 40, color: INK, lineHeight: 1.15, letterSpacing: "-0.02em" }}>{s.brand || "Welcome back"}</div>
               <div style={{ fontFamily: SANS, fontWeight: 500, fontSize: 19, color: MUTED, lineHeight: 1.5 }}>{s.blurb || "Sign in to continue to your account."}</div>
             </div>
@@ -375,7 +395,7 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => {
                 </Fade>
               ))}
               <Fade at={tBtn}>
-                <div style={{ height: 62, borderRadius: 12, background: pressed ? "#5B21B6" : VIOLET, color: PAPER, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, fontFamily: SANS, fontWeight: 800, fontSize: 21, boxShadow: pressed ? "none" : `5px 5px 0 0 ${INK}`, transform: pressed ? "translate(3px,3px)" : "none" }}>
+                <div style={{ height: 62, borderRadius: 12, background: pressed ? tint(A, -0.25) : A, color: PAPER, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, fontFamily: SANS, fontWeight: 800, fontSize: 21, boxShadow: pressed ? "none" : `5px 5px 0 0 ${INK}`, transform: pressed ? "translate(3px,3px)" : "none" }}>
                   {done ? <Icon name="check" size={20} color={PAPER} stroke={3} /> : null}
                   {done ? s.ctaDone || "Signed in" : pressed ? "Signing in…" : s.cta || "Log in"}
                 </div>
@@ -428,17 +448,18 @@ const SBars: React.FC<{ s: any }> = ({ s }) => {
   const bars: Array<{ label: string; v: number; colour: string; cue?: string }> = s.bars || [];
   const max = Math.max(...bars.map((b) => b.v), 1);
   const total = bars.reduce((a, b) => a + b.v, 0);
+  const A = useA();
   const unit = s.unit ? ` ${s.unit}` : "";
   const times = cueTimes(s.words, bars.map((b) => ({ text: b.label, cue: b.cue })), 0.6, 0.35);
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
       <Fade at={0.2} style={{ position: "absolute", left: M + 60, top: 290, width: 1560 }}>
-        <Card tone={VIOLET} style={{ padding: "24px 34px 30px" }}>
+        <Card style={{ padding: "24px 34px 30px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
-            <Tile icon="clock" colour={VIOLET} size={46} />
+            <Tile icon="clock" colour={A} size={46} />
             <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 28, color: INK }}>{s.panel || "Where the time goes"}</span>
-            <span style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: VIOLET }}>
+            <span style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: A }}>
               total <Count to={total} at={times[0]} dur={Math.max(1, times[times.length - 1] - times[0] + 0.9)} suffix={unit} />
             </span>
           </div>
@@ -639,31 +660,40 @@ const SThree: React.FC<{ s: any }> = ({ s }) => {
 };
 
 /** Closing card: the headline is there on the cut, like every other headline. */
-const SEnd: React.FC<{ s: any }> = ({ s }) => (
+const SEnd: React.FC<{ s: any }> = ({ s }) => {
+  const A = useA();
+  return (
   <AbsoluteFill style={{ alignItems: "center", justifyContent: "center" }}>
     <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 92, color: INK, letterSpacing: "-0.02em" }}>{s.headline}</div>
-    <div style={{ marginTop: 30, width: 172, height: 9, borderRadius: 5, background: VIOLET }} />
+    <div style={{ marginTop: 30, width: 172, height: 9, borderRadius: 5, background: A }} />
     {s.sub ? (
       <Fade at={0.6} style={{ marginTop: 30 }}>
         <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: MUTED }}>{s.sub}</div>
       </Fade>
     ) : null}
   </AbsoluteFill>
-);
+  );
+};
 
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd,
 };
 
-/** Our own mark, top right — the only chrome in the frame. Never the reference channel's logo. */
-const Mark: React.FC = () => (
-  <div style={{ position: "absolute", right: 76, top: 58 }}>
-    <div style={{ width: 60, height: 60, borderRadius: 16, background: VIOLET, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ width: 22, height: 22, borderRadius: 6, border: `3px solid ${PAPER}` }} />
+/** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its
+ *  accent. Never the reference channel's logo. No badge = a plain square glyph. */
+const Mark: React.FC = () => {
+  const { accent, badge } = React.useContext(Brand);
+  return (
+    <div style={{ position: "absolute", right: 76, top: 58 }}>
+      <div style={{ width: 60, height: 60, borderRadius: 16, background: accent, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        {badge
+          ? <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: String(badge).length > 2 ? 19 : 24, color: PAPER, letterSpacing: "-0.01em" }}>{String(badge).slice(0, 3)}</span>
+          : <div style={{ width: 22, height: 22, borderRadius: 6, border: `3px solid ${PAPER}` }} />}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const CxbDeck: React.FC<any> = (props) => {
   loadFonts();
@@ -673,7 +703,12 @@ export const CxbDeck: React.FC<any> = (props) => {
   const starts: number[] = props?.starts || [];
   const durs: number[] = props?.durs || [];
   const audio: Array<string | null> = props?.audio || [];
+  // the doc lane (style 'editorial') voices LINES across the whole episode: several per scene
+  const lines: Array<{ startMs: number; ms?: number; audio: string | null }> | null = Array.isArray(props?.lines) ? props.lines : null;
+  const theme = props?.theme || {};
+  const brand = { accent: /^#[0-9a-fA-F]{6}$/.test(String(theme.accent || "")) ? theme.accent : VIOLET, badge: theme.badge || "", label: theme.label || "" };
   return (
+    <Brand.Provider value={brand}>
     <AbsoluteFill style={{ background: PAPER }}>
       {scenes.map((s, i) => {
         const R = RENDERERS[s.t] || STitle;
@@ -684,13 +719,23 @@ export const CxbDeck: React.FC<any> = (props) => {
           </Sequence>
         );
       })}
-      {audio.map((a, i) =>
-        a ? (
-          <Sequence key={`a${i}`} from={u(starts[i] || 0)} durationInFrames={u(durs[i] || 4)}>
-            <Audio src={staticFile(a)} />
-          </Sequence>
-        ) : null
-      )}
+      {lines
+        ? lines.map((l, i) =>
+            l && l.audio ? (
+              <Sequence key={`l${i}`} from={u((l.startMs || 0) / 1000)} durationInFrames={Math.max(1, u(((l.ms || 4000) + 600) / 1000))}>
+                <Audio src={staticFile(l.audio)} />
+              </Sequence>
+            ) : null
+          )
+        : audio.map((a, i) =>
+            a ? (
+              <Sequence key={`a${i}`} from={u(starts[i] || 0)} durationInFrames={u(durs[i] || 4)}>
+                <Audio src={staticFile(a)} />
+              </Sequence>
+            ) : null
+          )}
+      {props?.music ? <Audio src={staticFile(props.music)} volume={0.1} loop /> : null}
     </AbsoluteFill>
+    </Brand.Provider>
   );
 };

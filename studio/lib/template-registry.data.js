@@ -1570,6 +1570,80 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }],
   },
 
+  // 2026-12-13 (owner, #128): the white editorial look — CxbDeck as an assignable doc-lane style.
+  // Any channel whose niche is listed can be put on it from the admin panel: the brand name, badge,
+  // accent (made readable on white) and voice come from each channel's own kit; nothing here names
+  // a channel. Plans through lib/editorial-plan.mjs, renders explainer/remotion/cxb-deck.tsx.
+  // Spec: docs/superpowers/specs/2026-12-13-editorial-deck-template-design.md
+  'editorial-deck': {
+    version: '1.0.0',
+    template_id: 'editorial-deck',
+    display_name: 'Editorial Deck',
+    family: 'documentary-frames',
+    niches: [
+      'AI & future tech',
+      'Science & how things work',
+      'Focus & productivity systems',
+      'Human psychology & social dynamics',
+      'Entrepreneurship & lean business',
+      'Leadership & management wisdom',
+      'Sales & negotiation psychology',
+      'Investing psychology & market wisdom',
+      'Personal finance rules & money habits',
+      'Real estate wisdom & property',
+      'Insurance explained simply',
+      'Small-business tax & legal principles',
+      'Healthspan & longevity habits',
+      'Sleep & recovery science',
+    ],
+    formats: ['long'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'left-stack', accent_word: 'last', scrim_tint: '#0F172A' },
+    // style 'editorial' is what the doc lane reads (lib/diagram-episode.mjs)
+    doc_presentation: { style: 'editorial', music_mood: 'calming' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['cold_open', 'chapters:8', 'outro'],
+      chapter_min_words: 110,
+      beats: [
+        'slot 1 opens on the thing working normally — name the parts (people, companies, apps, places) and what travels between them',
+        'slot 2 is the steps inside — what happens, one step per sentence, each step named with a concrete verb',
+        'slot 3 is the comparison or the cost — two options side by side, or where the time, money or effort actually goes, with the numbers said aloud',
+        'slot 4 is the takeaway — the one idea worth remembering, in a single short sentence',
+      ],
+      hook_classes: [
+        'you-use-this-every-day question',
+        'one shocking number',
+        'the hidden step nobody sees',
+      ],
+      title_patterns: [
+        'how-it-works explainer ("What Happens When You Press Pay")',
+        'numbered concepts ("5 Ideas Behind Every App You Use")',
+        'where-it-goes breakdown ("Where Your Subscription Money Actually Goes")',
+      ],
+      payoff_rule: 'every chapter ends on one clear sentence; the episode closes on one idea in a single sentence — never a summary list',
+      has_chapters: true,
+      narrative_format: 'chapters',
+      format_label: 'Editorial Deck (white, voice-timed diagrams)',
+      format_description: 'A clean white explainer: a bold headline with one coloured key word, white cards with a solid coloured shadow, and diagrams that build on the voice. Each part, row, bar and number appears on the word that names it, counters count, bars fill and status pills flip. A new scene every few seconds. Name, colour, badge and voice come from each channel\'s own kit.',
+    },
+    variation_rules: [
+      'distinct subject per video — the system, company or idea examined differs from every one in the channel\'s last 5 videos',
+      'no repeated hook across the channel\'s last 5 videos',
+      'numbers are written as digits in the sentence that states them, so a bar or counter can show them on the spoken word — the planner never shows a number the narration does not say',
+      'name the parts and steps concretely (real company, product, place or role names) so the diagrams have real labels',
+      'every number is concrete and checkable from a cited source — prose for the author and the review desk',
+    ],
+    review_thumb_pick: true,
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-13', note: 'White editorial look (issue #128): CxbDeck as a doc-lane style — voice-timed scenes, solid-shadow cards, channel brand from the kit; falls back to the storybook look on any failure. Not assigned to any channel yet — dry runs first.' }],
+  },
+
   // ---- REMOVED 2026-11-04 (owner-approved catalog cleanup): 'quote-cards-premium'
   // retired WITH its family — the entry WAS the QQ shorts recipe bound to its own
   // family (owner call: retire the recipe with the family). QQ reverts to its

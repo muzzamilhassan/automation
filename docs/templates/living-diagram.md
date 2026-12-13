@@ -8,13 +8,14 @@ registry template, so a channel switches to it with **no code change**.
 |---|---|---|
 | `money-flow-diagram` | **tile**: rounded tiles on dark, brand accent | personal finance, investing, old money, real estate, insurance, small-business tax, entrepreneurship. Finance review + "Education, not financial advice." disclaimer |
 | `systems-diagram` | **glow**: Visualcoders-style neon icons on black | AI & tech, science, productivity, psychology, leadership, sales, travel |
+| `editorial-deck` | **editorial**: white page, bold headline with one key word in the channel colour, white cards with a solid coloured shadow; parts, steps, bars and numbers appear on the spoken word, a new scene every few seconds | AI & tech, science, productivity, psychology, business, leadership, sales, finance, real estate, insurance, tax, health, sleep |
 
 Both read the channel's **own** name, colours and voice from its kit. Nothing in the template is
 channel-specific.
 
 ## Put a channel on it (owner, in Studio)
 1. **Templates → Drafts Inbox → Approve** the template (once; later channels reuse it).
-2. Open the **channel page → assign** `money-flow-diagram` or `systems-diagram`. The channel's
+2. Open the **channel page → assign** `money-flow-diagram`, `systems-diagram` or `editorial-deck`. The channel's
    niche must be one of the template's niches.
 3. The channel's next doc day renders in the diagram look. You still approve the script at
    **Review** as today. The diagram only changes the visuals, never your approved words.

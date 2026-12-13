@@ -1,0 +1,19 @@
+{
+  "title": "What Happens When You Send a Message",
+  "intro": "You type a message and press send. Less than a second later, it lands on your friend's phone. In between, at least four different machines touch it. This is the trip it takes.",
+  "chapters": [
+    {
+      "title": "The first hop",
+      "text": "Your phone does not talk to your friend's phone. It talks to a server. First the app wraps your words in a small packet with your name, the chat, and the time. Then it sends that packet over a secure connection to the closest gateway. The gateway checks who you are, and only then lets the message in. If the check fails, the message never leaves the door."
+    },
+    {
+      "title": "Stored before it is sent",
+      "text": "Inside, the message is saved before anything else happens. The chat service writes it to a database, so it survives even if a server crashes a second later. Then it puts a copy on a queue. The queue holds it until the delivery service is ready. This is why a message can show one tick before it shows two. One tick means saved. Two ticks means delivered."
+    },
+    {
+      "title": "The push",
+      "text": "Your friend's phone is probably asleep. So the delivery service asks a push service to wake it up. The phone wakes, opens a connection, and pulls the new message down. Most of the waiting is not the network. It is the phone waking up, which can take 300 milliseconds on its own."
+    }
+  ],
+  "outro": "One tap, four machines, and a message that is saved before it is sent. That is why it almost never gets lost."
+}
