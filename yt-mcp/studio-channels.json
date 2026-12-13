@@ -276,7 +276,8 @@
           "blackout"
         ],
         "templateVersion": "1.0.0",
-        "gateCron": "13 2 * * *"
+        "gateCron": "13 2 * * *",
+        "autoApproveHours": "now"
       },
       "destinations": null,
       "ownerEmail": "",
