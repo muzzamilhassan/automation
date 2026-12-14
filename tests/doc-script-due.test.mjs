@@ -49,3 +49,13 @@ test('the pipeline asks before writing a doc script', () => {
   const ask = src.indexOf('docScriptDue({');
   assert.ok(ask > 0 && ask < src.indexOf("no approved doc script — generate-only run on the DOC lane"));
 });
+
+// 2026-12-14 live (debt-free-doctrine): today's doc was already uploaded
+// (the gate said published:true) but the state file had not caught up, so the
+// pipeline still wrote — and right-away approval approved — a SECOND script
+// for the same day. A published slot never writes another script.
+test("the pipeline writes no script when the gate says today's video is already published", () => {
+  const src = fs.readFileSync(new URL('../channel-pipeline.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(src, /let generateOnly = gate\.reason === 'no_approved_script' && !gate\.published;/);
+  assert.match(src, /gate\.published \? `nothing due: today's video is already published`/);
+});

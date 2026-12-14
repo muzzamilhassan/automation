@@ -823,7 +823,10 @@ if (REVIEW_QUEUE_ENABLED) {
     // (yt-deepdive — T5b's skip-exact hold left the /review desk with nothing
     // to approve for them; the docDay cadence is bypassed by the child's
     // GENERATE_ONLY flag, the pause/already-produced guards still apply).
-    let generateOnly = gate.reason === 'no_approved_script';
+    // 2026-12-14: published:true = today's slot already shipped (the gate saw
+    // its script consumed). Never write a second script for it, even when the
+    // state file has not caught up yet (that wrote + auto-approved a duplicate).
+    let generateOnly = gate.reason === 'no_approved_script' && !gate.published;
     // the DOC lane writes one only when a long video is due and none is waiting
     const notDue = generateOnly ? await whyNoDocScript() : '';
     if (notDue) generateOnly = false;
@@ -851,6 +854,8 @@ if (REVIEW_QUEUE_ENABLED) {
       const okGen = run('yt-deepdive.mjs', [slug, ...(FORCE ? ['--force'] : [])]);
       if (!okGen) await jobCtl?.failOpenStations('doc script generation failed');
       await jobCtl?.finishStep('episode', okGen ? 'succeeded' : 'failed', okGen ? null : 'generate-only doc generation failed');
+    } else if (gate.published) {
+      log(`[review] today's video is already published — no new script`);
     } else if (notDue) {
       log(`[review] ${notDue}`);
     } else {
@@ -861,7 +866,7 @@ if (REVIEW_QUEUE_ENABLED) {
     // cannot see whether the child saved a survivor (store down / dup-block /
     // pause guards all exit 0), so the terminal must not claim a generation
     // that may not exist.
-    const holdNote = generateOnly ? 'review hold: generate-only run (scripts awaiting review where produced)' : notDue ? `nothing due: ${notDue}` : `review hold: ${gate.reason}`;
+    const holdNote = generateOnly ? 'review hold: generate-only run (scripts awaiting review where produced)' : gate.published ? `nothing due: today's video is already published` : notDue ? `nothing due: ${notDue}` : `review hold: ${gate.reason}`;
     await jobCtl?.markStation('approval', 'skipped', `held: ${generateOnly ? 'generate-only' : gate.reason}`);
     if (jobCtl?.id) {
       try {
