@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "2GOtosXZDt4",
-      "publishAt": "2026-12-14T00:05:00Z",
-      "title": "DIY Pallet Coffee Table Sells for Cash"
+      "videoId": "c9xwYR8aO7o",
+      "publishAt": "2026-12-15T00:05:00Z",
+      "title": "The One-Day Pause That Saves Your Money"
     }
   ],
   "imageDate": "2026-10-18",
@@ -218,6 +218,11 @@
       "t": "DIY Pallet Coffee Table Sells for Cash",
       "at": "2026-12-14T00:05:00Z",
       "v": "2GOtosXZDt4"
+    },
+    {
+      "t": "The One-Day Pause That Saves Your Money",
+      "at": "2026-12-15T00:05:00Z",
+      "v": "c9xwYR8aO7o"
     }
   ],
   "cooldownSeeds": [
@@ -251,7 +256,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/873421393",
         "startSec": 189.6,
         "durSec": 21.6,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4",
+        "postedAt": "2026-12-14T03:38:11.607Z"
       },
       {
         "part": 2,
@@ -282,15 +288,15 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-13",
+  "clipLastPostDate": "2026-12-14",
   "uploadsToday": {
-    "date": "2026-12-12",
-    "count": 2
+    "date": "2026-12-13",
+    "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-13T06:07:36.218Z"
+    "checkedAt": "2026-12-14T03:38:03.509Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
