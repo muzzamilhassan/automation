@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "tt5jg0YUvr4",
-        "publishAt": "2026-12-13T23:35:00Z",
-        "title": "The Mistake That Cost Warren 40%"
+        "videoId": "JAKK2-tcjS8",
+        "publishAt": "2026-12-14T23:35:00Z",
+        "title": "The Deal That Brought Charlie Munger to Berkshire"
       }
     ],
     "imageDate": "2026-10-17",
@@ -198,6 +198,11 @@
         "t": "The Mistake That Cost Warren 40%",
         "at": "2026-12-13T23:35:00Z",
         "v": "tt5jg0YUvr4"
+      },
+      {
+        "t": "The Deal That Brought Charlie Munger to Berkshire",
+        "at": "2026-12-14T23:35:00Z",
+        "v": "JAKK2-tcjS8"
       }
     ],
     "cooldownSeeds": [
@@ -205,8 +210,8 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-12",
-      "count": 2
+      "date": "2026-12-13",
+      "count": 1
     },
     "usedLongSeeds": [
       "The 3 Secrets to Building Wealth",
@@ -259,7 +264,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/873284218",
           "startSec": 71.6,
           "durSec": 22.3,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4",
+          "postedAt": "2026-12-14T03:07:54.020Z"
         },
         {
           "part": 3,
@@ -281,11 +287,11 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-13",
+    "clipLastPostDate": "2026-12-14",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-13T05:37:36.052Z"
+      "checkedAt": "2026-12-14T03:07:49.679Z"
     }
   },
   "money-rulebook": {
