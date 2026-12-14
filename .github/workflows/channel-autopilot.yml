@@ -285,6 +285,11 @@ jobs:
           # Phase 4 (#106): job save-points + resume, review-queue gate.
           JOB_STORE_ENABLED: '1'
           REVIEW_QUEUE_ENABLED: '1'
+          # Social distribution (#132) shadow week: after each recorded YouTube
+          # upload, note a publications row per destination in Neon — NOTHING
+          # is posted. Never fails or slows a run (15 s cap, swallows errors).
+          # Remove this line to switch it off.
+          SOCIAL_V2: shadow
           # "Ask the factory": the owner's topic + lane — ONLY a manual
           # dispatch for ONE channel with a topic that is not a heartbeat,
           # resume or topup (anything else = blank = byte-identical legacy
