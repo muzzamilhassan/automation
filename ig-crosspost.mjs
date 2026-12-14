@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { hostImagePublicly } from './threads-publisher.mjs';
 import { fbPageId as registryFbPageId, channelHashtags } from './lib/registry.mjs';
+import { GRAPH_BASE } from './lib/social/graph-version.mjs';
 
 import { loadEnv } from './lib/env.mjs';
 loadEnv();
@@ -33,7 +34,7 @@ let tokensCache = null;
 async function getPageToken(pageId) {
   if (!tokensCache) {
     tokensCache = {};
-    const res = await fetch(`https://graph.facebook.com/v20.0/me/accounts?fields=id,name,access_token,instagram_business_account{username,id}&limit=500&access_token=${encodeURIComponent(FB_PAGE_TOKEN)}`);
+    const res = await fetch(`${GRAPH_BASE}/me/accounts?fields=id,name,access_token,instagram_business_account{username,id}&limit=500&access_token=${encodeURIComponent(FB_PAGE_TOKEN)}`);
     const data = await res.json();
     for (const p of data.data || []) tokensCache[p.id] = { token: p.access_token, igId: p.instagram_business_account?.id || null };
   }
@@ -54,7 +55,7 @@ async function postIgReel(slug, videoBuffer, meta) {
   const hosted = await hostImagePublicly(videoBuffer, 'video/mp4', 'reel.mp4');
   if (!hosted) { console.log('  ✗ IG: hosting failed'); return null; }
 
-  const createRes = await fetch(`https://graph.facebook.com/v21.0/${igId}/media?access_token=${encodeURIComponent(pageToken)}`, {
+  const createRes = await fetch(`${GRAPH_BASE}/${igId}/media?access_token=${encodeURIComponent(pageToken)}`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ media_type: meta.kind === 'episode' ? 'VIDEO' : 'REELS', video_url: hosted, caption: seoCaption(meta), share_to_feed: true })
   });
@@ -65,21 +66,21 @@ async function postIgReel(slug, videoBuffer, meta) {
   let status = 'IN_PROGRESS';
   for (let i = 0; i < 60; i++) { // #64: 6 min — longer encodes were dropped for the slot at 3 min
     await new Promise(r => setTimeout(r, 6000));
-    const stRes = await fetch(`https://graph.facebook.com/v21.0/${creationId}?fields=status_code&access_token=${encodeURIComponent(pageToken)}`);
+    const stRes = await fetch(`${GRAPH_BASE}/${creationId}?fields=status_code&access_token=${encodeURIComponent(pageToken)}`);
     status = (await stRes.json()).status_code;
     if (status === 'FINISHED' || status === 'ERROR') break;
     console.log(`  [ig] processing... (${status})`);
   }
   if (status !== 'FINISHED') { console.log('  ✗ IG: container not FINISHED —', status); return null; }
 
-  const pubRes = await fetch(`https://graph.facebook.com/v21.0/${igId}/media_publish?creation_id=${creationId}&access_token=${encodeURIComponent(pageToken)}`, { method: 'POST' });
+  const pubRes = await fetch(`${GRAPH_BASE}/${igId}/media_publish?creation_id=${creationId}&access_token=${encodeURIComponent(pageToken)}`, { method: 'POST' });
   let pubData = await pubRes.json();
   // #62: the publish POST may have landed while its response was lost — one
   // retry against the SAME container (re-publishing a published container
   // errors, it cannot duplicate) instead of recreating container + hosting
   if (!pubData.id) {
     await new Promise(r => setTimeout(r, 4000));
-    pubData = await fetch(`https://graph.facebook.com/v21.0/${igId}/media_publish?creation_id=${creationId}&access_token=${encodeURIComponent(pageToken)}`, { method: 'POST' }).then(r => r.json());
+    pubData = await fetch(`${GRAPH_BASE}/${igId}/media_publish?creation_id=${creationId}&access_token=${encodeURIComponent(pageToken)}`, { method: 'POST' }).then(r => r.json());
   }
   if (pubData.id) { console.log(`  ✓ IG Reel PUBLISHED → @${(await getPageToken(pageId), '')}${meta.slug} (post ${pubData.id})`); return pubData.id; }
   console.log('  ✗ IG publish failed:', JSON.stringify(pubData).slice(0, 140));
@@ -128,7 +129,7 @@ if (process.argv.includes('--one')) {
     try {
       const { token: dedupToken, igId: dedupIg } = await getPageToken(PAGE_MAP[meta.slug] || '');
       if (dedupToken && dedupIg) {
-        const mRes = await fetch(`https://graph.facebook.com/v21.0/${dedupIg}/media?fields=caption&limit=15&access_token=${encodeURIComponent(dedupToken)}`);
+        const mRes = await fetch(`${GRAPH_BASE}/${dedupIg}/media?fields=caption&limit=15&access_token=${encodeURIComponent(dedupToken)}`);
         const mJson = await mRes.json();
         const want = meta.title || '';
         const hit = (mJson.data || []).find((x) => want && String(x.caption || '').includes(want));

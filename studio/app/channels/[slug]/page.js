@@ -16,7 +16,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
   Tv, ArrowLeft, RefreshCw, Pause, Play, CalendarDays, Lightbulb, Film, Settings2,
-  PenLine, Image as ImageIcon, BarChart3, Cpu, ExternalLink, AlertTriangle, Lock, SearchX,
+  PenLine, Image as ImageIcon, BarChart3, Cpu, ExternalLink, AlertTriangle, Lock, SearchX, Share2,
 } from 'lucide-react';
 import { Card, CardHead, Chip, EmptyState, PageSkeleton, BrandMark } from '@/components/ui';
 import { useBrands } from '@/components/use-brands';
@@ -24,6 +24,7 @@ import ChannelDrawers, { CHANNEL_DRAWERS, drawersFor } from '@/components/Channe
 import StationDrawer from '@/components/StationDrawer';
 import { ChannelStatus } from '@/components/ChannelOverviewDrawer';
 import ReadinessChecklist from '@/components/ReadinessChecklist';
+import DistributionPanel from '@/components/DistributionPanel';
 import { useReadiness } from '@/components/use-readiness';
 import { useConfirm } from '@/components/ConfirmDialog';
 import { useOpenWarnings } from '@/components/use-open-warnings';
@@ -492,6 +493,14 @@ export default function ChannelPage() {
         <div className="px-5 pb-5 space-y-3">
           <RecentUploads slug={slug} />
           <LiveUploads slug={slug} />
+        </div>
+      </Card>
+
+      {/* #132: where this channel's videos are queued to go (read-only; shadow mode in Phase 1) */}
+      <Card className="mb-4">
+        <CardHead title="Distribution" icon={Share2} sub="Facebook, Instagram and TikTok copies of this channel's videos · latest 20" />
+        <div className="px-5 pb-5">
+          <DistributionPanel slug={slug} />
         </div>
       </Card>
 

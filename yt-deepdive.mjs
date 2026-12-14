@@ -1070,6 +1070,8 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // #99 shared-pool ledger: count this successful upload against the daily budget
   st[slug].uploadsToday = nextCounter(st[slug].uploadsToday);
   saveChannelState(slug, st[slug]);
+  // #132 social distribution — fail-open; a no-op unless SOCIAL_V2=shadow (docs are not archived)
+  try { await (await import('./lib/social/enqueue.mjs')).enqueueSafe({ slug, videoId, kind: 'doc', title: docTitle, description: String(description || '').slice(0, 1000), archived: false, jobId: process.env.PIPELINE_JOB_ID || null }); } catch { }
 
   // FB/IG outbox — episode cross-post (fb-crosspost posts it as scheduled video,
   // ig-crosspost posts it as feed VIDEO; long content is not a Reel)

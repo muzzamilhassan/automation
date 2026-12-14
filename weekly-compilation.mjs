@@ -19,6 +19,7 @@ import { pickMusicTrack } from './music-engine.mjs';
 import { logPost, pktDate } from './reporting/collect.mjs';
 
 import { resolveBinary } from './lib/ffmpeg.mjs';
+import { GRAPH_BASE } from './lib/social/graph-version.mjs';
 const FF = resolveBinary('ffmpeg');
 const POOL_DIR = 'pixabay-pool';
 const ACCENT = '#F5E31C';
@@ -349,12 +350,12 @@ if (DAILY) {
   const FB_TOKEN = envOf2('FB_PAGE_TOKEN');
   for (const pageId of PAGES) {
     try {
-      const tr = await fetch(`https://graph.facebook.com/v21.0/me/accounts?fields=id,access_token&access_token=${FB_TOKEN}`);
+      const tr = await fetch(`${GRAPH_BASE}/me/accounts?fields=id,access_token&access_token=${FB_TOKEN}`);
       const page = ((await tr.json()).data || []).find((x) => x.id === pageId);
       if (!page) throw new Error('no page token');
       const chunk = 4 * 1024 * 1024;
       const buf = fs.readFileSync(outFile);
-      const start = await (await fetch(`https://graph.facebook.com/v21.0/${pageId}/videos?upload_phase=start&file_size=${buf.length}&access_token=${page.access_token}`, { method: 'POST' })).json();
+      const start = await (await fetch(`${GRAPH_BASE}/${pageId}/videos?upload_phase=start&file_size=${buf.length}&access_token=${page.access_token}`, { method: 'POST' })).json();
       if (!start.upload_session_id) throw new Error('start phase failed');
       for (let o = 0; o < buf.length; o += chunk) {
         const fd = new FormData();
@@ -363,11 +364,11 @@ if (DAILY) {
         fd.append('start_offset', String(o));
         fd.append('end_offset', String(Math.min(o + chunk, buf.length)));
         fd.append('video_file_chunk', new Blob([buf.subarray(o, Math.min(o + chunk, buf.length))]));
-        const tr2 = await fetch(`https://graph.facebook.com/v21.0/${pageId}/videos?access_token=${page.access_token}`, { method: 'POST', body: fd });
+        const tr2 = await fetch(`${GRAPH_BASE}/${pageId}/videos?access_token=${page.access_token}`, { method: 'POST', body: fd });
         const j2 = await tr2.json();
         if (j2.error) throw new Error('transfer: ' + String(j2.error.message).slice(0, 60));
       }
-      const fin = await (await fetch(`https://graph.facebook.com/v21.0/${pageId}/videos?access_token=${page.access_token}`, {
+      const fin = await (await fetch(`${GRAPH_BASE}/${pageId}/videos?access_token=${page.access_token}`, {
         method: 'POST',
         body: (() => { const fd = new FormData(); fd.append('upload_phase', 'finish'); fd.append('upload_session_id', start.upload_session_id); fd.append('description', description.slice(0, 4000)); return fd; })()
       })).json();

@@ -6,6 +6,7 @@
 // Set FORCE_GITHUB=1 to test cloud mode locally.
 import fs from 'node:fs';
 import path from 'node:path';
+import { GRAPH_BASE } from './graph-version.mjs';
 
 // Next dev runs with cwd = studio/. ROOT = the repo root (studio/..).
 const ROOT = path.resolve(process.cwd(), '..');
@@ -146,7 +147,7 @@ export async function terms(slug) {
 
 export async function fbPages() {
   return cached('fb', 5 * 60000, async () => {
-    const res = await fetch(`https://graph.facebook.com/v20.0/me/accounts?fields=id,name,username,fan_count,followers_count,about,instagram_business_account{username,name,followers_count,media_count,biography,profile_picture_url}&access_token=${encodeURIComponent(ENV.FB_PAGE_TOKEN || '')}`);
+    const res = await fetch(`${GRAPH_BASE}/me/accounts?fields=id,name,username,fan_count,followers_count,about,instagram_business_account{username,name,followers_count,media_count,biography,profile_picture_url}&access_token=${encodeURIComponent(ENV.FB_PAGE_TOKEN || '')}`);
     const data = await res.json();
     return (data.data || []).map(p => ({
       id: p.id, name: p.name, username: p.username || null,

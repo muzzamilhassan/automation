@@ -622,7 +622,8 @@ describe('import-parked T2 — main() wiring (dry never imports channels-registr
     try {
       // the fixture tree mirrors the script's ROOT-relative layout; the COPY's
       // import.meta.url-derived ROOT redirects every token/registry read into tmp
-      for (const rel of ['scripts/import-parked-channels.mjs', 'lib/env.mjs', 'studio/lib/yt-token.mjs', 'studio/lib/data.mjs']) {
+      // studio/lib/graph-version.mjs: data.mjs's pure Graph-version import (#132)
+      for (const rel of ['scripts/import-parked-channels.mjs', 'lib/env.mjs', 'studio/lib/yt-token.mjs', 'studio/lib/data.mjs', 'studio/lib/graph-version.mjs']) {
         fs.mkdirSync(nodePath.dirname(nodePath.join(tmp, rel)), { recursive: true });
         fs.copyFileSync(nodePath.join(repoRoot, rel), nodePath.join(tmp, rel));
       }
