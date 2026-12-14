@@ -98,6 +98,22 @@ test('real media: a black, silent Short is refused', { skip: !haveFfmpeg && 'ffm
   assert.match(r.problems.join(' '), /silent/);
 });
 
+// 2026-12-14 live: the dark diagram template (page #0E1113) measured ~50% "black"
+// because blackdetect counted its plain background as black — the same script
+// passed one render and failed the next. Only TRUE black (a failed render) counts.
+test('real media: the dark diagram template background is NOT black; true and near-black still are', { skip: !haveFfmpeg && 'ffmpeg not available' }, async () => {
+  const tone = 'sine=frequency=440:duration=6';
+  for (const [name, src] of [['dark-bg.mp4', 'color=c=0x0E1113'], ['navy-bg.mp4', 'color=c=0x0A0E1A'], ['dark-0a.mp4', 'color=c=0x0A0A0A']]) {
+    const r = await runMediaQc(make(name, src, tone, '1920x1080'), { kind: 'short' });
+    assert.equal(r.stats.blackSec, 0, `${name}: a dark template page must not count as black (${JSON.stringify(r.stats)})`);
+  }
+  for (const [name, src] of [['pure-black.mp4', 'color=c=black'], ['near-black.mp4', 'color=c=0x050505']]) {
+    const r = await runMediaQc(make(name, src, tone, '1080x1920'), { kind: 'short' });
+    assert.equal(r.ok, false, `${name} must still be refused`);
+    assert.match(r.problems.join(' '), /black/);
+  }
+});
+
 test('fail-open: a QC tool error never blocks the upload', async () => {
   const r = await runMediaQc(path.join(tmp, 'does-not-exist.mp4'), { kind: 'short', ffprobe: 'definitely-not-a-binary-xyz' });
   assert.equal(r.ok, true);
