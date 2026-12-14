@@ -959,9 +959,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "ZvmjEjzxUTs",
-        "publishAt": "2026-12-13T18:35:00Z",
-        "title": "When You Build Real Competence, Resistance Collapses"
+        "videoId": "zCy6dPigLRs",
+        "publishAt": "2026-12-14T18:35:00Z",
+        "title": "The Hidden Hierarchy of Bowing"
       }
     ],
     "deepdiveDate": "2026-12-12",
@@ -1157,13 +1157,18 @@
         "t": "When You Build Real Competence, Resistance Collapses",
         "at": "2026-12-13T18:35:00Z",
         "v": "ZvmjEjzxUTs"
+      },
+      {
+        "t": "The Hidden Hierarchy of Bowing",
+        "at": "2026-12-14T18:35:00Z",
+        "v": "zCy6dPigLRs"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-12",
+      "date": "2026-12-13",
       "count": 1
     },
     "clipQueue": {
@@ -1203,7 +1208,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/868902698",
           "startSec": 24.6,
           "durSec": 21.6,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4",
+          "postedAt": "2026-12-14T02:37:33.561Z"
         },
         {
           "part": 3,
@@ -1225,7 +1231,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-13",
+    "clipLastPostDate": "2026-12-14",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1252,7 +1258,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-13T02:37:44.996Z"
+      "checkedAt": "2026-12-14T02:37:28.494Z"
     }
   },
   "fajrofquran": {
