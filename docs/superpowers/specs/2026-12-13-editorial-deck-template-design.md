@@ -348,6 +348,29 @@ Two gaps would have kept the video short even with a higher floor:
   a reason to block a video. The fact check's record shows `chapterTarget` and `shortChapters` at
   Review. Without the key nothing changes: no note, no new fields.
 
+### Pauses (2026-12-15; owner: "check the silence in the videos", chose "tighten to ~0.7 s / 0.45 s")
+
+What we found on the 14 Dec yt-bot video:
+- 85.6 of 398.7 s (21%) was silence below -50 dB, in gaps of 0.3 s or more.
+- 27 of those gaps were almost exactly 1.5–1.6 s, one at every scene change. Each was
+  `sceneTailMs` 300 + `leadMs` 350 + `padMs` 420 = 1,070 ms, plus about 0.5 s of silence built
+  into every voice clip (its lead-in and tail).
+- Gaps inside a scene were about 0.9 s: 420 ms plus the same clip silence.
+- Cloud X Berry's pauses measure 0.45–0.88 s, with a median of 0.55.
+- The storyteller pauses (`storyPauseMs`) never reach this lane, so none of this was intended.
+- yt-bot has no music bed, so every gap is true silence. The owner chose to keep it voice only.
+
+- E46. For the editorial lane, the gap between two lines shall run from the last spoken word of
+  one to the first spoken word of the next, using the voice's word timings, so a clip's own
+  lead-in and tail no longer add to it. That gap is 450 ms inside a scene and 700 ms at a scene
+  change.
+  - Clip timing: a clip starts early enough that its first word lands exactly on time. Clips may
+    overlap only in their silent lead-in or tail, never in speech.
+  - Scene cuts: a scene cut never comes before the previous scene's last word has ended.
+  - Fallback: a line with no word timings falls back to today's timing.
+  - Other lanes: they keep today's pacing, byte for byte. These are new options, used only by
+    the editorial pacing.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images

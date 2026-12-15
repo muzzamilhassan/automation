@@ -435,3 +435,21 @@ test('E38/E39: a good meter passes; row counts, a missing total, caps and unsaid
   assert.match(bad({ rows: [{ label: 'A row label that is far too long', value: '1 cent' }, ...METER.rows.slice(1)] }).join(' '), /too long/);
   assert.match(bad({ title: 'An API usage window title too long' }).join(' '), /too long/);
 });
+
+// E46: tighter gaps must never cut a scene before the previous scene's last word has ended
+test('E46: a scene cut never comes before the previous scene\'s last spoken word', () => {
+  const plan = { scenes: [
+    { key: 'ch1', deck: { t: 'title', headline: 'A', line: 'x' }, lines: [{ say: 'x' }] },
+    { key: 'ch1', deck: { t: 'title', headline: 'B', line: 'y' }, lines: [{ say: 'y' }] },
+  ] };
+  // scene 2's clip has a long 500 ms lead-in: its clip starts 200 ms after scene 1's last word,
+  // so "clip start - leadMs (350)" would cut 150 ms BEFORE that word ends
+  const lines = [
+    { startMs: 350, ms: 2000, audio: null, words: [{ w: 'x', t0: 250, t1: 1600 }] },   // last word ends at 1950
+    { startMs: 2150, ms: 2000, audio: null, words: [{ w: 'y', t0: 500, t1: 1200 }] },  // first word at 2650
+  ];
+  const p = editorialDeckProps(plan, lines, { totalMs: 6000, leadMs: 350 });
+  assert.ok(p.starts[1] * 1000 >= 1950, `scene 2 starts at ${p.starts[1] * 1000} ms, before the last word of scene 1 ends (1950)`);
+  assert.ok(p.starts[1] * 1000 <= 2650, 'and still before its own first word');
+  assert.equal(p.scenes[1].words[0].t0, 2650 - Math.round(p.starts[1] * 1000), 'word times stay relative to the scene start');
+});

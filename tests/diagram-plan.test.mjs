@@ -246,3 +246,43 @@ test('timeline: lead per scene, pause per line, words shifted, srt + chapter lin
   assert.equal(ch[0], '00:00 Pay Yourself First');
   assert.equal(ch.length, 4);
 });
+
+// E46 (editorial-deck spec, 2026-12-15 "check the silence"): word-to-word gaps. A clip's own lead-in
+// (250 ms here) and tail (400 ms) no longer add to the pause between lines.
+const clip = (i) => ({ i, ms: 2000, words: [{ w: 'one', s: 0.25, d: 0.5 }, { w: 'two', s: 1.0, d: 0.6 }] }); // words 250–1600 ms
+const WORD_PACING = { leadMs: 350, padMs: 420, sceneTailMs: 300, endMs: 2200, wordGapMs: 450, sceneWordGapMs: 700 };
+
+test('E46: gaps run word to word — 450 ms in a scene, 700 ms at a scene change', () => {
+  const flat = [{ si: 0 }, { si: 0 }, { si: 1 }];
+  const { lines } = buildDiagramTimeline(flat, [clip(0), clip(1), clip(2)], (i) => `a/${i}.mp3`, WORD_PACING);
+  const firstWord = (l) => l.startMs + l.words[0].t0;
+  const lastWord = (l) => l.startMs + l.words.at(-1).t1;
+  assert.equal(lines[0].startMs, 350, 'the first line keeps the scene lead');
+  assert.equal(firstWord(lines[1]) - lastWord(lines[0]), 450);
+  assert.equal(firstWord(lines[2]) - lastWord(lines[1]), 700);
+  assert.equal(lines[1].startMs, 1950 + 450 - 250, 'the clip starts early so its first word lands on time');
+  assert.ok(lines[1].startMs < lines[0].startMs + 2000, 'clips overlap only in silence (tail of one, lead-in of the next)');
+  assert.ok(lines[1].startMs + lines[1].words[0].t0 > lastWord(lines[0]), 'never in speech');
+});
+
+test('E46: a line without word timings falls back to the clip-end gap; the end still gets its tail', () => {
+  const flat = [{ si: 0 }, { si: 0 }];
+  const { lines, totalMs } = buildDiagramTimeline(flat, [clip(0), { i: 1, ms: 2000, words: [] }], (i) => `a/${i}.mp3`, WORD_PACING);
+  assert.equal(lines[1].startMs, 350 + 2000 + 450, 'starts the gap after the previous clip ends');
+  assert.equal(totalMs, lines[1].startMs + 2000 + 2200);
+});
+
+test('E46: without the word options every lane keeps today\'s timing exactly', () => {
+  const flat = [{ si: 0 }, { si: 0 }, { si: 1 }];
+  const old = buildDiagramTimeline(flat, [clip(0), clip(1), clip(2)], (i) => `a/${i}.mp3`, { leadMs: 350, padMs: 420, sceneTailMs: 300, endMs: 2200 });
+  assert.deepEqual(old.lines.map((l) => l.startMs), [350, 350 + 2420, 350 + 2420 + 2420 + 300 + 350]);
+  assert.equal(old.totalMs, 350 + 2420 * 3 + 300 + 350 + 2200);
+});
+
+test('E46: the editorial pacing turns word gaps on (450 / 700 ms)', async () => {
+  const { EDITORIAL_PACING } = await import('../lib/editorial-plan.mjs');
+  const { DIAGRAM_PACING } = await import('../lib/diagram-episode.mjs');
+  assert.equal(EDITORIAL_PACING.wordGapMs, 450);
+  assert.equal(EDITORIAL_PACING.sceneWordGapMs, 700);
+  assert.equal('wordGapMs' in DIAGRAM_PACING, false, 'the other diagram lanes are untouched');
+});
