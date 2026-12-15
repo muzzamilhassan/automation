@@ -94,6 +94,44 @@ describe('P5-T2e — docStoryPlan (the template plan clamps ONTO the episode con
   });
 });
 
+// E25 (editorial-deck spec): a diagram-only template cannot draw a mood. On 14 Dec the hook and
+// 7 of 8 chapters opened on "Imagine…"/"Before dawn…" scenes and became 10–15 s text screens.
+describe('E25 — story_structure.opening = concrete (chapters open on what a diagram can draw)', () => {
+  const CONCRETE = { ...DOC_META, story_structure: { ...DOC_META.story_structure, opening: 'concrete' } };
+
+  test('the plan carries the opening only when the template declares it (default-inert)', () => {
+    assert.equal(docStoryPlan(CONCRETE).opening, 'concrete');
+    assert.equal('opening' in docStoryPlan(DOC_META), false, 'undeclared: the plan is unchanged');
+    assert.equal('opening' in docStoryPlan({ ...DOC_META, story_structure: { ...DOC_META.story_structure, opening: 'cinematic' } }), false, 'an unknown value is ignored');
+  });
+
+  test('the directive line forbids scene openings and narrated structure, and overrides the storyteller opening rule', () => {
+    const line = docStoryPlanLines(docStoryPlan(CONCRETE));
+    assert.ok(line.startsWith('Episode section plan: cold_open -> exhibits -> outro; exactly 6 chapters.'), 'the plan line is still first');
+    assert.match(line, /hook and every chapter/i);
+    assert.match(line, /"Imagine/);
+    assert.match(line, /"Picture/);
+    assert.match(line, /time of day/i);
+    assert.match(line, /the tension builds/i);
+    assert.match(line, /the payoff/i);
+    assert.match(line, /does not apply/i, 'it names the storyteller rule it replaces, so the two never conflict');
+    assert.doesNotMatch(line.slice(line.indexOf('words.') + 6), /\d/, 'no digits in the rule text');
+  });
+
+  test('templates without the key render the byte-identical line', () => {
+    assert.equal(
+      docStoryPlanLines(docStoryPlan(DOC_META)),
+      'Episode section plan: cold_open -> exhibits -> outro; exactly 6 chapters. Every chapter text MUST be at least 90 words.',
+    );
+  });
+
+  test('editorial-deck declares it; no other registry template does', async () => {
+    const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+    const declaring = Object.entries(REGISTRY_META).filter(([, m]) => m && m.story_structure && m.story_structure.opening === 'concrete').map(([k]) => k);
+    assert.deepEqual(declaring, ['editorial-deck']);
+  });
+});
+
 describe('P5-T2e — foreignDocFormat + the loud skip (Row 16)', () => {
   test('foreignDocFormat: a shorts-only assignment is foreign; long formats and unassigned meta are not', () => {
     assert.deepEqual(foreignDocFormat({ formats: ['short'] }), { formats: ['short'] });

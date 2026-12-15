@@ -105,6 +105,14 @@ start it's showing text which is not good — I want graphics and animated diagr
   text at least 20 px. One exception: a map label that is a single long word may shrink to 22 px
   rather than overflow its card. Measured 14 Dec: our scenes used 20% of the height, ending 54% down.
   Cloud X Berry's white videos use 45–66%, ending 77–91% down.
+- E25. (v1.3.0, 2026-12-15) When a template declares `story_structure.opening = 'concrete'`, the
+  script writer shall be told to open the hook and every chapter on something a diagram can draw: named parts
+  (companies, people, places, machines), what moves between them, or a number. It shall not open
+  on an imagined scene or a mood: no "Imagine…", no "Picture…", no time of day, weather or room
+  described for atmosphere. It shall never say the story structure aloud ("the tension builds",
+  "the payoff"). Templates without the key shall get a byte-identical prompt. Why: on 14 Dec,
+  the hook and 7 of 8 chapters opened on a scene ("Before dawn a humming aisle of servers…"). The planner had
+  nothing to draw, so those lines became 10–15 s text screens.
 
 ## Out of scope (later)
 
