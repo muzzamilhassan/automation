@@ -97,6 +97,14 @@ start it's showing text which is not good — I want graphics and animated diagr
 - E23. No frame shall be empty while the voice speaks. Every card shows as a faint outline from
   the cut and goes solid on its word. Connectors keep carrying moving packets once drawn. Maps
   centre on the columns they use.
+- E24. (v1.2.0, 2026-12-15) Every diagram scene (flow, map, tree, compare, bars, recap, stack)
+  shall fill the body of the frame. Once its cards are solid, its content shall span at least
+  35% of the frame height, centred in the space under the headline, and reach at least 65% of the
+  way down. This applies at its smallest size too (3 recap items, 2 bars, 2 compare rows, 2 tree
+  rows, a one-row map, 5 flow steps). Card titles shall be at least 26 px at 1080p, and detail
+  text at least 20 px. One exception: a map label that is a single long word may shrink to 22 px
+  rather than overflow its card. Measured 14 Dec: our scenes used 20% of the height, ending 54% down.
+  Cloud X Berry's white videos use 45–66%, ending 77–91% down.
 
 ## Out of scope (later)
 

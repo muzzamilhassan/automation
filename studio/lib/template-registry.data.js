@@ -1576,7 +1576,7 @@ export const REGISTRY_META = {
   // a channel. Plans through lib/editorial-plan.mjs, renders explainer/remotion/cxb-deck.tsx.
   // Spec: docs/superpowers/specs/2026-12-13-editorial-deck-template-design.md
   'editorial-deck': {
-    version: '1.1.0',
+    version: '1.2.0',
     template_id: 'editorial-deck',
     display_name: 'Editorial Deck',
     family: 'documentary-frames',
@@ -1644,7 +1644,7 @@ export const REGISTRY_META = {
       review_required: ['all'],
     },
     deprecated: false,
-    changelog: [{ version: '1.1.0', date: '2026-12-13', note: 'The 30-second hook (owner: "the hook is not added, the start shows text"): the script writer is asked for a timed 30 s hook; the hook is animated diagrams only and opens on a flow scene (a token travels card to card on the voice, a counter lands on its spoken number); a scene the AI gets wrong joins the diagram next to it instead of becoming text; cards are faint outlines from the cut; packets keep moving on the arrows; maps are centred and bigger.' }, { version: '1.0.0', date: '2026-12-13', note: 'White editorial look (issue #128): CxbDeck as a doc-lane style — voice-timed scenes, solid-shadow cards, channel brand from the kit; falls back to the storybook look on any failure. Not assigned to any channel yet — dry runs first.' }],
+    changelog: [{ version: '1.2.0', date: '2026-12-15', note: 'Diagrams fill the frame (E24): every scene sizes its cards from how many it has and centres under the headline, so a 3-item recap or a 2-bar chart is as big as a full one (was 20% of the frame height, now 37–65%); card text 26–44 px. Fixes the headline-only blank title scene and title scenes swallowing rejected neighbours.' }, { version: '1.1.0', date: '2026-12-13', note: 'The 30-second hook (owner: "the hook is not added, the start shows text"): the script writer is asked for a timed 30 s hook; the hook is animated diagrams only and opens on a flow scene (a token travels card to card on the voice, a counter lands on its spoken number); a scene the AI gets wrong joins the diagram next to it instead of becoming text; cards are faint outlines from the cut; packets keep moving on the arrows; maps are centred and bigger.' }, { version: '1.0.0', date: '2026-12-13', note: 'White editorial look (issue #128): CxbDeck as a doc-lane style — voice-timed scenes, solid-shadow cards, channel brand from the kit; falls back to the storybook look on any failure. Not assigned to any channel yet — dry runs first.' }],
   },
 
   // ---- REMOVED 2026-11-04 (owner-approved catalog cleanup): 'quote-cards-premium'

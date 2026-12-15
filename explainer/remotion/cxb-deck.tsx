@@ -40,6 +40,18 @@ const M = 112;           // left margin, measured 113 px
 const HEAD = 64;         // headline size, measured from a 45 px cap height
 const FADE = 0.45;       // ghost -> solid
 const SHADOW = 12;       // solid offset shadow, measured 12–13 px
+// E24: the body under the headline. Every diagram centres its block here and is sized from its
+// element count, so a 3-item recap fills the frame as well as a 6-item one does.
+const BODY_MID = 635;
+const centreTop = (h: number, min = 300) => Math.max(min, Math.round(BODY_MID - h / 2));
+/** The longest line of a label that may wrap once at a space (1 line when short). */
+const longestLine = (txt: string, wrapAt = 12) => {
+  const s = String(txt || "");
+  if (s.length <= wrapAt || !s.includes(" ")) return s.length;
+  let best = s.length;
+  for (let i = s.indexOf(" "); i >= 0; i = s.indexOf(" ", i + 1)) best = Math.min(best, Math.max(i, s.length - i - 1));
+  return best;
+};
 
 const COLOURS: Record<string, string> = { violet: VIOLET, blue: BLUE, green: GREEN, orange: ORANGE, fuchsia: FUCHSIA, red: RED, ink: INK, muted: MUTED };
 const c = (name?: string) => COLOURS[name || "ink"] || INK;
@@ -213,8 +225,8 @@ const Tile: React.FC<{ icon?: string; colour: string; size?: number; round?: boo
 );
 
 const Pill: React.FC<{ text: string; colour: string; icon?: string }> = ({ text, colour, icon }) => (
-  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "7px 16px", borderRadius: 999, background: `${colour}14`, border: `2px solid ${colour}40`, color: colour, fontFamily: DISPLAY, fontWeight: 700, fontSize: 17, whiteSpace: "nowrap" }}>
-    {icon ? <Icon name={icon} size={16} color={colour} stroke={2.6} /> : null}
+  <span style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "8px 18px", borderRadius: 999, background: `${colour}14`, border: `2px solid ${colour}40`, color: colour, fontFamily: DISPLAY, fontWeight: 700, fontSize: 20, whiteSpace: "nowrap" }}>
+    {icon ? <Icon name={icon} size={18} color={colour} stroke={2.6} /> : null}
     {text}
   </span>
 );
@@ -290,13 +302,19 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
   const links: number[][] = s.links || [];
   // centred on the columns it actually uses (a 3-column map no longer leaves the right third empty)
   const n = Math.max(1, cols.length);
-  const big = cols.flat().length <= 4;   // a small map gets big cards, never a thin line in a white frame
-  const W = big ? 390 : 310, H = big ? 116 : 96, rowGap = big ? 168 : 146, midY = 630, TILE = big ? 62 : 52;
-  const fitFont = (txt: string) => Math.max(17, Math.min(big ? 30 : 25, Math.floor((W - TILE - 60) / (String(txt).length * 0.6))));
+  const maxRows = Math.max(1, ...cols.map((col) => col.length));
+  // E24: card size from the map's shape. A one-row map gets tall cards (icon on top), never a
+  // thin line across a white frame; labels wrap once instead of shrinking.
+  const oneRow = maxRows === 1;
+  const W = n <= 2 ? 520 : n === 3 ? 440 : 360;
+  const H = oneRow ? 340 : maxRows === 2 ? 150 : 128;
+  const rowGap = H + (maxRows >= 3 ? 56 : 70);
+  const TILE = oneRow ? 112 : 64;
+  const midY = BODY_MID + 31; // the block (column labels + rows) centres under the headline
+  const fitFont = (txt: string) => Math.max(22, Math.min(oneRow ? 44 : 34, Math.floor((oneRow ? W - 48 : W - TILE - 60) / (longestLine(txt) * 0.6))));
   const gap = n > 1 ? Math.min(250, (1920 - 2 * M - SHADOW - n * W) / (n - 1)) : 0;
   const x0 = (1920 - (n * W + (n - 1) * gap)) / 2;
   const colX = cols.map((_, ci) => x0 + ci * (W + gap));
-  const maxRows = Math.max(1, ...cols.map((col) => col.length));
   const labelY = midY - ((maxRows - 1) / 2) * rowGap - H / 2 - 62;
   const pos = cols.map((col, ci) => col.map((_, ri) => ({ x: colX[ci], y: midY + (ri - (col.length - 1) / 2) * rowGap })));
   const flat = cols.flatMap((col) => col);
@@ -310,7 +328,7 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
       <Headline text={s.headline} accent={s.accent} />
       {cols.map((_, ci) => (
         <Fade key={`l${ci}`} at={0.2} style={{ position: "absolute", left: colX[ci], top: labelY, width: W, textAlign: "center" }}>
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 18, letterSpacing: "0.14em", textTransform: "uppercase", color: "#475569" }}>{s.colLabels?.[ci] || ""}</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 22, letterSpacing: "0.14em", textTransform: "uppercase", color: "#475569" }}>{s.colLabels?.[ci] || ""}</div>
         </Fade>
       ))}
       {links.map(([c1, r1, c2, r2], i) => {
@@ -326,9 +344,11 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
           const colour = c(node.colour);
           return (
             <Ghost key={`n${ci}-${ri}`} at={at[ci][ri]} style={{ position: "absolute", left: p.x, top: p.y - H / 2 }}>
-              <Card tone={toneOf(colour)} depth={10} style={{ width: W, height: H, display: "flex", alignItems: "center", gap: 16, padding: "0 20px" }}>
+              <Card tone={toneOf(colour)} depth={oneRow ? SHADOW : 10} style={oneRow
+                ? { width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22, padding: "0 24px", textAlign: "center" }
+                : { width: W, height: H, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
                 <Tile icon={node.icon} colour={colour} size={TILE} />
-                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: fitFont(node.text), color: INK, whiteSpace: "nowrap" }}>{node.text}</span>
+                <span style={{ fontFamily: SANS, fontWeight: oneRow ? 800 : 700, fontSize: fitFont(node.text), lineHeight: 1.12, color: INK }}>{node.text}</span>
               </Card>
             </Ghost>
           );
@@ -353,25 +373,30 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
   const A = useA();
   const kids: Array<{ text: string; colour: string; icon?: string; cue?: string; fields?: Array<{ k: string; v: string }>; status?: string }> = s.kids || [];
   const times = cueTimes(s.words, kids, 1.0, 1.1);
-  const rootW = Math.max(230, Math.round(String(s.root || "").length * 15.5 + 104));
-  const px = M + rootW + 72, py = 262, pw = 1920 - M - SHADOW - (M + rootW + 72), rowH = 92, gap = 14, headH = 86;
-  const rootY = py + headH + ((kids.length * (rowH + gap)) - gap) / 2 + 24;
+  const n = kids.length;
+  const rootW = Math.max(270, Math.round(String(s.root || "").length * 19 + 120));
+  // E24: fewer rows get taller rows, and the panel centres under the headline
+  const rowH = n <= 2 ? 150 : n === 3 ? 128 : n === 4 ? 110 : 96, gap = 16, headH = 100;
+  const kidTile = n <= 3 ? 60 : 52, kidFont = n <= 3 ? 34 : 30;
+  const panelH = headH + n * (rowH + gap) + 26;
+  const px = M + rootW + 72, py = centreTop(panelH, 262), pw = 1920 - M - SHADOW - (M + rootW + 72);
+  const rootY = py + headH + ((n * (rowH + gap)) - gap) / 2 + 10;
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
-      <Fade at={0.15} style={{ position: "absolute", left: M, top: rootY - 46 }}>
-        <Card tone={SLATE} depth={8} style={{ width: rootW, height: 92, display: "flex", alignItems: "center", gap: 14, padding: "0 20px" }}>
-          <Tile icon="user" colour={INK} size={44} />
-          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 24, color: INK, whiteSpace: "nowrap" }}>{s.root}</span>
+      <Fade at={0.15} style={{ position: "absolute", left: M, top: rootY - 60 }}>
+        <Card tone={SLATE} depth={8} style={{ width: rootW, height: 120, display: "flex", alignItems: "center", gap: 16, padding: "0 22px" }}>
+          <Tile icon="user" colour={INK} size={56} />
+          <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 30, color: INK, whiteSpace: "nowrap" }}>{s.root}</span>
         </Card>
       </Fade>
       <Arrow pts={[[M + rootW + 16, rootY], [px - 12, rootY]]} at={0.5} flow />
       <Fade at={0.3} style={{ position: "absolute", left: px, top: py }}>
-        <Card style={{ width: pw, padding: "22px 26px 26px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, height: headH - 22 }}>
-            <Tile icon={s.panelIcon || "shield"} colour={A} size={46} />
-            <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 28, color: INK }}>{s.panel || "Inside"}</span>
-            <span style={{ marginLeft: "auto", fontFamily: MONO, fontSize: 16, color: MUTED, letterSpacing: "0.06em" }}>
+        <Card style={{ width: pw, padding: "22px 28px 26px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, height: headH - 22 }}>
+            <Tile icon={s.panelIcon || "shield"} colour={A} size={56} />
+            <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 34, color: INK }}>{s.panel || "Inside"}</span>
+            <span style={{ marginLeft: "auto", fontFamily: MONO, fontSize: 20, color: MUTED, letterSpacing: "0.06em" }}>
               {kids.filter((_, i) => t >= times[i]).length} / {kids.length} STEPS
             </span>
           </div>
@@ -380,16 +405,16 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
             const o = ghost(t, times[i]);
             return (
               <div key={i} style={{ opacity: o, marginTop: gap, height: rowH, boxSizing: "border-box", border: `2px solid ${LINE}`, borderRadius: 14, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
-                <Tile icon={k.icon} colour={colour} size={46} round />
-                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 25, color: INK, minWidth: 330 }}>{k.text}</span>
-                <div style={{ display: "flex", gap: 34, marginLeft: "auto", alignItems: "center" }}>
+                <Tile icon={k.icon} colour={colour} size={kidTile} round />
+                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: kidFont, color: INK, minWidth: 420 }}>{k.text}</span>
+                <div style={{ display: "flex", gap: 40, marginLeft: "auto", alignItems: "center" }}>
                   {(k.fields || []).map((f, j) => (
                     <div key={j} style={{ opacity: ramp(t, times[i] + 0.25 + j * 0.15) }}>
-                      <div style={{ fontFamily: MONO, fontSize: 13, color: MUTED, letterSpacing: "0.04em" }}>{f.k}</div>
-                      <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 19, color: INK, marginTop: 3, whiteSpace: "nowrap" }}>{f.v}</div>
+                      <div style={{ fontFamily: MONO, fontSize: 18, color: MUTED, letterSpacing: "0.04em" }}>{f.k}</div>
+                      <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24, color: INK, marginTop: 3, whiteSpace: "nowrap" }}>{f.v}</div>
                     </div>
                   ))}
-                  <div style={{ width: 120, display: "flex", justifyContent: "flex-end", opacity: ramp(t, times[i] + 0.6, 0.3) }}>
+                  <div style={{ width: 150, display: "flex", justifyContent: "flex-end", opacity: ramp(t, times[i] + 0.6, 0.3) }}>
                     {k.status ? <Pill text={k.status} colour={colour} icon="check" /> : null}
                   </div>
                 </div>
@@ -460,19 +485,24 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => {
 const SCompare: React.FC<{ s: any }> = ({ s }) => {
   const t = useT();
   const [tl, tr] = cueTimes(s.words, [s.left, s.right], 0.5, 1.2);
+  // E24: two-row sides get more air per row; the pair centres under the headline
+  const rows = Math.max(1, (s.left?.rows || []).length, (s.right?.rows || []).length);
+  const pad = rows <= 2 ? 30 : 20;
+  const cardH = Math.max(400, 150 + rows * (pad * 2 + 38));
+  const top = centreTop(cardH, 290);
   const col = (x: number, side: any, at: number, fallback: string) => {
     const colour = c(side?.colour || fallback);
     return (
-      <Ghost at={at} style={{ position: "absolute", left: x, top: 290, width: 760 }}>
-        <Card tone={colour} style={{ padding: "26px 30px 18px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 14 }}>
-            <Tile icon={side?.icon} colour={colour} size={56} />
-            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, color: INK, letterSpacing: "-0.02em" }}>{side?.title || ""}</div>
+      <Ghost at={at} style={{ position: "absolute", left: x, top, width: 760 }}>
+        <Card tone={colour} style={{ padding: "30px 34px 22px", minHeight: cardH }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 18 }}>
+            <Tile icon={side?.icon} colour={colour} size={72} />
+            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 42, color: INK, letterSpacing: "-0.02em" }}>{side?.title || ""}</div>
             {side?.tag ? <span style={{ marginLeft: "auto" }}><Pill text={side.tag} colour={colour} /></span> : null}
           </div>
           {(side?.rows || []).map((r: string, i: number) => (
-            <div key={i} style={{ opacity: ramp(t, at + 0.4 + i * 0.35), display: "flex", alignItems: "center", gap: 14, padding: "16px 0", borderTop: `2px solid ${LINE}`, fontFamily: SANS, fontWeight: 600, fontSize: 23, color: INK }}>
-              <span style={{ width: 10, height: 10, borderRadius: 5, background: colour, flex: "0 0 auto" }} />
+            <div key={i} style={{ opacity: ramp(t, at + 0.4 + i * 0.35), display: "flex", alignItems: "center", gap: 16, padding: `${pad}px 0`, borderTop: `2px solid ${LINE}`, fontFamily: SANS, fontWeight: 600, fontSize: 30, color: INK }}>
+              <span style={{ width: 12, height: 12, borderRadius: 6, background: colour, flex: "0 0 auto" }} />
               {r}
             </div>
           ))}
@@ -497,15 +527,19 @@ const SBars: React.FC<{ s: any }> = ({ s }) => {
   const A = useA();
   const unit = s.unit ? ` ${s.unit}` : "";
   const times = cueTimes(s.words, bars.map((b) => ({ text: b.label, cue: b.cue })), 0.6, 0.35);
+  // E24: few bars get thicker bars and more space; the panel centres under the headline
+  const few = bars.length <= 3;
+  const barH = few ? 64 : 48, barGap = few ? 34 : 20;
+  const panelH = Math.max(400, 28 + 56 + 18 + bars.length * (barH + barGap) + 34);
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
-      <Fade at={0.2} style={{ position: "absolute", left: M + 60, top: 290, width: 1560 }}>
-        <Card style={{ padding: "24px 34px 30px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 18 }}>
-            <Tile icon="clock" colour={A} size={46} />
-            <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 28, color: INK }}>{s.panel || "Where the time goes"}</span>
-            <span style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: A }}>
+      <Fade at={0.2} style={{ position: "absolute", left: M + 60, top: centreTop(panelH, 290), width: 1560 }}>
+        <Card style={{ padding: "28px 36px 34px", minHeight: panelH, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 18 }}>
+            <Tile icon="clock" colour={A} size={56} />
+            <span style={{ fontFamily: SANS, fontWeight: 800, fontSize: 34, color: INK }}>{s.panel || "Where the time goes"}</span>
+            <span style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 26, color: A }}>
               total <Count to={total} at={times[0]} dur={Math.max(1, times[times.length - 1] - times[0] + 0.9)} suffix={unit} />
             </span>
           </div>
@@ -513,12 +547,12 @@ const SBars: React.FC<{ s: any }> = ({ s }) => {
             const colour = c(b.colour);
             const grow = interpolate(t, [times[i], times[i] + 0.9], [0, 1], { ...CLAMP, easing: Easing.out(Easing.cubic) });
             return (
-              <div key={i} style={{ opacity: ramp(t, times[i], 0.25), display: "flex", alignItems: "center", gap: 26, marginTop: 18 }}>
-                <div style={{ width: 250, fontFamily: SANS, fontWeight: 700, fontSize: 23, color: INK }}>{b.label}</div>
-                <div style={{ flex: 1, height: 38, background: SOFT, border: `2px solid ${LINE}`, borderRadius: 10, overflow: "hidden", boxSizing: "border-box" }}>
-                  <div style={{ height: "100%", width: `${(b.v / max) * 100 * grow}%`, background: colour, borderRadius: 8 }} />
+              <div key={i} style={{ opacity: ramp(t, times[i], 0.25), display: "flex", alignItems: "center", gap: 28, marginTop: barGap }}>
+                <div style={{ width: 340, fontFamily: SANS, fontWeight: 700, fontSize: 30, color: INK }}>{b.label}</div>
+                <div style={{ flex: 1, height: barH, background: SOFT, border: `2px solid ${LINE}`, borderRadius: 12, overflow: "hidden", boxSizing: "border-box" }}>
+                  <div style={{ height: "100%", width: `${(b.v / max) * 100 * grow}%`, background: colour, borderRadius: 10 }} />
                 </div>
-                <div style={{ width: 120, textAlign: "right", fontFamily: MONO, fontWeight: 700, fontSize: 21, color: INK }}>
+                <div style={{ width: 170, textAlign: "right", fontFamily: MONO, fontWeight: 700, fontSize: 28, color: INK }}>
                   <Count to={b.v} at={times[i]} suffix={unit} />
                 </div>
               </div>
@@ -533,23 +567,41 @@ const SBars: React.FC<{ s: any }> = ({ s }) => {
 const SRecap: React.FC<{ s: any }> = ({ s }) => {
   const items: Array<{ text: string; colour: string; icon?: string; cue?: string }> = s.items || [];
   const times = cueTimes(s.words, items, 0.5, 0.3);
+  // E24: up to 3 points = one row of tall cards; 4 = a 2×2 grid; 5–6 = rows of 3, last row centred
+  const n = Math.max(1, items.length);
+  const cols = n <= 3 ? n : n === 4 ? 2 : 3;
+  const rowsN = Math.ceil(n / cols);
+  const gapX = 40, gapY = 40;
+  const W = Math.floor((1920 - 2 * M - SHADOW - (cols - 1) * gapX) / cols);
+  const tall = rowsN === 1;
+  const H = tall ? 400 : 180;
+  const top = centreTop(rowsN * H + (rowsN - 1) * gapY);
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
-      <div style={{ position: "absolute", left: M, top: 330, display: "flex", gap: 40, flexWrap: "wrap", width: 1720 }}>
-        {items.map((it, i) => {
-          const colour = c(it.colour);
-          return (
-            <Ghost key={i} at={times[i]}>
-              <Card tone={toneOf(colour)} depth={9} style={{ width: 530, height: 104, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
-                <Tile icon={it.icon} colour={colour} size={52} />
-                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
-                <div style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 17, color: MUTED }}>{String(i + 1).padStart(2, "0")}</div>
+      {items.map((it, i) => {
+        const colour = c(it.colour);
+        const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols);
+        const left = M + ((cols - inRow) * (W + gapX)) / 2 + (i % cols) * (W + gapX);
+        const num = String(i + 1).padStart(2, "0");
+        return (
+          <Ghost key={i} at={times[i]} style={{ position: "absolute", left, top: top + r * (H + gapY) }}>
+            {tall ? (
+              <Card tone={toneOf(colour)} style={{ width: W, height: H, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "0 30px", textAlign: "center" }}>
+                <div style={{ position: "absolute", right: 26, top: 22, fontFamily: MONO, fontWeight: 700, fontSize: 22, color: MUTED }}>{num}</div>
+                <Tile icon={it.icon} colour={colour} size={112} />
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 40, lineHeight: 1.15, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
               </Card>
-            </Ghost>
-          );
-        })}
-      </div>
+            ) : (
+              <Card tone={toneOf(colour)} depth={10} style={{ width: W, height: H, display: "flex", alignItems: "center", gap: 22, padding: "0 28px" }}>
+                <Tile icon={it.icon} colour={colour} size={72} />
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, lineHeight: 1.15, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
+                <div style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: MUTED }}>{num}</div>
+              </Card>
+            )}
+          </Ghost>
+        );
+      })}
     </>
   );
 };
@@ -568,10 +620,12 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
   const times = cueTimes(s.words, steps, 0.6, 0.8);
   // the journey starts ON THE CUT: the first card and the token are there while the hook's first line is said
   if (times.length) times[0] = Math.min(times[0], 0.5);
-  const W = n <= 3 ? 380 : n === 4 ? 330 : 280, H = 230;
+  // E24: tall cards; the block (token above, counter below) centres under the headline
+  const W = n <= 3 ? 480 : n === 4 ? 360 : 280, H = 400;
+  const stepFont = n >= 5 ? 30 : n === 4 ? 34 : 40, stepTile = n >= 5 ? 88 : 104;
   const gap = n > 1 ? Math.min(140, (1920 - 2 * M - SHADOW - n * W) / (n - 1)) : 0;
   const x0 = (1920 - (n * W + (n - 1) * gap)) / 2;
-  const top = 420, cy = top + H / 2;
+  const top = s.counter ? 330 : 420, cy = top + H / 2;
   const cx = steps.map((_, i) => x0 + i * (W + gap) + W / 2);
   // the token sits on card i from times[i]; it travels during the 0.55 s before the next card's word
   const keysT: number[] = [], keysX: number[] = [];
@@ -596,10 +650,10 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
         const done = t >= times[i];
         return (
           <div key={i} style={{ position: "absolute", left: cx[i] - W / 2, top, opacity: ghost(t, times[i]) }}>
-            <Card tone={toneOf(colour)} style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: "0 18px", textAlign: "center" }}>
-              <Tile icon={st.icon} colour={colour} size={78} />
-              <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: n >= 5 ? 24 : 28, color: INK, lineHeight: 1.15 }}>{st.text}</div>
-              {st.sub ? <div style={{ fontFamily: MONO, fontSize: 17, color: MUTED }}>{st.sub}</div> : null}
+            <Card tone={toneOf(colour)} style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22, padding: "0 22px", textAlign: "center" }}>
+              <Tile icon={st.icon} colour={colour} size={stepTile} />
+              <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: stepFont, color: INK, lineHeight: 1.15 }}>{st.text}</div>
+              {st.sub ? <div style={{ fontFamily: MONO, fontSize: 22, color: MUTED }}>{st.sub}</div> : null}
             </Card>
             <div style={{ position: "absolute", right: -6, top: -14, opacity: done ? ramp(t, times[i] + 0.15, 0.25) : 0 }}>
               <span style={{ width: 40, height: 40, borderRadius: 20, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${PAPER}` }}>
@@ -610,18 +664,18 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
         );
       })}
       {s.token ? (
-        <div style={{ position: "absolute", left: tokenX, top: top - 86, transform: "translateX(-50%)", opacity: tokenO }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "12px 22px", borderRadius: 999, background: A, color: PAPER, fontFamily: DISPLAY, fontWeight: 800, fontSize: 22, whiteSpace: "nowrap", boxShadow: `0 10px 24px ${A}55` }}>
-            <Icon name={s.token.icon || "zap"} size={20} color={PAPER} stroke={2.4} />
+        <div style={{ position: "absolute", left: tokenX, top: top - 92, transform: "translateX(-50%)", opacity: tokenO }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 26px", borderRadius: 999, background: A, color: PAPER, fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, whiteSpace: "nowrap", boxShadow: `0 10px 24px ${A}55` }}>
+            <Icon name={s.token.icon || "zap"} size={24} color={PAPER} stroke={2.4} />
             {s.token.text}
           </div>
         </div>
       ) : null}
       {s.counter ? (
-        <Fade at={cAt} style={{ position: "absolute", left: 0, right: 0, top: top + H + 70, textAlign: "center" }}>
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 18, letterSpacing: "0.14em", textTransform: "uppercase", color: MUTED }}>{s.counter.label}</div>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 84, color: A, letterSpacing: "-0.02em", marginTop: 4 }}>
-            <Count to={Number(s.counter.v) || 0} at={cAt} dur={1.1} />{s.counter.unit ? <span style={{ fontSize: 44, marginLeft: 10 }}>{s.counter.unit}</span> : null}
+        <Fade at={cAt} style={{ position: "absolute", left: 0, right: 0, top: top + H + 56, textAlign: "center" }}>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 24, letterSpacing: "0.14em", textTransform: "uppercase", color: MUTED }}>{s.counter.label}</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 104, lineHeight: 1.1, color: A, letterSpacing: "-0.02em", marginTop: 4 }}>
+            <Count to={Number(s.counter.v) || 0} at={cAt} dur={1.1} />{s.counter.unit ? <span style={{ fontSize: 52, marginLeft: 12 }}>{s.counter.unit}</span> : null}
           </div>
         </Fade>
       ) : null}
@@ -659,18 +713,18 @@ const SStack: React.FC<{ s: any }> = ({ s }) => {
           ))}
         </div>
       </div>
-      <div style={{ position: "absolute", left: M, top: 360 }}>
+      <div style={{ position: "absolute", left: M, top: centreTop(n * 124 + (s.caption ? 100 : 0)) }}>
         {layers.map((L, i) => (
-          <Fade key={i} at={times[i]} style={{ marginBottom: 22 }}>
-            <Card tone={toneOf(c(L.colour))} depth={7} style={{ width: 420, height: 76, display: "flex", alignItems: "center", gap: 14, padding: "0 18px" }}>
-              <Tile icon={L.icon || "layers"} colour={c(L.colour)} size={42} />
-              <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 23, color: INK }}>{L.text}</span>
+          <Fade key={i} at={times[i]} style={{ marginBottom: 24 }}>
+            <Card tone={toneOf(c(L.colour))} depth={8} style={{ width: 500, height: 100, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
+              <Tile icon={L.icon || "layers"} colour={c(L.colour)} size={56} />
+              <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, color: INK }}>{L.text}</span>
             </Card>
           </Fade>
         ))}
         {s.caption ? (
           <Fade at={Math.max(...times) + 0.5} style={{ marginTop: 18 }}>
-            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 20, color: MUTED, maxWidth: 470, lineHeight: 1.5 }}>{s.caption}</div>
+            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 26, color: MUTED, maxWidth: 520, lineHeight: 1.45 }}>{s.caption}</div>
           </Fade>
         ) : null}
       </div>
