@@ -323,3 +323,45 @@ test('E30/E31: a quote must be words the narration reads; caps and numbers are c
   assert.match(bad({ accentWords: ['banana'] }).join(' '), /accent/);
   assert.ok(sceneProblems({ ...QUOTE, line: QUOTE_LINE }, QUOTE_LINE, { hook: true }).length > 0, 'never in the hook');
 });
+
+// ---------------------------------------------------------------- E32–E34: chapter badge + timeline
+test('E32: every planned scene carries its skeleton key', async () => {
+  const plan = await planEditorial(SK, { call: async () => null });
+  assert.deepEqual([...new Set(plan.scenes.map((s) => s.key))], ['intro', 'ch1']);
+});
+
+test('E32: deck props number the chapters, mark each chapter\'s first scene, and leave hook and outro at 0', () => {
+  const sc = (key, t = 'recap') => ({ key, deck: { t, headline: 'H', items: [], line: 'x' }, lines: [{ say: 'x' }] });
+  const plan = { scenes: [sc('intro', 'flow'), sc('ch1'), sc('ch1'), sc('ch2'), sc('ch3'), sc('ch3'), sc('outro')] };
+  const lines = plan.scenes.map((_, i) => ({ startMs: 1000 + i * 3000, ms: 2500, audio: null, words: [] }));
+  const p = editorialDeckProps(plan, lines, { totalMs: 25000 });
+  assert.deepEqual(p.scenes.map((s) => s.chapterNo), [0, 1, 1, 2, 3, 3, 0]);
+  assert.deepEqual(p.scenes.map((s) => !!s.chapterStart), [false, true, false, true, true, false, false]);
+  assert.equal(p.chapterCount, 3);
+  // a plan without keys (older callers) draws no chapter chrome
+  const bare = editorialDeckProps({ scenes: [{ deck: { t: 'title', headline: 'A', line: 'x' }, lines: [{ say: 'x' }] }] }, [lines[0]], { totalMs: 4000 });
+  assert.equal(bare.scenes[0].chapterNo, 0);
+  assert.equal(bare.chapterCount, 0);
+});
+
+const TL_LINE = 'The transformer paper came out in 2017, GPT-3 in June 2020, and ChatGPT launched in November 2022.';
+const TIMELINE = { t: 'timeline', headline: 'How we got here', accent: 'got here', events: [
+  { date: '2017', text: 'Transformer paper' }, { date: 'Jun 2020', text: 'GPT-3' }, { date: 'Nov 2022', text: 'ChatGPT launches' }] };
+
+test('E34: timeline is a planner type, allowed in the hook, asked for only when dates are said', () => {
+  assert.ok(PLANNER_TYPES.includes('timeline') && HOOK_TYPES.includes('timeline'));
+  const prompt = editorialChapterPrompt(SK[1], [['A.'], ['B.']], { index: 1, total: 2 });
+  assert.match(prompt, /- timeline: \{/);
+  assert.match(prompt, /timeline[^\n]*ONLY when the narration says the dates/);
+});
+
+test('E33/E34: a good timeline passes; event counts, caps and unsaid dates are rejected', () => {
+  assert.deepEqual(sceneProblems({ ...TIMELINE, line: TL_LINE }, TL_LINE), []);
+  const bad = (patch) => sceneProblems({ ...TIMELINE, ...patch, line: TL_LINE }, TL_LINE);
+  assert.ok(bad({ events: TIMELINE.events.slice(0, 2) }).length > 0, '2 events is too few');
+  assert.ok(bad({ events: Array.from({ length: 7 }, () => TIMELINE.events[0]) }).length > 0, '7 events is too many');
+  assert.match(bad({ events: [{ date: 'Mar 2023', text: 'GPT-4' }, ...TIMELINE.events.slice(1)] }).join(' '), /2023/, 'a date never said');
+  assert.match(bad({ events: [{ date: '2017', text: 'The transformer paper is published' }, ...TIMELINE.events.slice(1)] }).join(' '), /too long/);
+  assert.match(bad({ events: [{ date: 'Sometime in 2017', text: 'Paper' }, ...TIMELINE.events.slice(1)] }).join(' '), /too long/);
+  assert.match(bad({ events: [{ date: '', text: 'Paper' }, ...TIMELINE.events.slice(1)] }).join(' '), /date/);
+});

@@ -176,20 +176,53 @@ const Fade: React.FC<{ at: number; dur?: number; children: React.ReactNode; styl
   return <div style={{ opacity: p, ...style }}>{children}</div>;
 };
 
-/** Headline: top-left, static on the cut, ONE key term in violet, short underline beneath. */
+/** E32: the scene's chapter — `no` 1…N (0 for the hook and the outro), `start` on its first scene. */
+const SceneCh = React.createContext<{ no: number; start: boolean; count: number }>({ no: 0, start: false, count: 0 });
+const pad2 = (n: number) => String(n).padStart(2, "0");
+/** Width of the top-right chapter indicator: "03" + one 12 px dot per chapter (the current one 30 px). */
+const progressWidth = (count: number) => (count > 0 ? 30 + 14 + (count - 1) * 12 + 30 + (count - 1) * 8 : 0);
+
+/** Headline: top-left, static on the cut, ONE key term in violet, short underline beneath.
+ *  E32: a chapter's first scene gets a numbered badge before it; the text shrinks to leave room
+ *  for the badge and the chapter indicator beside the mark, never overlapping them. */
 const Headline: React.FC<{ text: string; accent?: string }> = ({ text, accent }) => {
   const words = String(text || "").split(" ");
   const acc = new Set((accent ? String(accent).split(/\s+/) : [words[words.length - 1]]).map(norm));
-  const fit = Math.min(HEAD, Math.floor(1480 / (String(text).length * 0.62)));
+  const ch = React.useContext(SceneCh);
+  const badge = ch.start && ch.no > 0;
+  const room = ch.no > 0 ? 1920 - M - 160 - progressWidth(ch.count) - 48 - (badge ? 110 : 0) : 1480;
+  const fit = Math.min(HEAD, Math.floor(room / (String(text).length * 0.62)));
   const A = useA();
   return (
     <div style={{ position: "absolute", left: M, top: 76 }}>
-      <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fit, lineHeight: 1.15, letterSpacing: "-0.01em", color: INK, whiteSpace: "nowrap" }}>
-        {words.map((w, i) => (
-          <span key={i} style={{ color: acc.has(norm(w)) ? A : INK }}>{w}{i < words.length - 1 ? " " : ""}</span>
-        ))}
+      <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+        {badge ? (
+          <span style={{ height: Math.round(fit * 1.2), minWidth: Math.round(fit * 1.35), padding: "0 12px", boxSizing: "border-box", borderRadius: 14, background: A, color: PAPER, fontFamily: MONO, fontWeight: 800, fontSize: Math.round(fit * 0.62), display: "flex", alignItems: "center", justifyContent: "center" }}>{pad2(ch.no)}</span>
+        ) : null}
+        <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fit, lineHeight: 1.15, letterSpacing: "-0.01em", color: INK, whiteSpace: "nowrap" }}>
+          {words.map((w, i) => (
+            <span key={i} style={{ color: acc.has(norm(w)) ? A : INK }}>{w}{i < words.length - 1 ? " " : ""}</span>
+          ))}
+        </div>
       </div>
       <div style={{ marginTop: 34, width: 172, height: 9, borderRadius: 5, background: A }} />
+    </div>
+  );
+};
+
+/** E32: where we are — the chapter number, then one dot per chapter, left of the channel mark. */
+const ChapterProgress: React.FC = () => {
+  const ch = React.useContext(SceneCh);
+  const { accent } = React.useContext(Brand);
+  if (!ch.no || !ch.count) return null;
+  return (
+    <div style={{ position: "absolute", right: 160, top: 70, height: 36, display: "flex", alignItems: "center", gap: 14 }}>
+      <span style={{ fontFamily: MONO, fontWeight: 800, fontSize: 24, color: accent }}>{pad2(ch.no)}</span>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        {Array.from({ length: ch.count }, (_, i) => (
+          <span key={i} style={{ width: i + 1 === ch.no ? 30 : 12, height: 12, borderRadius: 6, background: i + 1 <= ch.no ? accent : LINE }} />
+        ))}
+      </div>
     </div>
   );
 };
@@ -1163,10 +1196,55 @@ const SQuote: React.FC<{ s: any }> = ({ s }) => {
   );
 };
 
+/** E33: dated events on a line. Dots and labels (alternating above and below, on stems) appear on
+ *  their spoken dates; an accent line fills along the base line up to the newest dot. */
+const STimeline: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const ev: Array<{ date: string; text: string; cue?: string }> = (s.events || []).slice(0, 6);
+  const n = Math.max(1, ev.length);
+  // E24: few events get longer stems, so a 3-event timeline still fills the frame
+  const x0 = 260, x1 = 1660, y = BODY_MID + 15, stem = n <= 4 ? 100 : 70, R = 22;
+  const xs = ev.map((_, i) => (n > 1 ? x0 + (i * (x1 - x0)) / (n - 1) : 960));
+  const times = cueTimes(s.words, ev.map((e) => ({ text: `${e.date} ${e.text}`, cue: e.cue })), 0.6, 0.6);
+  const keyT = [Math.max(0, (times[0] || 0.6) - 0.35), ...times];
+  const keyX = [160, ...xs];
+  const fillX = interpolate(t, keyT, keyX, { ...CLAMP, easing: Easing.inOut(Easing.cubic) });
+  const labelW = Math.min(460, n > 1 ? (2 * (x1 - x0)) / (n - 1) - 40 : 600);
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+        <line x1={160} y1={y} x2={1760} y2={y} stroke={LINE} strokeWidth={10} strokeLinecap="round" />
+        <line x1={160} y1={y} x2={fillX} y2={y} stroke={A} strokeWidth={10} strokeLinecap="round" />
+        {ev.map((_, i) => {
+          const above = i % 2 === 0;
+          return <line key={`s${i}`} x1={xs[i]} y1={above ? y - R : y + R} x2={xs[i]} y2={above ? y - R - stem : y + R + stem} stroke={A} strokeWidth={4} opacity={ghost(t, times[i])} />;
+        })}
+        {ev.map((_, i) => {
+          const on = t >= times[i];
+          return <circle key={`d${i}`} cx={xs[i]} cy={y} r={R} fill={PAPER} stroke={on ? A : SLATE} strokeWidth={10} opacity={interpolate(t, [0.1, 0.4], [0.35, 1], CLAMP)} />;
+        })}
+      </svg>
+      {ev.map((e, i) => {
+        const above = i % 2 === 0;
+        const left = Math.max(M, Math.min(1920 - M - labelW, xs[i] - labelW / 2));
+        const pos = above ? { bottom: 1080 - (y - R - stem - 10) } : { top: y + R + stem + 10 };
+        return (
+          <Ghost key={`l${i}`} at={times[i]} style={{ position: "absolute", left, width: labelW, textAlign: "center", ...pos }}>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, color: A }}>{e.date}</div>
+            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 36, lineHeight: 1.15, color: INK, marginTop: 6 }}>{e.text}</div>
+          </Ghost>
+        );
+      })}
+    </>
+  );
+};
+
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd, flow: SFlow,
-  web: SWeb, receipt: SReceipt, dots: SDots, quote: SQuote,
+  web: SWeb, receipt: SReceipt, dots: SDots, quote: SQuote, timeline: STimeline,
 };
 
 /** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its
@@ -1203,8 +1281,11 @@ export const CxbDeck: React.FC<any> = (props) => {
         const R = RENDERERS[s.t] || STitle;
         return (
           <Sequence key={`s${i}`} from={u(starts[i] || 0)} durationInFrames={u(durs[i] || 4)}>
-            <R s={s} />
-            <Mark />
+            <SceneCh.Provider value={{ no: Number(s.chapterNo) || 0, start: !!s.chapterStart, count: Number(props?.chapterCount) || 0 }}>
+              <R s={s} />
+              <Mark />
+              <ChapterProgress />
+            </SceneCh.Provider>
           </Sequence>
         );
       })}

@@ -186,6 +186,37 @@ Designs 4 and 5 from the channel audit.
   The prompt asks for `dots` ONLY when the narration says the number, and for `quote` ONLY when
   the narration reads a real person's words aloud.
 
+### Chapter badge and timeline (v1.6.0, 2026-12-15; owner: "add the chapter badge and timeline scenes")
+
+Designs 9 and 10 from the channel audit. The audit's "chip → data center → cloud" step bar
+depends on each video's content, so it can't be automatic. The chapter progress below follows
+Cloud X Berry's own pattern instead: a chapter number plus one dot per chapter.
+
+- E32. Chapter badge and progress. No new fields: the planner already knows each scene's
+  chapter.
+  - Carrying it: every planned scene carries its skeleton key (`intro`, `ch1`…`chN`, `outro`).
+    The deck props give each scene `chapterNo` (1…N for chapters, 0 for the hook and the outro)
+    and `chapterStart` (true on a chapter's first scene). The props also carry `chapterCount`.
+  - Badge: on a chapter's first scene, the headline gets a numbered badge (`01`, `02`…) in an
+    accent-coloured rounded square before it.
+  - Progress: on every chapter scene, a compact indicator sits left of the channel mark: the
+    two-digit chapter number, then one dot per chapter. Finished chapters are accent dots, the
+    current one is a wider accent pill, and the rest are pale.
+  - Hook and outro: neither shows a badge or the indicator.
+  - Space: the headline shrinks to fit beside the badge and the indicator, and never overlaps
+    either.
+- E33. `timeline` — dated events in order. Fields: `headline`, `accent`?, `events` (3–6:
+  `{ date ≤12, text ≤24, cue? }`).
+  - Look: a long horizontal line with one dot per event, spaced evenly. Labels alternate above
+    and below the line, each joined to its dot by a short stem: the date in mono and the
+    accent colour, the text in bold.
+  - Timing: each dot and label appears on its spoken date. An accent line fills along the base
+    line up to the newest dot.
+  - Space: meets E23 and E24.
+- E34. The planner may choose `timeline` in chapters and in the hook. It shall reject one that
+  has fewer than 3 or more than 6 events, breaks a field limit, or shows a date the narration
+  never says (E18). The prompt asks for it ONLY when the narration says the dates.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images
