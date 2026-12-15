@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "c9xwYR8aO7o",
-      "publishAt": "2026-12-15T00:05:00Z",
-      "title": "The One-Day Pause That Saves Your Money"
+      "videoId": "CapEGF-Oh4I",
+      "publishAt": "2026-12-16T00:05:00Z",
+      "title": "The Kitchen Drawer Cash Habit That Saved Them"
     }
   ],
   "imageDate": "2026-10-18",
@@ -223,6 +223,11 @@
       "t": "The One-Day Pause That Saves Your Money",
       "at": "2026-12-15T00:05:00Z",
       "v": "c9xwYR8aO7o"
+    },
+    {
+      "t": "The Kitchen Drawer Cash Habit That Saved Them",
+      "at": "2026-12-16T00:05:00Z",
+      "v": "CapEGF-Oh4I"
     }
   ],
   "cooldownSeeds": [
@@ -266,7 +271,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/873421414",
         "startSec": 85.1,
         "durSec": 21.4,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
+        "postedAt": "2026-12-15T03:37:53.506Z"
       },
       {
         "part": 3,
@@ -288,15 +294,15 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-14",
+  "clipLastPostDate": "2026-12-15",
   "uploadsToday": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-14T03:38:03.509Z"
+    "checkedAt": "2026-12-15T03:37:45.123Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
