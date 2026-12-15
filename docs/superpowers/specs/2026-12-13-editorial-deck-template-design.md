@@ -254,6 +254,30 @@ Designs 11 and 7 from the channel audit.
   The prompt asks for `split` ONLY when the narration says the amounts, and for `news` ONLY
   when the narration reads a reported sentence word for word and names who reported it.
 
+### Usage meter (v1.8.0, 2026-12-15; owner: "add the usage meter scene")
+
+Design 8 from the channel audit. The audit mock-up showed timestamps and token counts on every
+log line. A video never says those, so they would break E18. Here each line is only what was
+used and its stated amount.
+
+- E38. `meter` — usage that adds up as it happens. Fields: `headline`, `accent`?, `title` ≤24
+  (the window title, e.g. "API usage, one day"), `rows` (2–6: `{ label ≤26, value ≤12, cue? }`),
+  `meter` (`{ label ≤22, value ≤14 }`) and `colour`? (the meter's colour; green by default).
+  - Look: a dark terminal-style window on the left with traffic-light dots and the title in mono.
+    Each row is a prompt mark, the label, and the value on the right. A blinking cursor sits on
+    the line after the last row.
+  - Meter: a white card on the right with the solid offset shadow: the meter label (small, mono,
+    upper case), then the meter value large, counting up from the first row to the last row and
+    landing on the stated value, then a bar filling at the same pace.
+  - Timing: the window and card are outlines from the cut. Each row appears (no typewriter) on its
+    spoken word.
+  - Space: meets E23 and E24 (the window is at least 440 px tall).
+- E39. The planner may choose `meter` in chapters and in the hook. It shall reject one that has
+  fewer than 2 or more than 6 rows, lacks a `meter` value, breaks a field limit, or shows an
+  amount the narration never says (E18). The prompt asks for it ONLY when the narration says the
+  amounts and they add up over uses (per question, per call, per hour). For one item's cost
+  broken into parts, `receipt` fits better.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images

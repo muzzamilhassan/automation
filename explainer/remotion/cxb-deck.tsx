@@ -1376,10 +1376,73 @@ const SNews: React.FC<{ s: any }> = ({ s }) => {
   );
 };
 
+/** E38: usage adding up. Rows land (no typewriter) in a dark terminal-style window on their
+ *  spoken words; a white meter card counts up to the STATED total while its bar fills. */
+const SMeter: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const rows: Array<{ label: string; value: string; cue?: string }> = (s.rows || []).slice(0, 6);
+  const n = Math.max(1, rows.length);
+  const colour = s.colour ? c(s.colour) : GREEN;
+  const onDark = tint(colour, 0.35); // the same hue, light enough to read on the dark window
+  const times = cueTimes(s.words, rows.map((r) => ({ text: r.label, cue: r.cue })), 0.8, 0.6);
+  const first = times[0] || 0.8, last = times[times.length - 1] || 1.5;
+  const rowH = n >= 5 ? 62 : 74;
+  const WW = 1060, WH = Math.max(440, 72 + 36 + (n + 1) * rowH + 36);
+  const top = centreTop(WH);
+  const left = M;
+  const cx = left + WW + 70, CW = 1920 - M - SHADOW - cx, CH = 360, cy = top + (WH - CH) / 2;
+  const dur = Math.max(0.8, last - first + 0.6);
+  const fill = interpolate(t, [first, first + dur], [0, 1], { ...CLAMP, easing: Easing.out(Easing.quad) });
+  // the cursor waits on the next empty line, hidden while a row is fading in (0.25 s), so it
+  // never sits on top of a row or below an empty one
+  const shown = times.filter((x) => t >= x).length;
+  const fading = times.some((x) => t >= x && t < x + 0.25);
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <Ghost at={0.3} style={{ position: "absolute", left, top, width: WW, height: WH }}>
+        <div style={{ width: WW, height: WH, background: INK, borderRadius: 18, boxShadow: `${SHADOW}px ${SHADOW}px 0 0 ${A}`, overflow: "hidden", boxSizing: "border-box" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, height: 72, padding: "0 26px", borderBottom: "2px solid #1E293B" }}>
+            {["#FF5F57", "#FEBC2E", "#28C840"].map((col) => <span key={col} style={{ width: 14, height: 14, borderRadius: 7, background: col }} />)}
+            <span style={{ marginLeft: 16, fontFamily: MONO, fontSize: 22, color: "#94A3B8" }}>{s.title}</span>
+          </div>
+          <div style={{ padding: "18px 34px" }}>
+            {rows.map((r, i) => (
+              <div key={i} style={{ height: rowH, display: "flex", alignItems: "center", gap: 18, fontFamily: MONO, fontSize: 30, opacity: ramp(t, times[i], 0.25) }}>
+                <span style={{ color: onDark, fontWeight: 700 }}>›</span>
+                <span style={{ color: "#E2E8F0", flex: 1 }}>{r.label}</span>
+                <span style={{ color: onDark, fontWeight: 700, whiteSpace: "nowrap" }}><Amount text={r.value} at={times[i]} dur={0.5} /></span>
+              </div>
+            ))}
+            {/* the cursor waits on the next line */}
+            <div style={{ height: rowH, display: "flex", alignItems: "center", gap: 18, fontFamily: MONO, fontSize: 30, position: "relative", top: (shown - n) * rowH }}>
+              <span style={{ color: onDark, fontWeight: 700 }}>›</span>
+              <span style={{ width: 16, height: 32, background: "#E2E8F0", opacity: fading ? 0 : Math.floor(t * 2) % 2 ? 0.9 : 0.15 }} />
+            </div>
+          </div>
+        </div>
+      </Ghost>
+      <Ghost at={0.3} style={{ position: "absolute", left: cx, top: cy }}>
+        <Card tone={toneOf(colour)} style={{ width: CW, height: CH, display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 40px" }}>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 22, color: MUTED, letterSpacing: "0.14em", textTransform: "uppercase" }}>{s.meter?.label}</div>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: String(s.meter?.value || "").length > 7 ? 76 : 96, lineHeight: 1.1, color: colour, margin: "14px 0 24px", whiteSpace: "nowrap" }}>
+            <Amount text={String(s.meter?.value || "")} at={first} dur={dur} />
+          </div>
+          <div style={{ height: 18, borderRadius: 9, background: LINE, overflow: "hidden" }}>
+            <div style={{ height: "100%", width: `${fill * 100}%`, background: colour, borderRadius: 9 }} />
+          </div>
+        </Card>
+      </Ghost>
+    </>
+  );
+};
+
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd, flow: SFlow,
   web: SWeb, receipt: SReceipt, dots: SDots, quote: SQuote, timeline: STimeline, split: SSplit, news: SNews,
+  meter: SMeter,
 };
 
 /** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its

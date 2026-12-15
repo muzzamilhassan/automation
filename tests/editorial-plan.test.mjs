@@ -410,3 +410,28 @@ test('E36/E37: a news page shows only words the voice reads, with a source; no i
   assert.match(bad({ sentence: 'x '.repeat(50).trim() }).join(' '), /sentence/);
   assert.ok(sceneProblems({ ...NEWS, line: NEWS_LINE }, NEWS_LINE, { hook: true }).length > 0, 'never in the hook');
 });
+
+// ---------------------------------------------------------------- E38–E39: usage meter
+const METER_LINE = 'A short question costs about 1 cent, a long answer 3 cents, and a picture 4 cents. For one small app that adds up to 41 dollars a day.';
+const METER = { t: 'meter', headline: 'Every question has a meter', accent: 'meter', title: 'API usage, one day',
+  rows: [{ label: 'Short question', value: '1 cent' }, { label: 'Long answer', value: '3 cents' }, { label: 'One picture', value: '4 cents' }],
+  meter: { label: "Today's bill", value: '$41' } };
+
+test('E39: meter is a planner type, allowed in the hook, asked for only when amounts add up over uses', () => {
+  assert.ok(PLANNER_TYPES.includes('meter') && HOOK_TYPES.includes('meter'));
+  const prompt = editorialChapterPrompt(SK[1], [['A.'], ['B.']], { index: 1, total: 2 });
+  assert.match(prompt, /- meter: \{/);
+  assert.match(prompt, /meter[^\n]*ONLY when the narration says the amounts and they add up over uses/);
+});
+
+test('E38/E39: a good meter passes; row counts, a missing total, caps and unsaid amounts are rejected', () => {
+  assert.deepEqual(sceneProblems({ ...METER, line: METER_LINE }, METER_LINE), []);
+  const bad = (patch) => sceneProblems({ ...METER, ...patch, line: METER_LINE }, METER_LINE);
+  assert.ok(bad({ rows: METER.rows.slice(0, 1) }).length > 0, '1 row is too few');
+  assert.ok(bad({ rows: [...METER.rows, ...METER.rows, METER.rows[0]] }).length > 0, '7 rows is too many');
+  assert.match(bad({ meter: { label: "Today's bill" } }).join(' '), /meter/);
+  assert.match(bad({ meter: { label: "Today's bill", value: '$41.80' } }).join(' '), /41\.80/, 'a total never said');
+  assert.match(bad({ rows: [{ label: '09:02 request', value: '1 cent' }, ...METER.rows.slice(1)] }).join(' '), /09|02/, 'no invented timestamps');
+  assert.match(bad({ rows: [{ label: 'A row label that is far too long', value: '1 cent' }, ...METER.rows.slice(1)] }).join(' '), /too long/);
+  assert.match(bad({ title: 'An API usage window title too long' }).join(' '), /too long/);
+});
