@@ -217,6 +217,43 @@ Cloud X Berry's own pattern instead: a chapter number plus one dot per chapter.
   has fewer than 3 or more than 6 events, breaks a field limit, or shows a date the narration
   never says (E18). The prompt asks for it ONLY when the narration says the dates.
 
+### Money split and news page (v1.7.0, 2026-12-15; owner: "add the money split and news page scenes")
+
+Designs 11 and 7 from the channel audit.
+
+- E35. `split` — where an amount goes. Fields: `headline`, `accent`?, `total`
+  (`{ value ≤12, label? ≤22 }`) and `parts` (2–5: `{ label ≤22, value ≤12, colour, cue? }`).
+  - Look: a tall bar on the left carries the total. Ribbons flow right to one bar per part, each
+    labelled with its name and value.
+  - Widths: a ribbon's width comes from the number in its own `value`. The plan never gives
+    proportions, so a split can't show a breakdown the narration doesn't state. If any value
+    has no number, all parts get equal widths.
+  - Timing: the total bar is there from the cut. On each part's spoken word, its ribbon grows
+    from left to right and its bar and label appear.
+  - Space: meets E23 and E24.
+- E36. `news` — a sentence from a news report, read aloud. Fields: `headline`, `accent`?,
+  `sentence` ≤90 (the sentence the voice reads), `title`? ≤60 (the report's headline), `source`
+  ≤44 (who reported it, and when) and `points` (0–2: `{ text ≤24, colour, icon }`).
+  - Look: a redrawn browser window, with grey bars standing in for the article's body text. The
+    address bar shows only a neutral "news article" label, never a domain, an outlet name or an
+    outlet's colours or logo. The page must not pass for a real outlet's site.
+  - Attribution: the `source` line under the page names who reported it.
+  - Timing: the page is an outline from the cut, then the title appears. On the voice, a
+    highlighter sweeps along `sentence`, and a cursor arrow points at it. Then `source`, then each
+    `points` card appears to the right.
+  - Without points, the window is centred and wider.
+  - Space: meets E23 and E24.
+- E37. The planner may choose `split` in chapters and in the hook, and `news` in chapters only.
+  It shall reject a scene, sending the reason back to the AI, when it:
+  - breaks a field limit above;
+  - has a part count outside 2–5;
+  - shows an amount or date the narration never says (E18);
+  - is a `news` scene whose `sentence` or `title` contains a word the scene's narration never says
+    (no invented headlines or quotes);
+  - is a `news` scene without a `source`.
+  The prompt asks for `split` ONLY when the narration says the amounts, and for `news` ONLY
+  when the narration reads a reported sentence word for word and names who reported it.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images

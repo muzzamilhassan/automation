@@ -365,3 +365,48 @@ test('E33/E34: a good timeline passes; event counts, caps and unsaid dates are r
   assert.match(bad({ events: [{ date: 'Sometime in 2017', text: 'Paper' }, ...TIMELINE.events.slice(1)] }).join(' '), /too long/);
   assert.match(bad({ events: [{ date: '', text: 'Paper' }, ...TIMELINE.events.slice(1)] }).join(' '), /date/);
 });
+
+// ---------------------------------------------------------------- E35–E37: money split + news page
+const SPLIT_LINE = 'Of your 20 dollars, about 9 dollars pays for GPUs, 6 dollars for staff, 3 dollars for sales and 2 dollars is left over.';
+const SPLIT = { t: 'split', headline: 'Where your $20 goes', accent: '$20', total: { value: '$20', label: 'one subscription' },
+  parts: [{ label: 'Compute (GPUs)', value: '$9', colour: 'orange' }, { label: 'Staff and research', value: '$6', colour: 'violet' },
+    { label: 'Sales and other', value: '$3', colour: 'blue' }, { label: 'Left over', value: '$2', colour: 'muted' }] };
+const NEWS_LINE = 'Reuters reported in March 2026 that spending on AI data centers beat every forecast. That means chip makers win first.';
+const NEWS = { t: 'news', headline: 'The line that moved markets', accent: 'moved markets',
+  title: 'AI data centers beat every forecast', sentence: 'spending on AI data centers beat every forecast',
+  source: 'Reuters, March 2026', points: [{ text: 'Chip makers win first', colour: 'green', icon: 'zap' }] };
+
+test('E37: split and news are planner types; split may be in the hook, news never', () => {
+  assert.ok(PLANNER_TYPES.includes('split') && PLANNER_TYPES.includes('news'));
+  assert.ok(HOOK_TYPES.includes('split'));
+  assert.ok(!HOOK_TYPES.includes('news'));
+  const prompt = editorialChapterPrompt(SK[1], [['A.'], ['B.']], { index: 1, total: 2 });
+  assert.match(prompt, /- split: \{/);
+  assert.match(prompt, /- news: \{/);
+  assert.match(prompt, /split[^\n]*ONLY when the narration says the amounts/);
+  assert.match(prompt, /news[^\n]*ONLY when the narration reads a reported sentence word for word and names who reported it/);
+  assert.match(prompt, /never a website, domain or outlet name/i, 'the page never imitates a real outlet');
+});
+
+test('E35/E37: a good split passes; part counts, caps and unsaid amounts are rejected', () => {
+  assert.deepEqual(sceneProblems({ ...SPLIT, line: SPLIT_LINE }, SPLIT_LINE), []);
+  const bad = (patch) => sceneProblems({ ...SPLIT, ...patch, line: SPLIT_LINE }, SPLIT_LINE);
+  assert.ok(bad({ parts: SPLIT.parts.slice(0, 1) }).length > 0, '1 part is too few');
+  assert.ok(bad({ parts: [...SPLIT.parts, ...SPLIT.parts.slice(0, 2)] }).length > 0, '6 parts is too many');
+  assert.match(bad({ parts: [{ label: 'Compute', value: '$11', colour: 'orange' }, ...SPLIT.parts.slice(1)] }).join(' '), /11/, 'an amount never said');
+  assert.match(bad({ total: { value: '$25' } }).join(' '), /25/);
+  assert.match(bad({ parts: [{ label: 'A part label that is too long', value: '$9', colour: 'orange' }, ...SPLIT.parts.slice(1)] }).join(' '), /too long/);
+  assert.match(bad({ total: {} }).join(' '), /total/);
+});
+
+test('E36/E37: a news page shows only words the voice reads, with a source; no invented headline', () => {
+  assert.deepEqual(sceneProblems({ ...NEWS, line: NEWS_LINE }, NEWS_LINE), []);
+  const bad = (patch) => sceneProblems({ ...NEWS, ...patch, line: NEWS_LINE }, NEWS_LINE);
+  assert.match(bad({ sentence: 'AI spending will crash the market next year' }).join(' '), /sentence/, 'an invented sentence');
+  assert.match(bad({ title: 'Shocking AI bubble about to burst' }).join(' '), /title/, 'an invented headline');
+  assert.match(bad({ source: undefined }).join(' '), /source/);
+  assert.match(bad({ source: 'Reuters, March 2025' }).join(' '), /2025/, 'a date never said');
+  assert.ok(bad({ points: [NEWS.points[0], NEWS.points[0], NEWS.points[0]] }).length > 0, '3 points is too many');
+  assert.match(bad({ sentence: 'x '.repeat(50).trim() }).join(' '), /sentence/);
+  assert.ok(sceneProblems({ ...NEWS, line: NEWS_LINE }, NEWS_LINE, { hook: true }).length > 0, 'never in the hook');
+});

@@ -1241,10 +1241,145 @@ const STimeline: React.FC<{ s: any }> = ({ s }) => {
   );
 };
 
+// ------------------------------------------------------------------ money split and news page (E35, E36)
+
+/** E35: where an amount goes. A total bar on the left; ribbons grow to one bar per part on its
+ *  spoken word. Ribbon widths come from each part's OWN stated value, never from the plan. */
+const SSplit: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const parts: Array<{ label: string; value: string; colour?: string; cue?: string }> = (s.parts || []).slice(0, 5);
+  const n = Math.max(1, parts.length);
+  const nums = parts.map((p) => parseAmount(p.value)?.n);
+  const weights = nums.every((v) => typeof v === "number" && v > 0) ? (nums as number[]) : parts.map(() => 1);
+  const sum = weights.reduce((a, b) => a + b, 0) || 1;
+  const H = 560, top = centreTop(H, 300);
+  const lx = 420, lw = 64, rx = 1080, rw = 44, gap = 26, minH = 36;
+  let acc = top;
+  const L = weights.map((w) => { const h = (H * w) / sum; const r = [acc, acc + h]; acc += h; return r; });
+  const avail = H - gap * (n - 1) - minH * n;
+  let acc2 = top;
+  const RR = weights.map((w) => { const h = minH + (avail * w) / sum; const r = [acc2, acc2 + h]; acc2 += h + gap; return r; });
+  const times = cueTimes(s.words, parts.map((p) => ({ text: p.label, cue: p.cue })), 0.8, 0.7);
+  const totalVal = String(s.total?.value || "");
+  const tFont = Math.min(80, Math.floor(280 / (Math.max(2, totalVal.length) * 0.62)));
+  const id = `split${norm(String(s.headline || "")).slice(0, 12)}`;
+  const x0 = lx + lw, mx = (x0 + rx) / 2;
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <Fade at={0.15} style={{ position: "absolute", left: M, top: top + H / 2 - 70, width: lx - M - 24, textAlign: "right" }}>
+        <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: tFont, lineHeight: 1, color: A, whiteSpace: "nowrap" }}>{totalVal}</div>
+        {s.total?.label ? <div style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 26, color: MUTED, marginTop: 10 }}>{s.total.label}</div> : null}
+      </Fade>
+      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+        <defs>
+          {parts.map((_, i) => (
+            <clipPath key={i} id={`${id}-${i}`}>
+              <rect x={x0} y={0} width={interpolate(t, [times[i], times[i] + 0.7], [0, rx - x0], { ...CLAMP, easing: Easing.out(Easing.cubic) })} height={1080} />
+            </clipPath>
+          ))}
+        </defs>
+        <rect x={lx} y={top} width={lw} height={H} rx={12} fill={A} opacity={interpolate(t, [0.1, 0.4], [0.3, 1], CLAMP)} />
+        {parts.map((p, i) => {
+          const col = c(p.colour || "violet");
+          const [a0, a1] = L[i], [b0, b1] = RR[i];
+          const d = `M ${x0} ${a0} C ${mx} ${a0} ${mx} ${b0} ${rx} ${b0} L ${rx} ${b1} C ${mx} ${b1} ${mx} ${a1} ${x0} ${a1} Z`;
+          return (
+            <g key={i}>
+              {/* faint outline from the cut (E23), then the ribbon grows on its word */}
+              <path d={d} fill={col} opacity={0.06} />
+              <path d={d} fill={col} opacity={0.28} clipPath={`url(#${id}-${i})`} />
+              <rect x={rx} y={b0} width={rw} height={b1 - b0} rx={8} fill={col} opacity={ghost(t, times[i] + 0.5)} />
+            </g>
+          );
+        })}
+      </svg>
+      {parts.map((p, i) => {
+        const [b0, b1] = RR[i];
+        return (
+          <Ghost key={`l${i}`} at={times[i] + 0.5} style={{ position: "absolute", left: rx + rw + 28, top: (b0 + b1) / 2 - 22, display: "flex", alignItems: "baseline", gap: 18, whiteSpace: "nowrap" }}>
+            <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, color: INK }}>{p.label}</span>
+            <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 30, color: c(p.colour || "violet") }}><Amount text={p.value} at={times[i] + 0.5} /></span>
+          </Ghost>
+        );
+      })}
+    </>
+  );
+};
+
+/** E36: a reported sentence on a plain, redrawn news page. The address bar only ever says
+ *  "news article" — never a domain, an outlet name, colours or logo. A highlighter sweeps the
+ *  sentence word by word on the voice; the source line attributes it. */
+const SNews: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const points: Array<{ text: string; colour?: string; icon?: string }> = (Array.isArray(s.points) ? s.points : []).slice(0, 2);
+  const W = points.length ? 1000 : 1400;
+  const left = points.length ? M : (1920 - W) / 2;
+  const words = String(s.sentence || "").split(/\s+/).filter(Boolean);
+  const at = cueTimes(s.words, words.map((w) => ({ text: w, cue: w })), 1.0, 0.22);
+  const hlStart = at[0] || 1, hlEnd = (at[at.length - 1] || 1) + 0.3;
+  const titleH = s.title ? (String(s.title).length * 24 > W - 88 ? 112 : 58) + 22 : 0;
+  // the window fits its content (no blank page bottom), never under 420 px so it still fills the frame (E24)
+  const sentLines = Math.max(1, Math.ceil((words.join(" ").length * 34 * 0.55) / (W - 88)));
+  const H = Math.max(420, 66 + 40 + titleH + 78 + sentLines * 51 + 22 + 78 + 30 + 36);
+  const top = centreTop(H);
+  const sentY = top + 64 + 44 + titleH + 64;
+  const curX = interpolate(t, [hlStart - 0.6, hlStart, hlEnd], [left + W - 140, left + 70, left + Math.min(W - 160, 70 + words.join(" ").length * 18)], { ...CLAMP, easing: Easing.inOut(Easing.cubic) });
+  const bar = (w: string, k: string) => <div key={k} style={{ height: 16, width: w, borderRadius: 8, background: LINE, marginBottom: 14 }} />;
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <Ghost at={0.3} style={{ position: "absolute", left, top, width: W }}>
+        <Card style={{ width: W, minHeight: H, overflow: "hidden" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "16px 20px", borderBottom: `2px solid ${LINE}`, background: SOFT }}>
+            {["#FF5F57", "#FEBC2E", "#28C840"].map((col) => <span key={col} style={{ width: 14, height: 14, borderRadius: 7, background: col }} />)}
+            <div style={{ marginLeft: 18, height: 34, padding: "0 18px", borderRadius: 999, border: `2px solid ${LINE}`, background: PAPER, display: "flex", alignItems: "center", gap: 10, fontFamily: MONO, fontSize: 18, color: MUTED }}>
+              <Icon name="browser" size={16} color={MUTED} />
+              news article
+            </div>
+          </div>
+          <div style={{ padding: "40px 44px 36px" }}>
+            {s.title ? <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 44, lineHeight: 1.15, color: INK, marginBottom: 22, opacity: ramp(t, 0.5, 0.4) }}>{s.title}</div> : null}
+            {bar("94%", "a")}{bar("82%", "b")}
+            <div style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 34, lineHeight: 1.5, color: INK, margin: "18px 0 22px" }}>
+              {words.map((w, i) => {
+                const h = ramp(t, at[i], 0.2);
+                return (
+                  <span key={i} style={{ backgroundImage: `linear-gradient(transparent 52%, rgba(253,230,138,${h}) 52%)` }}>{w}{i < words.length - 1 ? " " : ""}</span>
+                );
+              })}
+            </div>
+            {bar("90%", "c")}{bar("64%", "d")}
+            <div style={{ fontFamily: MONO, fontSize: 22, color: MUTED, marginTop: 18, opacity: ramp(t, hlEnd + 0.3, 0.3) }}>Source: {s.source}</div>
+          </div>
+        </Card>
+      </Ghost>
+      {/* the cursor arrives as the highlight starts and follows it along the line */}
+      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0, opacity: ramp(t, hlStart - 0.6, 0.3) }}>
+        <path transform={`translate(${curX} ${sentY + 30})`} d="M0 0 L0 40 L11 29 L19 47 L27 43 L19 26 L35 26 Z" fill={INK} stroke={PAPER} strokeWidth={3} strokeLinejoin="round" />
+      </svg>
+      {points.map((p, i) => {
+        const pAt = hlEnd + 0.6 + i * 0.5;
+        const ph = 140, py = top + H / 2 - (points.length * ph + (points.length - 1) * 40) / 2 + i * (ph + 40);
+        return (
+          <Ghost key={i} at={pAt} style={{ position: "absolute", left: left + W + 70, top: py }}>
+            <Card tone={toneOf(c(p.colour || "violet"))} style={{ width: 1920 - M - SHADOW - (left + W + 70), height: ph, display: "flex", alignItems: "center", gap: 20, padding: "0 26px" }}>
+              <Tile icon={p.icon} colour={c(p.colour || "violet")} size={68} round />
+              <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, lineHeight: 1.15, color: INK }}>{p.text}</span>
+            </Card>
+          </Ghost>
+        );
+      })}
+    </>
+  );
+};
+
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd, flow: SFlow,
-  web: SWeb, receipt: SReceipt, dots: SDots, quote: SQuote, timeline: STimeline,
+  web: SWeb, receipt: SReceipt, dots: SDots, quote: SQuote, timeline: STimeline, split: SSplit, news: SNews,
 };
 
 /** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its
