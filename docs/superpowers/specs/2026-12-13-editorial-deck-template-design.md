@@ -114,6 +114,46 @@ start it's showing text which is not good — I want graphics and animated diagr
   the hook and 7 of 8 chapters opened on a scene ("Before dawn a humming aisle of servers…"). The planner had
   nothing to draw, so those lines became 10–15 s text screens.
 
+### Money scenes (v1.4.0, 2026-12-15; owner: "add the money web and receipt scenes")
+
+Designs 1 and 2 from the channel audit (https://claude.ai/artifact/5UXZqaqtZCabCr5EzYzYFZ).
+
+- E26. `web` — who pays whom. Fields: `headline`, `accent`?, `nodes` (3–6:
+  `{ text ≤22, sub? ≤18, colour, icon, cue? }`) and `edges` (2–7: `{ from, to, label ≤16, cue? }`,
+  where from/to are node numbers counted from 0).
+  - Layout: the renderer places the nodes itself; the plan never gives positions. If one node
+    touches at least 3 edges and more than half of them, it is the hub: a larger card in the
+    centre, with the others around it. This needs at least 4 nodes, and that node must touch
+    more edges than any other; a tie means no hub. Otherwise all nodes sit evenly on an oval.
+  - Edges: each is a curved arrow from `from` to `to`, carrying a label pill. A two-way pair
+    bends to opposite sides, so the two arrows never overlap.
+  - Timing: each node goes solid on its spoken word. Each arrow draws once both of its nodes are
+    solid, and on its own spoken word when it has one.
+  - Motion: once drawn, coins keep travelling along every arrow, in its direction.
+  - Space: the scene meets E23 (outlines from the cut) and E24 (at least 35% of the frame height,
+    reaching 65% down).
+- E27. `receipt` — what one thing costs, line by line. Fields: `headline`, `accent`?, `title`
+  ≤24, `lines` (2–6: `{ label ≤22, value ≤12, cue? }`), `total`? (`{ label ≤14, value ≤14 }`)
+  and `payer`? (`{ text ≤22, colour, icon }`).
+  - Look: a paper receipt with a torn (zig-zag) bottom edge and the solid offset shadow.
+  - Timing: each line prints (fades in) on its spoken word. The total lands after the last line,
+    or on its own spoken word.
+  - Numbers: a value that is a number (with an optional prefix or suffix such as `$` or `bn`)
+    counts up when it appears.
+  - Payer: when given, a "Paid by" card sits to the right of the receipt, with an arrow from the
+    total. Without one, the receipt is centred.
+  - Space: meets E23 and E24.
+- E28. The planner may choose `web` and `receipt`, both in chapters and in the hook (after its
+  opening `flow`). It shall reject a scene that does any of these, and send the reason back to
+  the AI:
+  - breaks a field limit above;
+  - has an edge pointing at a missing node, or from a node to itself;
+  - shows a value the narration never says (E18 applies to every edge label, line value and
+    total).
+  The prompt asks for `web` when 3 or more parties and what passes between them are named, and
+  for `receipt` only when the amounts are said. Two new icons, `coin` and `bank`, are added for
+  money.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images

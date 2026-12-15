@@ -234,3 +234,50 @@ test('flow scenes are validated: 3–5 steps, a real counter number, short label
   const spoken = 'It costs 300 dollars.';
   assert.match(sceneProblems({ ...FLOW, counter: { label: 'Cost', v: 999 }, line: spoken }, spoken).join(' '), /999/);
 });
+
+// ---------------------------------------------------------------- E26–E28: the money scenes
+import { ICON_NAMES } from '../lib/cxb-plan.mjs';
+
+const WEB_LINE = 'You pay OpenAI 20 dollars a month, OpenAI pays Microsoft for compute, and Microsoft sends GPU orders to Nvidia.';
+const WEB = { t: 'web', headline: 'Follow the money', accent: 'money',
+  nodes: [{ text: 'You', colour: 'green', icon: 'user' }, { text: 'OpenAI', colour: 'violet', icon: 'box' }, { text: 'Microsoft', colour: 'blue', icon: 'layers' }, { text: 'Nvidia', colour: 'orange', icon: 'database' }],
+  edges: [{ from: 0, to: 1, label: '$20 a month' }, { from: 1, to: 2, label: 'compute' }, { from: 2, to: 3, label: 'GPU orders' }] };
+const RECEIPT_LINE = 'One answer costs 4 cents: 3 cents of GPU time and 1 cent of power, and investors pay it.';
+const RECEIPT = { t: 'receipt', headline: 'The real bill', accent: 'bill', title: 'One AI answer',
+  lines: [{ label: 'GPU time', value: '3 cents' }, { label: 'Electricity', value: '1 cent' }],
+  total: { label: 'Total', value: '4 cents' }, payer: { text: 'Investors', colour: 'violet', icon: 'bank' } };
+
+test('E28: web and receipt are planner types, allowed in the hook, with money icons', () => {
+  for (const t of ['web', 'receipt']) {
+    assert.ok(PLANNER_TYPES.includes(t), `${t} can be planned`);
+    assert.ok(HOOK_TYPES.includes(t), `${t} is a picture, so it may appear in the hook`);
+  }
+  assert.ok(ICON_NAMES.includes('coin') && ICON_NAMES.includes('bank'));
+  const prompt = editorialChapterPrompt(SK[1], [['A.'], ['B.']], { index: 1, total: 2 });
+  assert.match(prompt, /- web: \{/);
+  assert.match(prompt, /- receipt: \{/);
+  assert.match(prompt, /receipt[^\n]*ONLY when the narration says the amounts/);
+});
+
+test('E26/E28: a good web passes; broken edges and counts are rejected', () => {
+  assert.deepEqual(sceneProblems({ ...WEB, line: WEB_LINE }, WEB_LINE), []);
+  const bad = (patch) => sceneProblems({ ...WEB, ...patch, line: WEB_LINE }, WEB_LINE);
+  assert.match(bad({ edges: [...WEB.edges, { from: 1, to: 9, label: 'x' }] }).join(' '), /missing node|does not exist/);
+  assert.match(bad({ edges: [...WEB.edges, { from: 2, to: 2, label: 'x' }] }).join(' '), /itself/);
+  assert.ok(bad({ nodes: WEB.nodes.slice(0, 2), edges: [{ from: 0, to: 1, label: 'x' }, { from: 1, to: 0, label: 'y' }] }).length > 0, '2 nodes is too few');
+  assert.ok(bad({ edges: WEB.edges.slice(0, 1) }).length > 0, '1 edge is too few');
+  assert.match(bad({ nodes: [{ ...WEB.nodes[0], text: 'A very long company name here' }, ...WEB.nodes.slice(1)] }).join(' '), /too long/);
+  assert.match(bad({ edges: [{ from: 0, to: 1, label: 'a label that is far too long' }, ...WEB.edges.slice(1)] }).join(' '), /too long/);
+  assert.match(bad({ edges: [{ from: 0, to: 1, label: '$99 a month' }, ...WEB.edges.slice(1)] }).join(' '), /99/, 'E18: a number never said');
+});
+
+test('E27/E28: a good receipt passes; caps, counts and unsaid amounts are rejected', () => {
+  assert.deepEqual(sceneProblems({ ...RECEIPT, line: RECEIPT_LINE }, RECEIPT_LINE), []);
+  const bad = (patch) => sceneProblems({ ...RECEIPT, ...patch, line: RECEIPT_LINE }, RECEIPT_LINE);
+  assert.ok(bad({ lines: RECEIPT.lines.slice(0, 1) }).length > 0, '1 line is too few');
+  assert.ok(bad({ lines: Array.from({ length: 7 }, () => ({ label: 'GPU time', value: '3 cents' })) }).length > 0, '7 lines is too many');
+  assert.match(bad({ lines: [{ label: 'A label that is much too long', value: '3 cents' }, RECEIPT.lines[1]] }).join(' '), /too long/);
+  assert.match(bad({ lines: [{ label: 'GPU time', value: '3 cents each!!' }, RECEIPT.lines[1]] }).join(' '), /too long/);
+  assert.match(bad({ total: { label: 'Total', value: '$0.0058' } }).join(' '), /0\.0058/, 'E18: the total must be said');
+  assert.match(bad({ title: '' }).join(' '), /title/);
+});

@@ -153,6 +153,9 @@ const ICONS: Record<string, React.ReactNode> = {
   box: (<><path d="M21 8 12 3 3 8v8l9 5 9-5V8z" /><path d="m3 8 9 5 9-5M12 13v8" /></>),
   zap: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" />,
   layers: (<><path d="m12 3 9 5-9 5-9-5 9-5z" /><path d="m3 13 9 5 9-5" /></>),
+  // E28: money icons (Lucide circle-dollar-sign and landmark, MIT)
+  coin: (<><circle cx="12" cy="12" r="9" /><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8" /><path d="M12 18V6" /></>),
+  bank: (<><path d="M3 22h18" /><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7" /><path d="M12 2 20 7H4z" /></>),
 };
 
 const Icon: React.FC<{ name?: string; size?: number; color?: string; stroke?: number }> = ({ name, size = 20, color = INK, stroke = 2 }) => (
@@ -850,9 +853,213 @@ const SEnd: React.FC<{ s: any }> = ({ s }) => {
   );
 };
 
+// ------------------------------------------------------------------ money scenes (E26, E27)
+
+type Pt = [number, number];
+/** Point at u (0…1) on the quadratic curve p0 → ctrl → p1. */
+const qAt = (p0: Pt, c1: Pt, p1: Pt, u: number): Pt => [
+  (1 - u) * (1 - u) * p0[0] + 2 * (1 - u) * u * c1[0] + u * u * p1[0],
+  (1 - u) * (1 - u) * p0[1] + 2 * (1 - u) * u * c1[1] + u * u * p1[1],
+];
+/** Where a line from a card's centre toward `to` leaves the card (half sizes hw×hh, plus a gap). */
+const exitPoint = (c0: Pt, to: Pt, hw: number, hh: number, gap = 14): Pt => {
+  const dx = to[0] - c0[0], dy = to[1] - c0[1];
+  const k = Math.min(dx ? (hw + gap) / Math.abs(dx) : Infinity, dy ? (hh + gap) / Math.abs(dy) : Infinity);
+  return [c0[0] + dx * k, c0[1] + dy * k];
+};
+/** "$20 a month" -> { pre: "$", n: 20, dp: 0, post: " a month" }; null when the text has no number. */
+const parseAmount = (txt: string) => {
+  const m = String(txt || "").match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+  if (!m) return null;
+  return { pre: m[1], n: Number(m[2].replace(/,/g, "")), dp: (m[2].split(".")[1] || "").length, commas: m[2].includes(","), post: m[3] };
+};
+/** A money value that counts up from 0 once it appears; plain text when it holds no number. */
+const Amount: React.FC<{ text: string; at: number; dur?: number }> = ({ text, at, dur = 0.8 }) => {
+  const p = interpolate(useT(), [at, at + dur], [0, 1], { ...CLAMP, easing: Easing.out(Easing.quad) });
+  const a = parseAmount(text);
+  if (!a) return <>{text}</>;
+  const v = a.n * p;
+  const shown = a.commas ? v.toLocaleString("en-US", { minimumFractionDigits: a.dp, maximumFractionDigits: a.dp }) : v.toFixed(a.dp);
+  return <>{a.pre}{shown}{a.post}</>;
+};
+
+/** E26: who pays whom. Nodes placed automatically (hub in the centre, or an oval); curved
+ *  arrows with label pills; coins keep travelling along every arrow once it is drawn. */
+const SWeb: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const nodes: Array<{ text: string; sub?: string; colour?: string; icon?: string; cue?: string }> = (s.nodes || []).slice(0, 6);
+  const n = nodes.length;
+  const ok = (v: any) => Number.isInteger(v) && v >= 0 && v < n;
+  const edges: Array<{ from: number; to: number; label: string; cue?: string }> = (s.edges || []).filter((e: any) => e && ok(e.from) && ok(e.to) && e.from !== e.to).slice(0, 7);
+  const deg = nodes.map((_, i) => edges.filter((e) => e.from === i || e.to === i).length);
+  // E26: a hub only with 4+ nodes and ONE clear leader (a tie, or 3 nodes, would draw a flat row)
+  const top = Math.max(0, ...deg);
+  const lead = deg.findIndex((d) => d === top);
+  const hub = n >= 4 && top >= 3 && top > edges.length / 2 && deg.filter((d) => d === top).length === 1 ? lead : -1;
+  const CX = 960, CY = BODY_MID + 15;
+  const ringIdx = nodes.map((_, i) => i).filter((i) => i !== hub);
+  const rx = hub >= 0 ? 660 : 600, ry = 280;
+  const pos: Pt[] = nodes.map(() => [CX, CY]);
+  ringIdx.forEach((ni, k) => {
+    // start on the left and go clockwise, so money reads left to right first
+    const th = Math.PI + (k * 2 * Math.PI) / ringIdx.length;
+    pos[ni] = [CX + rx * Math.cos(th), CY + ry * Math.sin(th)];
+  });
+  const size = (i: number) => (i === hub ? { w: 400, h: 150 } : { w: 330, h: 124 });
+  const nodeT = cueTimes(s.words, nodes, 0.5, 0.35);
+  const edgeCue = cueTimes(s.words, edges.map((e) => ({ text: e.label, cue: e.cue })), 0.8, 0.3);
+  const edgeAt = edges.map((e, i) => Math.max(nodeT[e.from], nodeT[e.to], edgeCue[i]) + 0.2);
+  const geo = edges.map((e) => {
+    const c0 = pos[e.from], c1 = pos[e.to];
+    const dx = c1[0] - c0[0], dy = c1[1] - c0[1], len = Math.hypot(dx, dy) || 1;
+    // a two-way pair bends harder so its two arrows and labels sit clearly apart
+    const bend = (edges.some((o) => o.from === e.to && o.to === e.from) ? 0.3 : 0.16) * len;
+    // the bend is perpendicular to from→to, so a two-way pair bows to opposite sides
+    const ctrl: Pt = [(c0[0] + c1[0]) / 2 - (dy / len) * bend, (c0[1] + c1[1]) / 2 + (dx / len) * bend];
+    const s0 = size(e.from), s1 = size(e.to);
+    const p0 = exitPoint(c0, ctrl, s0.w / 2 + SHADOW, s0.h / 2 + SHADOW);
+    const p1 = exitPoint(c1, ctrl, s1.w / 2 + SHADOW, s1.h / 2 + SHADOW);
+    return { p0, ctrl, p1, mid: qAt(p0, ctrl, p1, 0.5) };
+  });
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <svg width={1920} height={1080} style={{ position: "absolute", left: 0, top: 0 }}>
+        {edges.map((e, i) => {
+          const g = geo[i];
+          const p = interpolate(t, [edgeAt[i], edgeAt[i] + 0.5], [0, 1], CLAMP);
+          if (p <= 0) return null;
+          const col = toneOf(c(nodes[e.from].colour));
+          const a = Math.atan2(g.p1[1] - g.ctrl[1], g.p1[0] - g.ctrl[0]), L = 20, Wd = 11;
+          const [x2, y2] = g.p1;
+          const head = `${x2},${y2} ${x2 - L * Math.cos(a) + Wd * Math.sin(a)},${y2 - L * Math.sin(a) - Wd * Math.cos(a)} ${x2 - L * Math.cos(a) - Wd * Math.sin(a)},${y2 - L * Math.sin(a) + Wd * Math.cos(a)}`;
+          return (
+            <g key={i}>
+              <path d={`M ${g.p0[0]} ${g.p0[1]} Q ${g.ctrl[0]} ${g.ctrl[1]} ${g.p1[0]} ${g.p1[1]}`} fill="none" stroke={col} strokeWidth={5} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} />
+              <polygon points={head} fill={col} opacity={interpolate(p, [0.8, 1], [0, 1], CLAMP)} />
+              {p >= 1
+                ? [0, 0.5].map((off) => {
+                    // money on the move: coins keep travelling from payer to payee
+                    const [x, y] = qAt(g.p0, g.ctrl, g.p1, ((((t - edgeAt[i] - 0.5) / 2.2 + off) % 1) + 1) % 1);
+                    return (
+                      <g key={off} transform={`translate(${x} ${y})`}>
+                        <circle r={16} fill="#F59E0B" stroke={PAPER} strokeWidth={3} />
+                        <text y={6} textAnchor="middle" fontFamily={DISPLAY} fontWeight={800} fontSize={18} fill={PAPER}>$</text>
+                      </g>
+                    );
+                  })
+                : null}
+            </g>
+          );
+        })}
+      </svg>
+      {nodes.map((nd, i) => {
+        const colour = c(nd.colour || "violet");
+        const { w, h } = size(i);
+        const big = i === hub;
+        const font = Math.max(24, Math.min(big ? 40 : 32, Math.floor((w - (big ? 80 : 64) - 70) / (longestLine(nd.text) * 0.6))));
+        return (
+          <Ghost key={`n${i}`} at={nodeT[i]} style={{ position: "absolute", left: pos[i][0] - w / 2, top: pos[i][1] - h / 2 }}>
+            <Card tone={toneOf(colour)} style={{ width: w, height: h, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
+              <Tile icon={nd.icon} colour={colour} size={big ? 80 : 64} round />
+              <div>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: font, lineHeight: 1.1, color: INK }}>{nd.text}</div>
+                {nd.sub ? <div style={{ fontFamily: MONO, fontSize: 20, color: MUTED, marginTop: 6 }}>{nd.sub}</div> : null}
+              </div>
+            </Card>
+          </Ghost>
+        );
+      })}
+      {/* labels last: a card never covers what moves */}
+      {edges.map((e, i) => (
+        <div key={`l${i}`} style={{ position: "absolute", left: geo[i].mid[0], top: geo[i].mid[1], transform: "translate(-50%,-50%)", opacity: ramp(t, edgeAt[i] + 0.3, 0.3) }}>
+          <span style={{ display: "inline-block", padding: "8px 18px", borderRadius: 999, background: toneOf(c(nodes[e.from].colour)), color: PAPER, fontFamily: MONO, fontWeight: 700, fontSize: 22, whiteSpace: "nowrap", boxShadow: "0 6px 14px rgba(15,23,42,0.18)" }}>{e.label}</span>
+        </div>
+      ))}
+    </>
+  );
+};
+
+/** E27: what one thing costs, line by line, on a paper receipt. Lines print on their words, the
+ *  total counts up after them, and an optional payer card sits to the right with an arrow. */
+const SReceipt: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const lines: Array<{ label: string; value: string; cue?: string }> = (s.lines || []).slice(0, 6);
+  const n = lines.length;
+  const total = s.total && s.total.value ? s.total : null;
+  const payer = s.payer && s.payer.text ? s.payer : null;
+  // 5–6 lines use a tighter receipt so its torn edge stays inside the frame (E24)
+  const dense = n >= 5;
+  const lineH = dense ? 58 : 80, headH = dense ? 128 : 150, totalH = total ? (dense ? 112 : 130) : 0, zig = 22;
+  const RW = 780, RH = 44 + headH + n * lineH + totalH + 40 + zig;
+  const top = centreTop(RH, 280);
+  const left = payer ? 220 : Math.round((1920 - RW) / 2);
+  const cueList = [...lines.map((l) => ({ text: l.label, cue: l.cue })), ...(total ? [{ text: `${total.label} ${total.value}`, cue: total.cue }] : []), ...(payer ? [{ text: payer.text, cue: payer.cue }] : [])];
+  const times = cueTimes(s.words, cueList, 0.7, 0.55);
+  const lineAt = times.slice(0, n);
+  const totalAt = total ? Math.max(times[n], lineAt[n - 1] + 0.6) : 0;
+  const payerAt = payer ? Math.max(times[times.length - 1], (total ? totalAt : lineAt[n - 1]) + 0.6) : 0;
+  // paper: rounded top, torn (zig-zag) bottom
+  const tooth = 30;
+  const zz: string[] = [];
+  for (let x = RW, k = 0; x > 0; x -= tooth / 2, k++) zz.push(`L ${Math.max(0, x - tooth / 2)} ${k % 2 ? RH - zig : RH}`);
+  const paper = `M 18 0 H ${RW - 18} Q ${RW} 0 ${RW} 18 V ${RH - zig} ${zz.join(" ")} L 0 ${RH - zig} V 18 Q 0 0 18 0 Z`;
+  const rowY = top + 44 + headH + n * lineH + 40 + totalH / 2 - 20;
+  const payerY = total ? rowY : top + RH / 2;
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <Fade at={0.15} style={{ position: "absolute", left, top, width: RW, height: RH }}>
+        <svg width={RW + SHADOW + 4} height={RH + SHADOW + 4} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+          {/* the solid shadow stops above the tear, so the torn edge hangs free */}
+          <rect x={SHADOW} y={SHADOW} width={RW} height={RH - zig - SHADOW} rx={18} fill={A} />
+          <path d={paper} fill={PAPER} stroke={SLATE} strokeWidth={3} strokeLinejoin="round" />
+        </svg>
+        <div style={{ position: "absolute", left: 52, right: 52, top: 44 }}>
+          <div style={{ height: headH - 30, textAlign: "center" }}>
+            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 40, color: INK, letterSpacing: "-0.01em" }}>{s.title}</div>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 20, color: MUTED, letterSpacing: "0.3em", marginTop: 10 }}>RECEIPT</div>
+          </div>
+          <div style={{ borderTop: `3px dashed ${SLATE}`, marginBottom: 10 }} />
+          {lines.map((l, i) => (
+            <div key={i} style={{ opacity: ghost(t, lineAt[i]), height: lineH, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
+              <span style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: n >= 5 ? 28 : 32, color: INK }}>{l.label}</span>
+              <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: n >= 5 ? 28 : 32, color: INK, whiteSpace: "nowrap" }}><Amount text={l.value} at={lineAt[i]} /></span>
+            </div>
+          ))}
+          {total ? (
+            <div style={{ opacity: ramp(t, totalAt, 0.3) }}>
+              <div style={{ borderTop: `3px dashed ${SLATE}`, margin: "14px 0 0" }} />
+              <div style={{ height: totalH - 20, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 24 }}>
+                <span style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: 40, color: INK }}>{total.label}</span>
+                <span style={{ fontFamily: MONO, fontWeight: 800, fontSize: 50, color: A, whiteSpace: "nowrap" }}><Amount text={total.value} at={totalAt} dur={1.1} /></span>
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </Fade>
+      {payer ? (
+        <>
+          <Arrow pts={[[left + RW + SHADOW + 18, payerY], [left + RW + 150, payerY]]} at={payerAt} flow />
+          <Ghost at={payerAt} style={{ position: "absolute", left: left + RW + 170, top: payerY - 110 }}>
+            <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 22, color: MUTED, letterSpacing: "0.2em", marginBottom: 14 }}>PAID BY</div>
+            <Card tone={toneOf(c(payer.colour || "violet"))} style={{ width: 560, height: 140, display: "flex", alignItems: "center", gap: 22, padding: "0 28px" }}>
+              <Tile icon={payer.icon || "bank"} colour={c(payer.colour || "violet")} size={80} />
+              <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 38, color: INK }}>{payer.text}</span>
+            </Card>
+          </Ghost>
+        </>
+      ) : null}
+    </>
+  );
+};
+
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd, flow: SFlow,
+  web: SWeb, receipt: SReceipt,
 };
 
 /** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its
