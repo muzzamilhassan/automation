@@ -39,5 +39,7 @@ test('no authority -> just the title', () => {
 test('wiring: yt-deepdive builds every doc title through docTitleFor', () => {
   const src = fs.readFileSync('yt-deepdive.mjs', 'utf8');
   assert.doesNotMatch(src, /\$\{script\.title\} \| \$\{b\.authority\}/, 'no raw concatenation left');
-  assert.match(src, /const docTitle = docTitleFor\(script\.title, b\.authority\)/);
+  // E40 (2026-12-15): packagedTitle IS docTitleFor unless the template drops the tail, and then
+  // it uses the same trimToWords cap (tests/doc-packaging.test.mjs pins both)
+  assert.match(src, /const docTitle = (?:docTitleFor\(script\.title, b\.authority\)|packagedTitle\(script\.title, b\.authority, pkg\))/);
 });

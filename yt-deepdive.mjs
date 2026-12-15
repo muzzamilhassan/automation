@@ -16,7 +16,8 @@ import { nextSlotOnDays, lastLongDate } from './lib/publish-days.mjs';
 import { cuesFromWords, toSrt } from './lib/srt.mjs';
 import { nextCounter } from './lib/quota-ledger.mjs';
 import { shipExitCode } from './lib/ship-exit.mjs';
-import { docTitleFor } from './lib/titles.mjs';
+// E40–E42 (editorial-deck spec): a template's opt-in title/description packaging; null = today's text
+import { docPackagingOf, packagedTitle, packagedDescription } from './lib/doc-packaging.mjs';
 import { containsSyntheticMediaFor, scriptDisclosureAnswers } from './lib/synthetic-media.mjs';
 import { EMBEDDED_FONTS_CSS } from './typography-poster-engine.mjs';
 import { getTopicClip } from './youtube-clips.mjs';
@@ -960,7 +961,12 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // YouTube's 5000-char cap and the verbatim text is never truncated (never
   // slice after the append).
   const disclaimerAppend = Array.isArray(docDisclaimers) ? docDisclaimers.filter(Boolean).join('\n') : '';
-  const description = [`"${script.title}" — a daily ${b.kwShort} episode from ${b.label}.`, '', script.intro, '', ...chapterLines, '', script.outro, `New episodes every day. ${b.hashtags || ''}`, ...(music ? [`🎵 ${music.credit}`] : [])].join('\n').slice(0, Math.max(0, 4900 - (disclaimerAppend ? disclaimerAppend.length + 2 : 0)));
+  // E40–E42: a template that declares packaging gets the plain, honest description; else today's text
+  const pkg = docPackagingOf(docTemplateId ? REGISTRY_META[docTemplateId] : null);
+  const descCap = Math.max(0, 4900 - (disclaimerAppend ? disclaimerAppend.length + 2 : 0));
+  const description = (pkg && pkg.description === 'plain'
+    ? packagedDescription({ title: script.title, label: b.label, intro: script.intro, chapterLines, outro: script.outro, hashtags: b.hashtags, docDays: docDaysOf(b), musicCredit: music ? `🎵 ${music.credit}` : null })
+    : [`"${script.title}" — a daily ${b.kwShort} episode from ${b.label}.`, '', script.intro, '', ...chapterLines, '', script.outro, `New episodes every day. ${b.hashtags || ''}`, ...(music ? [`🎵 ${music.credit}`] : [])].join('\n')).slice(0, descCap);
 
   // 10-05 DUPLICATE TITLE GATE — the "Musonius Rufus" doc went out twice in two
   // days; a near-dup episode must never upload. Skip WITHOUT marking
@@ -977,7 +983,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // INSERT mutex), session URI persisted before the first byte, videoId on 201.
   // Minor 7: the intent fingerprints the EXACT uploaded title (sliced, as the
   // resource sends it) so recovery matches the live playlist byte-for-byte.
-  const docTitle = docTitleFor(script.title, b.authority); // <=100 chars, never cut mid-word
+  const docTitle = packagedTitle(script.title, b.authority, pkg); // <=100 chars, never cut mid-word; E40: no tail when the template says so
   await station('upload', 'running');
   const up = await uploadWithIntent({
     store: intents, channelId: slug, slotDate: today(), kind: 'doc', slotIdx: 0,

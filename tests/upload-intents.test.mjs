@@ -946,8 +946,9 @@ describe('lane wiring (yt-daily / yt-deepdive / shorts-clips)', () => {
     assert.ok(!/yt\.videos\.insert\s*\(/.test(s), 'no googleapis one-shot insert remains in yt-deepdive');
     assert.match(s, /deepdiveDate\s*=\s*today\(\)/, 'recovered/claimed doc marks the slot produced');
     // minor 7: the intent fingerprints the EXACT uploaded title. Since
-    // 542eaa3 the length cap lives in docTitleFor (<=100, no mid-word cut).
-    assert.match(s, /const docTitle = docTitleFor\(/, 'minor 7: one computed doc title');
+    // 542eaa3 the length cap lives in docTitleFor (<=100, no mid-word cut). E40 (2026-12-15):
+    // packagedTitle delegates to docTitleFor / the same trimToWords cap.
+    assert.match(s, /const docTitle = (?:docTitleFor|packagedTitle)\(/, 'minor 7: one computed doc title');
     assert.match(s, /title: docTitle, jobId:/, 'minor 7: the intent fingerprints that exact title');
     assert.match(s, /snippet: \{ title: docTitle,/, 'minor 7: the upload uses that exact title');
   });

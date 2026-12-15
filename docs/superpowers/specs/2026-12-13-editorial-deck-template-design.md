@@ -278,6 +278,46 @@ used and its stated amount.
   amounts and they add up over uses (per question, per call, per hour). For one item's cost
   broken into parts, `receipt` fits better.
 
+### Titles and chapters packaging (v1.9.0, 2026-12-15; owner: "add the titles and chapters packaging")
+
+From the channel audit's packaging advice.
+
+What we found on the 14 Dec video:
+- The title carried a "| AI & future tech Wisdom" tail, added by `docTitleFor` to every doc
+  title from the niche.
+- The description opened with "a daily ai future episode" and closed with "New episodes every
+  day". Both are untrue: the channel posts on its doc days, and its topic is AI money.
+- Chapters already exist and are valid YouTube chapters. Only the first one repeated the video
+  title.
+
+All of the following apply only when a template declares `story_structure.packaging`, the same
+opt-in pattern as E22 and E25. Every other template's title, description and prompt shall stay
+byte-identical.
+
+- E40. Title: with `packaging.title_suffix = false`, the uploaded title is the episode title
+  alone, with no "| authority" tail. It is still at most 100 characters, cut only at a word
+  boundary.
+- E41. Title shapes: with `packaging.title_shapes = true`, the script prompt's template line adds
+  the template's `title_patterns` as the shapes to choose from, in the writer's own words, at
+  most 60 characters. Editorial-deck's patterns become the shapes that win for Cloud X Berry
+  (median views, 15 Dec 2026), written as shapes and never naming a channel:
+  - "Nobody Has Explained X Like This Before"
+  - "Who Really Pays for X?"
+  - "The Entire X Explained" (no duration, so the title never promises a length the video does not have)
+  - "X vs Y: The Most Confused Topic"
+  - "X Will Finally Make Sense After This"
+- E42. Description: with `packaging.description = 'plain'`, the description is:
+  - "<channel> explains: <title>" (reads cleanly whatever punctuation the title ends with);
+  - the intro;
+  - "Chapters:" and the chapter lines, with the first one (at 00:00) named "Intro";
+  - the outro;
+  - "New episodes every <doc days in full>." from the channel's doc days, or no such line when
+    it has none;
+  - the hashtags;
+  - the music credit when there is one.
+  It never says "daily", and never uses the niche keyword line. The 4,900-character cap and the
+  disclaimer append are unchanged.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images
