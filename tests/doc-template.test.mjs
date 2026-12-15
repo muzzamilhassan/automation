@@ -576,3 +576,31 @@ describe('red-flags-explained — the real entry\'s doc plan parses to the refer
     assert.ok(meta.thumb_design && meta.thumb_design.layout === 'left-stack', 'the left-stack thumb design is declared');
   });
 });
+
+// E44 (editorial-deck spec, 2026-12-15): a declared chapter word RANGE replaces the 120-150 example
+describe('E44 — chapter_max_words (a word range for longer chapters)', () => {
+  const RANGED = { ...DOC_META, story_structure: { ...DOC_META.story_structure, chapter_min_words: 180, chapter_max_words: 230 } };
+
+  test('the plan carries the range only when declared (and above the minimum)', () => {
+    assert.equal(docStoryPlan(RANGED).chapterMaxWords, 230);
+    assert.equal('chapterMaxWords' in docStoryPlan(DOC_META), false);
+    assert.equal('chapterMaxWords' in docStoryPlan({ ...DOC_META, story_structure: { ...DOC_META.story_structure, chapter_max_words: 50 } }), false, 'a max below the min is ignored');
+  });
+
+  test('the line states the range and that it replaces the 120-150 example; others are byte-identical', () => {
+    const line = docStoryPlanLines(docStoryPlan(RANGED));
+    assert.match(line, /exactly 6 chapters\. Every chapter text MUST be 180–230 words/);
+    assert.match(line, /replaces the 120-150/);
+    assert.equal(docStoryPlanLines(docStoryPlan(DOC_META)), 'Episode section plan: cold_open -> exhibits -> outro; exactly 6 chapters. Every chapter text MUST be at least 90 words.');
+  });
+
+  test('E43: editorial-deck declares 12 chapters of 180–230 words, still in major 1 (channels pin a major)', async () => {
+    const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+    const m = REGISTRY_META['editorial-deck'];
+    const plan = docStoryPlan(m);
+    assert.equal(plan.chapters, 12);
+    assert.equal(plan.chapterMinWords, 180);
+    assert.equal(plan.chapterMaxWords, 230);
+    assert.match(m.version, /^1\./, 'a 2.x would leave every channel pinned to major 1 unable to resolve (no_version_in_major)');
+  });
+});

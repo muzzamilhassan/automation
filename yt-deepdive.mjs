@@ -1385,6 +1385,8 @@ const grounded = await groundedScript({
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
   minIntroWords: docPlan && docPlan.hook ? Math.round(docPlan.hook.minWords * 0.85) : 0,
+  // E45: a template with a chapter word RANGE gets short chapters retried (85% of its floor); else 0 = unchanged
+  chapterTarget: docPlan && docPlan.chapterMaxWords ? Math.round(docPlan.chapterMinWords * 0.85) : 0,
   write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),
   ask: async (p) => {
     const r = await callScriptBrain({ slug, jobId: `facts:${slug}:${today()}`, prompt: p, isValidJson: validQueries, maxAttempts: 1 });

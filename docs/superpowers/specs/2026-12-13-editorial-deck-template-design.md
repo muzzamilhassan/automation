@@ -318,6 +318,36 @@ byte-identical.
   It never says "daily", and never uses the niche keyword line. The 4,900-character cap and the
   disclaimer append are unchanged.
 
+### Flagship length (v1.10.0, 2026-12-15; owner: "add the longer flagship videos", about 15 minutes)
+
+From the channel audit: Cloud X Berry's 15–30 minute videos get about 3× the median views of its
+5–8 minute ones. Ours ran 6.6 minutes: 8 chapters, about 990 words at about 150 words a minute
+including pauses. About 15 minutes means about 2,250 words. On the 14 Dec job, planning took
+4.8 min, voice 11.2 min and render plus upload about 9 min, against a 120-minute CI limit. At 15
+minutes the job should take about 65 minutes; 20 minutes (about 90) would be too close to the
+limit given the voice service's retries.
+
+Two gaps would have kept the video short even with a higher floor:
+- The script prompt's JSON example says "120-150 words" per chapter, which contradicts any higher
+  floor.
+- Nothing enforces the chapter floor: `checkScript` only rejects chapters under 70 words, and
+  only the hook has a quality retry (E22).
+
+- E43. Template length. Editorial-deck declares `sections: ['hook', 'chapters:12', 'outro']`,
+  `chapter_min_words: 180` and a new optional `chapter_max_words: 230`. It ships as minor version
+  1.10.0, not 2.0.0: channels pin a MAJOR version (yt-bot pins 1), and `resolveAssignment` fails
+  closed (`no_version_in_major`), so a 2.0.0 would block generation until every channel is
+  re-pinned. Versions compare as numbers, so 1.10.0 > 1.9.0.
+- E44. Word range in the prompt. When a template declares `chapter_max_words` (above its
+  minimum), its plan line says "Every chapter text MUST be <min>–<max> words", and names that as
+  replacing the 120–150 in the example above. A template without the key keeps its line
+  byte-identical.
+- E45. Short-chapter retry. For a template that declares `chapter_max_words`, a chapter under 85%
+  of `chapter_min_words` is a quality note. It is sent back to the writer like the short-hook
+  note ("chapter N is only X words — write at least Y"), and the best attempt is kept. It is never
+  a reason to block a video. The fact check's record shows `chapterTarget` and `shortChapters` at
+  Review. Without the key nothing changes: no note, no new fields.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images

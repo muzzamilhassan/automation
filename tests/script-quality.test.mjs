@@ -79,3 +79,43 @@ test('a clean first answer costs ONE call, exactly as before', async () => {
   assert.equal(calls, 1);
   assert.deepEqual(qualityProblems({ hookShort: false, openingsDropped: [] }, 59), []);
 });
+
+// E45 (editorial-deck spec, 2026-12-15 "longer flagship videos"): a template that declares a chapter
+// word RANGE gets short chapters sent back like a short hook — still never a block.
+const longChapter = () => ({ title: 'The meter', text: `${filler.repeat(7)}In 2024, data centres used about 415 terawatt-hours. [F1]` });
+const LONG = { ...structuredClone(GOOD), chapters: [1, 2, 3, 4, 5].map(() => longChapter()) };
+
+test('E45: shortChapters names each chapter under the target; no target = no new field', () => {
+  const r = checkScript(structuredClone(GOOD), PACK, { chapterTarget: 153 });
+  assert.equal(r.status, 'passed', 'a short chapter is not a fact problem');
+  assert.equal(r.shortChapters.length, 5);
+  assert.deepEqual(r.shortChapters[0], { n: 1, words: words(GOOD.chapters[0].text.replace(/\s*\[F1\]/, '')) });
+  assert.deepEqual(checkScript(structuredClone(LONG), PACK, { chapterTarget: 153 }).shortChapters, []);
+  assert.equal('shortChapters' in checkScript(structuredClone(GOOD), PACK), false, 'without a target the result is unchanged');
+});
+
+test('E45: short chapters are retried with their lengths named; the longer version wins', async () => {
+  const versions = [structuredClone(GOOD), structuredClone(LONG)];
+  const prompts = [];
+  const g = await groundedScript({ prompt: 'P', theme: 't', pack: PACK, chapterTarget: 153, write: async (p) => { prompts.push(p); return structuredClone(versions.shift()); } });
+  assert.equal(prompts.length, 2);
+  assert.match(prompts[1], /chapter 1 is only \d+ words — write at least 153 words/);
+  assert.equal(g.factCheck.chapterTarget, 153);
+  assert.deepEqual(g.factCheck.shortChapters, []);
+  assert.equal(words(g.script.chapters[0].text), words(LONG.chapters[0].text.replace(/\s*\[F1\]/, '')));
+});
+
+test('E45: NEVER a block — short chapters on every try still ship the best passed script', async () => {
+  const g = await groundedScript({ prompt: 'P', theme: 't', pack: PACK, chapterTarget: 153, write: async () => structuredClone(GOOD) });
+  assert.equal(g.factCheck.status, 'passed');
+  assert.equal(g.factCheck.shortChapters.length, 5);
+});
+
+test('E45: without a chapter target nothing changes (no note, no new fact-check fields)', async () => {
+  const prompts = [];
+  const g = await groundedScript({ prompt: 'P', theme: 't', pack: PACK, write: async (p) => { prompts.push(p); return structuredClone(GOOD); } });
+  assert.equal(prompts.length, 1);
+  assert.equal('chapterTarget' in g.factCheck, false);
+  assert.equal('shortChapters' in g.factCheck, false);
+  assert.deepEqual(qualityProblems({ hookShort: false, openingsDropped: [] }), []);
+});
