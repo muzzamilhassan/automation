@@ -73,15 +73,15 @@
   },
   "yt-bot": {
     "docDays": [
-      "Mon",
       "Thu"
     ],
     "shortDays": [
       "Fri",
-      "Sat"
+      "Sat",
+      "Sun"
     ],
     "shortsSource": "clips",
-    "updated": "2026-12-14T14:06:51.191Z",
-    "updatedBy": "plan-a (GitHub Action, owner-approved one-off)"
+    "updated": "2026-12-15T16:55:28.019Z",
+    "updatedBy": "muzzamilhassan302@gmail.com"
   }
 }
