@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "zCy6dPigLRs",
-      "publishAt": "2026-12-14T18:35:00Z",
-      "title": "The Hidden Hierarchy of Bowing"
+      "videoId": "IlmwKg8JD_0",
+      "publishAt": "2026-12-15T18:35:00Z",
+      "title": "Surrendering Your Posture Signals Weakness"
     }
   ],
   "deepdiveDate": "2026-12-12",
@@ -211,13 +211,18 @@
       "t": "The Hidden Hierarchy of Bowing",
       "at": "2026-12-14T18:35:00Z",
       "v": "zCy6dPigLRs"
+    },
+    {
+      "t": "Surrendering Your Posture Signals Weakness",
+      "at": "2026-12-15T18:35:00Z",
+      "v": "IlmwKg8JD_0"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "count": 1
   },
   "clipQueue": {
@@ -267,7 +272,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/868902735",
         "startSec": 44,
         "durSec": 21.1,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
+        "postedAt": "2026-12-15T02:38:00.926Z"
       },
       {
         "part": 4,
@@ -280,7 +286,7 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-14",
+  "clipLastPostDate": "2026-12-15",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -307,6 +313,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-14T02:37:28.494Z"
+    "checkedAt": "2026-12-15T02:37:51.452Z"
   }
 }
