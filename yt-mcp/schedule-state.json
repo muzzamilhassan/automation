@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "JAKK2-tcjS8",
-        "publishAt": "2026-12-14T23:35:00Z",
-        "title": "The Deal That Brought Charlie Munger to Berkshire"
+        "videoId": "Hljz_6H814A",
+        "publishAt": "2026-12-15T23:35:00Z",
+        "title": "Can Patience Turn Any Loss Into a Win?"
       }
     ],
     "imageDate": "2026-10-17",
@@ -203,6 +203,11 @@
         "t": "The Deal That Brought Charlie Munger to Berkshire",
         "at": "2026-12-14T23:35:00Z",
         "v": "JAKK2-tcjS8"
+      },
+      {
+        "t": "Can Patience Turn Any Loss Into a Win?",
+        "at": "2026-12-15T23:35:00Z",
+        "v": "Hljz_6H814A"
       }
     ],
     "cooldownSeeds": [
@@ -210,7 +215,7 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "count": 1
     },
     "usedLongSeeds": [
@@ -274,7 +279,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/873284266",
           "startSec": 60,
           "durSec": 21.3,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4",
+          "postedAt": "2026-12-15T03:07:43.473Z"
         },
         {
           "part": 4,
@@ -287,11 +293,11 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-14",
+    "clipLastPostDate": "2026-12-15",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-14T03:07:49.679Z"
+      "checkedAt": "2026-12-15T03:07:36.052Z"
     }
   },
   "money-rulebook": {
