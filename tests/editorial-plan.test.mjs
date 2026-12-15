@@ -281,3 +281,45 @@ test('E27/E28: a good receipt passes; caps, counts and unsaid amounts are reject
   assert.match(bad({ total: { label: 'Total', value: '$0.0058' } }).join(' '), /0\.0058/, 'E18: the total must be said');
   assert.match(bad({ title: '' }).join(' '), /title/);
 });
+
+// ---------------------------------------------------------------- E29–E31: number and quote scenes
+const DOTS_LINE = 'Only 6 in 100 AI projects earn back what they cost.';
+const DOTS = { t: 'dots', headline: 'Few of them pay off', accent: 'pay off', count: 6, of: 100, value: '6 in 100', label: 'AI projects earn back their cost' };
+const QUOTE_LINE = 'In 1987 the economist Robert Solow wrote: you can see the computer age everywhere but in the productivity statistics.';
+const QUOTE = { t: 'quote', headline: 'An old puzzle', accent: 'puzzle', quote: 'You can see the computer age everywhere but in the productivity statistics.',
+  who: 'Robert Solow', role: 'economist', year: '1987', accentWords: ['productivity'] };
+
+test('E31: dots and quote are planner types; dots may appear in the hook, quote never', () => {
+  assert.ok(PLANNER_TYPES.includes('dots') && PLANNER_TYPES.includes('quote'));
+  assert.ok(HOOK_TYPES.includes('dots'), 'a dot grid is a picture');
+  assert.ok(!HOOK_TYPES.includes('quote'), 'the hook stays pictures, not words');
+  const prompt = editorialChapterPrompt(SK[1], [['A.'], ['B.']], { index: 1, total: 2 });
+  assert.match(prompt, /- dots: \{/);
+  assert.match(prompt, /- quote: \{/);
+  assert.match(prompt, /dots[^\n]*ONLY when the narration says the number/);
+  assert.match(prompt, /quote[^\n]*ONLY when the narration reads a real person's words aloud/);
+});
+
+test('E29/E31: a good dot grid passes; impossible or unsaid counts are rejected', () => {
+  assert.deepEqual(sceneProblems({ ...DOTS, line: DOTS_LINE }, DOTS_LINE), []);
+  const pct = 'Adoption reached 53% in three years.';
+  assert.deepEqual(sceneProblems({ ...DOTS, count: 53, of: 100, value: '53%', label: 'adoption in three years', line: pct }, pct), [], 'a percentage may use 100 unsaid');
+  const bad = (patch, line = DOTS_LINE) => sceneProblems({ ...DOTS, ...patch, line }, line);
+  assert.match(bad({ count: 120 }).join(' '), /count/);
+  assert.match(bad({ of: 3, count: 2, value: '2 in 3' }).join(' '), /of/);
+  assert.match(bad({ count: 0 }).join(' '), /count/);
+  assert.match(bad({ count: 7, value: '7 in 100' }).join(' '), /7/, 'a count the voice never says');
+  assert.match(bad({ of: 50, value: '6 in 50' }).join(' '), /50/, 'a total the voice never says (not a percentage)');
+  assert.match(bad({ label: 'a label that is very much longer than forty characters allows' }).join(' '), /too long/);
+});
+
+test('E30/E31: a quote must be words the narration reads; caps and numbers are checked', () => {
+  assert.deepEqual(sceneProblems({ ...QUOTE, line: QUOTE_LINE }, QUOTE_LINE), []);
+  const bad = (patch) => sceneProblems({ ...QUOTE, ...patch, line: QUOTE_LINE }, QUOTE_LINE);
+  assert.match(bad({ quote: 'AI will replace every job within a decade.' }).join(' '), /quote/, 'an invented quote');
+  assert.match(bad({ year: '1999' }).join(' '), /1999/, 'a year never said');
+  assert.match(bad({ who: 'A person with a very long name indeed' }).join(' '), /too long/);
+  assert.match(bad({ quote: 'x '.repeat(80).trim() }).join(' '), /quote/);
+  assert.match(bad({ accentWords: ['banana'] }).join(' '), /accent/);
+  assert.ok(sceneProblems({ ...QUOTE, line: QUOTE_LINE }, QUOTE_LINE, { hook: true }).length > 0, 'never in the hook');
+});

@@ -154,6 +154,38 @@ Designs 1 and 2 from the channel audit (https://claude.ai/artifact/5UXZqaqtZCabC
   for `receipt` only when the amounts are said. Two new icons, `coin` and `bank`, are added for
   money.
 
+### Number and quote scenes (v1.5.0, 2026-12-15; owner: "add the dot grid and quote card scenes")
+
+Designs 4 and 5 from the channel audit.
+
+- E29. `dots` — a share shown as a big number beside a grid of dots. Fields: `headline`,
+  `accent`?, `count` (a whole number, at least 1), `of` (a whole number from 4 to 100, at least
+  `count`), `value` ≤10 (the big number as said, e.g. "6 in 100" or "53%"), `label` ≤40 (what the
+  number means), `source`? ≤40 and `colour`?.
+  - Layout: the big number and its label sit on the left, the grid on the right. The grid is 10
+    dots wide; 10 dots or fewer sit in two rows (4 makes a 2×2 square). Dots are as large as the
+    space allows.
+  - Timing: every dot is a faint outline from the cut. On the spoken number, the first `count`
+    dots fill one by one in about 1.2 s while the big number counts up. The source fades in last.
+  - Space: meets E23 and E24.
+- E30. `quote` — a person's exact words. Fields: `headline`, `accent`?, `quote` ≤140, `who` ≤30
+  (the person), `role`? ≤34, `year`? (4 digits), `source`? ≤44 and `accentWords`? (up to 3
+  words of the quote, drawn in the accent colour).
+  - Look: a white card with the solid offset shadow. Since there are no photos, a circle shows
+    the person's initials. A year pill and the name sit above the quote.
+  - Timing: the quote's words appear one by one, on the voice. The source fades in last.
+  - Space: meets E23 and E24.
+- E31. The planner may choose `dots` in chapters and in the hook, and `quote` in chapters only
+  (the hook stays pictures). It shall reject a scene, sending the reason back to the AI, when it:
+  - breaks a field limit above;
+  - has `count` above `of`, or a count or total outside its range;
+  - shows a `count` the narration never says, or an `of` never said (100 is allowed when the
+    value is a percentage);
+  - has a `quote` whose words are not all said in that scene's narration (no invented quotes);
+  - shows any other number never said (E18: value, year, source).
+  The prompt asks for `dots` ONLY when the narration says the number, and for `quote` ONLY when
+  the narration reads a real person's words aloud.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images

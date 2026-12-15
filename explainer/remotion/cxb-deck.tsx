@@ -1056,10 +1056,117 @@ const SReceipt: React.FC<{ s: any }> = ({ s }) => {
   );
 };
 
+// ------------------------------------------------------------------ number and quote scenes (E29, E30)
+
+/** E29: a share. A big number counts up on its spoken word while that many dots of the grid fill
+ *  one by one; every dot is a faint outline from the cut. Colour changes only — nothing scales. */
+const SDots: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const of = Math.max(4, Math.min(100, Math.round(Number(s.of) || 100)));
+  const count = Math.max(0, Math.min(of, Math.round(Number(s.count) || 0)));
+  const fill = s.colour ? c(s.colour) : A;
+  // E29/E24: 10 dots or fewer sit in two rows of big dots (4 = a 2×2 square), never a thin line
+  const cols = of <= 10 ? Math.ceil(of / 2) : 10, rows = Math.ceil(of / cols);
+  const cell = Math.min(760 / cols, 600 / rows, 240);
+  const dot = Math.round(cell * 0.74);
+  const gridW = cols * cell, gridH = rows * cell;
+  const blockH = Math.max(gridH, 420);
+  const top = centreTop(blockH);
+  // the dots fill on the spoken number (else shortly after the cut)
+  const heard = spokenPieces(s.words).find((w) => w.k === norm(String(count)));
+  const at = heard ? heard.t : 1.0;
+  const fillDur = Math.min(1.6, 0.4 + count * 0.012);
+  const value = String(s.value || `${count} in ${of}`);
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <div style={{ position: "absolute", left: M, top, width: 820, height: blockH, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+        <Fade at={Math.max(0.2, at - 0.1)}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 900, fontSize: value.length <= 5 ? 210 : 150, lineHeight: 1, color: fill, letterSpacing: "-0.03em", whiteSpace: "nowrap" }}>
+            <Amount text={value} at={at} dur={fillDur} />
+          </div>
+        </Fade>
+        <Fade at={at + 0.3} style={{ marginTop: 28 }}>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 46, lineHeight: 1.15, color: INK, maxWidth: 800 }}>{s.label}</div>
+        </Fade>
+        {s.source ? (
+          <Fade at={at + fillDur + 0.5} style={{ marginTop: 22 }}>
+            <div style={{ fontFamily: MONO, fontSize: 22, color: MUTED }}>source: {s.source}</div>
+          </Fade>
+        ) : null}
+      </div>
+      <div style={{ position: "absolute", left: 1000 + (800 - gridW) / 2, top: top + (blockH - gridH) / 2, width: gridW, height: gridH, display: "grid", gridTemplateColumns: `repeat(${cols}, ${cell}px)`, gridAutoRows: `${cell}px` }}>
+        {Array.from({ length: of }, (_, i) => {
+          const on = i < count;
+          const dAt = at + (count > 1 ? (i / (count - 1)) * fillDur : 0);
+          const col = on ? interpolateColors(t, [dAt, dAt + 0.22], [LINE, fill]) : LINE;
+          return (
+            <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "center", opacity: interpolate(t, [0.1, 0.4], [0.35, 1], CLAMP) }}>
+              <span style={{ width: dot, height: dot, borderRadius: dot / 2, background: col }} />
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+};
+
+/** E30: a person's exact words. The card is an outline from the cut; the quote's words appear
+ *  on the voice, pale then ink (accent words in the accent). Initials stand in for a photo. */
+const SQuote: React.FC<{ s: any }> = ({ s }) => {
+  const t = useT();
+  const A = useA();
+  const parts = String(s.quote || "").split(/\s+/).filter(Boolean);
+  const acc = new Set((Array.isArray(s.accentWords) ? s.accentWords : []).map((w: string) => norm(w)));
+  const at = cueTimes(s.words, parts.map((w) => ({ text: w, cue: w })), 0.6, 0.28);
+  const last = at[at.length - 1] || 1;
+  const len = String(s.quote || "").length;
+  const fs = len <= 60 ? 60 : len <= 100 ? 52 : 46;
+  const CW = 1560, textW = CW - 2 * 56 - 200 - 56;
+  const lines = Math.max(1, Math.ceil((len * fs * 0.56) / textW));
+  const cardH = Math.max(400, 56 + 64 + 24 + lines * fs * 1.25 + (s.source ? 64 : 0) + 56);
+  const top = centreTop(cardH);
+  const initials = String(s.who || "").split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+  return (
+    <>
+      <Headline text={s.headline} accent={s.accent} />
+      <Ghost at={0.3} style={{ position: "absolute", left: (1920 - CW) / 2, top }}>
+        <Card style={{ width: CW, minHeight: cardH, display: "flex", alignItems: "center", gap: 56, padding: "56px 56px" }}>
+          <div style={{ flex: "0 0 auto", width: 200, height: 200, borderRadius: 100, background: "#E2E8F0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 800, fontSize: 72, color: MUTED }}>{initials}</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 24 }}>
+              {s.year ? <span style={{ padding: "8px 18px", borderRadius: 999, background: A, color: PAPER, fontFamily: MONO, fontWeight: 700, fontSize: 24 }}>{s.year}</span> : null}
+              <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, color: INK }}>{s.who}</span>
+              {s.role ? <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 30, color: MUTED }}>{s.role}</span> : null}
+            </div>
+            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fs, lineHeight: 1.25, letterSpacing: "-0.01em" }}>
+              {parts.map((w, i) => {
+                const full = acc.has(norm(w)) ? A : INK;
+                const pale = acc.has(norm(w)) ? tint(A, 0.6) : "#CBD5E1";
+                return (
+                  <span key={i} style={{ opacity: ramp(t, at[i], 0.18), color: interpolateColors(t, [at[i], at[i] + 0.4], [pale, full]) }}>
+                    {i === 0 ? "“" : ""}{w}{i === parts.length - 1 ? "”" : " "}
+                  </span>
+                );
+              })}
+            </div>
+            {s.source ? (
+              <Fade at={last + 0.5} style={{ marginTop: 26 }}>
+                <div style={{ fontFamily: MONO, fontSize: 22, color: MUTED }}>{s.source}</div>
+              </Fade>
+            ) : null}
+          </div>
+        </Card>
+      </Ghost>
+    </>
+  );
+};
+
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd, flow: SFlow,
-  web: SWeb, receipt: SReceipt,
+  web: SWeb, receipt: SReceipt, dots: SDots, quote: SQuote,
 };
 
 /** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its
