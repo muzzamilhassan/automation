@@ -194,6 +194,25 @@ test('E20: a scene the AI got wrong joins the diagram next to it instead of beco
   assert.equal(none.length, 2);
 });
 
+test('E6/E23: a title the brain writes with nothing under its headline is unusable (it renders a blank screen)', () => {
+  const spoken = 'Why does the government get involved at all? Because the grid is shared.';
+  const bare = { t: 'title', headline: 'Why government gets involved', accent: 'government' };
+  assert.ok(sceneProblems(bare, spoken).length > 0, 'a headline-only title is rejected');
+  assert.deepEqual(sceneProblems({ ...bare, phrase: 'the grid is shared' }, spoken), []);
+});
+
+test('E20: a title is never a host: a rejected scene joins a diagram or stays its own text scene', () => {
+  const title = { sc: { t: 'title', headline: 'T', phrase: 'a b', line: 'A.' }, ok: true, sentences: ['A.'] };
+  const bad = (s) => ({ sc: { t: 'title', headline: 'x', phrase: s, line: s }, ok: false, sentences: [s] });
+  // the 14 Dec yt-bot chapter 9: one good title + two rejects became one 19-second title
+  const out = mergeIntoDiagrams([title, bad('B.'), bad('C.')]);
+  assert.equal(out.length, 3, 'nothing joined the title');
+  assert.deepEqual(out.map((o) => o.sentences), [['A.'], ['B.'], ['C.']]);
+  // a diagram further away in the chapter is still the host
+  const withMap = mergeIntoDiagrams([title, bad('B.'), { sc: { t: 'map', headline: 'm', line: 'C.' }, ok: true, sentences: ['C.'] }]);
+  assert.deepEqual(withMap.map((o) => [o.sc.t, o.sentences]), [['title', ['A.']], ['map', ['B.', 'C.']]]);
+});
+
 test('E20: with merging, every sentence is still in exactly one scene, in order', async () => {
   const call = async () => ({ scenes: [{ n: 1, ...FLOW }, { n: 2, t: 'tree', headline: 'Broken' }] });
   const plan = await planEditorial([SK[0]], { call, attempts: 1 });
