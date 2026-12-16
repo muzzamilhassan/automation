@@ -515,6 +515,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-05",
         "note": "template bot draft — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       }
     ]
   },
@@ -696,6 +701,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F1 statement-receipt draft (MR pilot) — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       }
     ]
   },
@@ -790,6 +800,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F4 landscape-quote draft — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       },
       {
         "version": "1.1.0",
@@ -891,6 +906,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F7 collage-archive draft (MR pilot #2) — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       }
     ]
   },
@@ -982,6 +1002,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F5 glass-number draft — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       }
     ]
   },
@@ -1073,6 +1098,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F8 board-system draft — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       }
     ]
   },
@@ -1249,6 +1279,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F3 rank-countdown draft — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       }
     ]
   },
@@ -1340,6 +1375,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F2 dark-doc draft — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
       }
     ]
   },
@@ -1425,12 +1465,23 @@ export const REGISTRY_META = {
         "History retold from cited sources — interpretations vary and historians debate the details."
       ]
     },
-    "deprecated": false,
+    "deprecated": true,
+    "deprecated_on": "2026-12-16",
     "changelog": [
       {
         "version": "1.0.0",
         "date": "2026-11-09",
         "note": "family F6 map-atlas draft — staged, awaiting owner approval (--approve)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-11-17",
+        "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.0.0",
+        "date": "2026-12-16",
+        "note": "retired (owner, template audit step 6): one history look is kept, living-images, the one the owner chose on 8 Dec. Hidden in the panel and refused on assignment; the entry stays and can be restored"
       }
     ]
   },
