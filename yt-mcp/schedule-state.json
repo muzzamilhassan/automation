@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "Hljz_6H814A",
-        "publishAt": "2026-12-15T23:35:00Z",
-        "title": "Can Patience Turn Any Loss Into a Win?"
+        "videoId": "t8CYzXIEJ-c",
+        "publishAt": "2026-12-16T23:35:00Z",
+        "title": "How Warren Protected His Empire From Hostile Takeovers"
       }
     ],
     "imageDate": "2026-10-17",
@@ -208,6 +208,11 @@
         "t": "Can Patience Turn Any Loss Into a Win?",
         "at": "2026-12-15T23:35:00Z",
         "v": "Hljz_6H814A"
+      },
+      {
+        "t": "How Warren Protected His Empire From Hostile Takeovers",
+        "at": "2026-12-16T23:35:00Z",
+        "v": "t8CYzXIEJ-c"
       }
     ],
     "cooldownSeeds": [
@@ -215,7 +220,7 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-14",
+      "date": "2026-12-15",
       "count": 1
     },
     "usedLongSeeds": [
@@ -228,7 +233,8 @@
       "Stock Market is Falling: Should You Buy Stocks Now?",
       "Billionaire's WARNING: The AI Bubble Is A Massive Lie! | Steve Eisman",
       "7 Asset that can make u wealthy over time #motivation #psychology #HumanImprovement",
-      "Remembering the life and legacy of billionaire investor Warren Buffett"
+      "Remembering the life and legacy of billionaire investor Warren Buffett",
+      "Can you last 150 seconds? 📱 #Shorts"
     ],
     "todayTopic": {
       "at": "2026-11-18",
@@ -289,15 +295,16 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/873284308",
           "startSec": 136.1,
           "durSec": 20.8,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4"
+          "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4",
+          "postedAt": "2026-12-16T03:07:45.089Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-15",
+    "clipLastPostDate": "2026-12-16",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-15T03:07:36.052Z"
+      "checkedAt": "2026-12-16T03:07:41.057Z"
     }
   },
   "money-rulebook": {
