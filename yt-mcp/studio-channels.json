@@ -48,7 +48,7 @@
           "gold-standard",
           "pillar"
         ],
-        "templateId": "money-flow-diagram",
+        "templateId": "editorial-deck-dark",
         "templateVersion": "1.0.0",
         "templateMajor": 1,
         "gateCron": "53 3 * * *",
