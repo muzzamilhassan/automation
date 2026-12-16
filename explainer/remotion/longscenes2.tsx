@@ -226,6 +226,8 @@ export const useMotion = (delay: number): number => {
 export type V2Beat = {
   layout: "hero" | "chapter" | "split" | "stat" | "end" | "quote" | "process" | "versus" | "timeline" | "map" | "terminal";
   steps?: string[]; ticks?: Array<{ year?: string; label?: string } | string>;
+  // P8 (doc-layouts-qa): a quiet slide shows no big text; a held slide shows heldText large
+  quiet?: boolean; hold?: boolean; heldText?: string; footage?: string[];
   lines?: string[]; from?: string; to?: string;
   leftTitle?: string; leftPoints?: string[]; rightTitle?: string; rightPoints?: string[];
   kicker?: string; headline?: string; sub?: string; big?: string; label?: string;
@@ -972,7 +974,7 @@ export const DocV2: React.FC<any> = (input) => {
               {comp}
               <Furniture beat={{ ...b, i }} total={total} kicker={T.eyebrow} showBadge={Boolean(doc?.badge)} progressParts={doc?.progressParts} />
               {b.pop ? <BeatPop b={b} /> : null}
-              {showCaptions && b.words && b.words.length ? <Captions b={b} /> : null}
+              {showCaptions && !b.hold && b.words && b.words.length ? <Captions b={b} /> : null}
             </Sequence>
           );
         })}

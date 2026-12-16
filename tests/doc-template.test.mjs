@@ -199,7 +199,9 @@ describe('P5-T2e — the yt-deepdive threading pins (AC-P5-15)', () => {
       'the LONG_PROMPT shape directive is the plan when assigned, the exact hardcoded line when not',
     );
     assert.ok(
-      src.includes('prompt: LONG_PROMPT(b, theme, docPlan),') && src.includes('write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),'),
+      // P8 (doc-layouts-qa R13): a held-line template appends its key_line/footage line; for every other
+      // template heldLinePrompt() is '' and filter(Boolean).join leaves the prompt byte-identical
+      src.includes("prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\\n'),") && src.includes('write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),'),
       'the call site passes the plan into the prompt AND the resolved template id into the brain seam',
     );
   });

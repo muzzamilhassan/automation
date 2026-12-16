@@ -58,12 +58,16 @@ const useTextFade = (inFrames = 6, outFrames = 5) => {
 const PanScene: React.FC<{ b: V2Beat; size?: number }> = ({ b, size }) => {
   const T = useT();
   const qIn = useTextFade();
-  const len = (b.headline || "").length;
+  // P8 (doc-layouts-qa R15): a quiet slide is footage + captions only; a held slide shows its
+  // chapter's held line (at most 12 words) large. Neither flag = exactly as before.
+  if (b.quiet) return null;
+  const line = b.hold ? b.heldText || b.headline : b.headline;
+  const len = (line || "").length;
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", padding: "0 240px" }}>
       <div style={{ textAlign: "center", opacity: qIn }}>
-        <div style={{ fontFamily: T.display, fontWeight: T.displayWeight, fontSize: size || (len > 110 ? 54 : len > 60 ? 68 : 84), lineHeight: 1.35, color: "#F4EFE6", textShadow: "0 4px 30px rgba(0,0,0,0.6)" }}>
-          {b.headline}
+        <div style={{ fontFamily: T.display, fontWeight: T.displayWeight, fontSize: size || (b.hold ? (len > 60 ? 84 : 96) : len > 110 ? 54 : len > 60 ? 68 : 84), lineHeight: 1.35, color: "#F4EFE6", textShadow: "0 4px 30px rgba(0,0,0,0.6)" }}>
+          {line}
         </div>
         {b.sub ? (
           <div style={{ marginTop: 40, fontFamily: T.mono, fontWeight: 700, fontSize: 24, letterSpacing: "0.3em", color: "rgba(244,239,230,0.75)" }}>

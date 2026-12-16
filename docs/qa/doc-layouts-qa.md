@@ -111,3 +111,48 @@ and the 8 unused storybook templates.
 |---|---|---|---|
 | 16 | R9–R11: whole sentences, sizes stepping down, the floor and its cap, short text unchanged | A | **PASS** (2026-12-16): 4 tests in `tests/storybook-fit.test.mjs`. fitSentence lives in `explainer/remotion/fit-text.mjs`, shared by the renderer and the tests. All 7 sentence layouts use FitHeadline, and no headline is cut to a fixed length |
 | 17 | R9 live: real long sentences from The Money Rulebook's 16 Dec script, rendered on the split and hero layouts — whole and inside the safe zone | V | **PASS** (2026-12-16). That video has 31 sentences over 95 chars, all cut before. DocV2 stills in the vox theme show the 215-, 190- and 158-char sentences whole in the split column, smaller and readable. The hero subline (139 chars) now shows whole on two lines (R12); it used to end "…and nobody can…" |
+
+## P8 — one held line, not a wall of text (2026-12-16, template audit step 4)
+
+Quote Quarry (old-verses-storybook, landscape-quote family) draws every spoken sentence as a big
+centred serif quote, and the word-by-word captions under it repeat the same words. Its 16 Dec
+long video ("The Hidden Mechanics of Unshakable Respect", 8 min 47 s) has 60 sentences: median
+105 characters, 1 in 10 over 217, the longest 248. None of the 60 is an actual quote. The stock
+footage is searched from the chapter title plus a niche word, which brought up an HP router and
+sneakers. The owner chose: one held line per chapter, footage and captions the rest of the time,
+and a better footage search, in this step.
+
+- R13. WHEN a template declares `doc_presentation.on_screen: "held-line"`, THE SYSTEM SHALL ask
+  the script writer for two more fields in every chapter:
+  - `key_line`: one line of at most 12 words, copied word for word from that chapter's text,
+    the one a viewer should remember. Not a question.
+  - `footage`: 2 or 3 stock-footage searches of 2–4 words, for things a camera can film that
+    match the chapter (places, objects, gestures, nature). Never screens, phones, computers,
+    offices, brands or logos.
+- R14. The held line: the writer's `key_line` is used only if it has 3–12 words and is found,
+  ignoring case and punctuation, inside one of that chapter's spoken sentences. Otherwise THE
+  SYSTEM SHALL use the chapter's last sentence of 4–12 words that is not a question, has no
+  digits, and does not open on "Imagine" or "Picture". A chapter with neither has no held line.
+- R15. Sentence slides: every sentence slide is quiet (footage and captions, no big text), except
+  the one whose sentence holds the held line. That slide shows the held line large, hides its
+  captions (the words are already on screen), and holds 2.4 s after the voice ends. At a chapter
+  end, the longer of the two pauses wins; they don't add up.
+- R16. The opening slide shows the title only. The intro is still spoken, with captions.
+- R17. Footage search: WHEN a chapter has valid `footage` searches, its shots try them first
+  (rotating, so shots in one chapter start on different searches), then today's searches. A
+  search is valid when it has 2–5 words, only letters and spaces, at most 40 characters, and no
+  word from R18's list.
+- R18. WHEN a template declares `doc_presentation.footage_avoid` (a word list), THE SYSTEM SHALL
+  skip every stock clip whose title or tags contain one of those words as a whole word. A clip
+  with no title or tags is kept. If every clip is skipped, that search counts as a miss and the
+  next search is tried.
+- R19. Templates without `on_screen` or `footage_avoid` plan, time, render and search exactly as
+  before.
+
+| # | Check | Type | Result |
+|---|---|---|---|
+| 18 | R13–R14: the prompt asks for key_line and footage only on a held-line template; the picker accepts a real key line, rejects an invented or too-long one, falls back to the last short sentence, and gives none when nothing fits | A | **PASS** (2026-12-16): 6 tests in `tests/storybook-held-line.test.mjs`. The prompt line appears only when `on_screen` is "held-line". A spoken key line is matched inside its sentence, ignoring case and punctuation. An invented, over-12-word or under-3-word line falls back to the last short sentence. A chapter of dates, questions and "Imagine" lines gets no held line |
+| 19 | R15–R16: quiet slides, one held slide per chapter with no captions and a 2.4 s hold, the longer pause wins at a chapter end, title-only opening | A | **PASS** (2026-12-16): 3 tests. One held slide per chapter, every other sentence slide quiet, title-only opening. The held slide holds 2.4 s after the voice; at a chapter end the 2.4 s replaces the 0.9 s chapter pause, never adding to it. The family draws nothing on a quiet slide, and the engine skips captions on a held slide |
+| 20 | R17–R18: chapter footage searches come first and rotate; invalid ones are dropped; avoided words skip clips by title or tags, untagged clips are kept | A | **PASS** (2026-12-16): 4 tests, plus a live query of Pexels and Pixabay (30 clips per search). The chapter searches come first and rotate between the chapter's shots, including a shot made only of the chapter divider. "respect human psychology" returned a psychiatrist's office and hands, and 5 clips were skipped (cyborg/AI, wireframe heads). "ancient palace gate" returned the Forbidden City gates and Gyeongbokgung; "temple bow ceremony" returned temple rituals, with nothing skipped |
+| 21 | Live: Quote Quarry's 16 Dec script rebuilt in held-line mode and rendered: quiet slides show only footage and captions, each chapter's held line reads large inside the letterbox | V | **PASS** (2026-12-16) on stills, with two limits. The 60 real sentences of the 16 Dec video, 7 per chapter (its script JSON was not kept, only the subtitles), were planned in held-line mode and rendered in the landscape-quote family with the letterpress theme. Quiet slides show only the background and the word-by-word captions. Held slides show "If you surrender your posture in daily life, people assume weakness." and "He did not beg for acceptance from closed circles." large in the letterbox, with no captions. The title slide has no subline. Limits: these held lines come from the fallback rule (the old script has no key_line), and the stills use the gradient fallback instead of clips. The first real episode checks both |
+| 22 | R19: other templates byte-identical (beats, timing, prompt); full suite against the baseline | A | **PASS** (2026-12-16): without the flag, the beats are deep-equal and carry none of the new fields, and the prompt join adds nothing. Two source pins were updated for the new call shape, the prompt join and the caption gate (doc-template, storybook-flow), with comments explaining why the old output is unchanged. Full suite: 3120 tests, the same 17 failures as the baseline, compared by name |

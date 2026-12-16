@@ -39,7 +39,7 @@ async function pexelsCandidates(key, query) {
       .sort((a, b) => (a.width * (a.height || 1)) - (b.width * (b.height || 1)));
     if (!files.length) continue;
     const f = files[0];
-    out.push({ provider: "pexels", url: f.link, width: f.width, height: f.height, duration: v.duration, relevance, size: (f.width * f.height) / 1e6 });
+    out.push({ provider: "pexels", url: f.link, width: f.width, height: f.height, duration: v.duration, relevance, size: (f.width * f.height) / 1e6, text: slug });
   }
   return out;
 }
@@ -55,7 +55,7 @@ async function pixabayCandidates(key, query) {
       for (const h of hits) {
         const v = h.videos?.large?.width >= 1280 ? h.videos.large : (h.videos?.medium || h.videos?.large || h.videos?.small);
         if (!v) continue;
-        out.push({ provider: "pixabay", url: v.url, width: v.width, height: v.height, duration: h.duration, relevance: scoreText(h.tags, words), size: (v.width * v.height) / 1e6 });
+        out.push({ provider: "pixabay", url: v.url, width: v.width, height: v.height, duration: h.duration, relevance: scoreText(h.tags, words), size: (v.width * v.height) / 1e6, text: h.tags || "" });
       }
       break;
     }
@@ -96,7 +96,15 @@ function prepForRender(srcPath, displayPath, seconds = 150) {
   }
 }
 
-export async function fetchBestBroll({ query, minDurationSec = 10, outPath, pixabayKey, pexelsKey, excludeUrls }) {
+// P8 R18 (docs/qa/doc-layouts-qa.md): true when a clip's title/tags contain an avoided word as a
+// whole word. No text or no list = never avoided (an untagged clip is kept).
+export function avoidHit(text, avoid) {
+  if (!text || !Array.isArray(avoid) || !avoid.length) return false;
+  const have = new Set(String(text).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+  return avoid.some((w) => have.has(String(w).toLowerCase()));
+}
+
+export async function fetchBestBroll({ query, minDurationSec = 10, outPath, pixabayKey, pexelsKey, excludeUrls, avoid }) {
   try {
     const words = qWords(query);
     const results = await Promise.allSettled([pexelsCandidates(pexelsKey, query), pixabayCandidates(pixabayKey, query)]);
@@ -105,6 +113,10 @@ export async function fetchBestBroll({ query, minDurationSec = 10, outPath, pixa
     if (!cands.length) throw new Error("no candidates from any provider");
     if (excludeUrls && excludeUrls.size) cands = cands.filter((c) => !excludeUrls.has(c.url));
     if (!cands.length) throw new Error("all candidates already used");
+    if (Array.isArray(avoid) && avoid.length) {
+      cands = cands.filter((c) => !avoidHit(c.text, avoid));
+      if (!cands.length) throw new Error("all candidates avoided");
+    }
 
     const minDur = Math.max((minDurationSec || 10) * 0.8, 6);
     const scored = cands

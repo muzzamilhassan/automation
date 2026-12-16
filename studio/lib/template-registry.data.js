@@ -696,7 +696,7 @@ export const REGISTRY_META = {
   },
 
   'old-verses-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "old-verses-storybook",
     "display_name": "Old Verses Storybook",
     "family": "documentary-frames",
@@ -729,7 +729,9 @@ export const REGISTRY_META = {
       "brand": "OLD VERSES",
       "badge": "OV",
       "eyebrow": "TIMELESS VERSES // OV",
-      "background": "broll"
+      "background": "broll",
+      "on_screen": "held-line",
+      "footage_avoid": ["laptop", "computer", "phone", "smartphone", "iphone", "tablet", "screen", "monitor", "keyboard", "router", "wifi", "internet", "technology", "office", "sneakers", "sneaker", "shoes", "logo", "brand", "neon", "selfie", "headphones", "gaming", "coding", "data"]
     },
     "story_structure": {
       "doc_render": "storybook",
@@ -788,6 +790,11 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-11-27",
         "note": "owner request (QQ): continuous flow — doc_presentation.background = broll puts one stock video clip per shot (~15-30 s) behind the whole runtime; the background and letterbox no longer restart each sentence"
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-16",
+        "note": "template audit step 4 (owner choice): one held line per chapter instead of every sentence as a quote (doc_presentation.on_screen = held-line); the other slides show footage and captions only. Stock footage is searched from each chapter's own camera-friendly searches, and clips tagged with gadget or brand words are skipped (footage_avoid). doc-layouts-qa P8, R13-R19"
       }
     ]
   },

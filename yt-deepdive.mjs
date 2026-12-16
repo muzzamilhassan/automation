@@ -38,7 +38,7 @@ import { chapterLowerThirdSvg, docBrollGate } from './lib/doc-frames.mjs';
 // visual layer to the DocV2 vox engine (the owner's wanted look — the reference
 // BFCa-bRy-3M style). Pure helpers live in lib/doc-storybook.mjs; photos ride
 // the same Pexels→Pixabay lane make-longform proves, in portrait for the cards.
-import { docRenderOf, docPresentation, edgeVoiceFor, buildStorybookBeats, timeBeats, buildStorybookDoc, storybookPhotoGate, photoQueryFor, srtFromBeats, planStoryDirectives, planEntityDirectives, entityDomainFor, planShots, shotQueriesFor, assignShotClips, storybookBrollGate } from './lib/doc-storybook.mjs';
+import { heldLinePrompt, docRenderOf, docPresentation, edgeVoiceFor, buildStorybookBeats, timeBeats, buildStorybookDoc, storybookPhotoGate, photoQueryFor, srtFromBeats, planStoryDirectives, planEntityDirectives, entityDomainFor, planShots, shotQueriesFor, assignShotClips, storybookBrollGate } from './lib/doc-storybook.mjs';
 import { fetchPhoto, fetchPhotoPixabay } from './explainer/assets-photos.mjs';
 // REGISTRY_META is registry DATA keyed by the ONE identity string (D19) — the
 // doc lane reads the ASSIGNED template's own block (no family fallback).
@@ -551,6 +551,9 @@ async function renderStorybookVisuals(script, pres) {
     followLine: `Follow ${pres.brand} for more.`,
     docLayouts: pres.docLayouts,
     hasChapters,
+    // P8 (doc-layouts-qa): one held line per chapter + the chapter's footage searches — template DATA
+    heldLine: pres.onScreen === 'held-line',
+    footageAvoid: pres.footageAvoid,
   });
   console.log(`[storybook] ${beats.length} beats (${(script.chapters || []).length} chapters, hasChapters: ${hasChapters})`);
 
@@ -650,6 +653,7 @@ async function renderStorybookVisuals(script, pres) {
         pexelsKey: process.env.PEXELS_API_KEY,
         pixabayKey: process.env.PIXABAY_API_KEY,
         minDurationSec: 8,
+        avoid: pres.footageAvoid, // P8 R18
       });
       if (r) {
         if (r.url) usedClipUrls.add(r.url);
@@ -689,7 +693,7 @@ async function renderStorybookVisuals(script, pres) {
       used: usedClipUrls,
       fetchBroll: (o) => {
         for (const f of [o.outPath, o.outPath.replace(/\.mp4$/, '-display.mp4')]) fs.rmSync(f, { force: true }); // never a stale clip from a past episode
-        return fetchBestBroll({ ...o, pexelsKey: process.env.PEXELS_API_KEY, pixabayKey: process.env.PIXABAY_API_KEY });
+        return fetchBestBroll({ ...o, pexelsKey: process.env.PEXELS_API_KEY, pixabayKey: process.env.PIXABAY_API_KEY, avoid: pres.footageAvoid });
       },
       outPathFor: (s) => path.join(photoDir, `shot-${s.k}.mp4`),
       relOf: (f) => path.relative(PUB, f).split(path.sep).join('/'),
@@ -1380,7 +1384,8 @@ await station('script', 'running');
 // names and quotes found in fetched sources; lib/claim-check.mjs checks every sentence.
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
 const grounded = await groundedScript({
-  prompt: LONG_PROMPT(b, theme, docPlan),
+  // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
+  prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
   theme,
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
