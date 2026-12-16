@@ -342,7 +342,7 @@ export const REGISTRY_META = {
   // render byte-identical to today (R5, default-inert). Template values win
   // over the kit accent per the T6 precedence.
   'red-flags-explained': {
-    version: '1.2.0',
+    version: '1.3.0',
     template_id: 'red-flags-explained',
     display_name: 'Red Flags Explained',
     family: 'documentary-frames',
@@ -371,6 +371,10 @@ export const REGISTRY_META = {
       brand: 'MONEY RULEBOOK',
       eyebrow: 'BUSINESS STORIES // MR',
       badge: 'MR',
+      // P9 (doc-layouts-qa, template audit step 5): the writer's per-chapter photo searches, matched to
+      // each sentence; the closest-described unused photo wins, never one described with these words
+      photo_searches: true,
+      photo_avoid: ['bitcoin', 'crypto', 'cryptocurrency', 'blockchain', 'nft', 'sign', 'signage', 'signboard', 'logo', 'emoji', 'icon', 'illustration', 'cartoon', 'vector', 'render'],
     },
     story_structure: {
       doc_render: 'storybook',
@@ -406,6 +410,7 @@ export const REGISTRY_META = {
       { version: '1.0.0', date: '2026-11-03', note: 'owner-directed structure-faithful retrofit of the MR reference video (BFCa-bRy-3M) + the left-stack doc-thumb design' },
       { version: '1.1.0', date: '2026-11-04', note: 'the doc lane renders this template\'s episodes in the reference\'s STORYBOOK look (story_structure.doc_render = storybook -> DocV2 vox engine; doc_presentation carries the reference brand strings). Structure/review/disclaimers/SRT unchanged.' },
       { version: '1.2.0', date: '2026-11-04', note: 'family re-bound beat-synced-type -> documentary-frames: beat-synced-type removed with the cloned 10–15s pack (owner-approved catalog cleanup); the storybook doc look rides story_structure.doc_render DATA (D19 — family-independent)' },
+      { version: '1.3.0', date: '2026-12-16', note: 'template audit step 5: sentence photos match the sentence. The writer gives 3-4 photo searches per chapter; each slide uses the one sharing most words with its sentence; the photo whose description best matches wins, with no repeats in an episode and no crypto/sign/logo/illustration photos (doc_presentation.photo_searches, photo_avoid; doc-layouts-qa P9, R20-R23)' },
     ],
   },
 

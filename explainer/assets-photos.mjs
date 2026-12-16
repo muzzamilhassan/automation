@@ -26,7 +26,22 @@ export function pickPremium(photos, count = 8) {
   return top[Math.floor(Math.random() * top.length)];
 }
 
-export async function fetchPhoto({ key, query, outPath, orientation = "landscape" }) {
+// P9 R22 (docs/qa/doc-layouts-qa.md): the photo whose description shares the most words with the
+// search, ties keeping the site's own (relevance) order; photos already used in this episode or
+// described with an avoided word are dropped. Pure — the callers pass how to read text and id.
+export function rankPhotos(items, query, { textOf, idOf, used, avoid } = {}) {
+  const words = (t) => String(t || "").toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3).map((w) => w.replace(/(ing|ed|s)$/, (m, _, i) => (i >= 3 ? "" : m)));
+  const q = new Set(words(query));
+  const bad = new Set((avoid || []).map((w) => String(w).toLowerCase()));
+  return (items || [])
+    .map((p, i) => ({ p, i, t: String(textOf ? textOf(p) : "") }))
+    .filter(({ p, t }) => !(used && idOf && used.has(idOf(p))) && !String(t).toLowerCase().split(/[^a-z0-9]+/).some((w) => bad.has(w)))
+    .map((x) => ({ ...x, n: words(x.t).filter((w) => q.has(w)).length }))
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .map((x) => x.p);
+}
+
+export async function fetchPhoto({ key, query, outPath, orientation = "landscape", match }) {
   try {
     if (!key) throw new Error("no PEXELS_API_KEY");
     const url = `https://api.pexels.com/v1/search?query=${encodeURIComponent(query)}&per_page=12&orientation=${orientation}`;
@@ -38,9 +53,11 @@ export async function fetchPhoto({ key, query, outPath, orientation = "landscape
     const d = await r.json();
     const photos = d.photos || [];
     if (!photos.length) throw new Error("no results");
-    const pick = pickPremium(photos);
+    const pick = match ? rankPhotos(photos, query, { ...match, textOf: (p) => p.alt, idOf: (p) => `pexels:${p.id}` })[0] : pickPremium(photos);
+    if (!pick) throw new Error("no unused match");
     const src = pick.src?.large2x || pick.src?.large || pick.src?.original;
     if (!src) throw new Error("no src");
+    if (match && match.used) match.used.add(`pexels:${pick.id}`);
 
     if (fs.existsSync(outPath) && fs.statSync(outPath).size > 30 * 1024) {
       return { file: path.resolve(outPath), width: pick.width, height: pick.height };
@@ -58,7 +75,7 @@ export async function fetchPhoto({ key, query, outPath, orientation = "landscape
 }
 
 // Pixabay photo fallback (Pexels intermittently 401s from datacenter IPs)
-export async function fetchPhotoPixabay({ key, query, outPath, orientation = "landscape" }) {
+export async function fetchPhotoPixabay({ key, query, outPath, orientation = "landscape", match }) {
   try {
     if (!key) throw new Error("no PIXABAY_API_KEY");
     const url = `https://pixabay.com/api/?key=${encodeURIComponent(key)}&q=${encodeURIComponent(query)}&image_type=photo&orientation=${orientation}&per_page=10&safesearch=true`;
@@ -70,9 +87,11 @@ export async function fetchPhotoPixabay({ key, query, outPath, orientation = "la
     const d = await r.json();
     const hits = d.hits || [];
     if (!hits.length) throw new Error("no results");
-    const pick = hits[Math.floor(Math.random() * Math.min(hits.length, 6))];
+    const pick = match ? rankPhotos(hits, query, { ...match, textOf: (h) => h.tags, idOf: (h) => `pixabay:${h.id}` })[0] : hits[Math.floor(Math.random() * Math.min(hits.length, 6))];
+    if (!pick) throw new Error("no unused match");
     const src = pick.largeImageURL || pick.webformatURL;
     if (!src) throw new Error("no src");
+    if (match && match.used) match.used.add(`pixabay:${pick.id}`);
     if (fs.existsSync(outPath) && fs.statSync(outPath).size > 30 * 1024) {
       return { file: path.resolve(outPath), width: pick.imageWidth, height: pick.imageHeight };
     }

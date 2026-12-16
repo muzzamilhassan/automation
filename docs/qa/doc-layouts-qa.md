@@ -156,3 +156,43 @@ and a better footage search, in this step.
 | 20 | R17–R18: chapter footage searches come first and rotate; invalid ones are dropped; avoided words skip clips by title or tags, untagged clips are kept | A | **PASS** (2026-12-16): 4 tests, plus a live query of Pexels and Pixabay (30 clips per search). The chapter searches come first and rotate between the chapter's shots, including a shot made only of the chapter divider. "respect human psychology" returned a psychiatrist's office and hands, and 5 clips were skipped (cyborg/AI, wireframe heads). "ancient palace gate" returned the Forbidden City gates and Gyeongbokgung; "temple bow ceremony" returned temple rituals, with nothing skipped |
 | 21 | Live: Quote Quarry's 16 Dec script rebuilt in held-line mode and rendered: quiet slides show only footage and captions, each chapter's held line reads large inside the letterbox | V | **PASS** (2026-12-16) on stills, with two limits. The 60 real sentences of the 16 Dec video, 7 per chapter (its script JSON was not kept, only the subtitles), were planned in held-line mode and rendered in the landscape-quote family with the letterpress theme. Quiet slides show only the background and the word-by-word captions. Held slides show "If you surrender your posture in daily life, people assume weakness." and "He did not beg for acceptance from closed circles." large in the letterbox, with no captions. The title slide has no subline. Limits: these held lines come from the fallback rule (the old script has no key_line), and the stills use the gradient fallback instead of clips. The first real episode checks both |
 | 22 | R19: other templates byte-identical (beats, timing, prompt); full suite against the baseline | A | **PASS** (2026-12-16): without the flag, the beats are deep-equal and carry none of the new fields, and the prompt join adds nothing. Two source pins were updated for the new call shape, the prompt join and the caption gate (doc-template, storybook-flow), with comments explaining why the old output is unchanged. Full suite: 3120 tests, the same 17 failures as the baseline, compared by name |
+
+## P9 — photos that match the sentence (2026-12-16, template audit step 5)
+
+The Money Rulebook (red-flags-explained) is the strongest channel (median 202 views), so this
+step changes only how its photos are found. In its 16 Dec video many sentence photos had nothing
+to do with the sentence: a knotted rope for "the European Financial Stability Facility", a fence
+for "a facility you've never heard of", hands in snow for "physical cash tracking", a "Do Not
+Enter" sign, a lake pier for "a diversified basket of assets", a "do not trust banks" bitcoin note.
+Three causes, all in code:
+- every sentence slide in a chapter is searched with the same words (chapter title + the niche
+  phrase "Personal finance rules & money habits");
+- `pickPremium` re-sorts the top 8 results by resolution and picks at random from the top 3,
+  throwing away the photo site's own relevance order;
+- nothing stops the same photo appearing twice in one episode.
+
+- R20. WHEN a template declares `doc_presentation.photo_searches: true`, THE SYSTEM SHALL ask the
+  script writer for a `photos` field in every chapter: 4 to 6 items, each
+  `{"for": "2-5 words copied from the sentence it illustrates", "search": "2-5 word photo search"}`.
+  A search is a thing a camera can photograph that shows that sentence (people, hands, objects,
+  places: "woman returning item to shelf"). Never signs, symbols, logos, crypto, maps or ideas.
+  (A first version asked for plain per-chapter searches. The live check (row 25) showed that real
+  sentences rarely share words with them, so the slide fell back to taking the next search in
+  turn: "pause a purchase" got a wallet in a gift box.)
+- R21. Each sentence slide's search is the item whose `for` words (counted twice) and search words
+  share the most words with that sentence. Ties go to the next item in turn, so neighbouring
+  slides differ. A plain string item counts as a search with no `for`. A search is valid as in
+  R17 (2–5 words, letters and spaces, at most 40 characters, no avoided word). With no valid item,
+  the slide keeps today's search.
+- R22. WHEN the template declares photo searches, THE SYSTEM SHALL pick, from the photo site's
+  results, the photo whose description (Pexels alt text, Pixabay tags) shares the most words with
+  the search; ties keep the site's own order. It skips photos already used in this episode and
+  photos whose description has a word from `doc_presentation.photo_avoid`.
+- R23. Templates without `photo_searches` search and pick exactly as before.
+
+| # | Check | Type | Result |
+|---|---|---|---|
+| 23 | R20–R21: the prompt asks for photos only when declared; each slide gets the chapter search closest to its sentence; ties rotate; invalid searches fall back to today's | A | **PASS** (2026-12-16): 6 tests in `tests/storybook-photo-match.test.mjs`. The prompt line appears only when `photo_searches` is true. A `{for, search}` item matches its sentence by the quoted words even when the search shares none. "counted" matches "counting". A sentence with no match takes the next item in turn, so neighbouring slides differ. An avoided or invalid search is dropped, and a chapter without items keeps today's search |
+| 24 | R22: the closest description wins, the site's order breaks ties, used and avoided photos are skipped, Pixabay tags are read the same way | A | **PASS** (2026-12-16): 4 tests. The closest Pexels alt text or Pixabay tags win; ties keep the site's order; resolution no longer decides. Used and avoided photos are skipped, and with nothing left the fetch reports a miss so the existing fallbacks run. Without `match` both fetchers pick exactly as before |
+| 25 | Live: real sentences from the 16 Dec video, today's search vs the new one, against the real Pexels API — what each returns | V | **PASS** (2026-12-16), against the real Pexels API (portrait), with searches written as the prompt asks; the real writer will write its own. 4 sentences whose photos in the 16 Dec video were off: "pause a purchase" (coins on a table) now gets a shopper reaching for an item on a shelf; "quiet engine of wealth" (gold bars) gets a child's hand gathering coins into a glass jar; "diversified basket of assets" (a lake pier) gets a basket of mixed fruit; "European Financial Stability Facility" (a knotted rope) gets an EU flag in Brussels. The first design (plain per-chapter searches) failed this check: no sentence shared words with them, so "pause a purchase" got a wallet in a gift box. That is why R20 asks for `{for, search}` |
+| 26 | R23: other templates byte-identical; full suite against the baseline | A | **PASS** (2026-12-16): without the flag the beats are deep-equal and the fetchers keep pickPremium and the random top-6. Three pins were updated on purpose for 1.3.0 (red-flags-explained's presentation block in doc-storybook, and the auto-adopted version in template-names N6), plus the prompt join pin. Full suite: 3131 tests, the same 17 failures as the baseline, compared by name |

@@ -38,7 +38,7 @@ import { chapterLowerThirdSvg, docBrollGate } from './lib/doc-frames.mjs';
 // visual layer to the DocV2 vox engine (the owner's wanted look — the reference
 // BFCa-bRy-3M style). Pure helpers live in lib/doc-storybook.mjs; photos ride
 // the same Pexels→Pixabay lane make-longform proves, in portrait for the cards.
-import { heldLinePrompt, docRenderOf, docPresentation, edgeVoiceFor, buildStorybookBeats, timeBeats, buildStorybookDoc, storybookPhotoGate, photoQueryFor, srtFromBeats, planStoryDirectives, planEntityDirectives, entityDomainFor, planShots, shotQueriesFor, assignShotClips, storybookBrollGate } from './lib/doc-storybook.mjs';
+import { heldLinePrompt, photoSearchPrompt, docRenderOf, docPresentation, edgeVoiceFor, buildStorybookBeats, timeBeats, buildStorybookDoc, storybookPhotoGate, photoQueryFor, srtFromBeats, planStoryDirectives, planEntityDirectives, entityDomainFor, planShots, shotQueriesFor, assignShotClips, storybookBrollGate } from './lib/doc-storybook.mjs';
 import { fetchPhoto, fetchPhotoPixabay } from './explainer/assets-photos.mjs';
 // REGISTRY_META is registry DATA keyed by the ONE identity string (D19) — the
 // doc lane reads the ASSIGNED template's own block (no family fallback).
@@ -554,6 +554,9 @@ async function renderStorybookVisuals(script, pres) {
     // P8 (doc-layouts-qa): one held line per chapter + the chapter's footage searches — template DATA
     heldLine: pres.onScreen === 'held-line',
     footageAvoid: pres.footageAvoid,
+    // P9: each sentence slide's photo search from the writer's per-chapter searches — template DATA
+    photoSearches: pres.photoSearches === true,
+    photoAvoid: pres.photoAvoid,
   });
   console.log(`[storybook] ${beats.length} beats (${(script.chapters || []).length} chapters, hasChapters: ${hasChapters})`);
 
@@ -612,12 +615,15 @@ async function renderStorybookVisuals(script, pres) {
   let poolIdx = 0;
   let photoIdx = 0;
   const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+  // P9 R22: on a photo-search template the closest-described, unused, not-avoided photo wins
+  const photoMatch = pres.photoSearches ? { used: new Set(), avoid: pres.photoAvoid } : undefined;
   for (const beat of beats) {
     if (beat.layout !== 'split') continue;
     const outPath = path.join(photoDir, `p-${beat.i}.jpg`);
-    const q = photoQueryFor(beat.chapterTitle, nicheWords, photoIdx++);
-    let r = await fetchPhoto({ key: process.env.PEXELS_API_KEY, query: q, outPath, orientation: 'portrait' });
-    if (!r) r = await fetchPhotoPixabay({ key: process.env.PIXABAY_API_KEY, query: q, outPath, orientation: 'portrait' });
+    const q = beat.photoQuery || photoQueryFor(beat.chapterTitle, nicheWords, photoIdx++);
+    if (beat.photoQuery) photoIdx++;
+    let r = await fetchPhoto({ key: process.env.PEXELS_API_KEY, query: q, outPath, orientation: 'portrait', match: photoMatch });
+    if (!r) r = await fetchPhotoPixabay({ key: process.env.PIXABAY_API_KEY, query: q, outPath, orientation: 'portrait', match: photoMatch });
     if (!r) {
       await sleepMs(2600);
       r = await fetchPhoto({ key: process.env.PEXELS_API_KEY, query: photoQueryFor(beat.chapterTitle, nicheWords, photoIdx + 7), outPath, orientation: 'portrait' });
@@ -1385,7 +1391,7 @@ await station('script', 'running');
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
 const grounded = await groundedScript({
   // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
-  prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
+  prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
   theme,
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
