@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "IlmwKg8JD_0",
-      "publishAt": "2026-12-15T18:35:00Z",
-      "title": "Surrendering Your Posture Signals Weakness"
+      "videoId": "Vg2nryvpMxE",
+      "publishAt": "2026-12-16T18:35:00Z",
+      "title": "Why Mastery-Oriented People Never Quit"
     }
   ],
   "deepdiveDate": "2026-12-12",
@@ -216,13 +216,18 @@
       "t": "Surrendering Your Posture Signals Weakness",
       "at": "2026-12-15T18:35:00Z",
       "v": "IlmwKg8JD_0"
+    },
+    {
+      "t": "Why Mastery-Oriented People Never Quit",
+      "at": "2026-12-16T18:35:00Z",
+      "v": "Vg2nryvpMxE"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "count": 1
   },
   "clipQueue": {
@@ -282,11 +287,12 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/868902771",
         "startSec": 341.9,
         "durSec": 22.7,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4",
+        "postedAt": "2026-12-16T02:38:06.164Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-15",
+  "clipLastPostDate": "2026-12-16",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -298,7 +304,8 @@
     "10 Hidden Things Your Clutter Reveals About Your Mind! 😳",
     "Do Your Friends REALLY Respect You? 🤯 3 Psychology Tests#shorts",
     "ASMR Carl Jung & Analytical Psychology | Soft Spoken Teacher Roleplay",
-    "10 Cold Rules to Command Respect and Build Unshakable Confidence | #shorts #lifelessons"
+    "10 Cold Rules to Command Respect and Build Unshakable Confidence | #shorts #lifelessons",
+    "5 Tahun Pacaran, Dia Bilang \"Aku Nggak Yakin\". Sinta Cuma Jawab \"Oke\""
   ],
   "todayTopic": {
     "at": "2026-11-25",
@@ -313,6 +320,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-15T02:37:51.452Z"
+    "checkedAt": "2026-12-16T02:37:57.243Z"
   }
 }
