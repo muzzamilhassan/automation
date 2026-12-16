@@ -146,3 +146,66 @@ test('buildFactPack: Wikipedia + news, dead sources skipped, offline = empty', a
   assert.deepEqual((await buildFactPack({ theme: 'x', fetchImpl, env: { FACT_PACK_OFFLINE: '1' } })).facts, []);
   assert.equal(calls.length, before);
 });
+
+// F8/F9 (2026-12-16, template audit): off-topic facts drove three channels off their subject — a
+// 1783 psychology professor in a Stoic video on respect, EU debt facilities in a money-habits video.
+import { subjectWords } from '../lib/fact-pack.mjs';
+
+test('F8: the subject is the quoted title, the owner\'s topic, or the niche — never instruction words', () => {
+  assert.deepEqual(subjectWords('Build today\'s documentary around the THEME of this proven viral video in the niche: "The Hidden Mechanics of Unshakable Respect" (12,000 views in the last 14 days). Reimagine it…'), ['hidden', 'mechanics', 'unshakable', 'respect']);
+  assert.deepEqual(subjectWords('Build today\'s documentary about this exact topic the channel owner chose: who pays for AI power. Make it a deep, original Behind The AI Bill episode with a fresh angle — stay on this topic.'), ['pays', 'power']);
+  assert.deepEqual(subjectWords('The most searched, most argued-about question in Stoicism & daily motivation right now, told as a story-driven documentary for Quote Quarry.'), ['stoicism', 'daily', 'motivation']);
+  assert.deepEqual(subjectWords('data centers electricity demand'), ['data', 'centers', 'electricity', 'demand'], 'a plain theme is its own subject');
+});
+
+test('F8: a sentence needs a SUBJECT word; one broad word plus a number no longer passes', () => {
+  const topic = words('The Hidden Mechanics of Unshakable Respect psychology of respect mastery learning');
+  const subject = subjectWords('"The Hidden Mechanics of Unshakable Respect"');
+  const text = [
+    'In 1783, Ferdinand Ueberwasser, who lived from 1752 to 1812, designated himself Professor of Empirical Psychology and Logic and gave lectures on scientific psychology.',
+    'The goal of mastery learning is to have all students reach a prescribed level of mastery, meaning 80 to 90 percent on a test.',
+    'A 2019 survey found that 72 percent of employees value respect from their manager above pay.',
+    'People who are respected at work are 55 percent more engaged, according to the same survey.',
+  ].join(' ');
+  const old = factSentences(text, topic);
+  assert.ok(old.some((s) => /Ueberwasser/.test(s)), 'the old rule let the 1783 professor in (one word + a number)');
+  const kept = factSentences(text, topic, undefined, subject);
+  assert.ok(!kept.some((s) => /Ueberwasser|mastery learning/.test(s)), `off-topic kept: ${kept.join(' | ')}`);
+  assert.ok(kept.some((s) => /value respect from their manager/.test(s)));
+  assert.ok(kept.some((s) => /respected at work/.test(s)), 'a word form of the subject ("respected") counts');
+});
+
+test('F8: buildFactPack passes the subject, so a real pack drops off-topic pages\' sentences', async () => {
+  const res = (b) => ({ ok: true, text: async () => b });
+  const fetchImpl = async (u) => {
+    if (u.includes('list=search')) return res(JSON.stringify({ query: { search: [{ title: u.includes('psychology') ? 'Psychology' : 'Respect' }] } }));
+    if (u.includes('prop=extracts') && u.includes('Psychology')) return res(JSON.stringify({ query: { pages: { 1: { title: 'Psychology', extract: `In 1783, Ferdinand Ueberwasser designated himself Professor of Empirical Psychology and gave lectures on psychology. ${'Psychology is the study of mind and behavior in humans and animals. '.repeat(8)}` } } } }));
+    if (u.includes('prop=extracts')) return res(JSON.stringify({ query: { pages: { 1: { title: 'Respect', extract: `A 2019 survey found that 72 percent of employees value respect from their manager above pay. ${'Respect is a feeling of deep admiration for someone or something. '.repeat(8)}` } } } }));
+    if (u.includes('gdeltproject')) return res(JSON.stringify({ articles: [] }));
+    throw new Error('down');
+  };
+  const pack = await buildFactPack({ theme: 'Build it around "The Hidden Mechanics of Unshakable Respect" today', queries: ['psychology of respect', 'respect at work'], fetchImpl, sleep: async () => {}, env: {} });
+  assert.ok(pack.facts.some((f) => /72 percent/.test(f.text)));
+  assert.ok(!pack.facts.some((f) => /Ueberwasser/.test(f.text)));
+});
+
+test('F9: the writer is told to use only facts about this episode\'s subject', () => {
+  const s = factPromptSection({ facts: [{ n: 1, text: 'A fact.' }] });
+  assert.match(s, /Use a FACT only if it is about this episode's subject/);
+  assert.match(s, /unrelated fact is worse than none/i);
+});
+
+test('F8: TWO niche words (4+ letters) count as the subject; one broad niche word or a short one like "old" never does', async () => {
+  const res = (b) => ({ ok: true, text: async () => b });
+  const page = (title, extract) => res(JSON.stringify({ query: { pages: { 1: { title, extract: extract + ' ' + 'Filler sentence about nothing in particular here for length. '.repeat(10) } } } }));
+  const fetchImpl = async (u) => {
+    if (u.includes('list=search')) return res(JSON.stringify({ query: { search: [{ title: 'Budget' }] } }));
+    if (u.includes('prop=extracts')) return page('Budget', 'A personal finance budget sends 50% of income to needs, 30% to wants and 20% to savings. In 1783, Ferdinand Ueberwasser designated himself Professor of Empirical Psychology and Logic at the university. On 30 October 2005, he appeared on stage at The Old Vic theatre in London in a one-night play.');
+    if (u.includes('gdeltproject')) return res(JSON.stringify({ articles: [] }));
+    throw new Error('down');
+  };
+  const pack = await buildFactPack({ theme: 'Build it around "The Six Silent Rules That Keep Money Quiet" today', queries: ['household budget'], niches: ['personal finance rules', 'old money habits', 'human psychology'], fetchImpl, sleep: async () => {}, env: {} });
+  assert.ok(pack.facts.some((f) => /50% of income/.test(f.text)), 'two niche words (personal, finance) let a budget fact in');
+  assert.ok(!pack.facts.some((f) => /Ueberwasser/.test(f.text)), 'one broad niche word (psychology) does not');
+  assert.ok(!pack.facts.some((f) => /Old Vic/.test(f.text)), '"old" is too short to count, so the theatre sentence stays out');
+});
