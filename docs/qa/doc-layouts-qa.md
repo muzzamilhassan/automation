@@ -89,3 +89,25 @@ compose visibly different episodes from one maintained engine.
 | 12 | R7 live | bright premium photo measured a0 0.76 / x2 0.66 → left darkened, right vivid | V | **PASS** (local still) |
 | 13 | R8 default-inert | overlay interpolates grad; absent = fixed defaults (source pins) | A | **PASS** |
 | 14 | regressions | full suite | A | **PASS** — storybook 91/91 |
+
+## P7 — no half sentences on screen (2026-12-16, template audit step 2)
+
+The Money Rulebook's latest video showed slides ending "…it was a…" and "…and…" while the voice
+read the whole sentence. `fitText` cut every sentence slide at a fixed length: split 88 chars,
+hero 76, process/timeline/map/terminal 70, versus 60. The split column has about 600 px of
+height, yet it cut at about 3 lines. Every sentence slide's headline IS the spoken sentence
+(`buildStorybookBeats`), so this hit all seven sentence layouts, The Money Rulebook, Quote Quarry
+and the 8 unused storybook templates.
+
+- R9. WHEN a sentence slide's text is longer than its layout's old limit, THE SYSTEM SHALL show
+  the WHOLE sentence. The font shrinks so the text block keeps the area that limit was designed
+  for: size = base × √(limit ÷ length), never below 40 px.
+- R10. Only text longer than the floor's capacity (limit × (base ÷ 40)²; about 240 chars on the
+  split layout) is still shortened at a word boundary.
+- R11. Text within the old limit renders exactly as before (same size, same text).
+- R12. The hero slide's subline (the intro's first sentence) may use two lines: about 130 chars at its 34 px. Its old 62-char cut was a one-line style choice that cut real sentences ("…and nobody can…").
+
+| # | Check | Type | Result |
+|---|---|---|---|
+| 16 | R9–R11: whole sentences, sizes stepping down, the floor and its cap, short text unchanged | A | **PASS** (2026-12-16): 4 tests in `tests/storybook-fit.test.mjs`. fitSentence lives in `explainer/remotion/fit-text.mjs`, shared by the renderer and the tests. All 7 sentence layouts use FitHeadline, and no headline is cut to a fixed length |
+| 17 | R9 live: real long sentences from The Money Rulebook's 16 Dec script, rendered on the split and hero layouts — whole and inside the safe zone | V | **PASS** (2026-12-16). That video has 31 sentences over 95 chars, all cut before. DocV2 stills in the vox theme show the 215-, 190- and 158-char sentences whole in the split column, smaller and readable. The hero subline (139 chars) now shows whole on two lines (R12); it used to end "…and nobody can…" |

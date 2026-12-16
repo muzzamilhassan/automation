@@ -1,3 +1,5 @@
+// P7 R9–R11 (docs/qa/doc-layouts-qa.md): whole sentences, sized to the layout's text area
+import { fitSentence } from "./fit-text.mjs";
 import React, { useEffect } from "react";
 import { useSteppedFrame } from "./stylepacks";
 import { FAMILIES } from "./families";
@@ -482,6 +484,16 @@ export const Sub: React.FC<{ text: string; align?: string; size?: number }> = ({
   return <div style={base}>{text}</div>;
 };
 
+/** P7: a sentence headline shown WHOLE — smaller font for longer text (fitSentence), never "…it was a…". */
+const FitHeadline: React.FC<{ text?: string; base: number; limit: number }> = ({ text, base, limit }) => {
+  const fit = fitSentence(text || "", { base, limit });
+  return <Headline text={fit.text} size={fit.size} />;
+};
+const FitSub: React.FC<{ text: string; base: number; limit: number }> = ({ text, base, limit }) => {
+  const fit = fitSentence(text, { base, limit, floor: 26 });
+  return <Sub text={fit.text} size={fit.size} />;
+};
+
 // ---------------- layouts ----------------
 const HeroLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
   const f = useCurrentFrame();
@@ -496,10 +508,10 @@ const HeroLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
         <Kicker text={b.kicker || ""} center />
       </div>
       <div style={{ position: "absolute", top: 330, left: 140, right: 140, textAlign: "center", opacity: hIn, transform: `translateY(${(1 - hIn) * 30}px)` }}>
-        <Headline text={fitText(b.headline || "", 76)} size={size} />
+        <FitHeadline text={b.headline} base={size} limit={76} />
         {b.sub ? (
           <div style={{ marginTop: 32 }}>
-            <Sub text={fitText(b.sub, 62)} size={34} />
+            <FitSub text={b.sub} base={34} limit={130} />
           </div>
         ) : null}
       </div>
@@ -523,10 +535,10 @@ const SplitLayout: React.FC<{ b: V2Beat; side: "left" | "right" }> = ({ b, side 
         <div style={{ marginBottom: 30 }}>
           <Kicker text={b.kicker || `PART ${String(b.n || 1).padStart(2, "0")}`} />
         </div>
-        <Headline text={fitText(b.headline || "", 88)} size={(b.headline || "").length > 66 ? 66 : 78} />
+        <FitHeadline text={b.headline} base={(b.headline || "").length > 66 ? 66 : 78} limit={88} />
         {b.sub ? (
           <div style={{ marginTop: 30, display: "inline-block" }}>
-            <Sub text={fitText(b.sub, 80)} size={36} />
+            <FitSub text={b.sub} base={36} limit={80} />
           </div>
         ) : null}
       </div>
@@ -700,7 +712,7 @@ const ProcessLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
       {b.headline ? (
         <div style={{ position: "absolute", top: 170, left: SAFE.x, right: SAFE.x }}>
           <Kicker text={b.kicker || "THE PROCESS"} />
-          <div style={{ marginTop: 22 }}><Headline text={fitText(b.headline, 70)} size={64} /></div>
+          <div style={{ marginTop: 22 }}><FitHeadline text={b.headline} base={64} limit={70} /></div>
         </div>
       ) : null}
       <div style={{ position: "absolute", top: b.headline ? 400 : 220, left: SAFE.x, right: SAFE.x, display: "flex", flexDirection: "column", gap: 26 }}>
@@ -742,7 +754,7 @@ const VersusLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
     <Content beat={b}>
       {b.headline ? (
         <div style={{ position: "absolute", top: 150, left: 0, right: 0, textAlign: "center" }}>
-          <Headline text={fitText(b.headline, 60)} size={56} />
+          <FitHeadline text={b.headline} base={56} limit={60} />
         </div>
       ) : null}
       <div style={{ position: "absolute", top: b.headline ? 300 : 210, left: SAFE.x, right: SAFE.x, bottom: 60, display: "flex", gap: 40, alignItems: "stretch" }}>
@@ -767,7 +779,7 @@ const TimelineLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
       {b.headline ? (
         <div style={{ position: "absolute", top: 170, left: SAFE.x, right: SAFE.x }}>
           <Kicker text={b.kicker || "THE TIMELINE"} />
-          <div style={{ marginTop: 22 }}><Headline text={fitText(b.headline, 70)} size={64} /></div>
+          <div style={{ marginTop: 22 }}><FitHeadline text={b.headline} base={64} limit={70} /></div>
         </div>
       ) : null}
       <div style={{ position: "absolute", top: b.headline ? 430 : 330, left: SAFE.x, right: SAFE.x }}>
@@ -810,7 +822,7 @@ const MapLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
       {b.headline ? (
         <div style={{ position: "absolute", top: 165, left: SAFE.x, right: SAFE.x }}>
           <Kicker text={b.kicker || "THE ROUTE"} />
-          <div style={{ marginTop: 20 }}><Headline text={fitText(b.headline, 70)} size={62} /></div>
+          <div style={{ marginTop: 20 }}><FitHeadline text={b.headline} base={62} limit={70} /></div>
         </div>
       ) : null}
       <div style={{ position: "absolute", top: b.headline ? 380 : 240, left: 0, right: 0, bottom: 40 }}>
@@ -842,7 +854,7 @@ const TerminalLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
       {b.headline ? (
         <div style={{ position: "absolute", top: 165, left: SAFE.x, right: SAFE.x }}>
           <Kicker text={b.kicker || "INSIDE THE MACHINE"} />
-          <div style={{ marginTop: 20 }}><Headline text={fitText(b.headline, 70)} size={62} /></div>
+          <div style={{ marginTop: 20 }}><FitHeadline text={b.headline} base={62} limit={70} /></div>
         </div>
       ) : null}
       <div style={{ position: "absolute", top: b.headline ? 380 : 220, left: 180, right: 180 }}>
