@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "CapEGF-Oh4I",
-      "publishAt": "2026-12-16T00:05:00Z",
-      "title": "The Kitchen Drawer Cash Habit That Saved Them"
+      "videoId": "kbiRvMqJOSw",
+      "publishAt": "2026-12-17T00:05:00Z",
+      "title": "Shave Off Hundreds of Dollars With a Nightly Check"
     }
   ],
   "imageDate": "2026-10-18",
@@ -228,6 +228,11 @@
       "t": "The Kitchen Drawer Cash Habit That Saved Them",
       "at": "2026-12-16T00:05:00Z",
       "v": "CapEGF-Oh4I"
+    },
+    {
+      "t": "Shave Off Hundreds of Dollars With a Nightly Check",
+      "at": "2026-12-17T00:05:00Z",
+      "v": "kbiRvMqJOSw"
     }
   ],
   "cooldownSeeds": [
@@ -281,7 +286,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/873421452",
         "startSec": 425,
         "durSec": 20.9,
-        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
+        "postedAt": "2026-12-16T03:37:20.135Z"
       },
       {
         "part": 4,
@@ -294,15 +300,15 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-15",
+  "clipLastPostDate": "2026-12-16",
   "uploadsToday": {
-    "date": "2026-12-14",
+    "date": "2026-12-15",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-15T03:37:45.123Z"
+    "checkedAt": "2026-12-16T03:37:15.480Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
