@@ -453,3 +453,14 @@ test('E46: a scene cut never comes before the previous scene\'s last spoken word
   assert.ok(p.starts[1] * 1000 <= 2650, 'and still before its own first word');
   assert.equal(p.scenes[1].words[0].t0, 2650 - Math.round(p.starts[1] * 1000), 'word times stay relative to the scene start');
 });
+
+// ---------------------------------------------------------------- E47: dark editorial deck
+test('E47: on a dark page an accent is LIGHTENED until readable; on white it is unchanged behaviour', () => {
+  const DARK = '#0F1216';
+  for (const hex of ['#1F74A6', '#7C3AED', '#2E2A26', '#D9C7A7', '#E8C15A']) {
+    const a = readableAccent(hex, { bg: DARK });
+    assert.ok(contrast(a, DARK) >= 4.5, `${hex} -> ${a} reads on dark (${contrast(a, DARK).toFixed(2)})`);
+  }
+  assert.equal(readableAccent('#E8C15A', { bg: DARK }), '#E8C15A', 'an accent already readable on dark keeps its hue exactly');
+  assert.equal(readableAccent('#1F74A6'), readableAccent('#1F74A6', { bg: '#FFFFFF' }), 'white stays the default');
+});

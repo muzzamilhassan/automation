@@ -125,10 +125,10 @@ describe('E25 — story_structure.opening = concrete (chapters open on what a di
     );
   });
 
-  test('editorial-deck declares it; no other registry template does', async () => {
+  test('editorial-deck (and its dark twin, which shares its data) declares it; no other registry template does', async () => {
     const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
     const declaring = Object.entries(REGISTRY_META).filter(([, m]) => m && m.story_structure && m.story_structure.opening === 'concrete').map(([k]) => k);
-    assert.deepEqual(declaring, ['editorial-deck']);
+    assert.deepEqual(declaring.sort(), ['editorial-deck', 'editorial-deck-dark']);
   });
 });
 

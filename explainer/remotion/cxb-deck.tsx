@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { onColour } from "./on-colour.mjs";
 import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
 
@@ -20,18 +21,35 @@ import * as THREE from "three";
 // timings in MILLISECONDS from the start of that scene's audio)
 // Scene types: title | map | tree | mockup | compare | bars | recap | three | stack | end
 
-const PAPER = "#FFFFFF";
-const INK = "#0F172A";
+// Surfaces and ink follow the theme (applyPalette, E47); accents and WHITE never change.
+// LIGHT = the original constants exactly, so the white deck renders byte-identically.
+const WHITE = "#FFFFFF";   // text and glyphs ON a coloured fill (tiles, pills, coins, the mark)
+let BG = "#FFFFFF";        // the page
+let PAPER = "#FFFFFF";     // card, receipt, field and dot surfaces
+let INK = "#0F172A";
 const VIOLET = "#7C3AED";
 const BLUE = "#2563EB";
 const GREEN = "#16A34A";
 const ORANGE = "#EA580C";
 const FUCHSIA = "#C026D3";
 const RED = "#DC2626";
-const SLATE = "#94A3B8";   // card border, measured #929FB8
-const LINE = "#E2E8F0";
-const MUTED = "#64748B";
-const SOFT = "#F8FAFC";
+let SLATE = "#94A3B8";   // card border, measured #929FB8
+let LINE = "#E2E8F0";
+let MUTED = "#64748B";
+let SOFT = "#F8FAFC";
+let PALE = "#CBD5E1";    // a word before it is spoken
+let LABEL = "#475569";   // map column labels
+let TERM = "#0F172A";    // the usage meter's terminal window (dark in both themes)
+const PALETTES = {
+  light: { BG: "#FFFFFF", PAPER: "#FFFFFF", INK: "#0F172A", SLATE: "#94A3B8", LINE: "#E2E8F0", MUTED: "#64748B", SOFT: "#F8FAFC", PALE: "#CBD5E1", LABEL: "#475569", TERM: "#0F172A" },
+  // E47 (2026-12-16): Debt-Free Doctrine + Investor's Compass keep a dark identity on the editorial deck
+  dark: { BG: "#0F1216", PAPER: "#181D24", INK: "#E8ECF1", SLATE: "#3A4453", LINE: "#262D37", MUTED: "#94A0B2", SOFT: "#141920", PALE: "#3A4453", LABEL: "#9AA6B8", TERM: "#07090C" },
+};
+/** E47: set the surface/ink palette for this render (each Remotion tab renders one composition). */
+function applyPalette(mode?: string) {
+  const p = PALETTES[mode === "dark" ? "dark" : "light"];
+  BG = p.BG; PAPER = p.PAPER; INK = p.INK; SLATE = p.SLATE; LINE = p.LINE; MUTED = p.MUTED; SOFT = p.SOFT; PALE = p.PALE; LABEL = p.LABEL; TERM = p.TERM;
+}
 
 const DISPLAY = "Montserrat, Arial, sans-serif";
 const SANS = DISPLAY;                                  // the reference uses one family for prose
@@ -197,7 +215,7 @@ const Headline: React.FC<{ text: string; accent?: string }> = ({ text, accent })
     <div style={{ position: "absolute", left: M, top: 76 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
         {badge ? (
-          <span style={{ height: Math.round(fit * 1.2), minWidth: Math.round(fit * 1.35), padding: "0 12px", boxSizing: "border-box", borderRadius: 14, background: A, color: PAPER, fontFamily: MONO, fontWeight: 800, fontSize: Math.round(fit * 0.62), display: "flex", alignItems: "center", justifyContent: "center" }}>{pad2(ch.no)}</span>
+          <span style={{ height: Math.round(fit * 1.2), minWidth: Math.round(fit * 1.35), padding: "0 12px", boxSizing: "border-box", borderRadius: 14, background: A, color: onColour(A), fontFamily: MONO, fontWeight: 800, fontSize: Math.round(fit * 0.62), display: "flex", alignItems: "center", justifyContent: "center" }}>{pad2(ch.no)}</span>
         ) : null}
         <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fit, lineHeight: 1.15, letterSpacing: "-0.01em", color: INK, whiteSpace: "nowrap" }}>
           {words.map((w, i) => (
@@ -238,7 +256,7 @@ const Phrase: React.FC<{ text: string; words?: Word[]; accent?: string; top?: nu
     <div style={{ position: "absolute", left: M, top, right: M, fontFamily: DISPLAY, fontWeight: 800, fontSize: size, lineHeight: 1.12, letterSpacing: "-0.02em" }}>
       {parts.map((w, i) => {
         const full = acc.has(norm(w)) ? A : INK;
-        const pale = acc.has(norm(w)) ? tint(A, 0.6) : "#CBD5E1";
+        const pale = acc.has(norm(w)) ? tint(A, 0.6) : PALE;
         const o = ramp(t, at[i], 0.18);
         const col = interpolateColors(t, [at[i], at[i] + 0.45], [pale, full]);
         return <span key={i} style={{ opacity: o, color: col }}>{w}{i < parts.length - 1 ? " " : ""}</span>;
@@ -256,7 +274,7 @@ const Card: React.FC<{ tone?: string; depth?: number; style?: React.CSSPropertie
 /** Solid rounded-square icon tile with a white glyph. */
 const Tile: React.FC<{ icon?: string; colour: string; size?: number; round?: boolean }> = ({ icon, colour, size = 44, round }) => (
   <span style={{ width: size, height: size, borderRadius: round ? size / 2 : size * 0.28, background: colour, display: "flex", alignItems: "center", justifyContent: "center", flex: "0 0 auto", boxShadow: `0 6px 14px ${colour}40` }}>
-    <Icon name={icon || "box"} size={Math.round(size * 0.5)} color={PAPER} stroke={2.2} />
+    <Icon name={icon || "box"} size={Math.round(size * 0.5)} color={onColour(colour)} stroke={2.2} />
   </span>
 );
 
@@ -300,7 +318,7 @@ const Arrow: React.FC<{ pts: Array<[number, number]>; at: number; colour?: strin
         ? [0, 0.5].map((off) => {
             // live data on the wire: packets keep travelling once the connector exists
             const [x, y] = along(pts, (((t - at - dur) / 1.6 + off) % 1 + 1) % 1);
-            return <circle key={off} cx={x} cy={y} r={7} fill={A} stroke={PAPER} strokeWidth={3} />;
+            return <circle key={off} cx={x} cy={y} r={7} fill={A} stroke={BG} strokeWidth={3} />;
           })
         : null}
     </svg>
@@ -364,7 +382,7 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
       <Headline text={s.headline} accent={s.accent} />
       {cols.map((_, ci) => (
         <Fade key={`l${ci}`} at={0.2} style={{ position: "absolute", left: colX[ci], top: labelY, width: W, textAlign: "center" }}>
-          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 22, letterSpacing: "0.14em", textTransform: "uppercase", color: "#475569" }}>{s.colLabels?.[ci] || ""}</div>
+          <div style={{ fontFamily: MONO, fontWeight: 700, fontSize: 22, letterSpacing: "0.14em", textTransform: "uppercase", color: LABEL }}>{s.colLabels?.[ci] || ""}</div>
         </Fade>
       ))}
       {links.map(([c1, r1, c2, r2], i) => {
@@ -502,8 +520,8 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => {
                 </Fade>
               ))}
               <Fade at={tBtn}>
-                <div style={{ height: 62, borderRadius: 12, background: pressed ? tint(A, -0.25) : A, color: PAPER, display: "flex", alignItems: "center", justifyContent: "center", gap: 12, fontFamily: SANS, fontWeight: 800, fontSize: 21, boxShadow: pressed ? "none" : `5px 5px 0 0 ${INK}`, transform: pressed ? "translate(3px,3px)" : "none" }}>
-                  {done ? <Icon name="check" size={20} color={PAPER} stroke={3} /> : null}
+                <div style={{ height: 62, borderRadius: 12, background: pressed ? tint(A, -0.25) : A, color: onColour(A), display: "flex", alignItems: "center", justifyContent: "center", gap: 12, fontFamily: SANS, fontWeight: 800, fontSize: 21, boxShadow: pressed ? "none" : `5px 5px 0 0 ${INK}`, transform: pressed ? "translate(3px,3px)" : "none" }}>
+                  {done ? <Icon name="check" size={20} color={onColour(A)} stroke={3} /> : null}
                   {done ? s.ctaDone || "Signed in" : pressed ? "Signing in…" : s.cta || "Log in"}
                 </div>
               </Fade>
@@ -692,8 +710,8 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
               {st.sub ? <div style={{ fontFamily: MONO, fontSize: 22, color: MUTED }}>{st.sub}</div> : null}
             </Card>
             <div style={{ position: "absolute", right: -6, top: -14, opacity: done ? ramp(t, times[i] + 0.15, 0.25) : 0 }}>
-              <span style={{ width: 40, height: 40, borderRadius: 20, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${PAPER}` }}>
-                <Icon name="check" size={20} color={PAPER} stroke={3} />
+              <span style={{ width: 40, height: 40, borderRadius: 20, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${BG}` }}>
+                <Icon name="check" size={20} color={WHITE} stroke={3} />
               </span>
             </div>
           </div>
@@ -701,8 +719,8 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
       })}
       {s.token ? (
         <div style={{ position: "absolute", left: tokenX, top: top - 92, transform: "translateX(-50%)", opacity: tokenO }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 26px", borderRadius: 999, background: A, color: PAPER, fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, whiteSpace: "nowrap", boxShadow: `0 10px 24px ${A}55` }}>
-            <Icon name={s.token.icon || "zap"} size={24} color={PAPER} stroke={2.4} />
+          <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "14px 26px", borderRadius: 999, background: A, color: onColour(A), fontFamily: DISPLAY, fontWeight: 800, fontSize: 26, whiteSpace: "nowrap", boxShadow: `0 10px 24px ${A}55` }}>
+            <Icon name={s.token.icon || "zap"} size={24} color={onColour(A)} stroke={2.4} />
             {s.token.text}
           </div>
         </div>
@@ -977,8 +995,8 @@ const SWeb: React.FC<{ s: any }> = ({ s }) => {
                     const [x, y] = qAt(g.p0, g.ctrl, g.p1, ((((t - edgeAt[i] - 0.5) / 2.2 + off) % 1) + 1) % 1);
                     return (
                       <g key={off} transform={`translate(${x} ${y})`}>
-                        <circle r={16} fill="#F59E0B" stroke={PAPER} strokeWidth={3} />
-                        <text y={6} textAnchor="middle" fontFamily={DISPLAY} fontWeight={800} fontSize={18} fill={PAPER}>$</text>
+                        <circle r={16} fill="#F59E0B" stroke={WHITE} strokeWidth={3} />
+                        <text y={6} textAnchor="middle" fontFamily={DISPLAY} fontWeight={800} fontSize={18} fill={WHITE}>$</text>
                       </g>
                     );
                   })
@@ -1007,7 +1025,7 @@ const SWeb: React.FC<{ s: any }> = ({ s }) => {
       {/* labels last: a card never covers what moves */}
       {edges.map((e, i) => (
         <div key={`l${i}`} style={{ position: "absolute", left: geo[i].mid[0], top: geo[i].mid[1], transform: "translate(-50%,-50%)", opacity: ramp(t, edgeAt[i] + 0.3, 0.3) }}>
-          <span style={{ display: "inline-block", padding: "8px 18px", borderRadius: 999, background: toneOf(c(nodes[e.from].colour)), color: PAPER, fontFamily: MONO, fontWeight: 700, fontSize: 22, whiteSpace: "nowrap", boxShadow: "0 6px 14px rgba(15,23,42,0.18)" }}>{e.label}</span>
+          <span style={{ display: "inline-block", padding: "8px 18px", borderRadius: 999, background: toneOf(c(nodes[e.from].colour)), color: WHITE, fontFamily: MONO, fontWeight: 700, fontSize: 22, whiteSpace: "nowrap", boxShadow: "0 6px 14px rgba(15,23,42,0.18)" }}>{e.label}</span>
         </div>
       ))}
     </>
@@ -1166,17 +1184,17 @@ const SQuote: React.FC<{ s: any }> = ({ s }) => {
       <Headline text={s.headline} accent={s.accent} />
       <Ghost at={0.3} style={{ position: "absolute", left: (1920 - CW) / 2, top }}>
         <Card style={{ width: CW, minHeight: cardH, display: "flex", alignItems: "center", gap: 56, padding: "56px 56px" }}>
-          <div style={{ flex: "0 0 auto", width: 200, height: 200, borderRadius: 100, background: "#E2E8F0", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 800, fontSize: 72, color: MUTED }}>{initials}</div>
+          <div style={{ flex: "0 0 auto", width: 200, height: 200, borderRadius: 100, background: LINE, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: DISPLAY, fontWeight: 800, fontSize: 72, color: MUTED }}>{initials}</div>
           <div style={{ flex: 1 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 24 }}>
-              {s.year ? <span style={{ padding: "8px 18px", borderRadius: 999, background: A, color: PAPER, fontFamily: MONO, fontWeight: 700, fontSize: 24 }}>{s.year}</span> : null}
+              {s.year ? <span style={{ padding: "8px 18px", borderRadius: 999, background: A, color: onColour(A), fontFamily: MONO, fontWeight: 700, fontSize: 24 }}>{s.year}</span> : null}
               <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, color: INK }}>{s.who}</span>
               {s.role ? <span style={{ fontFamily: DISPLAY, fontWeight: 600, fontSize: 30, color: MUTED }}>{s.role}</span> : null}
             </div>
             <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fs, lineHeight: 1.25, letterSpacing: "-0.01em" }}>
               {parts.map((w, i) => {
                 const full = acc.has(norm(w)) ? A : INK;
-                const pale = acc.has(norm(w)) ? tint(A, 0.6) : "#CBD5E1";
+                const pale = acc.has(norm(w)) ? tint(A, 0.6) : PALE;
                 return (
                   <span key={i} style={{ opacity: ramp(t, at[i], 0.18), color: interpolateColors(t, [at[i], at[i] + 0.4], [pale, full]) }}>
                     {i === 0 ? "“" : ""}{w}{i === parts.length - 1 ? "”" : " "}
@@ -1402,7 +1420,7 @@ const SMeter: React.FC<{ s: any }> = ({ s }) => {
     <>
       <Headline text={s.headline} accent={s.accent} />
       <Ghost at={0.3} style={{ position: "absolute", left, top, width: WW, height: WH }}>
-        <div style={{ width: WW, height: WH, background: INK, borderRadius: 18, boxShadow: `${SHADOW}px ${SHADOW}px 0 0 ${A}`, overflow: "hidden", boxSizing: "border-box" }}>
+        <div style={{ width: WW, height: WH, background: TERM, borderRadius: 18, boxShadow: `${SHADOW}px ${SHADOW}px 0 0 ${A}`, overflow: "hidden", boxSizing: "border-box" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, height: 72, padding: "0 26px", borderBottom: "2px solid #1E293B" }}>
             {["#FF5F57", "#FEBC2E", "#28C840"].map((col) => <span key={col} style={{ width: 14, height: 14, borderRadius: 7, background: col }} />)}
             <span style={{ marginLeft: 16, fontFamily: MONO, fontSize: 22, color: "#94A3B8" }}>{s.title}</span>
@@ -1453,8 +1471,8 @@ const Mark: React.FC = () => {
     <div style={{ position: "absolute", right: 76, top: 58 }}>
       <div style={{ width: 60, height: 60, borderRadius: 16, background: accent, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {badge
-          ? <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: String(badge).length > 2 ? 19 : 24, color: PAPER, letterSpacing: "-0.01em" }}>{String(badge).slice(0, 3)}</span>
-          : <div style={{ width: 22, height: 22, borderRadius: 6, border: `3px solid ${PAPER}` }} />}
+          ? <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: String(badge).length > 2 ? 19 : 24, color: onColour(accent), letterSpacing: "-0.01em" }}>{String(badge).slice(0, 3)}</span>
+          : <div style={{ width: 22, height: 22, borderRadius: 6, border: `3px solid ${onColour(accent)}` }} />}
       </div>
     </div>
   );
@@ -1471,10 +1489,11 @@ export const CxbDeck: React.FC<any> = (props) => {
   // the doc lane (style 'editorial') voices LINES across the whole episode: several per scene
   const lines: Array<{ startMs: number; ms?: number; audio: string | null }> | null = Array.isArray(props?.lines) ? props.lines : null;
   const theme = props?.theme || {};
+  applyPalette(theme.mode); // E47: light (default) or dark surfaces
   const brand = { accent: /^#[0-9a-fA-F]{6}$/.test(String(theme.accent || "")) ? theme.accent : VIOLET, badge: theme.badge || "", label: theme.label || "" };
   return (
     <Brand.Provider value={brand}>
-    <AbsoluteFill style={{ background: PAPER }}>
+    <AbsoluteFill style={{ background: BG }}>
       {scenes.map((s, i) => {
         const R = RENDERERS[s.t] || STitle;
         return (

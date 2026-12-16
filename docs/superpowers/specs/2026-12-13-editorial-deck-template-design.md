@@ -371,6 +371,26 @@ What we found on the 14 Dec yt-bot video:
   - Other lanes: they keep today's pacing, byte for byte. These are new options, used only by
     the editorial pacing.
 
+### Dark theme (template audit step 3, 16 Dec 2026)
+
+Debt-Free Doctrine and Investor's Compass use money-flow-diagram. Those videos are about 1% lit
+pixels, with generic icons, and they drift off topic. The owner chose a dark twin of this deck
+for both channels instead.
+
+- E47. A template whose `doc_presentation.theme` is `dark` shall render this deck on a dark
+  palette: page #0F1216, cards #181D24, ink #E8ECF1. It shall be the same scenes, motion and
+  story rules as editorial-deck, and it is registered as its own template, `editorial-deck-dark`.
+  - Accent: lightened until it reads on the dark page at 4.5:1 or more. An accent that already
+    reads keeps its exact hue. The channels' #D9C7A7 and #E8C15A measure 11.3:1 and 10.9:1.
+  - Text on an accent fill (chapter badge, mark, flow token, year pill, mockup button): dark
+    #0F1216 when the fill is clearly light (luminance over 0.45), else white. White on those two
+    accents would be 1.7:1; dark text is 11.3:1 and 10.9:1. Mid-tone fills such as the orange and
+    green tiles keep their white glyphs.
+  - The white deck: unchanged. Its accents are darkened to read on white first, so its fills keep
+    white text. All 9 scene types render byte-identical before and after.
+  - Catalogue: the 21 Nov dedupe removed colour-only storybook copies. This twin is one deliberate
+    exception, because the palette is a new renderer mode, not a colour swap.
+
 ## Out of scope (later)
 
 - Running example and photos (CORRECTIONS point 7). This needs the owner's rule that images
