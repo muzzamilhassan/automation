@@ -210,7 +210,8 @@
           "mood": "calm",
           "speed": 0.95
         },
-        "autoApproveHours": "now"
+        "autoApproveHours": "now",
+        "audience": "people in the US fixing everyday money habits"
       },
       "destinations": {
         "fbPageId": "1077306835630491"
