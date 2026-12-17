@@ -1449,6 +1449,33 @@ if (docQuality.mode !== 'off') {
   }
 }
 
+// Script Intelligence Phase 4 (spec §10, P1–P5): typed title variants, thumbnail text, description parts and
+// keywords with provenance, all checked in code. OFF unless the template sets quality.packaging. shadow =
+// stored with the script only; on = the chosen title replaces the episode title (thumbnail and upload follow).
+let packagingRecord = null;
+if (docQuality.packaging !== 'off') {
+  try {
+    const { packagingFor } = await import('./lib/packaging.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    const pk = await packagingFor({
+      script, channel: b.label, niche: b.niche,
+      sources: (grounded.sources || []).map((s) => s.url).filter(Boolean),
+      titleShapes: docTemplate?.story_structure?.packaging?.title_shapes || [],
+      typeOrder: docTemplate?.story_structure?.packaging?.title_types || [],
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `packaging:${slug}:${today()}`, prompt: p, temperature: 0.4 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+    });
+    if (pk.ok) {
+      packagingRecord = { mode: docQuality.packaging, original_title: script.title, ...pk, packagedAt: new Date().toISOString() };
+      console.log(`[packaging] ${docQuality.packaging}: ${pk.titles.filter((t) => t.ok).length}/${pk.titles.length} titles pass; chosen: ${pk.chosen ? `"${pk.chosen.text}" (${pk.chosen.type})` : 'none'}`);
+      if (docQuality.packaging === 'on' && pk.chosen) script.title = pk.chosen.text;
+    } else console.log(`[packaging] failed (${pk.error}) — today's metadata unchanged`);
+  } catch (e) { console.log(`[packaging] failed (${String(e.message).slice(0, 80)}) — today's metadata unchanged`); }
+}
+
 // #106 T5c SEAM 1 (generate-only): the pipeline's gate held this run with no
 // approved script — the doc generation ran EXACTLY as today (the brain's
 // dedupe walk inside llmScript; an exhausted/blocked walk THREW above and
@@ -1506,6 +1533,7 @@ if (GENERATE_ONLY) {
     claims: grounded.claims,
     factCheck: grounded.factCheck,
     quality: qualityReview ? (await import('./lib/script-pipeline.mjs')).qualityRecord(qualityReview) : null,
+    packaging: packagingRecord,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,
