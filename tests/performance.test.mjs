@@ -64,10 +64,10 @@ test('published may be an async lookup; a failing lookup leaves age unknown inst
   assert.equal(saved[0].age_days, null);
 });
 
-test('wiring: the nightly job collects per-video results only when ANALYTICS_PER_VIDEO=1', async () => {
+test('wiring: the nightly job collects per-video results only when ANALYTICS_PER_VIDEO=1, and the workflow sets it (owner 2026-12-17)', async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../scripts/analytics-nightly.mjs', import.meta.url), 'utf8');
   assert.match(src, /if \(process\.env\.ANALYTICS_PER_VIDEO === '1'\)/);
   const wf = fs.readFileSync(new URL('../.github/workflows/analytics-nightly.yml', import.meta.url), 'utf8');
-  assert.ok(!wf.includes('ANALYTICS_PER_VIDEO'), 'the workflow does not turn it on yet');
+  assert.match(wf, /ANALYTICS_PER_VIDEO: '1'/, 'the nightly workflow turns it on');
 });

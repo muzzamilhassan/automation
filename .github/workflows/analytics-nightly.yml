@@ -43,6 +43,9 @@ jobs:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           MASTER_KEY: ${{ secrets.MASTER_KEY }} #120: vault v2 — CI loader needs the master key
+          # Script Intelligence Phase 6 (owner 2026-12-17: "turn on analytics per-video mode"): per-video results,
+          # traffic sources (top 10) and retention curves (top 5) -> Neon video_performance. Remove to turn off.
+          ANALYTICS_PER_VIDEO: '1'
           # per-channel refresh tokens — a channel joins the leaderboard by
           # adding its secret here (data-driven discovery in the script; the
           # slug list is never hardcoded). Channels whose token lacks
