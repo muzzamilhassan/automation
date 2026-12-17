@@ -36,14 +36,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const brands = JSON.parse(fs.readFileSync(new URL('../lib/brands.json', import.meta.url), 'utf8'));
 
 const NOOP_WRITER = { ensureUsageSchema: async () => ({ ok: true }), writeUsageEvent: async () => ({ ok: true, id: null }) };
-const ROUTES = ['gemini', 'cerebras', 'mistral'].map((providerId, i) => ({ providerId, priority: i + 1, source: 'baseline' }));
+const ROUTES = String(arg('routes', 'gemini,groq')).split(',').map((providerId, i) => ({ providerId, priority: i + 1, source: 'baseline' }));
 const usageLog = [];
+let lastProvider = null;
 async function llm(prompt) {
   const r = await routeAndCall('script-gen', {
-    prompt, jobId: 'baseline:script-quality',
+    prompt, jobId: 'baseline:script-quality', temperature: 0.2, timeoutMs: 120000,
     injected: { writer: NOOP_WRITER, routing: { resolveCapability: async () => ROUTES }, keys: () => {} },
   });
   if (!r.ok) throw new Error(r.error || 'all providers failed');
+  lastProvider = r.usage.provider;
   usageLog.push({ provider: r.usage.provider, model: r.usage.model, tokens: r.usage.tokens, source: r.usage.usage_source });
   await sleep(DELAY);
   return r.content;
@@ -122,6 +124,7 @@ async function score(item, lane, sections, channel) {
   const row = { ...item, lane, lint, critic: null, repeats: [] };
   if (CRITIC) {
     row.critic = await critiqueScript({ script: sections, lane, channel, lintIssues: lint.issues.filter((i) => i.severity === 'note'), call: llm });
+    row.critic_provider = row.critic.ok ? lastProvider : null;
     row.decision_shadow = decide({ critic: row.critic, lintIssues: lint.issues, mode: 'shadow' });
   }
   return row;
@@ -145,6 +148,7 @@ const main = async () => {
     const row = await score({ id: d.id, slug: d.channel_id, template: `${d.template_id}@${d.template_version}`, title: d.title, created_at: d.created_at, status: d.status, sections }, 'doc', sections, label);
     console.log(`[doc] ${d.channel_id} "${String(d.title).slice(0, 50)}" blocks=${row.lint.issues.filter((i) => i.severity === 'block').length} overall=${row.critic?.overall ?? '-'}`);
     result.docs.push(row);
+    fs.writeFileSync(OUT, JSON.stringify(result, null, 1)); // incremental: a stopped run keeps what it scored
   }
   if (CRITIC && REPEAT > 1) {
     for (const row of result.docs.slice(0, REPEAT_N)) {
