@@ -11,6 +11,7 @@ import {
   listDrafts, commitDraftApproval, commitDraftDeletion,
   enqueueApproval, markApplied, deletePreviewRow,
 } from '@/lib/template-approvals';
+import { validateScriptStyle, validateQuality } from '@/lib/script-style-schema.mjs';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,6 +91,13 @@ export async function POST(req) {
   const sql = postgres(url, { max: 1, idle_timeout: 5 });
   try {
     if (action === 'approve') {
+      // Script Intelligence §12.3: the approve path did not re-validate drafts. The new optional
+      // blocks change what the writer is told, so an invalid one is refused here (never committed).
+      const styleErrors = [
+        ...(draft.script_style !== undefined ? validateScriptStyle(draft.script_style) : []),
+        ...(draft.quality !== undefined ? validateQuality(draft.quality) : []),
+      ];
+      if (styleErrors.length) return Response.json({ error: 'invalid script_style / quality', errors: styleErrors }, { status: 422 });
       if (body.hasChapters !== undefined) {
         const isChapters = Boolean(body.hasChapters);
         if (!draft.story_structure) draft.story_structure = {};

@@ -29,6 +29,7 @@ import { bySlug } from './yt-brands/brands.mjs';
 // template's section plan and the foreign-format loud skip. Pure helpers: this
 // module executes top-level code, so the logic lives in lib/ for the suite.
 import { docStoryPlan, docStoryPlanLines, docHookSpec, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
+import { resolveStyle, applyDocStyle, resolveQuality } from './lib/script-styles.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
 // TRANSPARENT chapter lower-third (the old opaque card covered the b-roll
 // under overlay=0:0) and the fail-closed b-roll gate (zero clips = refuse).
@@ -193,13 +194,17 @@ const STORYTELLER_RULES = `HOW IT MUST SOUND — told out loud by one storytelle
 - Hold back: hint what is coming ("But that is not what saved him.") and pay it off later in the chapter.
 - Use spoken links between ideas ("So...", "And here is the strange part.", "Now think about that."), never "Firstly", "In conclusion", "It is important to note", "Furthermore".
 - No lists read out, no headings in the text, no brackets. Every sentence must sound natural when spoken aloud.`;
-const LONG_PROMPT = (b, theme, docPlan = null) => `You write premium long-form YouTube documentary episodes for "${b.label}" (Niche: ${b.niche}), in the style of top ${b.authority} channels for a US audience.
+// Script Intelligence (the script-intelligence spec, template styles): the template's resolved script_style, set once before the script is
+// written. null (every template today) = LONG_PROMPT returns exactly the text below, byte for byte.
+let DOC_STYLE = null;
+let DOC_BRIEF = null; // the research brief block (lib/research-brief.mjs); null unless the template sets quality.research
+const LONG_PROMPT = (b, theme, docPlan = null) => applyDocStyle(`You write premium long-form YouTube documentary episodes for "${b.label}" (Niche: ${b.niche}), in the style of top ${b.authority} channels for a US audience.
 Episode theme: ${theme}.
 STRICT RULES: every chapter delivers concrete, specific ${b.niches[0]} insight — stories, mechanisms, numbers, mistakes, consequences. NO generic motivation, NO repetition between chapters. Documentary storytelling: each chapter opens a tension and closes a payoff.
 ${STORYTELLER_RULES}
 Return ONLY valid JSON:
 {"title":"episode title <=60 chars, curiosity gap","intro":"${docHookSpec(docPlan) || '2 sentence cold-open that sets stakes'}","chapters":[{"title":"<=40 chars","text":"120-150 words of spoken-style narration"}],"outro":"2 sentences with a natural subscribe push"}
-${docPlan ? docStoryPlanLines(docPlan) : 'Exactly 8 chapters. Every chapter text MUST be 120-150 words.'}`;
+${docPlan ? docStoryPlanLines(docPlan) : 'Exactly 8 chapters. Every chapter text MUST be 120-150 words.'}`, DOC_STYLE, { storytellerRules: STORYTELLER_RULES, brief: DOC_BRIEF });
 
 function sh(args, timeout = 900000) {
   try {
@@ -1388,6 +1393,32 @@ await station('topic', 'succeeded');
 await station('script', 'running');
 // 2026-11-25 FACTS FIRST (docs/qa/facts-first-qa.md): the script may use only numbers,
 // names and quotes found in fetched sources; lib/claim-check.mjs checks every sentence.
+DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases });
+// Script Intelligence Phase 5 (spec §11, R1–R5): an evidence-based audience brief (official YouTube Data API:
+// 2 searches, video details, question comments) steers the ANGLE, never the facts. OFF unless the template sets
+// quality.research. Any failure = no brief, the lane runs exactly as before (R4).
+let researchRecord = null;
+if (resolveQuality(docTemplate).research === 'on') {
+  try {
+    const { researchBrief, youtubeApi, briefBlock } = await import('./lib/research-brief.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    const tokR = JSON.parse(process.env[`YT_TOKEN_${slug.toUpperCase().replace(/-/g, '_')}`] || fs.readFileSync(path.resolve(HERE, `yt-mcp/channels/${slug}/token.json`), 'utf8'));
+    const oauthR = new google.auth.OAuth2(process.env.YOUTUBE_CLIENT_ID, process.env.YOUTUBE_CLIENT_SECRET);
+    oauthR.setCredentials({ refresh_token: tokR.refresh_token });
+    researchRecord = await researchBrief({
+      topic: FACTORY_DOC_TOPIC || longSeed?.title || b.niche,
+      api: youtubeApi(google.youtube({ version: 'v3', auth: oauthR })),
+      searchBudget: 2,
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `research:${slug}:${today()}`, prompt: p, temperature: 0.3 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+    });
+    DOC_BRIEF = researchRecord ? briefBlock(researchRecord.brief) : null;
+    console.log(`[research] ${researchRecord ? `brief from ${researchRecord.evidence.videos.length} videos, ${researchRecord.evidence.comments.length} viewer questions (${researchRecord.evidence.quota.search_calls} searches)` : 'no brief — writing as before'}`);
+  } catch (e) { console.log(`[research] skipped (${String(e.message).slice(0, 80)}) — writing as before`); }
+}
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
 const grounded = await groundedScript({
   // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
@@ -1410,6 +1441,65 @@ const script = grounded.script;
 if (!GENERATE_ONLY && grounded.factCheck.status !== 'passed') {
   await station('script', 'failed', 'facts could not be verified');
   throw new Error(`facts could not be verified — not published: ${grounded.factCheck.problems[0] || 'no sources'}`);
+}
+
+// Script Intelligence Phase 2 (spec §7.1 steps 7–8, docs/qa/script-intelligence-qa.md C1–C7): lint +
+// rubric critic + refine of the weak sections only. OFF unless the template sets quality.mode (no template
+// does today). shadow = scored and stored, the same words publish (C5); enforce = the refined words are
+// used and a script still below the bar is held like a fact failure (C6). Any error leaves the script as is.
+const docQuality = resolveQuality(docTemplate);
+let qualityReview = null;
+if (docQuality.mode !== 'off') {
+  try {
+    const { reviewAndRefine, docToSections, applySections } = await import('./lib/script-pipeline.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    qualityReview = await reviewAndRefine({
+      script: docToSections(script), lane: 'doc', quality: docQuality, channel: b.label,
+      style: DOC_STYLE,
+      lintOpts: { factMarkers: false }, // the grounded script's [F#] markers are already stripped
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `quality:${slug}:${today()}`, prompt: p, temperature: 0.2 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+      log: (m) => console.log(m),
+    });
+    if (qualityReview.mode === 'enforce' && qualityReview.changedSections.length) {
+      const refined = applySections(script, qualityReview.script);
+      script.intro = refined.intro; script.chapters = refined.chapters; script.outro = refined.outro;
+    }
+  } catch (e) { console.log(`[quality] review failed (${String(e.message).slice(0, 80)}) — script unchanged`); qualityReview = null; }
+  if (qualityReview?.mode === 'enforce' && qualityReview.decision === 'hold' && !GENERATE_ONLY) {
+    await station('script', 'failed', 'the quality review held the script');
+    throw new Error(`quality review held the script — not published (score ${qualityReview.final.overall})`);
+  }
+}
+
+// Script Intelligence Phase 4 (spec §10, P1–P5): typed title variants, thumbnail text, description parts and
+// keywords with provenance, all checked in code. OFF unless the template sets quality.packaging. shadow =
+// stored with the script only; on = the chosen title replaces the episode title (thumbnail and upload follow).
+let packagingRecord = null;
+if (docQuality.packaging !== 'off') {
+  try {
+    const { packagingFor } = await import('./lib/packaging.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    const pk = await packagingFor({
+      script, channel: b.label, niche: b.niche,
+      sources: (grounded.sources || []).map((s) => s.url).filter(Boolean),
+      titleShapes: docTemplate?.story_structure?.packaging?.title_shapes || [],
+      typeOrder: docTemplate?.story_structure?.packaging?.title_types || [],
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `packaging:${slug}:${today()}`, prompt: p, temperature: 0.4 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+    });
+    if (pk.ok) {
+      packagingRecord = { mode: docQuality.packaging, original_title: script.title, ...pk, packagedAt: new Date().toISOString() };
+      console.log(`[packaging] ${docQuality.packaging}: ${pk.titles.filter((t) => t.ok).length}/${pk.titles.length} titles pass; chosen: ${pk.chosen ? `"${pk.chosen.text}" (${pk.chosen.type})` : 'none'}`);
+      if (docQuality.packaging === 'on' && pk.chosen) script.title = pk.chosen.text;
+    } else console.log(`[packaging] failed (${pk.error}) — today's metadata unchanged`);
+  } catch (e) { console.log(`[packaging] failed (${String(e.message).slice(0, 80)}) — today's metadata unchanged`); }
 }
 
 // #106 T5c SEAM 1 (generate-only): the pipeline's gate held this run with no
@@ -1468,6 +1558,9 @@ if (GENERATE_ONLY) {
     sources: grounded.sources,
     claims: grounded.claims,
     factCheck: grounded.factCheck,
+    quality: qualityReview ? (await import('./lib/script-pipeline.mjs')).qualityRecord(qualityReview) : null,
+    packaging: packagingRecord,
+    research: researchRecord ? { brief: researchRecord.brief, quota: researchRecord.evidence.quota, videos: researchRecord.evidence.videos.length, questions: researchRecord.evidence.comments.length, version: researchRecord.version } : null,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,

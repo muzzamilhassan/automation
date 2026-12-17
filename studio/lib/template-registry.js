@@ -8,6 +8,7 @@
 // keep key == family id == template_id — no data migration.
 
 import { CANONICAL_NICHES } from './niches.js';
+import { validateScriptStyle, validateQuality } from './script-style-schema.mjs';
 
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -254,6 +255,10 @@ export function validateRegistryMeta(meta) {
       }
     });
   }
+
+  // Script Intelligence (spec §12): optional blocks — absent = unchanged; present = validated fail-closed.
+  if (meta.script_style !== undefined) errors.push(...validateScriptStyle(meta.script_style));
+  if (meta.quality !== undefined) errors.push(...validateQuality(meta.quality));
 
   if (errors.length > 0) return { ok: false, errors };
   return { ok: true };
