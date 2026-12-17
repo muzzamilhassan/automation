@@ -213,3 +213,28 @@ test('#5 mergeBrand: an undefined registry field never erases a legacy value (sp
   assert.equal(merged.tagline, 'Rules beat motivation.');
   assert.equal(merged.fromRegistry, true);
 });
+
+// Script Intelligence (owner 2026-12-17 "turn on styles for yt-bot's channel kit audience"): the channel-level
+// style overrides travel kit → brand → resolveStyle; declared-only, like every other kit field here.
+test('registryToKit carries kit.audience / ctaStyle / bannedPhrases only when declared', async () => {
+  const { registryToKit } = await import('../lib/brand-resolve.mjs');
+  const withKit = registryToKit({ slug: 'demo-x', niche: 'AI & future tech', kit: { audience: 'curious adults', ctaStyle: 'question', bannedPhrases: ['game changer'] } });
+  assert.equal(withKit.audience, 'curious adults');
+  assert.equal(withKit.ctaStyle, 'question');
+  assert.deepEqual(withKit.bannedPhrases, ['game changer']);
+  const bare = registryToKit({ slug: 'demo-y', niche: 'AI & future tech', kit: {} });
+  assert.equal(bare.audience, undefined);
+  assert.equal(bare.ctaStyle, undefined);
+  assert.equal(bare.bannedPhrases, undefined);
+});
+
+test('yt-bot: its kit audience reaches the writer style, and the shared editorial-deck template no longer carries one', async () => {
+  const { resolveBrand } = await import('../lib/brand-resolve.mjs');
+  const { resolveStyle } = await import('../lib/script-styles.mjs');
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const b = resolveBrand('yt-bot');
+  assert.equal(b.audience, 'curious adults who use AI tools and want to know who pays for them');
+  assert.equal(REGISTRY_META['editorial-deck'].script_style.audience, undefined, 'the template serves 14 niches: no AI audience on it');
+  const style = resolveStyle(REGISTRY_META['editorial-deck'], { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases });
+  assert.equal(style.audience, b.audience);
+});
