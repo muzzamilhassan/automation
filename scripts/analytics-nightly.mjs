@@ -226,6 +226,32 @@ async function collectChannel({ slug, accessToken, store, fetchImpl, window }) {
   return { slug, ok: true, skipped: false, days: dailyUpsert.upserted, ...census };
 }
 
+// Script Intelligence Phase 6 (spec §11.4, A1–A2): per-video results for the learning loop → Neon
+// video_performance. OFF unless ANALYTICS_PER_VIDEO=1 (the workflow does not set it), so the nightly job is
+// unchanged until the owner turns it on. Uses only metrics the Phase 0 probe saw returned.
+async function collectPerVideoFor({ slug, accessToken, fetchImpl, today }) {
+  const { collectPerVideo, savePerformance } = await import('../lib/performance.mjs');
+  const { default: postgres } = await import('postgres');
+  const token = await accessToken(slug);
+  const startDate = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  const report = async (params) => {
+    const qs = new URLSearchParams({ ids: 'channel==MINE', startDate, endDate: today, ...params });
+    const res = await fetchImpl(`https://youtubeanalytics.googleapis.com/v2/reports?${qs}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) throw new Error(`analytics ${res.status}`);
+    return res.json();
+  };
+  const published = async (ids) => {
+    if (!ids.length) return {};
+    const res = await fetchImpl(`https://www.googleapis.com/youtube/v3/videos?${new URLSearchParams({ part: 'snippet', id: ids.slice(0, 50).join(',') })}`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!res.ok) return {};
+    return Object.fromEntries(((await res.json()).items || []).map((v) => [v.id, v.snippet?.publishedAt]));
+  };
+  const sql = postgres(process.env.DATABASE_URL, { ssl: 'require', max: 1 });
+  try {
+    return await collectPerVideo({ slug, report, published, today, save: (rows) => savePerformance(sql, rows) });
+  } finally { await sql.end(); }
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -262,6 +288,12 @@ export async function main(argv = process.argv) {
   for (const slug of slugs) {
     try {
       channels.push(await collectChannel({ slug, accessToken, store, fetchImpl: fetch, window }));
+      if (process.env.ANALYTICS_PER_VIDEO === '1') {
+        try {
+          const pv = await collectPerVideoFor({ slug, accessToken, fetchImpl: fetch, today: todayIso });
+          console.log(`[per-video] ${slug}: ${pv.saved} video(s) stored`);
+        } catch (e) { console.log(`[warn] per_video_failed slug=${slug} (${String(e.message).slice(0, 100)})`); }
+      }
     } catch (e) {
       // one channel's collection failure must never stop the others
       console.log(`[warn] collection_failed slug=${slug} (${String(e.message).slice(0, 120)})`);
