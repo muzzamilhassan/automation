@@ -29,7 +29,7 @@ import { bySlug } from './yt-brands/brands.mjs';
 // template's section plan and the foreign-format loud skip. Pure helpers: this
 // module executes top-level code, so the logic lives in lib/ for the suite.
 import { docStoryPlan, docStoryPlanLines, docHookSpec, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
-import { resolveStyle, applyDocStyle } from './lib/script-styles.mjs';
+import { resolveStyle, applyDocStyle, resolveQuality } from './lib/script-styles.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
 // TRANSPARENT chapter lower-third (the old opaque card covered the b-roll
 // under overlay=0:0) and the fail-closed b-roll gate (zero clips = refuse).
@@ -1415,6 +1415,38 @@ if (!GENERATE_ONLY && grounded.factCheck.status !== 'passed') {
   throw new Error(`facts could not be verified — not published: ${grounded.factCheck.problems[0] || 'no sources'}`);
 }
 
+// Script Intelligence Phase 2 (spec §7.1 steps 7–8, docs/qa/script-intelligence-qa.md C1–C7): lint +
+// rubric critic + refine of the weak sections only. OFF unless the template sets quality.mode (no template
+// does today). shadow = scored and stored, the same words publish (C5); enforce = the refined words are
+// used and a script still below the bar is held like a fact failure (C6). Any error leaves the script as is.
+const docQuality = resolveQuality(docTemplate);
+let qualityReview = null;
+if (docQuality.mode !== 'off') {
+  try {
+    const { reviewAndRefine, docToSections, applySections } = await import('./lib/script-pipeline.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    qualityReview = await reviewAndRefine({
+      script: docToSections(script), lane: 'doc', quality: docQuality, channel: b.label,
+      style: resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases }),
+      lintOpts: { factMarkers: false }, // the grounded script's [F#] markers are already stripped
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `quality:${slug}:${today()}`, prompt: p, temperature: 0.2 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+      log: (m) => console.log(m),
+    });
+    if (qualityReview.mode === 'enforce' && qualityReview.changedSections.length) {
+      const refined = applySections(script, qualityReview.script);
+      script.intro = refined.intro; script.chapters = refined.chapters; script.outro = refined.outro;
+    }
+  } catch (e) { console.log(`[quality] review failed (${String(e.message).slice(0, 80)}) — script unchanged`); qualityReview = null; }
+  if (qualityReview?.mode === 'enforce' && qualityReview.decision === 'hold' && !GENERATE_ONLY) {
+    await station('script', 'failed', 'the quality review held the script');
+    throw new Error(`quality review held the script — not published (score ${qualityReview.final.overall})`);
+  }
+}
+
 // #106 T5c SEAM 1 (generate-only): the pipeline's gate held this run with no
 // approved script — the doc generation ran EXACTLY as today (the brain's
 // dedupe walk inside llmScript; an exhausted/blocked walk THREW above and
@@ -1471,6 +1503,7 @@ if (GENERATE_ONLY) {
     sources: grounded.sources,
     claims: grounded.claims,
     factCheck: grounded.factCheck,
+    quality: qualityReview ? (await import('./lib/script-pipeline.mjs')).qualityRecord(qualityReview) : null,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,

@@ -66,6 +66,11 @@ export function decideAutoApprove({ script, channel, pausedUntil = null, already
   if (f.verdict === 'none') return { action: 'skip', reason: 'written before facts were checked' };
   if (f.verdict !== 'passed' || f.problems.length) return { action: 'needs_you', reason: f.problems[0] || 'facts could not be verified' };
   if (!f.sources) return { action: 'needs_you', reason: 'no sources were found for this topic' };
+  // Script Intelligence C6: only an ENFORCE-mode hold stops approval; shadow verdicts are information only.
+  const qr = inputOf(script)?.quality;
+  if (qr && qr.mode === 'enforce' && qr.decision === 'hold') {
+    return { action: 'needs_you', reason: `the quality review held it (score ${qr.final?.overall ?? '?'} is below this template's bar)` };
+  }
   const wait = hours === AUTO_APPROVE_NOW ? 0 : hours * H;
   const at = new Date(created + wait).toISOString();
   if (age < wait) return { action: 'wait', reason: `auto-approves at ${at}`, at };

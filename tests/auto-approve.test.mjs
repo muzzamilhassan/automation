@@ -147,3 +147,13 @@ test('A9: only the owner can change the setting, checked before any write', () =
   const guard = r.indexOf("if (user.role !== 'owner')", r.indexOf('rawApprove !== undefined'));
   assert.ok(guard > 0 && guard < r.indexOf('await writeRepoJSON(FILE'));
 });
+
+// Script Intelligence C6 (spec §9.4, D5): an enforce-mode script held by the quality review is never auto-approved.
+test('C6: a script the quality review held waits for the owner; shadow verdicts change nothing', () => {
+  const held = script({ full_render_input: { hook: 'x', factCheck: OK, quality: { mode: 'enforce', decision: 'hold', final: { overall: 3.1 } } } });
+  const d = decideAutoApprove({ script: held, channel: ch(), now: NOW });
+  assert.equal(d.action, 'needs_you');
+  assert.match(d.reason, /quality/i);
+  const shadow = script({ full_render_input: { hook: 'x', factCheck: OK, quality: { mode: 'shadow', decision: 'below_bar' } } });
+  assert.equal(act(shadow), 'approve');
+});
