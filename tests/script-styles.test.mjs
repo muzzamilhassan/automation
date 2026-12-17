@@ -109,7 +109,7 @@ test('wiring: the doc lane passes its prompt through applyDocStyle with the temp
   const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8');
   const src = dd.replace(/\r\n/g, '\n');
   assert.match(src, /const LONG_PROMPT = \(b, theme, docPlan = null\) => applyDocStyle\(`You write premium/);
-  assert.match(src, /'Exactly 8 chapters\. Every chapter text MUST be 120-150 words\.'\}`, DOC_STYLE, \{ storytellerRules: STORYTELLER_RULES \}\);/);
+  assert.match(src, /'Exactly 8 chapters\. Every chapter text MUST be 120-150 words\.'\}`, DOC_STYLE, \{ storytellerRules: STORYTELLER_RULES, brief: DOC_BRIEF \}\);/);
   const set = src.indexOf('DOC_STYLE = resolveStyle(docTemplate,');
   assert.ok(set > 0 && set < src.indexOf('const grounded = await groundedScript({'), 'the style is resolved before the script is written');
 });

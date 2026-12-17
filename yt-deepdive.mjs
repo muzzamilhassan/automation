@@ -197,13 +197,14 @@ const STORYTELLER_RULES = `HOW IT MUST SOUND — told out loud by one storytelle
 // Script Intelligence (the script-intelligence spec, template styles): the template's resolved script_style, set once before the script is
 // written. null (every template today) = LONG_PROMPT returns exactly the text below, byte for byte.
 let DOC_STYLE = null;
+let DOC_BRIEF = null; // the research brief block (lib/research-brief.mjs); null unless the template sets quality.research
 const LONG_PROMPT = (b, theme, docPlan = null) => applyDocStyle(`You write premium long-form YouTube documentary episodes for "${b.label}" (Niche: ${b.niche}), in the style of top ${b.authority} channels for a US audience.
 Episode theme: ${theme}.
 STRICT RULES: every chapter delivers concrete, specific ${b.niches[0]} insight — stories, mechanisms, numbers, mistakes, consequences. NO generic motivation, NO repetition between chapters. Documentary storytelling: each chapter opens a tension and closes a payoff.
 ${STORYTELLER_RULES}
 Return ONLY valid JSON:
 {"title":"episode title <=60 chars, curiosity gap","intro":"${docHookSpec(docPlan) || '2 sentence cold-open that sets stakes'}","chapters":[{"title":"<=40 chars","text":"120-150 words of spoken-style narration"}],"outro":"2 sentences with a natural subscribe push"}
-${docPlan ? docStoryPlanLines(docPlan) : 'Exactly 8 chapters. Every chapter text MUST be 120-150 words.'}`, DOC_STYLE, { storytellerRules: STORYTELLER_RULES });
+${docPlan ? docStoryPlanLines(docPlan) : 'Exactly 8 chapters. Every chapter text MUST be 120-150 words.'}`, DOC_STYLE, { storytellerRules: STORYTELLER_RULES, brief: DOC_BRIEF });
 
 function sh(args, timeout = 900000) {
   try {
@@ -1393,6 +1394,31 @@ await station('script', 'running');
 // 2026-11-25 FACTS FIRST (docs/qa/facts-first-qa.md): the script may use only numbers,
 // names and quotes found in fetched sources; lib/claim-check.mjs checks every sentence.
 DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases });
+// Script Intelligence Phase 5 (spec §11, R1–R5): an evidence-based audience brief (official YouTube Data API:
+// 2 searches, video details, question comments) steers the ANGLE, never the facts. OFF unless the template sets
+// quality.research. Any failure = no brief, the lane runs exactly as before (R4).
+let researchRecord = null;
+if (resolveQuality(docTemplate).research === 'on') {
+  try {
+    const { researchBrief, youtubeApi, briefBlock } = await import('./lib/research-brief.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    const tokR = JSON.parse(process.env[`YT_TOKEN_${slug.toUpperCase().replace(/-/g, '_')}`] || fs.readFileSync(path.resolve(HERE, `yt-mcp/channels/${slug}/token.json`), 'utf8'));
+    const oauthR = new google.auth.OAuth2(process.env.YOUTUBE_CLIENT_ID, process.env.YOUTUBE_CLIENT_SECRET);
+    oauthR.setCredentials({ refresh_token: tokR.refresh_token });
+    researchRecord = await researchBrief({
+      topic: FACTORY_DOC_TOPIC || longSeed?.title || b.niche,
+      api: youtubeApi(google.youtube({ version: 'v3', auth: oauthR })),
+      searchBudget: 2,
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `research:${slug}:${today()}`, prompt: p, temperature: 0.3 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+    });
+    DOC_BRIEF = researchRecord ? briefBlock(researchRecord.brief) : null;
+    console.log(`[research] ${researchRecord ? `brief from ${researchRecord.evidence.videos.length} videos, ${researchRecord.evidence.comments.length} viewer questions (${researchRecord.evidence.quota.search_calls} searches)` : 'no brief — writing as before'}`);
+  } catch (e) { console.log(`[research] skipped (${String(e.message).slice(0, 80)}) — writing as before`); }
+}
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
 const grounded = await groundedScript({
   // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
@@ -1534,6 +1560,7 @@ if (GENERATE_ONLY) {
     factCheck: grounded.factCheck,
     quality: qualityReview ? (await import('./lib/script-pipeline.mjs')).qualityRecord(qualityReview) : null,
     packaging: packagingRecord,
+    research: researchRecord ? { brief: researchRecord.brief, quota: researchRecord.evidence.quota, videos: researchRecord.evidence.videos.length, questions: researchRecord.evidence.comments.length, version: researchRecord.version } : null,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,
