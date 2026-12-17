@@ -135,7 +135,8 @@
           "mood": "warm",
           "speed": 1
         },
-        "autoApproveHours": "now"
+        "autoApproveHours": "now",
+        "audience": "long-term investors who want to stay calm when markets swing"
       },
       "destinations": null,
       "ownerEmail": "",
