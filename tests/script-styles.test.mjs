@@ -107,7 +107,11 @@ test('resolveQuality: off by default; template values over defaults', () => {
 test('wiring: the doc lane passes its prompt through applyDocStyle with the template and the legacy rules', async () => {
   const fs = await import('node:fs');
   const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8');
-  assert.match(dd, /applyDocStyle\(LONG_PROMPT\(b, theme, docPlan\), resolveStyle\(docTemplate, \{[^}]*\}\), \{ storytellerRules: STORYTELLER_RULES \}\)/);
+  const src = dd.replace(/\r\n/g, '\n');
+  assert.match(src, /const LONG_PROMPT = \(b, theme, docPlan = null\) => applyDocStyle\(`You write premium/);
+  assert.match(src, /'Exactly 8 chapters\. Every chapter text MUST be 120-150 words\.'\}`, DOC_STYLE, \{ storytellerRules: STORYTELLER_RULES \}\);/);
+  const set = src.indexOf('DOC_STYLE = resolveStyle(docTemplate,');
+  assert.ok(set > 0 && set < src.indexOf('const grounded = await groundedScript({'), 'the style is resolved before the script is written');
 });
 
 test('drafts approve route refuses an invalid script_style / quality before committing (§12.3)', async () => {

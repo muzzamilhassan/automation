@@ -194,13 +194,16 @@ const STORYTELLER_RULES = `HOW IT MUST SOUND — told out loud by one storytelle
 - Hold back: hint what is coming ("But that is not what saved him.") and pay it off later in the chapter.
 - Use spoken links between ideas ("So...", "And here is the strange part.", "Now think about that."), never "Firstly", "In conclusion", "It is important to note", "Furthermore".
 - No lists read out, no headings in the text, no brackets. Every sentence must sound natural when spoken aloud.`;
-const LONG_PROMPT = (b, theme, docPlan = null) => `You write premium long-form YouTube documentary episodes for "${b.label}" (Niche: ${b.niche}), in the style of top ${b.authority} channels for a US audience.
+// Script Intelligence (the script-intelligence spec, template styles): the template's resolved script_style, set once before the script is
+// written. null (every template today) = LONG_PROMPT returns exactly the text below, byte for byte.
+let DOC_STYLE = null;
+const LONG_PROMPT = (b, theme, docPlan = null) => applyDocStyle(`You write premium long-form YouTube documentary episodes for "${b.label}" (Niche: ${b.niche}), in the style of top ${b.authority} channels for a US audience.
 Episode theme: ${theme}.
 STRICT RULES: every chapter delivers concrete, specific ${b.niches[0]} insight — stories, mechanisms, numbers, mistakes, consequences. NO generic motivation, NO repetition between chapters. Documentary storytelling: each chapter opens a tension and closes a payoff.
 ${STORYTELLER_RULES}
 Return ONLY valid JSON:
 {"title":"episode title <=60 chars, curiosity gap","intro":"${docHookSpec(docPlan) || '2 sentence cold-open that sets stakes'}","chapters":[{"title":"<=40 chars","text":"120-150 words of spoken-style narration"}],"outro":"2 sentences with a natural subscribe push"}
-${docPlan ? docStoryPlanLines(docPlan) : 'Exactly 8 chapters. Every chapter text MUST be 120-150 words.'}`;
+${docPlan ? docStoryPlanLines(docPlan) : 'Exactly 8 chapters. Every chapter text MUST be 120-150 words.'}`, DOC_STYLE, { storytellerRules: STORYTELLER_RULES });
 
 function sh(args, timeout = 900000) {
   try {
@@ -1389,12 +1392,11 @@ await station('topic', 'succeeded');
 await station('script', 'running');
 // 2026-11-25 FACTS FIRST (docs/qa/facts-first-qa.md): the script may use only numbers,
 // names and quotes found in fetched sources; lib/claim-check.mjs checks every sentence.
+DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases });
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
 const grounded = await groundedScript({
   // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
-  // Script Intelligence §12 (T1/K1): a template's script_style swaps the shared storyteller rules,
-  // audience and CTA for its own; a template without one keeps this prompt byte for byte.
-  prompt: [applyDocStyle(LONG_PROMPT(b, theme, docPlan), resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases }), { storytellerRules: STORYTELLER_RULES }), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
+  prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
   theme,
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
@@ -1427,7 +1429,7 @@ if (docQuality.mode !== 'off') {
     const { routeAndCall } = await import('./lib/ai-adapter.mjs');
     qualityReview = await reviewAndRefine({
       script: docToSections(script), lane: 'doc', quality: docQuality, channel: b.label,
-      style: resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases }),
+      style: DOC_STYLE,
       lintOpts: { factMarkers: false }, // the grounded script's [F#] markers are already stripped
       call: async (p) => {
         const r = await routeAndCall('script-gen', { slug, jobId: `quality:${slug}:${today()}`, prompt: p, temperature: 0.2 });
