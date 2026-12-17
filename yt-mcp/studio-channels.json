@@ -57,7 +57,8 @@
           "mood": "warm",
           "speed": 1
         },
-        "autoApproveHours": "now"
+        "autoApproveHours": "now",
+        "audience": "people who want to build wealth quietly, without flashy spending"
       },
       "destinations": null,
       "ownerEmail": "",
