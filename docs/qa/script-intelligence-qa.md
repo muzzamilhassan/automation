@@ -16,7 +16,7 @@ source-reading tests fail on CRLF checkouts in both trees; not related to this w
 |---|---|---|---|
 | Z1 | The baseline writes nothing | Neon read inside `sql.begin('READ ONLY')`; critic calls use a no-op usage writer | PASS (code; no write path exists) |
 | Z2 | Lint on the last 20 long-video scripts, with quotes | `scripts/script-quality-baseline.mjs --no-critic` | PASS — see `docs/audits/2026-12-17-script-quality-baseline.md` |
-| Z3 | Critic scores the same 20; repeat spread measured on 5 | `--repeat 3 --repeat-n 5` | see baseline audit |
+| Z3 | Critic scores the same 20; repeat spread measured on 5 | `--repeat 3 --repeat-n 5` | PARTIAL — 9 of 20 scored (overall mean 2.26, range 1.51–3.04); stability NOT measured: both free tiers rate-limited (Groq 8k tokens/min, Gemini 429) |
 | Z4 | Which Analytics metrics really return | `scripts/analytics-probe.mjs` (Quote Quarry token) | PASS — 7 of 9 query shapes OK; impressions + CTR refused (HTTP 400) in 5 shapes |
 | Z5 | Current LLM usage measured | `usage_events` script-gen, 14 days | PASS — 49 jobs, 360 calls, 693,404 tokens; median 2 calls/job, max 50; 21 jobs had a failed call |
 

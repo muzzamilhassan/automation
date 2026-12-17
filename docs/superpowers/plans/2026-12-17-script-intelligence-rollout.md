@@ -46,6 +46,13 @@ so they can be compared for two weeks before anything is enforced. Research (`qu
    `quality.mode: 'enforce'` per template. An enforce-mode hold is never auto-approved (C6) and sends the
    script to Review like a fact failure.
 
+## Budget facts measured on 2026-12-17 (read before switching anything on)
+
+- Production writes scripts with **Gemini and Groq only**; Cerebras/Mistral are never reached (no rows in 30 days; local keys answer HTTP 402).
+- Groq's free tier on this key: **100 requests/day, 8,000 tokens/minute**. A critic prompt is ~4,000 tokens.
+- So: shadow on long videos only, one channel at a time; expect ≤ 7 extra calls per episode. Baseline: `docs/audits/2026-12-17-script-quality-baseline.md`.
+- Phase 3 (styles) costs no extra calls and fixes the two findings that hit 20 of 20 scripts (Imagine openings, no short lines). Do it first.
+
 ## Known open items
 
 - R3 partial: a brief uses at most 2 `search.list` calls, but those calls are not yet counted in the shared quota ledger.
