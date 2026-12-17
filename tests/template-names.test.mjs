@@ -85,7 +85,7 @@ test('N6: the Assigned box shows the exact template name and the version the nex
   const s = assignmentSummary(row, t);
   assert.equal(s.name, 'Red Flags Explained');
   assert.equal(s.version, t.registry.version, 'the box shows the same version as the card (auto-adopted minor)');
-  assert.equal(s.version, '1.7.0'); // 1.7.0 = audience research on (2026-12-17), auto-adopted by the major-1 pin
+  assert.equal(s.version, '1.8.0'); // 1.8.0 = packaged titles on (2026-12-17), auto-adopted by the major-1 pin
   assert.equal(s.assignedAt, '1.0.0');
   assert.equal(s.updated, true);
   assert.equal(s.majorUpdate, null);

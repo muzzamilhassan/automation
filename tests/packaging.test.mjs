@@ -102,12 +102,12 @@ test('wiring: packaging runs only when the template sets quality.packaging; "on"
   assert.match(dd, /packaging: packagingRecord,/);
 });
 
-test('owner 2026-12-17: packaging shadow on the 4 live doc templates only; shadow never swaps the title; cooldown after the call', async () => {
+test('owner 2026-12-17: packaging on the 4 live doc templates only (was shadow); only "on" swaps the title; cooldown after the call', async () => {
   const fs = await import('node:fs');
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const { resolveQuality } = await import('../lib/script-styles.mjs');
   const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
-  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, ON.has(id) ? 'shadow' : 'off', id);
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, ON.has(id) ? 'on' : 'off', id); // shadow → on, owner 2026-12-17
   const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const call = dd.indexOf('const pk = await packagingFor({');
   const cool = dd.indexOf('if (pk.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));');
@@ -138,4 +138,22 @@ test('P4 (provenance): only a keyword that came in as a candidate may keep a non
   assert.deepEqual(v.keywords.primary.provenance, ['ai_suggestion'], 'claimed but never supplied → ai_suggestion');
   assert.deepEqual(v.keywords.secondary[0].provenance, ['viewer_search_term'], 'a supplied candidate keeps its real provenance');
   assert.deepEqual(v.keywords.secondary[1].provenance, ['ai_suggestion']);
+});
+
+test('F4 for titles: an investment-advice title is dropped, using claim-check\'s own advice rule', () => {
+  const v = validatePackaging(reply({ title_variants: [
+    { text: 'You Should Buy Bank Stocks Before Inflation Hits', type: 'search', primary_keyword: 'bank stocks' },
+    { text: 'Guaranteed Returns From Your Savings Account', type: 'curiosity', primary_keyword: 'savings' },
+    { text: 'Why Your Savings Lose to Inflation', type: 'problem', primary_keyword: 'savings' },
+  ] }), { script: SCRIPT, sources: SOURCES });
+  const kept = v.titles.filter((t) => t.ok).map((t) => t.text);
+  assert.deepEqual(kept, ['Why Your Savings Lose to Inflation']);
+  for (const t of v.titles.filter((x) => !x.ok)) assert.match(t.reasons.join(' '), /advice/, t.text);
+});
+
+test('owner 2026-12-17: titles ON for the 4 live doc templates only', async () => {
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const { resolveQuality } = await import('../lib/script-styles.mjs');
+  const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, ON.has(id) ? 'on' : 'off', id);
 });
