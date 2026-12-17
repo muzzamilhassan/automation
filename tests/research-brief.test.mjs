@@ -111,11 +111,12 @@ test('wiring: research runs only when the template sets quality.research, before
   assert.equal(resolveQuality({}).research, 'off');
 });
 
-test('owner 2026-12-17: research ON for the 4 live doc templates only', async () => {
+test('owner 2026-12-17: research ON for every template that can be assigned (deprecated ones stay off)', async () => {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const { resolveQuality } = await import('../lib/script-styles.mjs');
   const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
-  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).research, ON.has(id) ? 'on' : 'off', id);
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).research, m.deprecated ? 'off' : 'on', id);
+  for (const id of ON) assert.equal(resolveQuality(REGISTRY_META[id]).mode, 'enforce', id); // reviewer only on the 4 live ones
 });
 
 test('R1: an observed viewer question is the cited comment\'s OWN words, never the model\'s paraphrase', () => {

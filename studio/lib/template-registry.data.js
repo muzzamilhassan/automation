@@ -443,8 +443,9 @@ export const REGISTRY_META = {
 // palette + voice + music mood + layout cycle are template DATA.
 
   'cashflow-challenge-storybook': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "cashflow-challenge-storybook",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Cashflow Challenge Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -533,13 +534,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'money-flow-diagram': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "money-flow-diagram",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Money Flow Diagram",
     "family": "documentary-frames",
     "niches": [
@@ -623,13 +630,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "step 1 (owner-approved): the Living Diagram doc look for ANY money channel — story_structure.doc_render = diagram renders the approved words as one diagram per chapter, cues fired on the spoken word; brand name/colours/voice come from each channel's kit; falls back to the storybook look on any failure (docs/qa/step1-mr-voice-moneyflow-qa.md, docs/templates/living-diagram.md)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'mr-case-files-storybook': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "mr-case-files-storybook",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Case Files Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -719,6 +732,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
@@ -866,8 +884,9 @@ export const REGISTRY_META = {
   },
 
   'paper-trail-storybook': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "paper-trail-storybook",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Paper Trail Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -957,13 +976,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'silicon-pulse-storybook': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "silicon-pulse-storybook",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Silicon Pulse Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1053,13 +1078,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'switchboard-storybook': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "switchboard-storybook",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Switchboard Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1149,13 +1180,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'systems-diagram': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "systems-diagram",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Systems Diagram",
     "family": "documentary-frames",
     "niches": [
@@ -1234,13 +1271,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "the Living Diagram doc look in the glow style (owner: reusable for future channels) — same engine as money-flow-diagram (story_structure.doc_render = diagram, doc_presentation.style = glow); brand name/colours/voice come from each channel's kit; falls back to the storybook look on any failure (docs/templates/living-diagram.md)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'iron-five-storybook': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "iron-five-storybook",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Iron Five Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1330,13 +1373,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'night-signal-storybook': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "night-signal-storybook",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Night Signal Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1426,6 +1475,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-17",
         "note": "approved by the owner in the Studio drafts inbox (no content change; the line above is the draft's own note)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
@@ -1533,8 +1587,9 @@ export const REGISTRY_META = {
   },
 
   'lecture-notes-paper': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "lecture-notes-paper",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Lecture Notes Paper",
     "family": "documentary-frames",
     "niches": [
@@ -1612,13 +1667,19 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-11-20",
         "note": "Course template C1b (owner: 'refine it and add it to the template section'): the paper lesson look — white page, beat headlines with an accent word, lecture badge, naked centred teaching widgets (boxes, stepper + check card, code, growth chart, takeaway cards, roadmap) moving on the spoken word; the doc lane plans each approved chapter into lesson beats with the words verbatim; falls back to the storybook look on any failure (docs/qa/course-template-c1b-refine-qa.md)"
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
 
   'living-map-atlas': {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "template_id": "living-map-atlas",
+    "quality": { "mode": "off", "research": "on" },
     "display_name": "Living Map Atlas",
     "family": "map-journeys",
     "niches": [
@@ -1695,6 +1756,11 @@ export const REGISTRY_META = {
         "version": "1.0.0",
         "date": "2026-12-03",
         "note": "Map-history template (issue #128, channel research 2026-12-03: map + timeline history): the Living Map look — one real world map for the whole video, places pinned at true coordinates from a 6,000-place gazetteer (Natural Earth + a hand-written historic list; coordinates never come from the LLM), great-circle routes, lit countries, a travelling camera and a year counter on the spoken years; the doc lane plans each approved chapter into map beats with the words verbatim (lib/map-plan.mjs, explainer/remotion/map); falls back to the storybook look on any failure. Not assigned to any channel yet — test videos only."
+      },
+      {
+        "version": "1.1.0",
+        "date": "2026-12-17",
+        "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
       }
     ]
   },
@@ -1709,8 +1775,9 @@ export const REGISTRY_META = {
   // and turns. Renders through explainer/remotion/image-doc (ImageDoc) and plans
   // through lib/image-plan.mjs, which refuses a beat that has no picture.
   'living-images': {
-    version: '1.0.0',
+    version: '1.1.0',
     template_id: 'living-images',
+    quality: { mode: 'off', research: 'on' }, // owner 2026-12-17: research for all templates
     display_name: 'Living Archive',
     family: 'archival-documentary',
     niches: ['History stories'],
@@ -1763,7 +1830,7 @@ export const REGISTRY_META = {
       ],
     },
     deprecated: false,
-    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }],
+    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }, { version: '1.1.0', date: '2026-12-17', note: 'Audience research ON (owner request 2026-12-17: "turn on research mode for all templates"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel\'s own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before.' }],
   },
 
   // 2026-12-13 (owner, #128): the white editorial look — CxbDeck as an assignable doc-lane style.

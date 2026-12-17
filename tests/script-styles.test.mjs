@@ -39,7 +39,7 @@ test('K5: every registry entry still validates; only the 4 Phase 3 templates hav
   for (const [id, meta] of Object.entries(REGISTRY_META)) {
     if (!meta) continue;
     assert.equal(meta.script_style?.preset, STYLED[id], id);
-    assert.deepEqual(meta.quality, STYLED[id] ? { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on' } : undefined, id);
+    assert.deepEqual(meta.quality, STYLED[id] ? { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on' } : (meta.deprecated ? undefined : { mode: 'off', research: 'on' }), id);
     if (meta.script_style) assert.equal(validateRegistryMeta(meta).ok, true, id);
   }
   assert.equal(REGISTRY_META['editorial-deck-dark'].script_style.audience, undefined, 'the dark deck never inherits the light deck AI audience');
