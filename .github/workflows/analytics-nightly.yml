@@ -55,4 +55,6 @@ jobs:
           YT_TOKEN_INVESTORS_COMPASS: ${{ secrets.YT_TOKEN_INVESTORS_COMPASS }}
           YT_TOKEN_MONEY_RULEBOOK: ${{ secrets.YT_TOKEN_MONEY_RULEBOOK }}
           YT_TOKEN_DEBT_FREE_DOCTRINE: ${{ secrets.YT_TOKEN_DEBT_FREE_DOCTRINE }}
+          # owner 2026-12-17: Behind The AI Bill (yt-bot, a separate Google account). A multi-line secret is fine in env:
+          YT_TOKEN_YT_BOT: ${{ secrets.YT_TOKEN_YT_BOT }}
         run: node scripts/analytics-nightly.mjs
