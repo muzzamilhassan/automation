@@ -280,7 +280,8 @@
         ],
         "templateVersion": "1.0.0",
         "gateCron": "13 2 * * *",
-        "autoApproveHours": "now"
+        "autoApproveHours": "now",
+        "audience": "adults looking for practical wisdom on self-mastery and how people really behave"
       },
       "destinations": null,
       "ownerEmail": "",
