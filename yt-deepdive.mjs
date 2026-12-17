@@ -1464,6 +1464,9 @@ if (docQuality.mode !== 'off') {
       },
       log: (m) => console.log(m),
     });
+    // Groq's free tier allows 8,000 tokens a minute (measured 2026-12-17): let that window reset before this job's
+    // next LLM calls, so the review never starves them. QUALITY_COOLDOWN_MS=0 turns the pause off.
+    if (qualityReview.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));
     if (qualityReview.mode === 'enforce' && qualityReview.changedSections.length) {
       const refined = applySections(script, qualityReview.script);
       script.intro = refined.intro; script.chapters = refined.chapters; script.outro = refined.outro;
