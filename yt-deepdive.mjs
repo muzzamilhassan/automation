@@ -29,6 +29,7 @@ import { bySlug } from './yt-brands/brands.mjs';
 // template's section plan and the foreign-format loud skip. Pure helpers: this
 // module executes top-level code, so the logic lives in lib/ for the suite.
 import { docStoryPlan, docStoryPlanLines, docHookSpec, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
+import { resolveStyle, applyDocStyle } from './lib/script-styles.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
 // TRANSPARENT chapter lower-third (the old opaque card covered the b-roll
 // under overlay=0:0) and the fail-closed b-roll gate (zero clips = refuse).
@@ -1391,7 +1392,9 @@ await station('script', 'running');
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
 const grounded = await groundedScript({
   // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
-  prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
+  // Script Intelligence §12 (T1/K1): a template's script_style swaps the shared storyteller rules,
+  // audience and CTA for its own; a template without one keeps this prompt byte for byte.
+  prompt: [applyDocStyle(LONG_PROMPT(b, theme, docPlan), resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases }), { storytellerRules: STORYTELLER_RULES }), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
   theme,
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
