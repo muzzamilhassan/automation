@@ -107,7 +107,7 @@ test('owner 2026-12-17: packaging on the 4 live doc templates only (was shadow);
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const { resolveQuality } = await import('../lib/script-styles.mjs');
   const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
-  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, ON.has(id) ? 'on' : 'off', id); // shadow → on, owner 2026-12-17
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, m.deprecated ? 'off' : 'on', id); // owner 2026-12-17: on for every assignable template
   const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const call = dd.indexOf('const pk = await packagingFor({');
   const cool = dd.indexOf('if (pk.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));');
@@ -151,9 +151,9 @@ test('F4 for titles: an investment-advice title is dropped, using claim-check\'s
   for (const t of v.titles.filter((x) => !x.ok)) assert.match(t.reasons.join(' '), /advice/, t.text);
 });
 
-test('owner 2026-12-17: titles ON for the 4 live doc templates only', async () => {
+test('owner 2026-12-17: titles ON for every assignable template (deprecated stay off)', async () => {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const { resolveQuality } = await import('../lib/script-styles.mjs');
   const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
-  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, ON.has(id) ? 'on' : 'off', id);
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, m.deprecated ? 'off' : 'on', id);
 });

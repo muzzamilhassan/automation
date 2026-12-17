@@ -443,9 +443,9 @@ export const REGISTRY_META = {
 // palette + voice + music mood + layout cycle are template DATA.
 
   'cashflow-challenge-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "cashflow-challenge-storybook",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Cashflow Challenge Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -539,14 +539,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'money-flow-diagram': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "money-flow-diagram",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Money Flow Diagram",
     "family": "documentary-frames",
     "niches": [
@@ -635,14 +640,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'mr-case-files-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "mr-case-files-storybook",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Case Files Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -737,6 +747,11 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
@@ -884,9 +899,9 @@ export const REGISTRY_META = {
   },
 
   'paper-trail-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "paper-trail-storybook",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Paper Trail Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -981,14 +996,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'silicon-pulse-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "silicon-pulse-storybook",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Silicon Pulse Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1083,14 +1103,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'switchboard-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "switchboard-storybook",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Switchboard Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1185,14 +1210,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'systems-diagram': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "systems-diagram",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Systems Diagram",
     "family": "documentary-frames",
     "niches": [
@@ -1276,14 +1306,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'iron-five-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "iron-five-storybook",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Iron Five Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1378,14 +1413,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'night-signal-storybook': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "night-signal-storybook",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Night Signal Storybook",
     "family": "documentary-frames",
     "niches": [
@@ -1480,6 +1520,11 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
@@ -1587,9 +1632,9 @@ export const REGISTRY_META = {
   },
 
   'lecture-notes-paper': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "lecture-notes-paper",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Lecture Notes Paper",
     "family": "documentary-frames",
     "niches": [
@@ -1672,14 +1717,19 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
 
   'living-map-atlas': {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "template_id": "living-map-atlas",
-    "quality": { "mode": "off", "research": "on" },
+    "quality": { "mode": "off", "research": "on", "packaging": "on" },
     "display_name": "Living Map Atlas",
     "family": "map-journeys",
     "niches": [
@@ -1761,6 +1811,11 @@ export const REGISTRY_META = {
         "version": "1.1.0",
         "date": "2026-12-17",
         "note": "Audience research ON (owner request 2026-12-17: \"turn on research mode for all templates\"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel's own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before."
+      },
+      {
+        "version": "1.2.0",
+        "date": "2026-12-17",
+        "note": "Packaged titles ON (owner request 2026-12-17: \"turn on packaging on mode for all templates\"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off)."
       }
     ]
   },
@@ -1775,9 +1830,9 @@ export const REGISTRY_META = {
   // and turns. Renders through explainer/remotion/image-doc (ImageDoc) and plans
   // through lib/image-plan.mjs, which refuses a beat that has no picture.
   'living-images': {
-    version: '1.1.0',
+    version: '1.2.0',
     template_id: 'living-images',
-    quality: { mode: 'off', research: 'on' }, // owner 2026-12-17: research for all templates
+    quality: { mode: 'off', research: 'on', packaging: 'on' }, // owner 2026-12-17: research for all templates
     display_name: 'Living Archive',
     family: 'archival-documentary',
     niches: ['History stories'],
@@ -1830,7 +1885,7 @@ export const REGISTRY_META = {
       ],
     },
     deprecated: false,
-    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }, { version: '1.1.0', date: '2026-12-17', note: 'Audience research ON (owner request 2026-12-17: "turn on research mode for all templates"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel\'s own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before.' }],
+    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }, { version: '1.1.0', date: '2026-12-17', note: 'Audience research ON (owner request 2026-12-17: "turn on research mode for all templates"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel\'s own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before.' }, { version: '1.2.0', date: '2026-12-17', note: 'Packaged titles ON (owner request 2026-12-17: "turn on packaging on mode for all templates"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off).' }],
   },
 
   // 2026-12-13 (owner, #128): the white editorial look — CxbDeck as an assignable doc-lane style.
