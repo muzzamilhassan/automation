@@ -12,6 +12,9 @@
 //     lib/doc-storybook.mjs docPresentation (boolean only).
 //   storyShape     — 'template' | 'full' | 'chapters' (2026-11-21 readiness):
 //     the owner's explicit choice; hasChapters is derived from it.
+//   audience       — who this channel's scripts talk to, one line (2026-12-17, Audience drawer). Read by
+//     lib/brand-resolve.mjs → lib/script-styles.mjs resolveStyle (it overrides the template's audience).
+//     null = cleared (the template's default, if any).
 //   voiceProfile   — { human, mood, speed } human voice as a panel setting
 //     (docs/qa/human-voice-panel-qa.md); rules in human-voice.mjs. Read by the
 //     engine through lib/voice-profile.mjs + narrate.py voice_profile().
@@ -37,6 +40,19 @@ export function parseThumbTemplates(value, known = thumbDesignIds()) {
   const unknown = ids.filter((id) => !known.includes(id));
   if (unknown.length) return { ok: false, error: `thumbTemplates: unknown design ${unknown.map((u) => `"${u.slice(0, 40)}"`).join(', ')}` };
   return { ok: true, value: ids };
+}
+
+export const AUDIENCE_MAX = 160;
+// { ok, value } — value is the tidied line, or null to clear it (empty text clears too).
+export function parseAudience(value) {
+  if (value === null) return { ok: true, value: null };
+  if (typeof value !== 'string') return { ok: false, error: 'audience must be text' };
+  if (/[\u0000-\u001f\u007f]/.test(value)) return { ok: false, error: 'audience: one line, no tabs or line breaks' };
+  const v = value.replace(/\s+/g, ' ').trim();
+  if (!v) return { ok: true, value: null };
+  if (v.length < 3) return { ok: false, error: 'audience: write at least 3 characters (or leave it empty)' };
+  if (v.length > AUDIENCE_MAX) return { ok: false, error: `audience: at most ${AUDIENCE_MAX} characters` };
+  return { ok: true, value: v };
 }
 
 export function parseHasChapters(value) {
@@ -72,6 +88,11 @@ export function kitFieldPatch(k) {
     patch.storyShape = r.value;
     patch.hasChapters = want;
   }
+  if (Object.prototype.hasOwnProperty.call(k, 'audience')) {
+    const r = parseAudience(k.audience);
+    if (!r.ok) return { patch: {}, error: r.error };
+    patch.audience = r.value;
+  }
   if (Object.prototype.hasOwnProperty.call(k, 'voiceProfile')) {
     const r = parseVoiceProfile(k.voiceProfile);
     if (!r.ok) return { patch: {}, error: r.error };
@@ -82,8 +103,8 @@ export function kitFieldPatch(k) {
 
 // Kit keys a panel saves ON THEIR OWN through setChannelKitFields (patch the
 // Neon kit + only that key in the engine file) instead of the full-entry
-// upsert. Only the Voice drawer today; other panels keep their save path.
-export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile']);
+// upsert: the Voice drawer and the Audience drawer; other panels keep their save path.
+export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile', 'audience']);
 
 // true = the body is { slug, kit: { <only KIT_ONLY_KEYS> } } and nothing else
 export function kitOnlySave(body) {

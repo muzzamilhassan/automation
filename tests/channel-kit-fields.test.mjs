@@ -256,3 +256,23 @@ describe('G5 — docPresentation hasChapters is default-inert', () => {
     assert.equal(docPresentation(meta, kit).hasChapters, undefined);
   });
 });
+
+// Script Intelligence (owner 2026-12-17 "add an audience field to the panel"): kit.audience is the channel's
+// script audience, read by lib/brand-resolve.mjs → lib/script-styles.mjs resolveStyle (template ◄ kit).
+describe('kit.audience (Audience drawer)', () => {
+  test('parseAudience: trims and collapses spaces; empty or null clears it; length and characters are checked', async () => {
+    const { parseAudience } = await import('../studio/lib/channel-kit-fields.mjs');
+    assert.deepEqual(parseAudience('  curious adults   who use AI  '), { ok: true, value: 'curious adults who use AI' });
+    assert.deepEqual(parseAudience(''), { ok: true, value: null });
+    assert.deepEqual(parseAudience(null), { ok: true, value: null });
+    for (const bad of [42, ['x'], 'ab', 'x'.repeat(161), 'line one\nline two', 'tab\there']) assert.equal(parseAudience(bad).ok, false, JSON.stringify(bad));
+  });
+  test('kitFieldPatch accepts audience; the drawer can save it on its own (kit-only path → Neon + repo feed)', async () => {
+    const { kitFieldPatch, kitOnlySave, KIT_ONLY_KEYS } = await import('../studio/lib/channel-kit-fields.mjs');
+    assert.deepEqual(kitFieldPatch({ audience: 'people paying off credit cards' }), { patch: { audience: 'people paying off credit cards' } });
+    assert.match(kitFieldPatch({ audience: 'no' }).error, /audience/);
+    assert.ok(KIT_ONLY_KEYS.includes('audience'));
+    assert.equal(kitOnlySave({ slug: 'x', kit: { audience: 'people paying off credit cards' } }), true);
+    assert.equal(kitOnlySave({ slug: 'x', kit: { voiceProfile: { human: true }, audience: 'people paying off debt' } }), true);
+  });
+});
