@@ -49,7 +49,7 @@ test('P3: resources only from the saved sources', () => {
 
 test('P4: keyword provenance is from the allowed list, unknown → ai_suggestion; never a volume', () => {
   const v = validatePackaging(reply({ keywords: { primary: { text: 'bank spread', provenance: ['viewer_search_term'], volume: 9000 }, secondary: [{ text: 'savings inflation', provenance: ['made_up_source'] }], long_tail: [], questions: [] } }), { script: SCRIPT, sources: SOURCES });
-  assert.deepEqual(v.keywords.primary, { text: 'bank spread', provenance: ['viewer_search_term'] });
+  assert.deepEqual(v.keywords.primary, { text: 'bank spread', provenance: ['ai_suggestion'] }, 'a label is not proof: no candidate was supplied');
   assert.deepEqual(v.keywords.secondary[0].provenance, ['ai_suggestion']);
   assert.ok(KEYWORD_PROVENANCE.includes('viewer_search_term') && !KEYWORD_PROVENANCE.includes('search_volume'));
   assert.ok(!JSON.stringify(v.keywords).includes('9000'));
@@ -100,4 +100,42 @@ test('wiring: packaging runs only when the template sets quality.packaging; "on"
   const dup = dd.indexOf('const docDupGen = findDup(script.title');
   assert.ok(gate > 0 && swap > gate && dup > swap, 'packaging sits before the title duplicate gate');
   assert.match(dd, /packaging: packagingRecord,/);
+});
+
+test('owner 2026-12-17: packaging shadow on the 4 live doc templates only; shadow never swaps the title; cooldown after the call', async () => {
+  const fs = await import('node:fs');
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const { resolveQuality } = await import('../lib/script-styles.mjs');
+  const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, ON.has(id) ? 'shadow' : 'off', id);
+  const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const call = dd.indexOf('const pk = await packagingFor({');
+  const cool = dd.indexOf('if (pk.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));');
+  assert.ok(call > 0 && cool > call, 'the packaging call is followed by the per-minute cooldown');
+  assert.match(dd, /if \(docQuality\.packaging === 'on' && pk\.chosen\) script\.title = pk\.chosen\.text;/, 'only "on" replaces the title');
+});
+
+test('P2 (number words): a title or thumbnail with "million"/"thousand"/… the script never says is dropped', () => {
+  const v = validatePackaging(reply({ title_variants: [
+    { text: 'From Paycheck One to a Million-Dollar Net Worth', type: 'story', primary_keyword: 'net worth' },
+    { text: 'Why Your Savings Lose to Inflation', type: 'problem', primary_keyword: 'savings' },
+  ], thumbnail_concepts: [{ text: 'MILLION DOLLAR HABIT', visual: 'x', pairs_with_title: 0 }, { text: 'THE SPREAD', visual: 'y', pairs_with_title: 1 }] }), { script: SCRIPT, sources: SOURCES });
+  const drop = v.titles.find((t) => t.text.startsWith('From Paycheck'));
+  assert.equal(drop.ok, false);
+  assert.match(drop.reasons.join(' '), /number not in the script: million/);
+  assert.deepEqual(v.thumbnails.map((t) => t.text), ['THE SPREAD']);
+  const said = validatePackaging(reply({ title_variants: [{ text: 'How Banks Turn a Thousand Savers Into Profit', type: 'educational', primary_keyword: 'banks' }] }), { script: { ...SCRIPT, intro: `${SCRIPT.intro} A thousand savers fund one loan.` }, sources: SOURCES });
+  assert.equal(said.titles[0].ok, true, 'a number word the script says is allowed');
+});
+
+test('P4 (provenance): only a keyword that came in as a candidate may keep a non-AI provenance', () => {
+  const raw = reply({ keywords: {
+    primary: { text: 'personal balance sheet', provenance: ['viewer_search_term'] },
+    secondary: [{ text: 'high yield savings', provenance: ['viewer_search_term'] }, { text: 'bank spread', provenance: ['competitor_title', 'ai_suggestion'] }],
+    long_tail: [], questions: [],
+  } });
+  const v = validatePackaging(raw, { script: SCRIPT, sources: SOURCES, candidates: [{ text: 'High Yield Savings', provenance: ['viewer_search_term'] }] });
+  assert.deepEqual(v.keywords.primary.provenance, ['ai_suggestion'], 'claimed but never supplied → ai_suggestion');
+  assert.deepEqual(v.keywords.secondary[0].provenance, ['viewer_search_term'], 'a supplied candidate keeps its real provenance');
+  assert.deepEqual(v.keywords.secondary[1].provenance, ['ai_suggestion']);
 });

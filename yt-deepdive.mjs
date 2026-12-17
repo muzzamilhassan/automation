@@ -1497,6 +1497,8 @@ if (docQuality.packaging !== 'off') {
         return r.content;
       },
     });
+    // same per-minute token guard as the review (a packaging prompt carries the whole script)
+    if (pk.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));
     if (pk.ok) {
       packagingRecord = { mode: docQuality.packaging, original_title: script.title, ...pk, packagedAt: new Date().toISOString() };
       console.log(`[packaging] ${docQuality.packaging}: ${pk.titles.filter((t) => t.ok).length}/${pk.titles.length} titles pass; chosen: ${pk.chosen ? `"${pk.chosen.text}" (${pk.chosen.type})` : 'none'}`);
