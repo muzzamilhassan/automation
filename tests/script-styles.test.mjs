@@ -32,12 +32,17 @@ test('schema: closed vocabularies, ranges and English-only are enforced (T2)', (
   }
 });
 
-test('K5: every current registry entry still validates, and none has script_style or quality yet', () => {
+// Phase 3 (owner-approved 2026-12-17): exactly these 4 templates carry a style; none has a quality block yet.
+const STYLED = { 'editorial-deck': 'explainer-tech', 'editorial-deck-dark': 'finance-explainer', 'red-flags-explained': 'finance-explainer', 'old-verses-storybook': 'documentary' };
+
+test('K5: every registry entry still validates; only the 4 Phase 3 templates have script_style; no quality block yet', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {
     if (!meta) continue;
-    assert.equal(meta.script_style, undefined, id);
+    assert.equal(meta.script_style?.preset, STYLED[id], id);
     assert.equal(meta.quality, undefined, id);
+    if (meta.script_style) assert.equal(validateRegistryMeta(meta).ok, true, id);
   }
+  assert.equal(REGISTRY_META['editorial-deck-dark'].script_style.audience, undefined, 'the dark deck never inherits the light deck AI audience');
   const editorial = REGISTRY_META['editorial-deck'];
   assert.equal(validateRegistryMeta(editorial).ok, true);
   const broken = validateRegistryMeta({ ...editorial, script_style: { preset: 'nope' }, quality: { mode: 'x' } });
@@ -54,8 +59,8 @@ test('presets: one per id, each with narration, hook styles, CTA and sentence le
   }
 });
 
-test('K1: no script_style → resolveStyle is null and applyDocStyle returns the prompt byte for byte', () => {
-  for (const [id, meta] of Object.entries(REGISTRY_META)) assert.equal(resolveStyle(meta, { audience: 'kit audience' }), null, id);
+test('K1: a template without script_style → resolveStyle is null and applyDocStyle returns the prompt byte for byte', () => {
+  for (const [id, meta] of Object.entries(REGISTRY_META)) if (meta && !meta.script_style) assert.equal(resolveStyle(meta, { audience: 'kit audience' }), null, id);
   assert.equal(resolveStyle(null, {}), null);
   assert.equal(applyDocStyle(PROMPT, null, { storytellerRules: LEGACY }), PROMPT);
 });
@@ -122,4 +127,15 @@ test('drafts approve route refuses an invalid script_style / quality before comm
   const commit = src.indexOf('commitDraftApproval(draft)');
   assert.ok(approve > 0 && check > approve && commit > check, 'validation sits between the approve branch and the commit');
   assert.match(src, /status: 422/);
+});
+
+test('storyteller + allow_imagine:false: the legacy "open on a moment / Imagine" rule is replaced, never contradicted', () => {
+  const RULES = 'HOW IT MUST SOUND — told out loud:\n- Open chapters on a moment, not a definition: a time, a place, a person doing something ("Before dawn. The camp is still asleep."). A made-up scene starts with "Imagine".\n- Talk to the listener as "you".';
+  const banned = styleBlock(resolveStyle({ script_style: { preset: 'documentary', allow_imagine: false } }, {}), { storytellerRules: RULES });
+  assert.ok(!banned.includes('A made-up scene starts with "Imagine"'));
+  assert.ok(!banned.includes('Before dawn'));
+  assert.match(banned, /Open chapters on a real moment from the FACTS/);
+  assert.ok(banned.includes('- Talk to the listener as "you".'), 'every other legacy line stays');
+  const kept = styleBlock(resolveStyle({ script_style: { preset: 'documentary' } }, {}), { storytellerRules: RULES });
+  assert.ok(kept.includes(RULES), 'without the ban the legacy rules stay word for word');
 });
