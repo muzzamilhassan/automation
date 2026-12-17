@@ -995,9 +995,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "Vg2nryvpMxE",
-        "publishAt": "2026-12-16T18:35:00Z",
-        "title": "Why Mastery-Oriented People Never Quit"
+        "videoId": "dtaRHffQC-g",
+        "publishAt": "2026-12-17T18:35:00Z",
+        "title": "The True Meaning of Detachment"
       }
     ],
     "deepdiveDate": "2026-12-16",
@@ -1208,14 +1208,19 @@
         "t": "Why Mastery-Oriented People Never Quit",
         "at": "2026-12-16T18:35:00Z",
         "v": "Vg2nryvpMxE"
+      },
+      {
+        "t": "The True Meaning of Detachment",
+        "at": "2026-12-17T18:35:00Z",
+        "v": "dtaRHffQC-g"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-15",
-      "count": 2
+      "date": "2026-12-16",
+      "count": 1
     },
     "clipQueue": {
       "lastRunId": "49707075872",
@@ -1244,7 +1249,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888625049",
           "startSec": 184.1,
           "durSec": 22.5,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4",
+          "postedAt": "2026-12-17T02:37:37.312Z"
         },
         {
           "part": 2,
@@ -1275,7 +1281,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-16",
+    "clipLastPostDate": "2026-12-17",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1303,7 +1309,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-16T03:08:03.908Z"
+      "checkedAt": "2026-12-17T02:37:29.565Z"
     }
   },
   "fajrofquran": {
