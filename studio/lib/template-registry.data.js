@@ -443,9 +443,9 @@ export const REGISTRY_META = {
 // palette + voice + music mood + layout cycle are template DATA.
 
   'cashflow-challenge-storybook': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "cashflow-challenge-storybook",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "finance-explainer", "allow_imagine": false },
     "display_name": "Cashflow Challenge Storybook",
     "family": "documentary-frames",
@@ -550,14 +550,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset finance-explainer, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'money-flow-diagram': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "money-flow-diagram",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "finance-explainer", "allow_imagine": false },
     "display_name": "Money Flow Diagram",
     "family": "documentary-frames",
@@ -657,14 +662,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset finance-explainer, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'mr-case-files-storybook': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "mr-case-files-storybook",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "finance-explainer", "allow_imagine": false, "storytelling": "case-study" },
     "display_name": "Case Files Storybook",
     "family": "documentary-frames",
@@ -770,6 +780,11 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset finance-explainer with a case-study shape, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
@@ -917,9 +932,9 @@ export const REGISTRY_META = {
   },
 
   'paper-trail-storybook': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "paper-trail-storybook",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "finance-explainer", "allow_imagine": false },
     "display_name": "Paper Trail Storybook",
     "family": "documentary-frames",
@@ -1025,14 +1040,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset finance-explainer, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'silicon-pulse-storybook': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "silicon-pulse-storybook",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "explainer-tech", "allow_imagine": false },
     "display_name": "Silicon Pulse Storybook",
     "family": "documentary-frames",
@@ -1138,14 +1158,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset explainer-tech, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'switchboard-storybook': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "switchboard-storybook",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "educational", "allow_imagine": false },
     "display_name": "Switchboard Storybook",
     "family": "documentary-frames",
@@ -1251,14 +1276,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset educational, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'systems-diagram': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "systems-diagram",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "explainer-tech", "allow_imagine": false },
     "display_name": "Systems Diagram",
     "family": "documentary-frames",
@@ -1353,14 +1383,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset explainer-tech, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'iron-five-storybook': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "iron-five-storybook",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "motivational", "allow_imagine": false },
     "display_name": "Iron Five Storybook",
     "family": "documentary-frames",
@@ -1466,14 +1501,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset motivational, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'night-signal-storybook': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "night-signal-storybook",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "educational", "allow_imagine": false },
     "display_name": "Night Signal Storybook",
     "family": "documentary-frames",
@@ -1579,6 +1619,11 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset educational, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
@@ -1686,9 +1731,9 @@ export const REGISTRY_META = {
   },
 
   'lecture-notes-paper': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "lecture-notes-paper",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "educational", "allow_imagine": false },
     "display_name": "Lecture Notes Paper",
     "family": "documentary-frames",
@@ -1782,14 +1827,19 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset educational, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice, its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
 
   'living-map-atlas': {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "template_id": "living-map-atlas",
-    "quality": { "mode": "off", "research": "on", "packaging": "on" },
+    "quality": { "mode": "enforce", "max_refine_rounds": 1, "min_overall": 2.0, "min_dimension": { "accuracy": 1, "hook": 1, "human_tone": 1 }, "lint_blocks_hold": false, "research": "on", "packaging": "on" },
     "script_style": { "preset": "documentary", "allow_imagine": false },
     "display_name": "Living Map Atlas",
     "family": "map-journeys",
@@ -1882,6 +1932,11 @@ export const REGISTRY_META = {
         "version": "1.3.0",
         "date": "2026-12-17",
         "note": "Script style ON (owner request 2026-12-17: \"turn on styles for all templates\"): script_style preset documentary, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset's voice (the documentary preset keeps the storyteller rules, minus the line that asks for scene and Imagine openings), its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md)."
+      },
+      {
+        "version": "1.4.0",
+        "date": "2026-12-17",
+        "note": "Reviewer ENFORCE with the owner's low bar (owner request 2026-12-17: \"turn on enforce mode for all templates\"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes."
       }
     ]
   },
@@ -1896,9 +1951,9 @@ export const REGISTRY_META = {
   // and turns. Renders through explainer/remotion/image-doc (ImageDoc) and plans
   // through lib/image-plan.mjs, which refuses a beat that has no picture.
   'living-images': {
-    version: '1.3.0',
+    version: '1.4.0',
     template_id: 'living-images',
-    quality: { mode: 'off', research: 'on', packaging: 'on' }, // owner 2026-12-17: research for all templates
+    quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, research: 'on', packaging: 'on' }, // owner 2026-12-17: research for all templates
     script_style: { preset: 'documentary', allow_imagine: false }, // owner 2026-12-17: styles for all templates
     display_name: 'Living Archive',
     family: 'archival-documentary',
@@ -1952,7 +2007,7 @@ export const REGISTRY_META = {
       ],
     },
     deprecated: false,
-    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }, { version: '1.1.0', date: '2026-12-17', note: 'Audience research ON (owner request 2026-12-17: "turn on research mode for all templates"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel\'s own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before.' }, { version: '1.2.0', date: '2026-12-17', note: 'Packaged titles ON (owner request 2026-12-17: "turn on packaging on mode for all templates"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off).' }, { version: '1.3.0', date: '2026-12-17', note: 'Script style ON (owner request 2026-12-17: "turn on styles for all templates"): script_style preset documentary, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset\'s voice (the documentary preset keeps the storyteller rules, minus the line that asks for scene and Imagine openings), its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md).' }],
+    changelog: [{ version: '1.0.0', date: '2026-12-08', note: 'Image-led documentary look (owner verdict on the Living Map sample): no map, full-frame pictures and paper notes only.' }, { version: '1.1.0', date: '2026-12-17', note: 'Audience research ON (owner request 2026-12-17: "turn on research mode for all templates"): quality { mode: off, research: on }. On a long video, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (verbatim, no names) and the channel\'s own viewer search terms; one LLM call turns them into an AUDIENCE BRIEF appended to the writer prompt. It steers the angle only and says it is not a source of facts. The reviewer stays off (mode off) and titles are unchanged. Any failure = no brief, the script is written as before.' }, { version: '1.2.0', date: '2026-12-17', note: 'Packaged titles ON (owner request 2026-12-17: "turn on packaging on mode for all templates"): quality.packaging on. On a long video, one LLM call writes 3-5 typed title variants, thumbnail texts, description parts, keywords and tags; code drops bait, numbers or number words the script does not say, advice or predictions, unsaid words, unknown sources and recent near-duplicates, and the chosen title REPLACES the episode title before the duplicate gate (thumbnail and upload follow; the original is kept in full_render_input.packaging.original_title). Description and tags unchanged. No passing title = the original stays. The reviewer stays off (mode off).' }, { version: '1.3.0', date: '2026-12-17', note: 'Script style ON (owner request 2026-12-17: "turn on styles for all templates"): script_style preset documentary, allow_imagine false. The writer prompt swaps the shared storyteller rules for this preset\'s voice (the documentary preset keeps the storyteller rules, minus the line that asks for scene and Imagine openings), its story shape and hook styles, sentence lengths with short lines, no Imagine, Picture or mood openings, a takeaway-led outro and a list of banned stock phrases. No template audience line (the template serves several channels; a channel kit audience can set one). Why: all 20 recent long scripts opened sections with Imagine or Picture and had about 4% short lines (docs/audits/2026-12-17-script-quality-baseline.md).' }, { version: '1.4.0', date: '2026-12-17', note: 'Reviewer ENFORCE with the owner\'s low bar (owner request 2026-12-17: "turn on enforce mode for all templates"; same bar the owner chose for the 4 live templates): quality.mode enforce, min_overall 2.0, per-dimension floors 1 (none), lint_blocks_hold false, max_refine_rounds 1. After the facts check: rubric critic; a script under 2.0 gets ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower) and is scored again; still under 2.0 = held for the owner (not auto-approved, warning script_quality_held). If the critic cannot run, the script passes.' }],
   },
 
   // 2026-12-13 (owner, #128): the white editorial look — CxbDeck as an assignable doc-lane style.
