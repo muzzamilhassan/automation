@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "t8CYzXIEJ-c",
-      "publishAt": "2026-12-16T23:35:00Z",
-      "title": "How Warren Protected His Empire From Hostile Takeovers"
+      "videoId": "91MDb59Xass",
+      "publishAt": "2026-12-17T23:35:00Z",
+      "title": "The hidden clock ticking behind great investors"
     }
   ],
   "imageDate": "2026-10-17",
@@ -212,6 +212,11 @@
       "t": "How Warren Protected His Empire From Hostile Takeovers",
       "at": "2026-12-16T23:35:00Z",
       "v": "t8CYzXIEJ-c"
+    },
+    {
+      "t": "The hidden clock ticking behind great investors",
+      "at": "2026-12-17T23:35:00Z",
+      "v": "91MDb59Xass"
     }
   ],
   "cooldownSeeds": [
@@ -219,8 +224,8 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-15",
-    "count": 2
+    "date": "2026-12-16",
+    "count": 1
   },
   "usedLongSeeds": [
     "The 3 Secrets to Building Wealth",
@@ -265,7 +270,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553510",
         "startSec": 407.8,
         "durSec": 21.1,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-01.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-01.mp4",
+        "postedAt": "2026-12-17T03:07:25.579Z"
       },
       {
         "part": 2,
@@ -296,10 +302,10 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-16",
+  "clipLastPostDate": "2026-12-17",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-16T03:38:08.430Z"
+    "checkedAt": "2026-12-17T03:07:19.994Z"
   }
 }
