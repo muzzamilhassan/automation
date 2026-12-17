@@ -35,11 +35,11 @@ test('schema: closed vocabularies, ranges and English-only are enforced (T2)', (
 // Phase 3 (owner-approved 2026-12-17): exactly these 4 templates carry a style; none has a quality block yet.
 const STYLED = { 'editorial-deck': 'explainer-tech', 'editorial-deck-dark': 'finance-explainer', 'red-flags-explained': 'finance-explainer', 'old-verses-storybook': 'documentary' };
 
-test('K5: every registry entry still validates; only the 4 Phase 3 templates have script_style; no quality block yet', () => {
+test('K5: every registry entry still validates; only the 4 Phase 3 templates have script_style and the shadow reviewer', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {
     if (!meta) continue;
     assert.equal(meta.script_style?.preset, STYLED[id], id);
-    assert.equal(meta.quality, undefined, id);
+    assert.deepEqual(meta.quality, STYLED[id] ? { mode: 'shadow', max_refine_rounds: 1 } : undefined, id);
     if (meta.script_style) assert.equal(validateRegistryMeta(meta).ok, true, id);
   }
   assert.equal(REGISTRY_META['editorial-deck-dark'].script_style.audience, undefined, 'the dark deck never inherits the light deck AI audience');
@@ -102,7 +102,8 @@ test('applyDocStyle: if the prompt drifted and the rules are not found, the styl
 });
 
 test('resolveQuality: off by default; template values over defaults', () => {
-  assert.deepEqual(resolveQuality(REGISTRY_META['editorial-deck']).mode, 'off');
+  assert.deepEqual(resolveQuality(REGISTRY_META['cashflow-challenge-storybook']).mode, 'off');
+  assert.equal(resolveQuality(REGISTRY_META['editorial-deck']).mode, 'shadow');
   const q = resolveQuality({ quality: { mode: 'shadow', min_overall: 3.2 } });
   assert.equal(q.mode, 'shadow');
   assert.equal(q.min_overall, 3.2);
