@@ -33,13 +33,16 @@ test('schema: closed vocabularies, ranges and English-only are enforced (T2)', (
 });
 
 // Phase 3 (owner-approved 2026-12-17): exactly these 4 templates carry a style; none has a quality block yet.
-const STYLED = { 'editorial-deck': 'explainer-tech', 'editorial-deck-dark': 'finance-explainer', 'red-flags-explained': 'finance-explainer', 'old-verses-storybook': 'documentary' };
+// the 4 templates live channels use: style + enforcing reviewer (owner 2026-12-17)
+const LIVE = { 'editorial-deck': 'explainer-tech', 'editorial-deck-dark': 'finance-explainer', 'red-flags-explained': 'finance-explainer', 'old-verses-storybook': 'documentary' };
+// owner 2026-12-17 "turn on styles for all templates": every assignable template has a style; deprecated ones none
+const STYLED = { ...LIVE, 'cashflow-challenge-storybook': 'finance-explainer', 'money-flow-diagram': 'finance-explainer', 'mr-case-files-storybook': 'finance-explainer', 'paper-trail-storybook': 'finance-explainer', 'silicon-pulse-storybook': 'explainer-tech', 'switchboard-storybook': 'educational', 'systems-diagram': 'explainer-tech', 'iron-five-storybook': 'motivational', 'night-signal-storybook': 'educational', 'lecture-notes-paper': 'educational', 'living-map-atlas': 'documentary', 'living-images': 'documentary' };
 
-test('K5: every registry entry still validates; only the 4 Phase 3 templates have script_style and the shadow reviewer', () => {
+test('K5: every registry entry still validates; every assignable template has its style; only the 4 live ones have the enforcing reviewer', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {
     if (!meta) continue;
     assert.equal(meta.script_style?.preset, STYLED[id], id);
-    assert.deepEqual(meta.quality, STYLED[id] ? { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on' } : (meta.deprecated ? undefined : { mode: 'off', research: 'on', packaging: 'on' }), id);
+    assert.deepEqual(meta.quality, LIVE[id] ? { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on' } : (meta.deprecated ? undefined : { mode: 'off', research: 'on', packaging: 'on' }), id);
     if (meta.script_style) assert.equal(validateRegistryMeta(meta).ok, true, id);
   }
   assert.equal(REGISTRY_META['editorial-deck-dark'].script_style.audience, undefined, 'the dark deck never inherits the light deck AI audience');
@@ -143,7 +146,7 @@ test('storyteller + allow_imagine:false: the legacy "open on a moment / Imagine"
 
 test('owner 2026-12-17: enforce on the 4 live templates with the LOW bar (overall < 2.0 holds; no dimension floors; lint never holds alone)', async () => {
   const { validateQuality } = await import('../studio/lib/script-style-schema.mjs');
-  for (const id of Object.keys(STYLED)) {
+  for (const id of Object.keys(LIVE)) {
     const q = resolveQuality(REGISTRY_META[id]);
     assert.equal(q.mode, 'enforce', id);
     assert.equal(q.min_overall, 2.0, id);
