@@ -110,3 +110,19 @@ test('wiring: research runs only when the template sets quality.research, before
   assert.ok(validateQuality({ mode: 'off', research: 'yes' }).length);
   assert.equal(resolveQuality({}).research, 'off');
 });
+
+test('owner 2026-12-17: research ON for the 4 live doc templates only', async () => {
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const { resolveQuality } = await import('../lib/script-styles.mjs');
+  const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).research, ON.has(id) ? 'on' : 'off', id);
+});
+
+test('R1: an observed viewer question is the cited comment\'s OWN words, never the model\'s paraphrase', () => {
+  const ev = { topic: 't', videos: [{ id: 'v:A', title: 'A', views: 1 }], comments: [{ id: 'c:A1', text: 'how do i track net worth with just my phone??' }], terms: [], own: [] };
+  const b = validateBrief({ questions: [{ text: 'How can I build a personal balance sheet without spending hours?', evidence: ['c:A1'] }, { text: 'Is a house an asset?', evidence: [] }] }, ev);
+  assert.equal(b.questions[0].text, 'how do i track net worth with just my phone??');
+  assert.equal(b.questions[0].kind, 'observed');
+  assert.equal(b.questions[1].kind, 'hypothesis');
+  assert.ok(!briefBlock(b).includes('Is a house an asset?'), 'hypothesis questions are not presented as real viewer questions');
+});
