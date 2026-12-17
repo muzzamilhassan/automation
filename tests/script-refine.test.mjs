@@ -139,7 +139,7 @@ test('wiring: the doc lane runs the review only when the template sets quality.m
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   // owner 2026-12-17: shadow on the 4 styled live templates only; every other template stays off; nothing enforces
   const SHADOW = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
-  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).mode, SHADOW.has(id) ? 'shadow' : 'off', id);
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).mode, SHADOW.has(id) ? 'enforce' : 'off', id); // shadow → enforce (low bar), owner 2026-12-17
   const cool = dd.indexOf('if (qualityReview.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));');
   assert.ok(cool > gate && cool < dd.indexOf("if (qualityReview.mode === 'enforce' && qualityReview.changedSections.length)"), 'the review is followed by the per-minute cooldown');
 });

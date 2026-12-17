@@ -69,7 +69,7 @@ export function decideAutoApprove({ script, channel, pausedUntil = null, already
   // Script Intelligence C6: only an ENFORCE-mode hold stops approval; shadow verdicts are information only.
   const qr = inputOf(script)?.quality;
   if (qr && qr.mode === 'enforce' && qr.decision === 'hold') {
-    return { action: 'needs_you', reason: `the quality review held it (score ${qr.final?.overall ?? '?'} is below this template's bar)` };
+    return { action: 'needs_you', kind: 'quality', reason: `the quality review held it (score ${qr.final?.overall ?? '?'} is below this template's bar)` };
   }
   const wait = hours === AUTO_APPROVE_NOW ? 0 : hours * H;
   const at = new Date(created + wait).toISOString();

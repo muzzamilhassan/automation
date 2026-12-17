@@ -157,3 +157,14 @@ test('C6: a script the quality review held waits for the owner; shadow verdicts 
   const shadow = script({ full_render_input: { hook: 'x', factCheck: OK, quality: { mode: 'shadow', decision: 'below_bar' } } });
   assert.equal(act(shadow), 'approve');
 });
+
+test('C6 run: a quality hold raises its OWN warning (not "facts could not be verified")', async () => {
+  const held = script({ id: 'q', full_render_input: { hook: 'x', factCheck: OK, quality: { mode: 'enforce', decision: 'hold', final: { overall: 1.7 } } } });
+  assert.equal(decideAutoApprove({ script: held, channel: ch(), now: NOW }).kind, 'quality');
+  const r = rig([held]);
+  await r.run();
+  assert.equal(r.calls.approve.length, 0);
+  assert.deepEqual(r.calls.emit.map((e) => [e.code, e.dedupe_key]), [['script_quality_held', 'demo:script_quality_held:q']]);
+  assert.match(r.calls.emit[0].title, /quality review held it/);
+  assert.doesNotMatch(r.calls.emit[0].explanation, /no source/);
+});

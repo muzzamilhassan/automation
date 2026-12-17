@@ -62,6 +62,7 @@ export function validateQuality(q) {
     }
   }
   if (q.max_refine_rounds !== undefined && (!Number.isInteger(q.max_refine_rounds) || q.max_refine_rounds < 0 || q.max_refine_rounds > 3)) e.push('quality.max_refine_rounds: an integer 0–3');
+  if (q.lint_blocks_hold !== undefined && typeof q.lint_blocks_hold !== 'boolean') e.push('quality.lint_blocks_hold: must be true or false');
   if (q.research !== undefined && !RESEARCH_MODES.includes(q.research)) e.push(`quality.research: must be one of {${RESEARCH_MODES.join(', ')}}`);
   if (q.packaging !== undefined && !PACKAGING_MODES.includes(q.packaging)) e.push(`quality.packaging: must be one of {${PACKAGING_MODES.join(', ')}}`);
   if (q.max_sections_per_round !== undefined && (!Number.isInteger(q.max_sections_per_round) || q.max_sections_per_round < 1 || q.max_sections_per_round > 8)) e.push('quality.max_sections_per_round: an integer 1–8');

@@ -41,6 +41,20 @@ export async function runAutoApprove({ store, channels, stateOf, approve, emit =
       const r = await approve({ scriptId: script.id, by: AUTO_APPROVE_BY, note: d.reason, disclosure });
       log(`[auto-approve] ${script.channel_id}: ${r.ok ? (r.dispatched ? 'approved — the video is being made' : 'approved — starts after the current run') : `FAILED (${r.error})`}`);
       if (r.approved) done.add(script.channel_id);
+    } else if (d.action === 'needs_you' && d.kind === 'quality') {
+      // Script Intelligence C6: a script held by the enforce-mode quality review (not a facts problem)
+      await emit({
+        channel_id: script.channel_id,
+        severity: 'action_required',
+        code: 'script_quality_held',
+        title: `"${String(script.title).slice(0, 60)}" needs you — the quality review held it`,
+        explanation: 'This script scored below its template\'s quality bar even after one rewrite of its weakest parts, so it was not approved on its own. Its facts passed. Nothing is published until you decide.',
+        evidence: d.reason,
+        recommended_action: 'Open Inbox › Review: read it and approve it if it is good enough, or reject it and a new one is written.',
+        auto_verifiable: false,
+        job_id: script.job_id ?? null,
+        dedupe_key: `${script.channel_id}:script_quality_held:${script.id}`,
+      });
     } else if (d.action === 'needs_you') {
       await emit({
         channel_id: script.channel_id,

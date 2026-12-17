@@ -89,3 +89,13 @@ test('decide (§9.4): gates, thresholds, shadow vs enforce, critic unavailable',
   assert.equal(decide({ critic: { ok: false }, lintIssues: [], mode: 'enforce' }), 'critic_unavailable');
   assert.equal(decide({ critic: low, lintIssues: [], mode: 'enforce', quality: { min_overall: 2.5, min_dimension: {} } }), 'pass');
 });
+
+test('decide: lint_blocks_hold:false → lint blocks never hold on their own; the score decides', () => {
+  const ok = { ok: true, overall: 2.4, review: { scores: allScores(2) } };
+  const block = [{ code: 'ai_phrase', severity: 'block' }];
+  const low = { min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false };
+  assert.equal(decide({ critic: ok, lintIssues: block, mode: 'enforce', quality: low }), 'pass');
+  assert.equal(decide({ critic: { ...ok, overall: 1.9 }, lintIssues: [], mode: 'enforce', quality: low }), 'hold');
+  assert.equal(decide({ critic: { ok: false }, lintIssues: block, mode: 'enforce', quality: low }), 'critic_unavailable');
+  assert.equal(decide({ critic: ok, lintIssues: block, mode: 'enforce', quality: { ...low, lint_blocks_hold: true } }), 'hold');
+});

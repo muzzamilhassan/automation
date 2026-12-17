@@ -39,7 +39,7 @@ test('K5: every registry entry still validates; only the 4 Phase 3 templates hav
   for (const [id, meta] of Object.entries(REGISTRY_META)) {
     if (!meta) continue;
     assert.equal(meta.script_style?.preset, STYLED[id], id);
-    assert.deepEqual(meta.quality, STYLED[id] ? { mode: 'shadow', max_refine_rounds: 1, packaging: 'on', research: 'on' } : undefined, id);
+    assert.deepEqual(meta.quality, STYLED[id] ? { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on' } : undefined, id);
     if (meta.script_style) assert.equal(validateRegistryMeta(meta).ok, true, id);
   }
   assert.equal(REGISTRY_META['editorial-deck-dark'].script_style.audience, undefined, 'the dark deck never inherits the light deck AI audience');
@@ -103,7 +103,7 @@ test('applyDocStyle: if the prompt drifted and the rules are not found, the styl
 
 test('resolveQuality: off by default; template values over defaults', () => {
   assert.deepEqual(resolveQuality(REGISTRY_META['cashflow-challenge-storybook']).mode, 'off');
-  assert.equal(resolveQuality(REGISTRY_META['editorial-deck']).mode, 'shadow');
+  assert.equal(resolveQuality(REGISTRY_META['editorial-deck']).mode, 'enforce');
   const q = resolveQuality({ quality: { mode: 'shadow', min_overall: 3.2 } });
   assert.equal(q.mode, 'shadow');
   assert.equal(q.min_overall, 3.2);
@@ -139,4 +139,17 @@ test('storyteller + allow_imagine:false: the legacy "open on a moment / Imagine"
   assert.ok(banned.includes('- Talk to the listener as "you".'), 'every other legacy line stays');
   const kept = styleBlock(resolveStyle({ script_style: { preset: 'documentary' } }, {}), { storytellerRules: RULES });
   assert.ok(kept.includes(RULES), 'without the ban the legacy rules stay word for word');
+});
+
+test('owner 2026-12-17: enforce on the 4 live templates with the LOW bar (overall < 2.0 holds; no dimension floors; lint never holds alone)', async () => {
+  const { validateQuality } = await import('../studio/lib/script-style-schema.mjs');
+  for (const id of Object.keys(STYLED)) {
+    const q = resolveQuality(REGISTRY_META[id]);
+    assert.equal(q.mode, 'enforce', id);
+    assert.equal(q.min_overall, 2.0, id);
+    assert.deepEqual(q.min_dimension, { accuracy: 1, hook: 1, human_tone: 1 }, id);
+    assert.equal(q.lint_blocks_hold, false, id);
+    assert.deepEqual(validateQuality(REGISTRY_META[id].quality), [], id);
+  }
+  assert.ok(validateQuality({ mode: 'enforce', lint_blocks_hold: 'no' }).length, 'lint_blocks_hold must be a boolean');
 });
