@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "dtaRHffQC-g",
-      "publishAt": "2026-12-17T18:35:00Z",
-      "title": "The True Meaning of Detachment"
+      "videoId": "HPtzW462GKE",
+      "publishAt": "2026-12-18T18:35:00Z",
+      "title": "Turning Doubt Into Dialogue"
     }
   ],
   "deepdiveDate": "2026-12-16",
@@ -226,13 +226,18 @@
       "t": "The True Meaning of Detachment",
       "at": "2026-12-17T18:35:00Z",
       "v": "dtaRHffQC-g"
+    },
+    {
+      "t": "Turning Doubt Into Dialogue",
+      "at": "2026-12-18T18:35:00Z",
+      "v": "HPtzW462GKE"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-16",
+    "date": "2026-12-17",
     "count": 1
   },
   "clipQueue": {
@@ -272,7 +277,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888625124",
         "startSec": 283.7,
         "durSec": 21.2,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4",
+        "postedAt": "2026-12-18T02:38:03.367Z"
       },
       {
         "part": 3,
@@ -294,7 +300,7 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-17",
+  "clipLastPostDate": "2026-12-18",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -322,6 +328,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-17T02:37:29.565Z"
+    "checkedAt": "2026-12-18T02:37:55.127Z"
   }
 }
