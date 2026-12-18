@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "91MDb59Xass",
-        "publishAt": "2026-12-17T23:35:00Z",
-        "title": "The hidden clock ticking behind great investors"
+        "videoId": "ELi-qSUs0E4",
+        "publishAt": "2026-12-18T23:35:00Z",
+        "title": "Quality: the steady compass when markets swing"
       }
     ],
     "imageDate": "2026-10-17",
@@ -218,6 +218,11 @@
         "t": "The hidden clock ticking behind great investors",
         "at": "2026-12-17T23:35:00Z",
         "v": "91MDb59Xass"
+      },
+      {
+        "t": "Quality: the steady compass when markets swing",
+        "at": "2026-12-18T23:35:00Z",
+        "v": "ELi-qSUs0E4"
       }
     ],
     "cooldownSeeds": [
@@ -225,7 +230,7 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "count": 1
     },
     "usedLongSeeds": [
@@ -281,7 +286,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553578",
           "startSec": 172.5,
           "durSec": 22.4,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4",
+          "postedAt": "2026-12-18T03:09:13.315Z"
         },
         {
           "part": 3,
@@ -303,11 +309,11 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-17",
+    "clipLastPostDate": "2026-12-18",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-17T03:07:19.994Z"
+      "checkedAt": "2026-12-18T03:09:05.708Z"
     }
   },
   "money-rulebook": {
