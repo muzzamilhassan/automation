@@ -61,7 +61,7 @@ function page() {
     const shots = v.sample.map((s) => {
       const key = `${v.id}#${s.i}`;
       return `<article class="shot" data-key="${esc(key)}">
-  <div class="stills">${s.stills.map((f, k) => `<figure><img loading="lazy" src="/media/${esc(v.id)}/${esc(f)}" alt=""><figcaption>${['start', 'middle', 'end'][k]}</figcaption></figure>`).join('')}</div>
+  <div class="stills">${[1, 0, 2].map((k) => `<figure${k === 1 ? ' class="main"' : ''}><img loading="lazy" src="/media/${esc(v.id)}/${esc(s.stills[k])}" alt="${['start', 'middle', 'end'][k]} of the shot"><figcaption>${['start', 'middle', 'end'][k]}</figcaption></figure>`).join('')}</div>
   <div class="meta">${s.hook ? '<span class="badge">Opening</span>' : ''}<span class="time">${mmss(s.start)}–${mmss(s.end)}</span></div>
   <blockquote>${s.narration ? `“${esc(s.narration)}”` : '<em>(no narration during this shot)</em>'}</blockquote>
   <div class="q">Does the picture fit what is being said?</div>
@@ -104,9 +104,10 @@ nav a.done{border-color:var(--ok);color:var(--ok)}
 .video h2{margin:2px 0;font-size:19px}.sub{color:var(--muted);font-size:13px}
 .hook{display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:20px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
 .hook video{width:100%;border-radius:6px;background:#000}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:16px}
 .shot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.shot.answered{border-color:#c9d3e6}.stills{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.shot.answered{border-color:#c9d3e6}.stills{display:grid;grid-template-columns:1fr 1fr;gap:4px}.stills .main{grid-column:1/-1}figure img{cursor:zoom-in}
+#zoom{position:fixed;inset:0;background:rgba(10,12,18,.88);display:none;align-items:center;justify-content:center;z-index:20;cursor:zoom-out}#zoom.on{display:flex}#zoom img{width:min(94vw,1500px);height:auto;max-height:92vh;object-fit:contain;border-radius:6px;background:#fff}
 figure{margin:0}figure img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#ddd;display:block}
 figcaption{font-size:11px;color:var(--muted);text-align:center}
 .meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted)}.badge{background:#edf2ff;color:var(--acc);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11.5px}
@@ -123,9 +124,10 @@ button.on[data-value="cant"],.scale button.on{background:var(--ink);border-color
 @media (max-width:760px){.hook{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 </style></head><body>
 <div class="top"><strong>Do the pictures fit the words?</strong><div class="bar"><i id="bar"></i></div><span id="count">0 / ${total}</span><span class="saved" id="saved"></span></div>
+<div id="zoom" role="dialog" aria-label="Full-size still"><img alt=""></div>
 <main>
 <div class="intro"><h1>Label ${total} shots from your last ${manifest.videos.length} long videos</h1>
-<p>For each shot you see <b>three stills</b> (start, middle, end) and <b>the words spoken at that moment</b>. Answer one question: <b>does the picture fit what is being said?</b></p>
+<p>For each shot you see <b>three stills</b> (the middle one large; click any still to see it full size) and <b>the words spoken at that moment</b>. Answer one question: <b>does the picture fit what is being said?</b></p>
 <p><b>Fits</b> — it shows what the words are about. <b>Partly</b> — related, but generic or a loose match. <b>Doesn’t fit</b> — unrelated, wrong, or misleading. <b>Can’t tell</b> — not enough to judge.</p>
 <p>Each video also has its <b>first 30 seconds</b> to watch, with two quick questions about the opening. Every click saves at once; you can stop and come back any time.</p>
 <nav>${nav}</nav></div>
@@ -149,6 +151,9 @@ async function save(kind,key,field,value){
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-field]');if(!b)return;const card=b.closest('.shot,.hook');
   const kind=card.classList.contains('shot')?'shot':'hook';const v=b.dataset.field==='stay'?Number(b.dataset.value):b.dataset.value;save(kind,card.dataset.key,b.dataset.field,v);});
 document.addEventListener('change',e=>{if(!e.target.classList.contains('note'))return;const card=e.target.closest('.shot,.hook');save(card.classList.contains('shot')?'shot':'hook',card.dataset.key,'note',e.target.value);});
+const zoom=document.getElementById('zoom');
+document.addEventListener('click',e=>{const im=e.target.closest('figure img');if(im){zoom.querySelector('img').src=im.src;zoom.classList.add('on');return;}if(e.target.closest('#zoom'))zoom.classList.remove('on');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zoom.classList.remove('on');});
 fetch('/api/labels').then(r=>r.json()).then(l=>{labels=l;paint();});
 </script></body></html>`;
 }

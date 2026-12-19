@@ -9,7 +9,7 @@ about 100 shots so later automatic checks can be tuned to the owner's own eye.
 | # | What we check | How we know it works | Result |
 |---|---|---|---|
 | 1 | Each video is cut into shots, and each shot carries the words spoken during it (B1) | Unit test of the shot/narration overlap; spot-check 5 shots by eye against the video | |
-| 2 | The sample is the hook shots plus 6 later shots, and running twice gives the same sample (B2) | Unit test: same input twice → same sample; hook shots capped at 8 | |
+| 2 | The sample is the hook shots plus 8 later shots, and running twice gives the same sample (B2) | Unit test: same input twice → same sample; hook shots capped at 8 | |
 | 3 | Shot count, shot length, static stretches and repeats are computed for every shot (B3) | Manifest has these numbers for all 10 videos | |
 | 4 | The labelling page shows 3 stills and the narration per shot, with the four answers and a note (B4) | Open the page in a browser and look | |
 | 5 | Each video's first 30 seconds plays, with the two opening questions (B5) | Open the page in a browser and play a clip | |

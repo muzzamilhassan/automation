@@ -24,7 +24,7 @@ template, prompt, database row or upload is touched.
 | ID | Requirement |
 |---|---|
 | B1 | The baseline tool SHALL split each video into shots and attach to each shot the narration spoken during it (from the SRT). |
-| B2 | The tool SHALL pick a labelling sample per video: every shot in the hook window (at most 8) plus 6 later shots chosen by a fixed seed, so the same inputs always give the same sample. |
+| B2 | The tool SHALL pick a labelling sample per video: every shot in the hook window (at most 8) plus 8 later shots chosen by a fixed seed, so the same inputs always give the same sample. |
 | B3 | The tool SHALL compute, for every shot (not only the sample): shot count, median shot length, static stretches, and repeats within a video and across the channel's two videos. |
 | B4 | The labelling page SHALL show each sampled shot as 3 stills (start, middle, end) beside its narration, and ask one question: "Does the picture fit what is being said?" with answers Fits / Partly / Doesn't fit / Can't tell, plus an optional note. |
 | B5 | The labelling page SHALL show each video's first 30 seconds as a playable clip and ask: "Would this opening make a new viewer keep watching?" (1–5) and "Do the pictures and the words tell the same story here?" (Yes / Partly / No). |

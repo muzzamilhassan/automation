@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { resolveBinary } from '../lib/ffmpeg.mjs';
-import { parseSrt, parseSceneScores, cutsFromScores, parseFreezes, shotsFromCuts, narrationFor, pickSample, phash, isFlat, findRepeats, shotStats } from '../lib/visual-baseline.mjs';
+import { parseSrt, parseSceneScores, cutsFromScores, hashBoundaries, mergeCuts, parseFreezes, shotsFromCuts, narrationFor, pickSample, phash, isFlat, findRepeats, shotStats } from '../lib/visual-baseline.mjs';
 
 const FFMPEG = resolveBinary('ffmpeg');
 const FFPROBE = resolveBinary('ffprobe');
@@ -68,16 +68,22 @@ async function analyse(folder, inDir, outDir) {
   fs.rmSync(path.join(dest, 'gray32.raw'));
   const scores = parseSceneScores(fs.readFileSync(path.join(dest, 'scores.txt'), 'utf8'));
   fs.rmSync(path.join(dest, 'scores.txt'));
-  const frameAt = (sec) => { const k = Math.min(Math.floor(gray.length / 1024) - 1, Math.max(0, Math.round(sec * GRAY_FPS))); return new Uint8Array(gray.buffer, gray.byteOffset + k * 1024, 1024); };
+  const nFrames = Math.floor(gray.length / 1024);
+  const frameAt = (sec) => { const k = Math.min(nFrames - 1, Math.max(0, Math.round(sec * GRAY_FPS))); return new Uint8Array(gray.buffer, gray.byteOffset + k * 1024, 1024); };
+  const frames = Array.from({ length: nFrames }, (_, k) => ({ t: k / GRAY_FPS, hash: phash(new Uint8Array(gray.buffer, gray.byteOffset + k * 1024, 1024)) }));
+  const scoreCuts = cutsFromScores(scores);
+  const fadeCuts = hashBoundaries(frames);
+  const sorted = scores.map((x) => x[1]).sort((a, b) => a - b);
+  const pick = (q) => (sorted.length ? +sorted[Math.floor((sorted.length - 1) * q)].toFixed(4) : null);
 
   const cues = f.srt ? parseSrt(fs.readFileSync(f.srt, 'utf8')) : [];
   const freezes = parseFreezes(log, durationS);
-  const shots = shotsFromCuts(cutsFromScores(scores), durationS).map((s) => {
+  const shots = shotsFromCuts(mergeCuts(scoreCuts, fadeCuts), durationS).map((s) => {
     const px = frameAt((s.start + s.end) / 2);
     return { ...s, start: +s.start.toFixed(3), end: +s.end.toFixed(3), hash: phash(px), flat: isFlat(px), narration: narrationFor(s, cues) };
   });
 
-  const sample = pickSample(shots, { seed: folder });
+  const sample = pickSample(shots, { seed: folder, later: 8 });
   for (const s of sample) {
     const a = s.start + 0.25; const b = (s.start + s.end) / 2; const c = Math.max(a, s.end - 0.25);
     s.stills = [`shot${s.i}-a.jpg`, `shot${s.i}-b.jpg`, `shot${s.i}-c.jpg`];
@@ -95,6 +101,10 @@ async function analyse(folder, inDir, outDir) {
     analysedFile: path.basename(f.analysis), viewerFile: path.basename(f.viewer),
     durationS: +durationS.toFixed(2), srtCues: cues.length, srtEndS: cues.length ? cues[cues.length - 1].endMs / 1000 : null,
     stats: shotStats(shots, freezes, durationS), freezes, shots,
+    // kept for offline calibration of the cut detectors (plan M2/M7): score spread, how many cuts each detector
+    // gave, and the 2 fps hash series
+    detect: { scoreP50: pick(0.5), scoreP90: pick(0.9), scoreP99: pick(0.99), scoreMax: pick(1), scoreCuts: scoreCuts.length, fadeCuts: fadeCuts.length, fadeOnly: shots.length - 1 - scoreCuts.length },
+    frameHashes: { fps: GRAY_FPS, hashes: frames.map((x) => x.hash) },
     sample: sample.map(({ i, start, end, hook, stills, narration }) => ({ i, start, end, hook, stills, narration })),
   };
   fs.writeFileSync(path.join(dest, 'video.json'), JSON.stringify(video, null, 1));

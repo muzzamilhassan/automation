@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   parseSrt, parseShowinfoTimes, parseSceneScores, cutsFromScores, parseFreezes, shotsFromCuts, narrationFor,
-  pickSample, phash, hamming, findRepeats, shotStats,
+  pickSample, phash, hamming, findRepeats, shotStats, hashBoundaries, mergeCuts,
 } from '../lib/visual-baseline.mjs';
 
 test('B1 parseSrt reads cues with millisecond times and joins wrapped lines', () => {
@@ -36,6 +36,27 @@ test('B1 cutsFromScores on footage: a hard cut stands out from steady camera mot
   const s = Array.from({ length: 300 }, (_, k) => [k / 10, 0.04 + 0.01 * Math.sin(k)]); // panning shot
   s[150][1] = 0.45;
   assert.deepEqual(cutsFromScores(s), [15]);
+});
+
+// 2 fps frames: picture A for 10 s, a 2 s fade (half the bits changed), picture B for 10 s
+const A = '0000000000000000'; const HALF = '00000000ffff0000'; const B = 'ffffffff00000000';
+const fadeFrames = [...Array.from({ length: 20 }, (_, k) => ({ t: k / 2, hash: A })),
+  ...Array.from({ length: 4 }, (_, k) => ({ t: 10 + k / 2, hash: HALF })),
+  ...Array.from({ length: 20 }, (_, k) => ({ t: 12 + k / 2, hash: B }))];
+
+test('B1 hashBoundaries finds a slow fade that has no single-frame score peak', () => {
+  const b = hashBoundaries(fadeFrames, { threshold: 26, holdS: 1.5 });
+  assert.equal(b.length, 1);
+  assert.ok(b[0] >= 11.5 && b[0] <= 12.5, `boundary at ${b[0]}`);
+});
+
+test('B1 hashBoundaries ignores a brief flash and small within-shot changes', () => {
+  const frames = Array.from({ length: 40 }, (_, k) => ({ t: k / 2, hash: k === 10 ? B : (k % 3 ? A : '000000000000ffff') }));
+  assert.deepEqual(hashBoundaries(frames, { threshold: 26, holdS: 1.5 }), []);
+});
+
+test('B1 mergeCuts keeps every score cut and adds hash boundaries only where no score cut is near', () => {
+  assert.deepEqual(mergeCuts([10, 30], [10.8, 20, 31.5], { gapS: 2 }), [10, 20, 30]);
 });
 
 test('B3 parseFreezes pairs freeze_start with freeze_duration, including an open freeze at the end', () => {

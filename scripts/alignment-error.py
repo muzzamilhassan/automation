@@ -28,14 +28,25 @@ sys.path.insert(0, os.path.join(ROOT, "explainer"))
 import voice_lines as vl  # noqa: E402  (production code under test)
 
 
-def srt_text(path):
-    lines = []
+def srt_sentences(path, target_words=20):
+    """Sentence-sized chunks from SRT cues. The doc SRTs carry no punctuation, so splitting on full stops
+    gives a handful of huge "sentences" (Edge refuses those). Production narrates sentence by sentence, so
+    cues are grouped into ~target_words chunks, each ended with a full stop."""
+    cues = []
     for block in open(path, encoding="utf-8").read().replace("\r", "").split("\n\n"):
         rows = [r.strip() for r in block.split("\n") if r.strip()]
         k = next((i for i, r in enumerate(rows) if "-->" in r), None)
         if k is not None:
-            lines.append(" ".join(rows[k + 1:]))
-    return " ".join(lines)
+            cues.append(" ".join(rows[k + 1:]))
+    out, cur = [], []
+    for c in cues:
+        cur += c.split()
+        if len(cur) >= target_words:
+            out.append(" ".join(cur).rstrip(".,;:!?") + ".")
+            cur = []
+    if cur:
+        out.append(" ".join(cur).rstrip(".,;:!?") + ".")
+    return out
 
 
 def decode_f32(mp3, sr=24000):
@@ -52,9 +63,9 @@ def main():
     ap.add_argument("--out")
     a = ap.parse_args()
 
-    sents = vl.split_sentences(srt_text(a.srt))[: a.sentences]
+    sents = srt_sentences(a.srt)[: a.sentences]
     text = " ".join(sents)
-    truth, sizes = [], []
+    truth, sizes, onset_gap_ms = [], [], []
     tmp = tempfile.mkdtemp(prefix="align-")
 
     def synth(s, speed):
@@ -63,6 +74,12 @@ def main():
         samples, sr = decode_f32(mp3)
         truth.append(words)
         sizes.append(samples.size)
+        # where sound really starts in the decoded file vs where Edge says the first word starts: a steady gap
+        # here is an MP3/decoder offset in THIS test, not an aligner error
+        import numpy as np
+        loud = np.flatnonzero(np.abs(samples) > 0.02)
+        if words and loud.size:
+            onset_gap_ms.append((loud[0] / sr - words[0]["s"]) * 1000)
         return samples, sr
 
     t0 = time.time()
@@ -89,6 +106,11 @@ def main():
         "compared_words": len(errs), "median_abs_ms": round(q(0.5), 1) if absd else None, "p90_abs_ms": round(q(0.9), 1) if absd else None,
         "share_over_100ms": round(sum(1 for e in absd if e > 100) / len(absd), 3) if absd else None,
         "median_signed_ms": round(statistics.median(errs), 1) if errs else None,
+        # Edge's reported word times sit ~150 ms before audible sound in the decoded MP3 (measured 19 Dec), so a
+        # constant offset here belongs to the reference, not the aligner. What breaks sync is the SPREAD:
+        "spread_median_abs_ms": round(statistics.median(abs(e - statistics.median(errs)) for e in errs), 1) if errs else None,
+        "spread_p90_abs_ms": round(sorted(abs(e - statistics.median(errs)) for e in errs)[int(0.9 * (len(errs) - 1))], 1) if errs else None,
+        "first_sound_minus_edge_first_word_ms": round(statistics.median(onset_gap_ms), 1) if onset_gap_ms else None,
         "seconds": round(secs, 1), "audio_seconds": round(pos / sr, 1),
     }
     print(json.dumps(res, indent=1))
