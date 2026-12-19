@@ -206,5 +206,36 @@ test('wiring: typed clip titles only when the template has packaging on', () => 
   const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.match(src, /clipPackaging = resolveQuality\(REGISTRY_META\[clipTemplateId\]\)\.packaging === 'on'/);
   assert.match(src, /\$\{clipPackaging \? CLIP_TITLES_ASK : ''\}/);
-  assert.match(src, /clipPackaging \? picked\.map\(\(p\) => packClipPick\(p, windows\[p\.index\]\?\.text, checkTitleAgainst\)\) : picked/);
+  assert.match(src, /clipPackaging \? picked\.map\(\(p\) => packClipPick\(p, windows\[p\.index\]\?\.text, checkTitleAgainst, \{ enforce: clipEnforce \}\)\) : picked/);
+});
+
+// Enforced clip titles (owner 2026-12-19: "turn on enforce mode for clip titles too"): only titles that pass the
+// packaging checks may go out; a clip whose candidates all fail is skipped.
+test('packClipPick enforce: originals must pass too; nothing passing → the clip is dropped', async () => {
+  const { packClipPick, pickTitles } = await import('../lib/clipper.mjs');
+  const { checkTitleAgainst } = await import('../lib/packaging.mjs');
+  const { isDupTitle } = await import('../lib/dup-gate.mjs');
+  const clip = 'Wealthy families arrive early because the first minutes decide who controls the room. Being early is quiet power.';
+  const failing = { index: 0, title: 'You Won\'t Believe This!!!', altTitle: 'Arrive 30 Minutes Early', titles: [{ text: 'SHOCKING Secret Of The Rich', type: 'curiosity' }] };
+  const dropped = packClipPick(failing, clip, checkTitleAgainst, { enforce: true });
+  assert.equal(dropped.rejected, true);
+  assert.equal(pickTitles([dropped], [], isDupTitle).length, 0, 'a dropped clip never reaches the queue');
+  const prefer = packClipPick(failing, clip, checkTitleAgainst);
+  assert.equal(prefer.title, failing.title, 'prefer mode keeps the original as before');
+  const originalOk = packClipPick({ index: 0, title: 'Why Wealthy Families Arrive Early', altTitle: 'Bad!!!' }, clip, checkTitleAgainst, { enforce: true });
+  assert.equal(originalOk.title, 'Why Wealthy Families Arrive Early');
+  assert.equal(originalOk.altTitle, '', 'a failing original is never a fallback under enforce');
+  assert.equal(originalOk.rejected, undefined);
+});
+
+test('owner 2026-12-19: clip titles enforced on every assignable template; schema knows the field', async () => {
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const { resolveQuality } = await import('../lib/script-styles.mjs');
+  const { validateQuality } = await import('../studio/lib/script-style-schema.mjs');
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).clip_titles, m.deprecated ? 'prefer' : 'enforce', id);
+  assert.deepEqual(validateQuality({ mode: 'off', clip_titles: 'enforce' }), []);
+  assert.ok(validateQuality({ mode: 'off', clip_titles: 'strict' }).length);
+  const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(src, /clipEnforce = clipPackaging && resolveQuality\(REGISTRY_META\[clipTemplateId\]\)\.clip_titles === 'enforce'/);
+  assert.match(src, /packClipPick\(p, windows\[p\.index\]\?\.text, checkTitleAgainst, \{ enforce: clipEnforce \}\)/);
 });

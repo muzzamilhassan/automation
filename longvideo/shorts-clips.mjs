@@ -364,12 +364,14 @@ log(`${windows.length} candidate windows (target ${maxArg})`);
 // Any failure = no brief, the prompt is exactly as before.
 let clipBrief = '';
 let clipPackaging = false; // packaged clip titles (owner 2026-12-19) when the template has quality.packaging on
+let clipEnforce = false; // enforced clip titles (owner 2026-12-19): quality.clip_titles 'enforce' — unchecked titles never go out
 try {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const { resolveQuality } = await import('../lib/script-styles.mjs');
   const { clipBriefLines, scriptForDoc } = await import('../lib/clipper.mjs');
   const clipTemplateId = await resolveTemplateId(slug);
   if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipPackaging = resolveQuality(REGISTRY_META[clipTemplateId]).packaging === 'on';
+  if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipEnforce = clipPackaging && resolveQuality(REGISTRY_META[clipTemplateId]).clip_titles === 'enforce';
   if (clipTemplateId && REGISTRY_META[clipTemplateId] && resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on') {
     const { db, dbReady } = await import('../studio/lib/db.mjs');
     if (dbReady && db) {
@@ -396,8 +398,8 @@ if (!raw) await fail('LLM moment selection failed (all providers)');
 const picked = parseSelection(raw, windows);
 const { packClipPick } = await import('../lib/clipper.mjs');
 const { checkTitleAgainst } = await import('../lib/packaging.mjs');
-const picks = clipPackaging ? picked.map((p) => packClipPick(p, windows[p.index]?.text, checkTitleAgainst)) : picked;
-if (clipPackaging) log(`packaging: ${picks.filter((p) => p.packaged).length}/${picks.length} clips got a checked typed title`);
+const picks = clipPackaging ? picked.map((p) => packClipPick(p, windows[p.index]?.text, checkTitleAgainst, { enforce: clipEnforce })) : picked;
+if (clipPackaging) log(`packaging${clipEnforce ? ' (enforce)' : ''}: ${picks.filter((p) => p.packaged).length}/${picks.length} clips got a checked typed title${clipEnforce ? `, ${picks.filter((p) => p.rejected).length} dropped (no title passed)` : ''}`);
 if (!picks.length) await fail('LLM returned no valid picks', new Error(raw.slice(0, 120)));
 
 const recent = (st.titleHistory || []).map((h) => h.t || h).filter(Boolean);
@@ -407,7 +409,7 @@ const grounded = (t, p) => {
   return bad.length === 0;
 };
 const titled = pickTitles(picks, recent, isDupTitle, grounded).slice(0, maxArg);
-if (!titled.length) await fail('every picked clip title collided with recent uploads');
+if (!titled.length) await fail(picks.some((p) => p.rejected) ? 'no clip had a title that passed the title checks and was not a recent duplicate — no Shorts from this documentary' : 'every picked clip title collided with recent uploads');
 
 // ---------- cut + repack + release/queue ----------
 const workDir = localDir ? path.join(localDir, 'clips') : tmp;
