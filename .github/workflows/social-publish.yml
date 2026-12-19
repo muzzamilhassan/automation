@@ -6,14 +6,15 @@
 # the channel's "Post to Facebook" switch is on) are posted as Facebook Reels.
 # While SOCIAL_V2 is shadow no real row exists, so a run posts nothing.
 #
-# Rollout step C (owner go): set the repo variable SOCIAL_V2=live, switch the
-# Page on in Studio, and uncomment the schedule below.
-# Schedule: OFF until then. To switch on, uncomment:
-#   schedule:
-#     - cron: '10,30,50 * * * *'   # every 20 min
+# Rollout step C: LIVE since 2026-12-19 (owner go) — repo variable
+# SOCIAL_V2=live, Reliq North (quotequarry) switched on in Studio, schedule on.
+# To stop: switch the Page off in Studio, or set SOCIAL_V2 to shadow (new
+# posts are then held "paused"), or disable this workflow.
 name: 📣 Social publisher
 
 on:
+  schedule:
+    - cron: '10,30,50 * * * *'   # every 20 min
   workflow_dispatch:
     inputs:
       limit:
