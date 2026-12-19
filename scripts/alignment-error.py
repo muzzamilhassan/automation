@@ -70,7 +70,15 @@ def main():
 
     def synth(s, speed):
         mp3 = os.path.join(tmp, f"s{len(sizes)}.mp3")
-        words = asyncio.run(vl.synth_edge(s, "warm", a.voice, mp3, speed))
+        for attempt in range(4):  # Edge sometimes closes the connection from CI IPs (seen 19 Dec): back off, retry
+            try:
+                words = asyncio.run(vl.synth_edge(s, "warm", a.voice, mp3, speed))
+                break
+            except Exception as e:  # noqa: BLE001 — edge_tts raises several connection error types
+                if attempt == 3:
+                    raise
+                print(f"[edge] retry {attempt + 1} after: {str(e)[:80]}", file=sys.stderr)
+                time.sleep(10 * (attempt + 1))
         samples, sr = decode_f32(mp3)
         truth.append(words)
         sizes.append(samples.size)

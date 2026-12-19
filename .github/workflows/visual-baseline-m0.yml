@@ -60,8 +60,15 @@ jobs:
         continue-on-error: true
         run: |
           pip install -q faster-whisper edge-tts numpy
-          python scripts/alignment-error.py --srt raw/yt-bot-49984897508/lf-srt-yt-bot/lf-srt-yt-bot.srt --sentences 40 --out out/alignment-yt-bot.json
-          python scripts/alignment-error.py --srt raw/money-rulebook-49972913296/lf-srt-money-rulebook/lf-srt-money-rulebook.srt --sentences 40 --out out/alignment-money-rulebook.json
+          python scripts/alignment-error.py --srt raw/yt-bot-49984897508/lf-srt-yt-bot/lf-srt-yt-bot.srt --sentences 40 --out out/alignment-yt-bot.json || echo "yt-bot alignment failed"
+          python scripts/alignment-error.py --srt raw/money-rulebook-49972913296/lf-srt-money-rulebook/lf-srt-money-rulebook.srt --sentences 40 --out out/alignment-money-rulebook.json || echo "money-rulebook alignment failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-baseline-m0-alignment
+          path: out/alignment-*.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Size of the results
         run: du -sh out && ls out
       - uses: actions/upload-artifact@v4
