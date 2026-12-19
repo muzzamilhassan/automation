@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { parseSrt } from '../lib/srt.mjs';
 import { candidateWindows, parseSelection, pickTitles, cuesToWords, cardSvg, nextUnposted, titleProblems } from '../lib/clipper.mjs';
 import { checkSentence } from '../lib/claim-check.mjs';
@@ -127,4 +128,45 @@ test('clip Shorts fill the 9:16 frame: blurred moment behind, title kept on top,
   const svg = headerSvg({ title: 'The 48-Hour Rule That Shrank His Card Debt And More Words Here', brand: 'MR' });
   const ys = [...svg.matchAll(/y="(\d+)"/g)].map((m) => Number(m[1]));
   assert.ok(Math.max(...ys) < CLIP_LAYOUT.videoY, 'the title ends above the moment');
+});
+
+// Research for Shorts (owner 2026-12-19: "turn on research mode for all templates' Shorts too"; chose
+// research-led clip titles): the source documentary's saved audience brief steers moment picks and titles.
+test('clipBriefLines: only real viewer questions + the angle; says they are not facts; empty without a brief', async () => {
+  const { clipBriefLines } = await import('../lib/clipper.mjs');
+  assert.equal(clipBriefLines(null), '');
+  assert.equal(clipBriefLines({ questions: [{ text: 'made up?', kind: 'hypothesis' }] }), '');
+  const out = clipBriefLines({
+    questions: [{ text: 'How do you track the expenses?', kind: 'observed' }, { text: 'Invented question', kind: 'hypothesis' }],
+    recommended_angle: { text: 'a low-maintenance weekly check-in', kind: 'hypothesis' },
+  });
+  assert.match(out, /How do you track the expenses\?/);
+  assert.doesNotMatch(out, /Invented question/);
+  assert.match(out, /a low-maintenance weekly check-in/);
+  assert.match(out, /not facts/i);
+  assert.match(out, /only numbers and names spoken in the segment/i);
+});
+
+test('scriptForDoc: the newest saved script whose title matches the clipped documentary (title suffixes allowed)', async () => {
+  const { scriptForDoc } = await import('../lib/clipper.mjs');
+  const { isDupTitle } = await import('../lib/dup-gate.mjs');
+  const rows = [{ title: 'Deliberate practice beats easy repetition', brief: { a: 1 } }, { title: 'How Early Arrival Secures Quiet Wealth', brief: { a: 2 } }];
+  assert.deepEqual(scriptForDoc(rows, 'How Early Arrival Secures Quiet Wealth | Old Money Philosophy', isDupTitle)?.brief, { a: 2 });
+  assert.equal(scriptForDoc(rows, 'A completely different episode about taxes', isDupTitle), null);
+});
+
+test('wiring: the clips lane adds the brief to the ranking prompt only when the template turns research on', () => {
+  const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const gate = src.indexOf("resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on'");
+  const prompt = src.indexOf('const rankingPrompt = ');
+  assert.ok(gate > 0 && gate < prompt, 'the brief is looked up before the prompt is built');
+  assert.match(src, /\$\{clipBrief \? `\\n\$\{clipBrief\}` : ''\}/);
+});
+
+test('clipBriefLines: an angle without questions never prints an empty "what viewers ask" heading', async () => {
+  const { clipBriefLines } = await import('../lib/clipper.mjs');
+  const out = clipBriefLines({ questions: [], recommended_angle: { text: 'status signalling, not manners' } });
+  assert.doesNotMatch(out, /WHAT VIEWERS ASK/);
+  assert.match(out, /status signalling, not manners/);
+  assert.doesNotMatch(out, /answer one of these questions/);
 });

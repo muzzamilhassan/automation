@@ -127,3 +127,34 @@ test('R1: an observed viewer question is the cited comment\'s OWN words, never t
   assert.equal(b.questions[1].kind, 'hypothesis');
   assert.ok(!briefBlock(b).includes('Is a house an asset?'), 'hypothesis questions are not presented as real viewer questions');
 });
+
+test('R1 (2026-12-19): real viewer questions come straight from the collected comments, verbatim — even when the model cites only videos', () => {
+  const ev = { topic: 'why the wealthy arrive early', videos: [{ id: 'v:A', title: 'A', views: 1 }], comments: [
+    { id: 'c:1', text: 'Why do rich people always arrive early?' },
+    { id: 'c:2', text: 'how do i look wealthy without spending a lot' },
+    { id: 'c:3', text: 'Why do rich people always arrive early?' },
+  ], terms: [], own: [] };
+  const b = validateBrief({ questions: [{ text: 'Why do wealthy people arrive early to events?', evidence: ['v:A'] }] }, ev);
+  const observed = b.questions.filter((q) => q.kind === 'observed');
+  assert.deepEqual(observed.map((q) => q.text), ['Why do rich people always arrive early?', 'how do i look wealthy without spending a lot'], 'verbatim, deduped, in evidence order');
+  assert.deepEqual(observed[0].evidence, ['c:1']);
+  assert.equal(b.questions.find((q) => q.text.startsWith('Why do wealthy'))?.kind, 'hypothesis', "the model's own wording stays a hypothesis");
+  assert.match(briefBlock(b), /how do i look wealthy without spending a lot/);
+});
+
+test('R1 quality (2026-12-19 live run): greetings, compliments, "?!?!" noise and off-topic comments are never "real viewer questions"', async () => {
+  const { usefulQuestion } = await import('../lib/research-brief.mjs');
+  const topic = 'why the wealthy arrive early: quiet wealth habits';
+  assert.equal(usefulQuestion('Why do rich people always arrive early?', topic), true);
+  assert.equal(usefulQuestion('how do i look wealthy without spending a lot', topic), true);
+  for (const junk of ['40 who?!?!?! 😳Kaylee, you look great !', 'Hi good morning beautiful how are you today?', 'What camera do you use for these videos?', 'Who is here in 2026??']) {
+    assert.equal(usefulQuestion(junk, topic), false, junk);
+  }
+});
+
+test('R2: a number range not in the evidence is removed as one unit (no dangling dash)', () => {
+  const ev = { topic: 't', videos: [{ id: 'v:A', title: 'A', views: 7 }], comments: [], terms: [], own: [] };
+  const b = validateBrief({ audience: { text: 'professionals aged 25‑40 who follow finance channels' } }, ev);
+  assert.doesNotMatch(b.audience.text, /[‑–-]\s*who|\d/);
+  assert.match(b.audience.text, /professionals aged who follow finance channels|professionals who follow finance channels/);
+});

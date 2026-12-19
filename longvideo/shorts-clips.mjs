@@ -358,10 +358,31 @@ const windows = candidateWindows(cues, { minDur: 20, maxDur: 60, stepCues: 2 });
 if (!windows.length) await fail('no candidate windows built from SRT');
 log(`${windows.length} candidate windows (target ${maxArg})`);
 
+// Research for Shorts (owner 2026-12-19: research-led clip titles). When the channel's template turns research on,
+// the source documentary's saved audience brief (scripts.full_render_input.research) steers which moments are picked
+// and how they are titled. Titles keep every check below (numbers and names spoken in the clip, no advice, no dups).
+// Any failure = no brief, the prompt is exactly as before.
+let clipBrief = '';
+try {
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const { resolveQuality } = await import('../lib/script-styles.mjs');
+  const { clipBriefLines, scriptForDoc } = await import('../lib/clipper.mjs');
+  const clipTemplateId = await resolveTemplateId(slug);
+  if (clipTemplateId && REGISTRY_META[clipTemplateId] && resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on') {
+    const { db, dbReady } = await import('../studio/lib/db.mjs');
+    if (dbReady && db) {
+      const rows = await db`SELECT title, full_render_input->'research'->'brief' AS brief FROM scripts WHERE channel_id = ${slug} AND kind = 'doc' AND full_render_input ? 'research' ORDER BY created_at DESC LIMIT 10`;
+      const row = scriptForDoc(rows, docTitle(meta), isDupTitle);
+      clipBrief = clipBriefLines(row?.brief);
+      log(clipBrief ? `research: the clips use "${String(row.title).slice(0, 50)}"'s audience brief` : 'research: no brief saved for this documentary — titles as before');
+    }
+  }
+} catch (e) { clipBrief = ''; log(`research: skipped (${String(e.message).slice(0, 80)}) — titles as before`); }
+
 const rankingPrompt = `You are a YouTube Shorts editor. Below are numbered candidate segments (transcripts) from one documentary titled "${docTitle(meta)}" in the ${b.niche} niche.
 Pick the ${maxArg} BEST standalone Shorts moments: self-contained story, strong hook potential, works without the surrounding context. Prefer segments that end on a payoff.
 For EACH pick return: index (the candidate number), title (a Shorts title, max 60 chars, no channel suffix), altTitle (a different angle on the same clip).
-Titles may only use numbers, amounts, percentages and names that are SPOKEN in that segment; never invent a statistic. A title without numbers is fine.
+Titles may only use numbers, amounts, percentages and names that are SPOKEN in that segment; never invent a statistic. A title without numbers is fine.${clipBrief ? `\n${clipBrief}` : ''}
 Reply with ONLY JSON: {"picks":[{"index":0,"title":"...","altTitle":"..."}]} ranked best first.
 
 CANDIDATES:
