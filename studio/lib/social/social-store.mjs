@@ -450,6 +450,51 @@ export function makeSocialStore(deps) {
     });
   }
 
+  /** Connect fix (2026-12-19): the Page IDs channels actually use — only these get a saved key. */
+  function destinationRefs(platform) {
+    return guarded(async () => {
+      if (!PLATFORMS.includes(platform)) return { ok: false, error: 'invalid_platform' };
+      const rows = await dbClient(
+        `SELECT DISTINCT account_ref FROM channel_destinations WHERE platform = $1 AND account_ref IS NOT NULL`,
+        [platform],
+      );
+      return { ok: true, refs: rows.map((r) => String(r.account_ref)) };
+    });
+  }
+
+  /**
+   * Connect fix: delete saved Facebook Page keys for Pages no channel uses
+   * (and their Instagram rows), then unlink any destination left pointing at
+   * a deleted row. keepExternalIds must be non-empty (an empty Meta answer
+   * must never wipe every Page).
+   */
+  function pruneUnmappedPages(keepExternalIds = []) {
+    return guarded(async () => {
+      const keep = (Array.isArray(keepExternalIds) ? keepExternalIds : []).map(String).filter((x) => /^[0-9]{1,30}$/.test(x));
+      if (!keep.length) return { ok: false, error: 'keep_list_required' };
+      const csv = keep.join(',');
+      const ig = await dbClient(
+        `DELETE FROM social_accounts WHERE platform = 'instagram' AND parent_account_id IN (
+           SELECT id FROM social_accounts WHERE platform = 'facebook' AND account_type = 'page'
+             AND NOT (external_id = ANY(string_to_array($1::text, ','))))
+         RETURNING id`,
+        [csv],
+      );
+      const pages = await dbClient(
+        `DELETE FROM social_accounts WHERE platform = 'facebook' AND account_type = 'page'
+           AND NOT (external_id = ANY(string_to_array($1::text, ',')))
+         RETURNING id`,
+        [csv],
+      );
+      await dbClient(
+        `UPDATE channel_destinations SET social_account_id = NULL, updated_at = $1
+         WHERE social_account_id IS NOT NULL AND social_account_id NOT IN (SELECT id FROM social_accounts)`,
+        [now()],
+      );
+      return { ok: true, deletedPages: pages.length, deletedInstagram: ig.length };
+    });
+  }
+
   /** D2: link a connected Page to every channel destination that names it. */
   function linkDestinations({ platform, accountRef, accountId } = {}) {
     return guarded(async () => {
@@ -619,7 +664,7 @@ export function makeSocialStore(deps) {
 
   return {
     ensureSchema, seedDestination, listDestinations, enqueuePublication, claimDue, recordAttempt, finishPublication, listForChannel,
-    upsertAccount, listAccounts, getAccountToken, setAccountStatus, revokeMetaAccounts, linkDestinations, destinationsWithAccounts,
+    upsertAccount, listAccounts, getAccountToken, setAccountStatus, revokeMetaAccounts, linkDestinations, destinationsWithAccounts, destinationRefs, pruneUnmappedPages,
     setDestinationEnabled, markUploading, countPostedOnDay, holdAccountRows, releaseAuthHolds, releaseHeld, cancelPublication, retryPublication, getPublication,
   };
 }

@@ -57,7 +57,15 @@ export default function DistributionPanel({ slug }) {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const f = q.get('facebook');
-    if (f === 'connected') setMsg(`Facebook connected — ${q.get('pages') || 0} Page(s) saved.`);
+    if (f === 'connected') {
+      const skipped = Number(q.get('skipped') || 0);
+      const missing = Number(q.get('missing') || 0);
+      setMsg([
+        `Facebook connected — ${q.get('pages') || 0} channel Page(s) saved.`,
+        skipped ? `${skipped} other Page(s) on this login were ignored.` : '',
+        missing ? `${missing} channel Page(s) were not found on this Facebook login — reconnect with the account that manages them.` : '',
+      ].filter(Boolean).join(' '));
+    }
     else if (f === 'error') setMsg(CONNECT_MSG[q.get('reason')] || 'Facebook connect failed — start the connect again.');
   }, []);
 

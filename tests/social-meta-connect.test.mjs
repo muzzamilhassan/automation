@@ -38,9 +38,14 @@ function fakeGraph({ failExchange = false, revokeOk = true } = {}) {
     if (p === '/me/permissions' && init.method === 'DELETE') return revokeOk ? Response.json({ success: true }) : Response.json({ error: { code: 190, message: 'expired' } }, { status: 400 });
     if (p === '/me/accounts') {
       assert.equal(q.access_token, LONG);
+      // Live 2026-12-19: the owner manages 100+ Pages and Meta pages them — the channel Page is NOT in batch 1
+      if (q.after !== 'p2') {
+        return Response.json({ data: [
+          { id: '555', name: 'Unmapped Page', access_token: 'EAAother000000000000000000', tasks: ['CREATE_CONTENT'], instagram_business_account: { id: '9999', username: 'someone_else' } },
+        ], paging: { cursors: { after: 'p2' }, next: `${GRAPH_BASE}/me/accounts?fields=id&limit=100&after=p2&access_token=${LONG}` } });
+      }
       return Response.json({ data: [
         { id: PAGE, name: 'Reliq North', access_token: PAGE_TOK, tasks: ['CREATE_CONTENT'], instagram_business_account: { id: '1784', username: 'quotequarry8' } },
-        { id: '555', name: 'Unmapped Page', access_token: 'EAAother000000000000000000', tasks: ['CREATE_CONTENT'] },
       ] });
     }
     return Response.json({ error: { message: 'no route ' + p } }, { status: 404 });
@@ -113,12 +118,12 @@ test('S2-2: the owner declined on Meta → error redirect, nothing exchanged', a
   assert.equal(r.redirect, '/channels/quotequarry?facebook=error&reason=declined');
 });
 
-test('S2-3: a good callback stores each Page (encrypted) + linked Instagram + the user key, links the channel, audits, returns no token', async () => {
+test('S2-3: a good callback reads EVERY page of Pages, stores only channel Pages (encrypted) + their Instagram + the user key, links the channel, audits, returns no token', async () => {
   const g = fakeGraph();
   const { db, store } = await storeWithDest();
   const audits = [];
   const r = await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: g.fetch, store, encrypt, audit: async (a, b, c) => audits.push([a, b, c]) });
-  assert.equal(r.redirect, '/channels/quotequarry?facebook=connected&pages=2');
+  assert.equal(r.redirect, '/channels/quotequarry?facebook=connected&pages=1&skipped=1');
   assert.match(r.clearCookie, /^qs_meta_oauth=; Path=\/api\/social\/meta; .*Max-Age=0/);
   const accs = db.tables.social_accounts;
   const page = accs.find((a) => a.external_id === PAGE);
@@ -126,6 +131,8 @@ test('S2-3: a good callback stores each Page (encrypted) + linked Instagram + th
   assert.equal(page.account_type, 'page');
   assert.equal(page.token_enc, 'enc(EAApag)');
   assert.deepEqual(page.scopes, ['pages_manage_posts', 'pages_show_list'], 'granted only');
+  assert.ok(!accs.some((a) => a.external_id === '555' || a.external_id === '9999'), 'a Page no channel uses (and its Instagram) is not stored');
+  assert.equal(accs.filter((a) => a.account_type === 'page').length, 1);
   const ig = accs.find((a) => a.platform === 'instagram');
   assert.equal(ig.handle, 'quotequarry8');
   assert.equal(ig.parent_account_id, page.id);
@@ -213,4 +220,34 @@ test('S2-2 (review #6): the Meta callback passes the proxy so a missing session 
   assert.equal(isPublicPath('/api/social/meta/start'), false);
   assert.equal(isPublicPath('/api/social/meta/disconnect'), false);
   assert.equal(isPublicPath('/api/social/destinations'), false);
+});
+
+test('connect fix: Page keys saved earlier for Pages no channel uses are deleted (with their Instagram rows); channel Pages stay', async () => {
+  const { db, store } = await storeWithDest();
+  const old = await store.upsertAccount({ platform: 'facebook', externalId: '777', accountType: 'page', displayName: 'Old unmapped', tokenEnc: 'enc-old' });
+  await store.upsertAccount({ platform: 'instagram', externalId: '7771', accountType: 'ig_business', parentAccountId: old.account.id });
+  const r = await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph().fetch, store, encrypt, audit: async () => {} });
+  assert.match(r.redirect, /facebook=connected&pages=1/);
+  const ids = db.tables.social_accounts.map((a) => a.external_id).sort();
+  assert.deepEqual(ids, ['1784', '9001', PAGE].sort());
+});
+
+test('connect fix: a channel Page this Facebook login cannot reach is reported (missing=N)', async () => {
+  const { store } = await storeWithDest();
+  await store.seedDestination({ channelSlug: 'money-rulebook', platform: 'facebook', accountRef: '1077306835630491' });
+  const r = await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph().fetch, store, encrypt, audit: async () => {} });
+  assert.equal(r.redirect, '/channels/quotequarry?facebook=connected&pages=1&skipped=1&missing=1');
+});
+
+test('connect fix: paging is bounded (a Meta loop of next links stops)', async () => {
+  const { store } = await storeWithDest();
+  let calls = 0;
+  const loop = async (url, init) => {
+    const u = new URL(String(url));
+    if (u.pathname.endsWith('/me/accounts')) { calls++; return Response.json({ data: [], paging: { next: `${GRAPH_BASE}/me/accounts?after=x${calls}&access_token=${LONG}` } }); }
+    return fakeGraph().fetch(url, init);
+  };
+  const r = await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: loop, store, encrypt, audit: async () => {} });
+  assert.ok(calls <= 50, `stopped after ${calls} pages`);
+  assert.match(r.redirect, /facebook=connected&pages=0/);
 });

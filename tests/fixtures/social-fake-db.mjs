@@ -45,7 +45,29 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
       return hit.map((a) => ({ id: a.id }));
     }
 
+    if (sql.startsWith("DELETE FROM social_accounts WHERE platform = 'instagram' AND parent_account_id IN")) {
+      const keep = String(params[0]).split(',');
+      const dropPages = new Set(tables.social_accounts.filter((a) => a.platform === 'facebook' && a.account_type === 'page' && !keep.includes(a.external_id)).map((a) => a.id));
+      const hit = tables.social_accounts.filter((a) => a.platform === 'instagram' && dropPages.has(a.parent_account_id));
+      tables.social_accounts = tables.social_accounts.filter((a) => !hit.includes(a));
+      return hit.map((a) => ({ id: a.id }));
+    }
+    if (sql.startsWith("DELETE FROM social_accounts WHERE platform = 'facebook' AND account_type = 'page'")) {
+      const keep = String(params[0]).split(',');
+      const hit = tables.social_accounts.filter((a) => a.platform === 'facebook' && a.account_type === 'page' && !keep.includes(a.external_id));
+      tables.social_accounts = tables.social_accounts.filter((a) => !hit.includes(a));
+      return hit.map((a) => ({ id: a.id }));
+    }
+    if (sql.startsWith('UPDATE channel_destinations SET social_account_id = NULL')) {
+      const ids = new Set(tables.social_accounts.map((a) => a.id));
+      for (const d of tables.channel_destinations) if (d.social_account_id && !ids.has(d.social_account_id)) Object.assign(d, { social_account_id: null, updated_at: params[0] });
+      return [];
+    }
+
     // ------------------------------------------------------------ destinations
+    if (sql.startsWith('SELECT DISTINCT account_ref FROM channel_destinations WHERE platform = $1')) {
+      return [...new Set(tables.channel_destinations.filter((d) => d.platform === params[0] && d.account_ref != null).map((d) => d.account_ref))].map((account_ref) => ({ account_ref }));
+    }
     if (sql.startsWith('INSERT INTO channel_destinations')) {
       const [channel_slug, platform, account_ref, config] = params;
       if (tables.channel_destinations.some((r) => r.channel_slug === channel_slug && r.platform === platform)) return [];
