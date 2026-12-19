@@ -238,3 +238,13 @@ test('yt-bot: its kit audience reaches the writer style, and the shared editoria
   const style = resolveStyle(REGISTRY_META['editorial-deck'], { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases });
   assert.equal(style.audience, b.audience);
 });
+
+test('owner 2026-12-19: no template carries an audience — every audience lives in a channel kit, and each live channel keeps its own', async () => {
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const { resolveBrand } = await import('../lib/brand-resolve.mjs');
+  const { resolveStyle } = await import('../lib/script-styles.mjs');
+  for (const [id, m] of Object.entries(REGISTRY_META)) if (m?.script_style) assert.equal(m.script_style.audience, undefined, id);
+  const mr = resolveBrand('money-rulebook');
+  assert.equal(mr.audience, 'people in the US fixing everyday money habits');
+  assert.equal(resolveStyle(REGISTRY_META['red-flags-explained'], { audience: mr.audience }).audience, mr.audience, 'its prompt is unchanged');
+});

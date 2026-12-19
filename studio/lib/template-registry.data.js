@@ -346,10 +346,10 @@ export const REGISTRY_META = {
   // render byte-identical to today (R5, default-inert). Template values win
   // over the kit accent per the T6 precedence.
   'red-flags-explained': {
-    version: '1.9.0',
+    version: '1.10.0',
     template_id: 'red-flags-explained',
     // Script Intelligence Phase 3 (owner-approved 2026-12-17). lib/script-styles.mjs
-    script_style: { preset: 'finance-explainer', allow_imagine: false, audience: 'people in the US fixing everyday money habits' },
+    script_style: { preset: 'finance-explainer', allow_imagine: false }, // the audience lives in each channel's own kit (kit.audience)
     quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on' }, // owner 2026-12-17: scored and stored, the same words publish
     display_name: 'Red Flags Explained',
     family: 'documentary-frames',
@@ -424,6 +424,7 @@ export const REGISTRY_META = {
       { version: '1.7.0', date: '2026-12-17', note: 'Audience research ON (owner request 2026-12-17: "turn on research mode too"): quality.research on. Before the script is written, the official YouTube Data API gives up to 15 related videos (2 search.list calls), their question-shaped viewer comments (text only, no names) and the channel\'s own viewer search terms; one call turns them into a brief. Code keeps it honest: \'observed\' items need real evidence ids, numbers not in the evidence are removed, gaps and the suggested angle are labelled hypotheses. The brief is appended to the writer prompt as AUDIENCE BRIEF, which says it is not a source of facts (numbers, names and quotes still come only from the FACTS). Unlike packaging and the reviewer this is NOT shadow: it steers the angle of the script. Any failure = no brief, the script is written as before. Stored as full_render_input.research.' },
       { version: '1.8.0', date: '2026-12-17', note: 'Packaged titles ON (owner request 2026-12-17: "turn on packaging on mode for the titles"): quality.packaging on. The checked, chosen title from the packaging call now REPLACES the episode title before the duplicate gate, so the thumbnail and the upload use it; the original title is kept in full_render_input.packaging.original_title. Description and tags are unchanged. A title is only used if it passed every check: no bait, no number or number word the script does not say, no advice or prediction (claim-check rule), mostly words the script says, and not a near-duplicate of a recent upload; if none passes, the original title stays.' },
       { version: '1.9.0', date: '2026-12-17', note: 'Reviewer ENFORCE with a low bar (owner request 2026-12-17: "turn on enforce mode for the reviewer"; owner chose the low safety bar). quality.mode enforce, min_overall 2.0, per-dimension floors set to 1 (none), lint_blocks_hold false. After the facts check the script gets the critic, ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower), and a second score; the rewritten words ARE used. A script still scoring below 2.0 out of 5 is held: not auto-approved, one Inbox warning (script_quality_held) and a phone alert; it waits for the owner in Review. If the critic cannot run (rate limit), the script passes. In the Phase 0 baseline (9 pre-style scripts, 1.51-3.04) this bar would have held 2 of 9.' },
+      { version: '1.10.0', date: '2026-12-19', note: 'Audience moved to the channel kit (owner request 2026-12-19): script_style no longer carries an audience line, so a channel later put on this template never inherits another channel\'s audience. The channel that used it keeps the same line in its own kit (kit.audience), which the style reads (template ◄ kit), so its prompt is unchanged.' },
     ],
   },
 
