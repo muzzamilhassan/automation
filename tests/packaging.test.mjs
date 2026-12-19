@@ -1,6 +1,7 @@
 // docs/qa/script-intelligence-qa.md — P1–P5 (spec §10).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { buildPackagingPrompt, validatePackaging, chooseTitle, packagingFor, KEYWORD_PROVENANCE } from '../lib/packaging.mjs';
 
 const SCRIPT = {
@@ -166,4 +167,42 @@ test('checkTitleAgainst: the long-video title checks against any source text (us
   assert.equal(checkTitleAgainst('SHOCKING Bank Secret!!!', 'curiosity', src).ok, false);
   assert.equal(checkTitleAgainst('You Should Buy Bank Stocks Now', 'search', src).ok, false);
   assert.equal(checkTitleAgainst('Why Banks Profit From Your Savings', 'clickbait', src).ok, false, 'unknown type');
+});
+
+// Descriptions and tags (owner 2026-12-19: "turn on descriptions and tags too").
+test('seoDescription: opening, overview, topics, real chapters, sources, days + subscribe, ≤3 hashtags, music', async () => {
+  const { seoDescription } = await import('../lib/doc-packaging.mjs');
+  const pkg = { description: { opening: 'Your savings pay almost nothing; here is where the difference goes.', overview: 'How the bank spread works.', topics: ['the spread', 'inflation'], resources: ['https://en.wikipedia.org/wiki/Net_interest_margin'] }, hashtags: ['#banks', '#savings', '#inflation', '#money'] };
+  const d = seoDescription({ pkg, label: 'Money Rulebook', chapterLines: ['00:00 Cold open', '01:10 The spread'], docDays: ['Thu'], musicCredit: '🎵 Track by X' });
+  const lines = d.split('\n');
+  assert.equal(lines[0], pkg.description.opening);
+  assert.ok(d.includes('How the bank spread works.'));
+  assert.match(d, /In this episode:\n• the spread\n• inflation/);
+  assert.match(d, /Chapters:\n00:00 Intro\n01:10 The spread/);
+  assert.match(d, /Sources:\nhttps:\/\/en\.wikipedia\.org\/wiki\/Net_interest_margin/);
+  assert.match(d, /New episodes every Thursday\. Subscribe to Money Rulebook/);
+  assert.ok(d.includes('#banks #savings #inflation') && !d.includes('#money'), 'three hashtags at most');
+  assert.ok(d.trim().endsWith('🎵 Track by X'));
+  assert.equal(seoDescription({ pkg: { description: { opening: '' } }, label: 'X', chapterLines: [] }), null, 'no checked opening = keep today\'s description');
+});
+
+test('wiring: the upload uses the stored packaging description and tags only when its mode is on', () => {
+  const src = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(src, /let DOC_PACKAGING = null;/);
+  assert.match(src, /DOC_PACKAGING = stored\.packaging \|\| null;/);
+  assert.match(src, /DOC_PACKAGING = packagingRecord;/);
+  assert.match(src, /const seoDesc = DOC_PACKAGING\?\.mode === 'on' \? seoDescription\(/);
+  assert.match(src, /tags: uploadTags,/);
+});
+
+test('numbers in description topics must be said: dropped by the validator and again at upload (sourceText)', async () => {
+  const { seoDescription } = await import('../lib/doc-packaging.mjs');
+  const v = validatePackaging(reply({ description: { opening: 'Your savings pay almost nothing.', overview: 'How the spread works.', topics: ['the spread', 'the 10,000-hour rule', 'a million savers'], resources: [] } }), { script: SCRIPT, sources: SOURCES });
+  assert.deepEqual(v.description.topics, ['the spread']);
+  const src = 'Banks lend at 7 percent. The spread is their profit.';
+  const pkg = { description: { opening: 'Why banks profit from savings.', overview: 'They lend at 9 percent.', topics: ['the spread', 'the 10,000-hour rule'] } };
+  const d = seoDescription({ pkg, label: 'X', chapterLines: [], sourceText: src });
+  assert.ok(d.includes('• the spread') && !d.includes('10,000'), 'an unsaid number in a topic is dropped at upload');
+  assert.ok(!d.includes('9 percent'), 'an overview with an unsaid number is left out');
+  assert.equal(seoDescription({ pkg: { description: { opening: 'Banks lend at 12 percent.' } }, label: 'X', chapterLines: [], sourceText: src }), null, 'an opening with an unsaid number = keep today\'s description');
 });

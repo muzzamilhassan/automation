@@ -17,7 +17,7 @@ import { cuesFromWords, toSrt } from './lib/srt.mjs';
 import { nextCounter } from './lib/quota-ledger.mjs';
 import { shipExitCode } from './lib/ship-exit.mjs';
 // E40–E42 (editorial-deck spec): a template's opt-in title/description packaging; null = today's text
-import { docPackagingOf, packagedTitle, packagedDescription } from './lib/doc-packaging.mjs';
+import { docPackagingOf, packagedTitle, packagedDescription, seoDescription } from './lib/doc-packaging.mjs';
 import { containsSyntheticMediaFor, scriptDisclosureAnswers } from './lib/synthetic-media.mjs';
 import { EMBEDDED_FONTS_CSS } from './typography-poster-engine.mjs';
 import { getTopicClip } from './youtube-clips.mjs';
@@ -318,6 +318,9 @@ function segment(cardPng, clipFile, audioFile, outFile, dur, drift = false) {
 // returns so a caller can tell "shipped" from "refused": the normal path
 // ignores the result and the module ends right after (identical behavior), the
 // resume maps a refusal to exit 1 with the script left approved.
+// Script Intelligence (owner 2026-12-19 "turn on descriptions and tags too"): the packaging record of the script being
+// shipped — from the stored approved script on a resume, from this run's packaging call otherwise. Read by shipEpisode.
+let DOC_PACKAGING = null;
 async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null, reviewScript = null, docTemplateId = null, docDisclaimerBlock = null } = {}) {
   // STORYBOOK LANE (spec SB-1/SB-12): the ASSIGNED template's own DATA picks
   // the visual layer — story_structure.doc_render === 'storybook' renders the
@@ -979,9 +982,15 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // E40–E42: a template that declares packaging gets the plain, honest description; else today's text
   const pkg = docPackagingOf(docTemplateId ? REGISTRY_META[docTemplateId] : null);
   const descCap = Math.max(0, 4900 - (disclaimerAppend ? disclaimerAppend.length + 2 : 0));
-  const description = (pkg && pkg.description === 'plain'
+  const baseDescription = (pkg && pkg.description === 'plain'
     ? packagedDescription({ title: script.title, label: b.label, intro: script.intro, chapterLines, outro: script.outro, hashtags: b.hashtags, docDays: docDaysOf(b), musicCredit: music ? `🎵 ${music.credit}` : null })
     : [`"${script.title}" — a daily ${b.kwShort} episode from ${b.label}.`, '', script.intro, '', ...chapterLines, '', script.outro, `New episodes every day. ${b.hashtags || ''}`, ...(music ? [`🎵 ${music.credit}`] : [])].join('\n')).slice(0, descCap);
+  // Script Intelligence (owner 2026-12-19): with quality.packaging on, the upload uses the script's checked description
+  // parts and tags; chapters stay real-timing, disclaimers still append below; no checked opening = today's text.
+  const seoDesc = DOC_PACKAGING?.mode === 'on' ? seoDescription({ pkg: DOC_PACKAGING, label: b.label, chapterLines, hashtags: b.hashtags, docDays: docDaysOf(b), musicCredit: music ? `🎵 ${music.credit}` : null, sourceText: [script.title, script.intro, ...(script.chapters || []).map((c) => c.text), script.outro].join(' ') }) : null;
+  const description = seoDesc ? seoDesc.slice(0, descCap) : baseDescription;
+  const uploadTags = DOC_PACKAGING?.mode === 'on' && Array.isArray(DOC_PACKAGING.tags) && DOC_PACKAGING.tags.length >= 3 ? DOC_PACKAGING.tags : b.tags.slice(0, 12);
+  if (seoDesc) console.log(`[packaging] upload uses the checked description (${description.length} chars) and ${uploadTags.length} tags`);
 
   // 10-05 DUPLICATE TITLE GATE — the "Musonius Rufus" doc went out twice in two
   // days; a near-dup episode must never upload. Skip WITHOUT marking
@@ -1005,7 +1014,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
     title: docTitle, jobId: process.env.PIPELINE_JOB_ID || null,
     accessToken: await oauthAccessToken(auth),
     resource: {
-      snippet: { title: docTitle, description: appendDisclaimers(description, docDisclaimers), tags: b.tags.slice(0, 12), categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
+      snippet: { title: docTitle, description: appendDisclaimers(description, docDisclaimers), tags: uploadTags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
       status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ answers: scriptDisclosureAnswers(reviewScript), kit: b }) }
     },
     bytes: fs.readFileSync(final), mediaPath: final, publishAt,
@@ -1177,6 +1186,7 @@ async function resumeApprovedDoc({ slug, jobId, b }) {
     log(`resume: script ${found.script.id} has no usable stored render input — refusing to re-generate (D4)`);
     return false;
   }
+  DOC_PACKAGING = stored.packaging || null; // the approved script's checked description + tags (stored with it)
   // Rebuild the EXACT doc structure the render path consumes from the stored
   // seam shape (hook=title, points=chapters, closing=outro, + the cold-open
   // intro) — this path never assembles a prompt, so there is no generate call
@@ -1506,6 +1516,7 @@ if (docQuality.packaging !== 'off') {
     } else console.log(`[packaging] failed (${pk.error}) — today's metadata unchanged`);
   } catch (e) { console.log(`[packaging] failed (${String(e.message).slice(0, 80)}) — today's metadata unchanged`); }
 }
+DOC_PACKAGING = packagingRecord;
 
 // #106 T5c SEAM 1 (generate-only): the pipeline's gate held this run with no
 // approved script — the doc generation ran EXACTLY as today (the brain's
