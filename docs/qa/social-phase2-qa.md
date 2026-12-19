@@ -74,3 +74,14 @@ Rule: a row is PASS only with real evidence, such as quoted test output, a scree
 - #22: don't run the old manual `fb-now.yml` Reels job for a Page that is switched on (recorded in the spec).
 
 **Real Neon:** every store statement was run inside one transaction that is always rolled back: 38/38 OK, 0 rows left. The `published_at` column is added on the first live write (an additive `ALTER … IF NOT EXISTS`).
+
+## Live results: rollout step B (2026-12-19)
+
+| # | Status | Evidence |
+|---|---|---|
+| L1 | ✅ PASS | Meta app Quarry Studio, changed through Playwright in the owner's logged-in Chrome. Both changes still show after a reload. App domains: `muzzamilhassan.github.io`, `quarry-studio.vercel.app`. Valid OAuth Redirect URIs: the GitHub Pages callback and `https://quarry-studio.vercel.app/api/social/meta/callback`. Vercel production now has `META_APP_ID` and `META_APP_SECRET` (secret piped from Meta's page straight into `vercel env add`; never printed, logged or written to disk). Redeployed; `/api/social/meta/start` returns the v25.0 dialog URL with the right app ID, callback and the 5 scopes, and no secret |
+| L2 | ✅ PASS (after 2 fixes) | 1st connect: only the first 100 Pages read, none of them a channel Page → fix `b4cc4a2d` (paging, keys only for channel Pages, prune). 2nd connect: all 150 listed Pages read, still none of the 4 → probe: each channel Page answers a direct `GET /{page-id}` with a Page key and its Instagram → fix `148a8778` (look up channel Pages by ID; never list or store unrelated Pages). 3rd connect: `facebook=connected&pages=4`. Neon: 4 Page rows with keys (Reliq North, Silent Wealth, Eon Ventures, The Boundaries Club), each linked to its channel; 4 Instagram rows (@quotequarry8, @silentwealth.hq, @moneyrulebook.hq, @debtfreedoctrine.hq); 1 user key; the 100 unrelated keys from the 1st connect pruned; every switch still off. Screenshot: `docs/qa/evidence/social-phase2-connected-4-pages.png` |
+
+Notes:
+- This laptop's `.env` `MASTER_KEY` can't decrypt keys Studio wrote, so it differs from Vercel's. Before step C, confirm the GitHub secret `MASTER_KEY` matches Vercel's: the publisher runs on GitHub and must decrypt the Page keys. If they differ, the first run marks the account "needs reconnecting", so it fails visibly and posts nothing.
+- The Vercel MCP was registered at user level in `~/.claude.json` (`https://mcp.vercel.com`); signing in to it needs `/mcp` in an interactive session.
