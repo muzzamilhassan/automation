@@ -151,12 +151,19 @@ jobs:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # weekly performance report (owner 2026-12-19): per-video data + titles (read-only)
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
         run: |
           node daily-excel-report.mjs daily --collect
           # PKT weekday: 0=Sunday → also weekly; 1st of month → also monthly
           PKTDOW=$(date -u -d "+5 hours" +%w)
           PKTDATE=$(date -u -d "+5 hours" +%d)
           if [ "$PKTDOW" = "0" ]; then node daily-excel-report.mjs weekly --collect; fi
+          # Sundays: the weekly performance report (scripts/performance-report.mjs) -> phone + the reports artifact
+          if [ "$PKTDOW" = "0" ]; then node scripts/performance-report.mjs --send || echo "weekly performance report failed (non-blocking)"; fi
           if [ "$PKTDATE" = "01" ]; then node daily-excel-report.mjs monthly --collect; fi
 
       - name: 🧹 Weekly FB duplicate-reel cleanup (Mondays only)
@@ -182,5 +189,6 @@ jobs:
           path: |
             reports/*.pdf
             reports/*.xlsx
+            reports/*.md
           if-no-files-found: ignore
           retention-days: 30
