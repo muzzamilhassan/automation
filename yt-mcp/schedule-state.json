@@ -331,9 +331,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "aQ-jUPhNuJE",
-        "publishAt": "2026-12-19T00:05:00Z",
-        "title": "The First Real Dividend Your Money Pays You"
+        "videoId": "gHLNvWlWDiE",
+        "publishAt": "2026-12-20T00:05:00Z",
+        "title": "Why Saving Feels Like Heavy Manual Labor"
       }
     ],
     "imageDate": "2026-10-18",
@@ -567,6 +567,11 @@
         "t": "The First Real Dividend Your Money Pays You",
         "at": "2026-12-19T00:05:00Z",
         "v": "aQ-jUPhNuJE"
+      },
+      {
+        "t": "Why Saving Feels Like Heavy Manual Labor",
+        "at": "2026-12-20T00:05:00Z",
+        "v": "gHLNvWlWDiE"
       }
     ],
     "cooldownSeeds": [
@@ -610,7 +615,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/894125390",
           "startSec": 55.2,
           "durSec": 21.7,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
+          "postedAt": "2026-12-19T03:38:11.514Z"
         },
         {
           "part": 3,
@@ -632,15 +638,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-18",
+    "clipLastPostDate": "2026-12-19",
     "uploadsToday": {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-18T03:38:23.186Z"
+      "checkedAt": "2026-12-19T03:38:03.074Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
