@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "ELi-qSUs0E4",
-      "publishAt": "2026-12-18T23:35:00Z",
-      "title": "Quality: the steady compass when markets swing"
+      "videoId": "LqPURCQG2VE",
+      "publishAt": "2026-12-19T23:35:00Z",
+      "title": "Benjamin Graham spots overpriced stocks"
     }
   ],
   "imageDate": "2026-10-17",
@@ -222,6 +222,11 @@
       "t": "Quality: the steady compass when markets swing",
       "at": "2026-12-18T23:35:00Z",
       "v": "ELi-qSUs0E4"
+    },
+    {
+      "t": "Benjamin Graham spots overpriced stocks",
+      "at": "2026-12-19T23:35:00Z",
+      "v": "LqPURCQG2VE"
     }
   ],
   "cooldownSeeds": [
@@ -229,7 +234,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "count": 1
   },
   "usedLongSeeds": [
@@ -295,7 +300,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553650",
         "startSec": 52.2,
         "durSec": 23.7,
-        "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4",
+        "postedAt": "2026-12-19T03:07:55.633Z"
       },
       {
         "part": 4,
@@ -308,10 +314,10 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-18",
+  "clipLastPostDate": "2026-12-19",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-18T03:09:05.708Z"
+    "checkedAt": "2026-12-19T03:07:47.831Z"
   }
 }
