@@ -53,7 +53,7 @@ test('adapter crash → row goes back to the queue with a delay, error redacted,
   await store.enqueuePublication({ ...base, sourceVideoId: 'v1' });
   await store.enqueuePublication({ ...base, sourceVideoId: 'v2' });
   const boom = { process: async (p) => { if (p.source_video_id === 'v1') throw new Error('upload failed access_token=EAAsecret' + 'q'.repeat(30)); return dryrun.process(p); } };
-  const r = await runPublisher({ store, adapters: { facebook: boom }, log: () => {} });
+  const r = await runPublisher({ store, adapters: { dryrun: boom }, log: () => {} });
   assert.equal(r.processed, 2);
   const v1 = db.tables.publications.find((p) => p.source_video_id === 'v1');
   assert.equal(v1.status, 'queued');
@@ -70,7 +70,7 @@ test('adapter that always crashes → failed after MAX_ATTEMPTS, never an endles
   const row = () => db.tables.publications[0];
   for (let i = 1; i <= MAX_ATTEMPTS; i++) {
     row().next_attempt_at = null; // make it due again
-    await runPublisher({ store, adapters: { facebook: boom }, log: () => {} });
+    await runPublisher({ store, adapters: { dryrun: boom }, log: () => {} });
     assert.equal(row().status, i < MAX_ATTEMPTS ? 'queued' : 'failed', `after attempt ${i}`);
   }
   assert.match(row().last_error, /gave up after 3 attempts/);

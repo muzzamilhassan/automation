@@ -133,7 +133,7 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
     if (sql.startsWith('SELECT count(*)::int AS n FROM publications')) {
       const [platform, account_ref, dayStart, dayEnd, excludeId] = params;
       const n = tables.publications.filter((r) => r.platform === platform && r.account_ref === account_ref && r.id !== excludeId
-        && ((r.published_at && r.published_at >= dayStart && r.published_at < dayEnd) || (r.external_handle && ['uploading', 'processing'].includes(r.status)))).length;
+        && ((r.published_at && r.published_at >= dayStart && r.published_at < dayEnd) || (r.external_handle && ['queued', 'uploading', 'processing'].includes(r.status)))).length;
       return [{ n }];
     }
     if (sql.startsWith("UPDATE publications SET status = 'held', last_error_class = $2")) {

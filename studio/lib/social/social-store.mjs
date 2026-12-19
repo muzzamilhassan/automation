@@ -505,7 +505,8 @@ export function makeSocialStore(deps) {
 
   /**
    * D7 / S2-13: posts on this account in [dayStart, dayEnd) plus posts in
-   * flight at the platform (handle set, not finished) — never the row itself.
+   * flight at the platform (handle set, not finished — including a row
+   * waiting to retry its upload) — never the row itself.
    */
   function countPostedOnDay({ platform, accountRef, dayStart, dayEnd, excludeId } = {}) {
     return guarded(async () => {
@@ -513,7 +514,7 @@ export function makeSocialStore(deps) {
         `SELECT count(*)::int AS n FROM publications
          WHERE platform = $1 AND account_ref = $2 AND id <> $5
            AND ((published_at >= $3 AND published_at < $4)
-                OR (external_handle IS NOT NULL AND status IN ('uploading', 'processing')))`,
+                OR (external_handle IS NOT NULL AND status IN ('queued', 'uploading', 'processing')))`,
         [platform, accountRef, dayStart, dayEnd, excludeId || '00000000-0000-0000-0000-000000000000'],
       );
       return { ok: true, count: Number(rows[0]?.n || 0) };
