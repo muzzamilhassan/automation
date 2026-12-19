@@ -768,7 +768,7 @@ async function postNext() {
     }
   } catch (e) { log(`  [archive] skipped: ${String(e.message).slice(0, 60)}`); }
   // #132 social distribution — fail-open; a no-op unless SOCIAL_V2=shadow
-  try { await (await import('../lib/social/enqueue.mjs')).enqueueSafe({ slug, videoId, kind: 'clip', title: clipUploadTitle, description, archived: archivedOk, jobId: process.env.PIPELINE_JOB_ID || null }); } catch { }
+  try { await (await import('../lib/social/enqueue.mjs')).enqueueSafe({ slug, videoId, kind: 'clip', title: clipUploadTitle, description, archived: archivedOk, publishAt, jobId: process.env.PIPELINE_JOB_ID || null }); } catch { }
 
   // proof-of-publication — verify-run alerts + exits non-zero on a miss
   const v = spawnSync('node', ['verify-run.mjs', slug], { stdio: 'inherit', timeout: 300000 });
