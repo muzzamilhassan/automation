@@ -16,7 +16,7 @@ export const STATE_COOKIE = 'qs_meta_oauth';
 const COOKIE_PATH = '/api/social/meta';
 const SLUG_RE = /^[a-z0-9-]{1,60}$/;
 const STATE_RE = /^[a-f0-9]{32}$/;
-const MAX_PAGE_BATCHES = 50; // 50 × 100 Pages
+const MAX_PAGES = 50; // channel Pages looked up per connect
 
 export function metaScopes(env = {}) {
   const extra = String(env.META_EXTRA_SCOPES || '').split(',').map((s) => s.trim()).filter((s) => OPTIONAL_SCOPES.includes(s));
@@ -72,7 +72,15 @@ export async function handleMetaCallback({ user, url, cookieHeader = '', env = {
   if (!code) return out('facebook=error&reason=nocode');
   if (!store) return out('facebook=error&reason=database');
 
-  let pages, granted, me, longToken;
+  // Only the Pages a channel uses are looked up and get a saved key (least
+  // privilege). They are asked for BY ID: live 2026-12-19 the owner's login
+  // lists 150 other Pages in /me/accounts and the channel Pages are not among
+  // them, but each one answers directly with its Page key and Instagram link.
+  const r = await store.destinationRefs('facebook');
+  if (!r.ok) return out('facebook=error&reason=database');
+  const wanted = r.refs.filter((id) => /^[0-9]{1,30}$/.test(id)).slice(0, MAX_PAGES);
+
+  let pages = [], granted, me, longToken;
   try {
     const q = (o) => new URLSearchParams(o).toString();
     const short = await getJson(fetchFn, `${GRAPH_BASE}/oauth/access_token?${q({ client_id: env.META_APP_ID, redirect_uri: callbackUrl(url.origin), client_secret: env.META_APP_SECRET, code })}`);
@@ -82,19 +90,16 @@ export async function handleMetaCallback({ user, url, cookieHeader = '', env = {
     me = await getJson(fetchFn, `${GRAPH_BASE}/me?fields=id,name&access_token=${at}`);
     const perms = await getJson(fetchFn, `${GRAPH_BASE}/me/permissions?access_token=${at}`);
     granted = (perms.data || []).filter((p) => p.status === 'granted').map((p) => p.permission);
-    // Meta pages /me/accounts (100 per page). Read every page — the owner's
-    // login manages 100+ Pages and the channel Pages were not in the first
-    // (live 2026-12-19). Bounded, and only Graph URLs are followed.
-    let next = `${GRAPH_BASE}/me/accounts?fields=id,name,access_token,tasks,instagram_business_account{id,username}&limit=100&access_token=${at}`;
-    pages = [];
-    for (let i = 0; next && i < MAX_PAGE_BATCHES; i++) {
-      const acc = await getJson(fetchFn, next);
-      pages.push(...(acc.data || []).filter((p) => p && p.id && p.access_token));
-      next = acc.paging && typeof acc.paging.next === 'string' && acc.paging.next.startsWith('https://graph.facebook.com/') ? acc.paging.next : null;
-    }
   } catch {
     return out('facebook=error&reason=exchange');
   }
+  for (const id of wanted) {
+    try {
+      const p = await getJson(fetchFn, `${GRAPH_BASE}/${id}?fields=id,name,access_token,instagram_business_account{id,username}&access_token=${encodeURIComponent(longToken)}`);
+      if (p && p.access_token && String(p.id) === id) pages.push(p);
+    } catch { /* not reachable with this login — counted as missing */ }
+  }
+  const missing = wanted.length - pages.length;
 
   let encUser;
   const encPages = new Map();
@@ -105,24 +110,12 @@ export async function handleMetaCallback({ user, url, cookieHeader = '', env = {
     return out('facebook=error&reason=vault');
   }
 
-  // Only Pages a channel uses get a saved key (least privilege); the rest
-  // are counted, not stored. A channel Page this login cannot reach is reported.
-  const r = await store.destinationRefs('facebook');
-  if (!r.ok) return out('facebook=error&reason=database');
-  const wanted = new Set(r.refs);
-  const fetched = pages;
-  const found = new Set(fetched.map((p) => String(p.id)));
-  pages = fetched.filter((p) => wanted.has(String(p.id)));
-  const skipped = fetched.length - pages.length;
-  const missing = [...wanted].filter((id) => !found.has(id)).length;
-  for (const id of [...encPages.keys()]) if (!wanted.has(String(id))) encPages.delete(id);
-
   const by = user.email || 'owner';
   const u = await store.upsertAccount({ platform: 'facebook', externalId: String(me.id), displayName: me.name || 'Facebook user', accountType: 'user', tokenEnc: encUser, scopes: granted, connectedBy: by });
   if (!u.ok) return out('facebook=error&reason=database');
   let igCount = 0;
   for (const p of pages) {
-    const a = await store.upsertAccount({ platform: 'facebook', externalId: String(p.id), displayName: p.name || '', accountType: 'page', tokenEnc: encPages.get(p.id), scopes: granted, connectedBy: by, meta: { tasks: Array.isArray(p.tasks) ? p.tasks : [] } });
+    const a = await store.upsertAccount({ platform: 'facebook', externalId: String(p.id), displayName: p.name || '', accountType: 'page', tokenEnc: encPages.get(p.id), scopes: granted, connectedBy: by });
     if (!a.ok) return out('facebook=error&reason=database');
     await store.linkDestinations({ platform: 'facebook', accountRef: String(p.id), accountId: a.account.id });
     await store.releaseAuthHolds(a.account.id);
@@ -134,8 +127,8 @@ export async function handleMetaCallback({ user, url, cookieHeader = '', env = {
   }
   // Remove keys saved earlier for Pages no channel uses (never on an empty answer).
   if (pages.length) await store.pruneUnmappedPages(pages.map((p) => String(p.id)));
-  await audit(by, 'social.connect', `facebook: ${pages.length} channel Page(s), ${igCount} Instagram account(s)${skipped ? `, ${skipped} other Page(s) ignored` : ''}${missing ? `, ${missing} channel Page(s) not reachable` : ''}`);
-  return out(`facebook=connected&pages=${pages.length}${skipped ? `&skipped=${skipped}` : ''}${missing ? `&missing=${missing}` : ''}`);
+  await audit(by, 'social.connect', `facebook: ${pages.length} channel Page(s), ${igCount} Instagram account(s)${missing ? `, ${missing} channel Page(s) not reachable` : ''}`);
+  return out(`facebook=connected&pages=${pages.length}${missing ? `&missing=${missing}` : ''}`);
 }
 
 /** POST /api/social/meta/disconnect → { status, body } */
