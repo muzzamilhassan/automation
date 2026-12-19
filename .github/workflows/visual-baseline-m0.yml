@@ -1,0 +1,71 @@
+name: visual-baseline-m0
+# M0 of the visual storytelling plan (spec docs/superpowers/specs/2026-12-19-visual-storytelling-m0-baseline.md).
+# READ-ONLY measurement of the last two long videos per live channel. It runs ONLY on pushes to the
+# `visual-m0` branch — never on main, never on a schedule. It downloads this repo's own run artifacts,
+# measures them, and uploads stills + 30-second opening clips + numbers as one small artifact.
+# Nothing goes to YouTube and no database is touched. (Run here because the laptop's connection is too
+# slow for ~1.5 GB of renders; only the small results come back.)
+on:
+  push:
+    branches: [visual-m0]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: visual-baseline-m0
+  cancel-in-progress: true
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      # slug:runId:artifact used for measuring (lf-clean = caption-free render; the captioned lf-<slug>
+      # is fetched too and used for the opening clip, so it shows what viewers saw)
+      RUNS: >-
+        yt-bot:49984897508:lf yt-bot:49310841171:lf
+        debt-free-doctrine:50225846661:lf debt-free-doctrine:49213404634:lf
+        investors-compass:49711341387:lf investors-compass:49072375179:lf
+        money-rulebook:49972913296:lf-clean money-rulebook:49074899413:lf-clean
+        quotequarry:49707075872:lf-clean quotequarry:48934342682:lf-clean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Unit tests for the measuring code
+        run: node --test tests/visual-baseline.test.mjs
+      - name: Download the 10 long-video artifacts
+        run: |
+          set -euo pipefail
+          for item in $RUNS; do
+            IFS=: read -r slug run kind <<< "$item"
+            d="raw/$slug-$run"; mkdir -p "$d"
+            names=(-n "$kind-$slug" -n "lf-srt-$slug" -n "lf-meta-$slug")
+            if [ "$kind" = "lf-clean" ]; then names+=(-n "lf-$slug"); fi
+            gh run download "$run" -R "$GITHUB_REPOSITORY" "${names[@]}" -D "$d"
+          done
+          du -sh raw/*
+      - name: Measure (shots, static time, repeats, stills, opening clips)
+        run: node scripts/visual-baseline.mjs --in raw --out out --jobs 2
+      - name: Alignment error (production aligner vs Edge word timings)
+        continue-on-error: true
+        run: |
+          pip install -q faster-whisper edge-tts numpy
+          python scripts/alignment-error.py --srt raw/yt-bot-49984897508/lf-srt-yt-bot/lf-srt-yt-bot.srt --sentences 40 --out out/alignment-yt-bot.json
+          python scripts/alignment-error.py --srt raw/money-rulebook-49972913296/lf-srt-money-rulebook/lf-srt-money-rulebook.srt --sentences 40 --out out/alignment-money-rulebook.json
+      - name: Size of the results
+        run: du -sh out && ls out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-baseline-m0
+          path: out
+          retention-days: 14
