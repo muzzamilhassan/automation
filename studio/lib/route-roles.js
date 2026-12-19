@@ -23,7 +23,7 @@ const RULES = [
   // owner only — settings, wizard/channel management, connect-link minting, team,
   // sessions admin (#106: the page only — /api/sessions stays self-service and
   // re-checks owner mode server-side)
-  { match: (p) => p === '/settings' || p === '/users' || p === '/sessions' || p.startsWith('/api/users') || p.startsWith('/api/team') || p === '/api/oauth/start' || p.startsWith('/api/accounts') || p.startsWith('/api/factory') || (p.startsWith('/api/channels/') && !CLIENT_CHANNEL_ROUTES.has(p)), roles: OWNER },
+  { match: (p) => p === '/settings' || p === '/users' || p === '/sessions' || p.startsWith('/api/users') || p.startsWith('/api/team') || p === '/api/oauth/start' || p.startsWith('/api/social/meta') || p === '/api/social/destinations' || p.startsWith('/api/accounts') || p.startsWith('/api/factory') || (p.startsWith('/api/channels/') && !CLIENT_CHANNEL_ROUTES.has(p)), roles: OWNER },
   // owner + staff — the engine room (clients live on Topics/Analytics/Channels).
   // #106 T5: /review (the approval desk) and /warnings (the durable alert
   // record) join it — fail-closed approvals stay owner-only at the ROUTE

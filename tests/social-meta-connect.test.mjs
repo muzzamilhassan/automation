@@ -1,0 +1,208 @@
+// #132 Phase 2 — Studio "Connect Facebook" (spec D1, D2, D12; EARS S2-1..S2-4,
+// S2-17, S2-18). QA rows 1, 2, 3, 4, 17, 18.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { handleMetaStart, handleMetaCallback, handleMetaDisconnect, metaScopes, META_SCOPES } from '../studio/lib/social/meta-connect.mjs';
+import { makeSocialStore } from '../lib/social/social-store.mjs';
+import { makeSocialFakeDb } from './fixtures/social-fake-db.mjs';
+import { GRAPH_BASE, GRAPH_VERSION } from '../lib/social/graph-version.mjs';
+
+const ENV = { META_APP_ID: '1146131941522176', META_APP_SECRET: 'app-secret-value-xyz' };
+const OWNER = { email: 'owner@x', role: 'owner' };
+const ORIGIN = 'https://quarry-studio.vercel.app';
+const STATE = 'a'.repeat(32);
+const SHORT = 'EAAshortUserToken000000000000000';
+const LONG = 'EAAlongUserToken0000000000000000000';
+const PAGE_TOK = 'EAApageTokenReliq0000000000000000';
+const PAGE = '114550268199751';
+
+function fakeGraph({ failExchange = false, revokeOk = true } = {}) {
+  const seen = [];
+  const fetch = async (url, init = {}) => {
+    const u = new URL(String(url));
+    seen.push({ method: init.method || 'GET', url: String(url) });
+    const p = u.pathname.replace(`/${GRAPH_VERSION}`, '');
+    const q = Object.fromEntries(u.searchParams);
+    if (p === '/oauth/access_token' && q.code) {
+      if (failExchange) return Response.json({ error: { code: 100, message: `bad code; client_secret=${q.client_secret}` } }, { status: 400 });
+      assert.equal(q.client_secret, ENV.META_APP_SECRET);
+      assert.equal(q.redirect_uri, `${ORIGIN}/api/social/meta/callback`);
+      return Response.json({ access_token: SHORT, token_type: 'bearer', expires_in: 5000 });
+    }
+    if (p === '/oauth/access_token' && q.grant_type === 'fb_exchange_token') {
+      assert.equal(q.fb_exchange_token, SHORT);
+      return Response.json({ access_token: LONG, token_type: 'bearer', expires_in: 5_184_000 });
+    }
+    if (p === '/me' && (init.method || 'GET') === 'GET') return Response.json({ id: '9001', name: 'Owner' });
+    if (p === '/me/permissions' && (init.method || 'GET') === 'GET') return Response.json({ data: [{ permission: 'pages_manage_posts', status: 'granted' }, { permission: 'pages_show_list', status: 'granted' }, { permission: 'instagram_basic', status: 'declined' }] });
+    if (p === '/me/permissions' && init.method === 'DELETE') return revokeOk ? Response.json({ success: true }) : Response.json({ error: { code: 190, message: 'expired' } }, { status: 400 });
+    if (p === '/me/accounts') {
+      assert.equal(q.access_token, LONG);
+      return Response.json({ data: [
+        { id: PAGE, name: 'Reliq North', access_token: PAGE_TOK, tasks: ['CREATE_CONTENT'], instagram_business_account: { id: '1784', username: 'quotequarry8' } },
+        { id: '555', name: 'Unmapped Page', access_token: 'EAAother000000000000000000', tasks: ['CREATE_CONTENT'] },
+      ] });
+    }
+    return Response.json({ error: { message: 'no route ' + p } }, { status: 404 });
+  };
+  return { fetch, seen };
+}
+
+async function storeWithDest() {
+  const db = makeSocialFakeDb();
+  const store = makeSocialStore({ dbClient: db.client, warn: () => {} });
+  await store.seedDestination({ channelSlug: 'quotequarry', platform: 'facebook', accountRef: PAGE });
+  return { db, store };
+}
+const encrypt = (o) => `enc(${o.access_token.slice(0, 6)})`;
+
+test('S2-1: start → Meta dialog URL with app id, Studio callback, random state, only the configured scopes; state cookie set', () => {
+  const r = handleMetaStart({ user: OWNER, env: ENV, origin: ORIGIN, slug: 'quotequarry', randomState: () => STATE });
+  assert.equal(r.status, 200);
+  const u = new URL(r.body.url);
+  assert.equal(`${u.origin}${u.pathname}`, `https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
+  assert.equal(u.searchParams.get('client_id'), ENV.META_APP_ID);
+  assert.equal(u.searchParams.get('redirect_uri'), `${ORIGIN}/api/social/meta/callback`);
+  assert.equal(u.searchParams.get('state'), STATE);
+  assert.equal(u.searchParams.get('response_type'), 'code');
+  assert.deepEqual(u.searchParams.get('scope').split(','), META_SCOPES);
+  assert.ok(!r.body.url.includes(ENV.META_APP_SECRET));
+  assert.match(r.cookie, new RegExp(`^qs_meta_oauth=${STATE}\\.quotequarry; Path=/api/social/meta; HttpOnly; SameSite=Lax; Max-Age=600`));
+});
+
+test('S2-1: extra insight scopes only when listed in META_EXTRA_SCOPES (and only known ones)', () => {
+  assert.deepEqual(metaScopes({}), META_SCOPES);
+  assert.deepEqual(metaScopes({ META_EXTRA_SCOPES: 'read_insights, instagram_manage_insights,business_management' }), [...META_SCOPES, 'read_insights', 'instagram_manage_insights']);
+});
+
+test('S2-1: not the owner → 401 / 403, no URL; missing app config → 503', () => {
+  assert.equal(handleMetaStart({ user: null, env: ENV, origin: ORIGIN }).status, 401);
+  for (const role of ['staff', 'client']) {
+    const r = handleMetaStart({ user: { email: 'x', role }, env: ENV, origin: ORIGIN });
+    assert.equal(r.status, 403);
+    assert.equal(r.body.url, undefined);
+  }
+  assert.equal(handleMetaStart({ user: OWNER, env: {}, origin: ORIGIN }).status, 503);
+  assert.equal(handleMetaStart({ user: OWNER, env: ENV, origin: ORIGIN, slug: '../evil' }).status, 400);
+});
+
+const cb = (qs) => new URL(`${ORIGIN}/api/social/meta/callback?${qs}`);
+const cookie = `qs_session=s; qs_meta_oauth=${STATE}.quotequarry`;
+
+test('S2-2: state mismatch, no cookie, or not signed in as owner → nothing exchanged, "start again" redirect', async () => {
+  for (const [user, ck, qs] of [
+    [OWNER, cookie, `code=abc&state=${'b'.repeat(32)}`],
+    [OWNER, 'qs_session=s', `code=abc&state=${STATE}`],
+    [null, cookie, `code=abc&state=${STATE}`],
+    [{ email: 's', role: 'staff' }, cookie, `code=abc&state=${STATE}`],
+  ]) {
+    const g = fakeGraph();
+    const { store } = await storeWithDest();
+    const r = await handleMetaCallback({ user, url: cb(qs), cookieHeader: ck, env: ENV, fetch: g.fetch, store, encrypt, audit: async () => {} });
+    assert.equal(g.seen.length, 0, 'no Meta call');
+    assert.match(r.redirect, /facebook=error/);
+    assert.match(r.redirect, /reason=(state|session)/);
+  }
+});
+
+test('S2-2: the owner declined on Meta → error redirect, nothing exchanged', async () => {
+  const g = fakeGraph();
+  const { store } = await storeWithDest();
+  const r = await handleMetaCallback({ user: OWNER, url: cb(`error=access_denied&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: g.fetch, store, encrypt, audit: async () => {} });
+  assert.equal(g.seen.length, 0);
+  assert.equal(r.redirect, '/channels/quotequarry?facebook=error&reason=declined');
+});
+
+test('S2-3: a good callback stores each Page (encrypted) + linked Instagram + the user key, links the channel, audits, returns no token', async () => {
+  const g = fakeGraph();
+  const { db, store } = await storeWithDest();
+  const audits = [];
+  const r = await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: g.fetch, store, encrypt, audit: async (a, b, c) => audits.push([a, b, c]) });
+  assert.equal(r.redirect, '/channels/quotequarry?facebook=connected&pages=2');
+  assert.match(r.clearCookie, /^qs_meta_oauth=; Path=\/api\/social\/meta; .*Max-Age=0/);
+  const accs = db.tables.social_accounts;
+  const page = accs.find((a) => a.external_id === PAGE);
+  assert.equal(page.platform, 'facebook');
+  assert.equal(page.account_type, 'page');
+  assert.equal(page.token_enc, 'enc(EAApag)');
+  assert.deepEqual(page.scopes, ['pages_manage_posts', 'pages_show_list'], 'granted only');
+  const ig = accs.find((a) => a.platform === 'instagram');
+  assert.equal(ig.handle, 'quotequarry8');
+  assert.equal(ig.parent_account_id, page.id);
+  assert.equal(ig.token_enc, null, 'Instagram posts with the Page token; no separate secret');
+  const userRow = accs.find((a) => a.account_type === 'user');
+  assert.equal(userRow.token_enc, 'enc(EAAlon)');
+  assert.equal(db.tables.channel_destinations[0].social_account_id, page.id);
+  assert.deepEqual(audits.map((a) => a[1]), ['social.connect']);
+  assert.equal(audits[0][0], 'owner@x');
+  const text = JSON.stringify(r) + JSON.stringify(audits);
+  for (const s of [SHORT, LONG, PAGE_TOK, ENV.META_APP_SECRET]) assert.ok(!text.includes(s));
+});
+
+test('S2-3: connecting twice updates rows, never duplicates; held auth rows go back to the queue', async () => {
+  const { db, store } = await storeWithDest();
+  const go = () => handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph().fetch, store, encrypt, audit: async () => {} });
+  await go();
+  const n = db.tables.social_accounts.length;
+  const pageId = db.tables.social_accounts.find((a) => a.external_id === PAGE).id;
+  await store.enqueuePublication({ channelSlug: 'quotequarry', platform: 'facebook', accountRef: PAGE, sourceKind: 'clip', sourceVideoId: 'v', socialAccountId: pageId, options: { shadow: false } });
+  await store.holdAccountRows(pageId, 'auth');
+  await go();
+  assert.equal(db.tables.social_accounts.length, n);
+  assert.equal(db.tables.publications[0].status, 'queued');
+});
+
+test('S2-17: a failed exchange redirects with a reason and never echoes the secret or Meta\'s body', async () => {
+  const { store } = await storeWithDest();
+  const r = await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph({ failExchange: true }).fetch, store, encrypt, audit: async () => {} });
+  assert.equal(r.redirect, '/channels/quotequarry?facebook=error&reason=exchange');
+  assert.ok(!JSON.stringify(r).includes(ENV.META_APP_SECRET));
+});
+
+test('S2-3: vault unavailable (no MASTER_KEY) → error redirect, no account rows', async () => {
+  const { db, store } = await storeWithDest();
+  const r = await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph().fetch, store, encrypt: () => { throw new Error('MASTER_KEY is not set'); }, audit: async () => {} });
+  assert.equal(r.redirect, '/channels/quotequarry?facebook=error&reason=vault');
+  assert.equal(db.tables.social_accounts.length, 0);
+});
+
+test('S2-4: disconnect → Meta revoke with the user key, every Meta token wiped, queued rows held, audited', async () => {
+  const { db, store } = await storeWithDest();
+  await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph().fetch, store, encrypt, audit: async () => {} });
+  const pageId = db.tables.social_accounts.find((a) => a.external_id === PAGE).id;
+  await store.enqueuePublication({ channelSlug: 'quotequarry', platform: 'facebook', accountRef: PAGE, sourceKind: 'clip', sourceVideoId: 'v', socialAccountId: pageId, options: { shadow: false } });
+  const g = fakeGraph();
+  const audits = [];
+  const r = await handleMetaDisconnect({ user: OWNER, fetch: g.fetch, store, decrypt: (e) => (e === 'enc(EAAlon)' ? { access_token: LONG } : null), audit: async (a, b) => audits.push(b) });
+  assert.equal(r.status, 200);
+  assert.equal(r.body.revokedAtMeta, true);
+  const del = g.seen.find((s) => s.method === 'DELETE');
+  assert.ok(del && del.url.startsWith(`${GRAPH_BASE}/me/permissions`));
+  for (const a of db.tables.social_accounts) { assert.equal(a.status, 'revoked'); assert.equal(a.token_enc, null); }
+  assert.equal(db.tables.publications[0].status, 'held');
+  assert.equal(db.tables.publications[0].last_error_class, 'account_disconnected');
+  assert.deepEqual(audits, ['social.disconnect']);
+});
+
+test('S2-4: Meta revoke fails (expired user key) → still wiped locally, and the owner is told to remove the app on Facebook', async () => {
+  const { db, store } = await storeWithDest();
+  await handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph().fetch, store, encrypt, audit: async () => {} });
+  const r = await handleMetaDisconnect({ user: OWNER, fetch: fakeGraph({ revokeOk: false }).fetch, store, decrypt: () => ({ access_token: LONG }), audit: async () => {} });
+  assert.equal(r.body.revokedAtMeta, false);
+  assert.match(r.body.note, /Business integrations/);
+  assert.ok(db.tables.social_accounts.every((a) => a.token_enc === null));
+});
+
+test('S2-18: disconnect is owner-only', async () => {
+  const { store } = await storeWithDest();
+  assert.equal((await handleMetaDisconnect({ user: null, store })).status, 401);
+  assert.equal((await handleMetaDisconnect({ user: { email: 's', role: 'staff' }, store })).status, 403);
+});
+
+test('S2-18: route-roles — connect/disconnect and the Page switch are owner-only at the front door; publications stay open to signed-in roles (the route checks)', async () => {
+  const { allowedRoles } = await import('../studio/lib/route-roles.js');
+  for (const p of ['/api/social/meta/start', '/api/social/meta/callback', '/api/social/meta/disconnect', '/api/social/destinations']) {
+    assert.deepEqual(allowedRoles(p), ['owner'], p);
+  }
+  assert.equal(allowedRoles('/api/social/publications'), null);
+});
