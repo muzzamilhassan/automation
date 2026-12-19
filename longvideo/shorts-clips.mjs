@@ -363,11 +363,13 @@ log(`${windows.length} candidate windows (target ${maxArg})`);
 // and how they are titled. Titles keep every check below (numbers and names spoken in the clip, no advice, no dups).
 // Any failure = no brief, the prompt is exactly as before.
 let clipBrief = '';
+let clipPackaging = false; // packaged clip titles (owner 2026-12-19) when the template has quality.packaging on
 try {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const { resolveQuality } = await import('../lib/script-styles.mjs');
   const { clipBriefLines, scriptForDoc } = await import('../lib/clipper.mjs');
   const clipTemplateId = await resolveTemplateId(slug);
+  if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipPackaging = resolveQuality(REGISTRY_META[clipTemplateId]).packaging === 'on';
   if (clipTemplateId && REGISTRY_META[clipTemplateId] && resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on') {
     const { db, dbReady } = await import('../studio/lib/db.mjs');
     if (dbReady && db) {
@@ -379,10 +381,11 @@ try {
   }
 } catch (e) { clipBrief = ''; log(`research: skipped (${String(e.message).slice(0, 80)}) — titles as before`); }
 
+const CLIP_TITLES_ASK = '\nPackaging: for EACH pick also return "titles": up to 3 title variants [{"text":"...","type":"search|curiosity|problem|educational|story"}], each a different type, under 60 characters. Build every title mostly from words that appear in that segment (a checker rejects titles whose main words the segment does not use, including synonyms, and any detail it does not say); no clickbait, no ALL CAPS, no advice, no numbers the segment does not say.';
 const rankingPrompt = `You are a YouTube Shorts editor. Below are numbered candidate segments (transcripts) from one documentary titled "${docTitle(meta)}" in the ${b.niche} niche.
 Pick the ${maxArg} BEST standalone Shorts moments: self-contained story, strong hook potential, works without the surrounding context. Prefer segments that end on a payoff.
 For EACH pick return: index (the candidate number), title (a Shorts title, max 60 chars, no channel suffix), altTitle (a different angle on the same clip).
-Titles may only use numbers, amounts, percentages and names that are SPOKEN in that segment; never invent a statistic. A title without numbers is fine.${clipBrief ? `\n${clipBrief}` : ''}
+Titles may only use numbers, amounts, percentages and names that are SPOKEN in that segment; never invent a statistic. A title without numbers is fine.${clipBrief ? `\n${clipBrief}` : ''}${clipPackaging ? CLIP_TITLES_ASK : ''}
 Reply with ONLY JSON: {"picks":[{"index":0,"title":"...","altTitle":"..."}]} ranked best first.
 
 CANDIDATES:
@@ -390,7 +393,11 @@ ${windows.map((w) => `[${w.i}] (${w.startSec}s-${w.endSec}s) ${w.text}`).join('\
 
 const raw = await llm(rankingPrompt);
 if (!raw) await fail('LLM moment selection failed (all providers)');
-const picks = parseSelection(raw, windows);
+const picked = parseSelection(raw, windows);
+const { packClipPick } = await import('../lib/clipper.mjs');
+const { checkTitleAgainst } = await import('../lib/packaging.mjs');
+const picks = clipPackaging ? picked.map((p) => packClipPick(p, windows[p.index]?.text, checkTitleAgainst)) : picked;
+if (clipPackaging) log(`packaging: ${picks.filter((p) => p.packaged).length}/${picks.length} clips got a checked typed title`);
 if (!picks.length) await fail('LLM returned no valid picks', new Error(raw.slice(0, 120)));
 
 const recent = (st.titleHistory || []).map((h) => h.t || h).filter(Boolean);

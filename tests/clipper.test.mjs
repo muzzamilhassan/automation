@@ -170,3 +170,41 @@ test('clipBriefLines: an angle without questions never prints an empty "what vie
   assert.match(out, /status signalling, not manners/);
   assert.doesNotMatch(out, /answer one of these questions/);
 });
+
+// Packaged clip titles (owner 2026-12-19: "turn on packaging on mode for clip titles too"): typed variants per clip,
+// each held to the long-video title checks against the clip's own words; the best two lead the existing dup/grounded pick.
+test('parseSelection keeps typed title variants only when the model sends them', () => {
+  const wins = [{ i: 0, text: 'a' }];
+  const [p] = parseSelection('{"picks":[{"index":0,"title":"T","altTitle":"A","titles":[{"text":" One ","type":"search"},{"text":3},{"text":"Two","type":"story"}]}]}', wins);
+  assert.deepEqual(p.titles, [{ text: 'One', type: 'search' }, { text: 'Two', type: 'story' }]);
+  const [q] = parseSelection('{"picks":[{"index":0,"title":"T","altTitle":"A"}]}', wins);
+  assert.equal(Object.hasOwn(q, 'titles'), false, 'no titles key when none were sent');
+});
+
+test('packClipPick: the first two variants that pass lead; none passing keeps the original titles', async () => {
+  const { packClipPick } = await import('../lib/clipper.mjs');
+  const { checkTitleAgainst } = await import('../lib/packaging.mjs');
+  const clip = 'Wealthy families arrive early because the first minutes decide who controls the room. Being early is quiet power.';
+  const pick = { index: 0, title: 'Orig', altTitle: 'Orig Alt', titles: [
+    { text: 'You Won\'t Believe Why The Rich Arrive Early!!!', type: 'curiosity' },
+    { text: 'Why Wealthy Families Arrive Early', type: 'search' },
+    { text: 'Arrive 30 Minutes Early To Control The Room', type: 'problem' },
+    { text: 'Quiet Power: Who Controls The Room', type: 'story' },
+  ] };
+  const out = packClipPick(pick, clip, checkTitleAgainst);
+  assert.equal(out.title, 'Why Wealthy Families Arrive Early');
+  assert.equal(out.altTitle, 'Quiet Power: Who Controls The Room');
+  assert.equal(out.titleType, 'search');
+  assert.equal(out.packaged, true);
+  const none = packClipPick({ ...pick, titles: [pick.titles[0], pick.titles[2]] }, clip, checkTitleAgainst);
+  assert.equal(none.title, 'Orig');
+  assert.equal(none.packaged, false);
+  assert.equal(packClipPick({ index: 0, title: 'Orig', altTitle: 'B' }, clip, checkTitleAgainst).title, 'Orig');
+});
+
+test('wiring: typed clip titles only when the template has packaging on', () => {
+  const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(src, /clipPackaging = resolveQuality\(REGISTRY_META\[clipTemplateId\]\)\.packaging === 'on'/);
+  assert.match(src, /\$\{clipPackaging \? CLIP_TITLES_ASK : ''\}/);
+  assert.match(src, /clipPackaging \? picked\.map\(\(p\) => packClipPick\(p, windows\[p\.index\]\?\.text, checkTitleAgainst\)\) : picked/);
+});

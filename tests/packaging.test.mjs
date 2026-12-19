@@ -157,3 +157,13 @@ test('owner 2026-12-17: titles ON for every assignable template (deprecated stay
   const ON = new Set(['editorial-deck', 'editorial-deck-dark', 'red-flags-explained', 'old-verses-storybook']);
   for (const [id, m] of Object.entries(REGISTRY_META)) if (m) assert.equal(resolveQuality(m).packaging, m.deprecated ? 'off' : 'on', id);
 });
+
+test('checkTitleAgainst: the long-video title checks against any source text (used for clip titles)', async () => {
+  const { checkTitleAgainst } = await import('../lib/packaging.mjs');
+  const src = 'Banks lend your savings out at 7 percent. That gap is their profit.';
+  assert.equal(checkTitleAgainst('Why Banks Profit From Your Savings', 'search', src).ok, true);
+  assert.equal(checkTitleAgainst('Banks Lend At 9 Percent', 'search', src).ok, false);
+  assert.equal(checkTitleAgainst('SHOCKING Bank Secret!!!', 'curiosity', src).ok, false);
+  assert.equal(checkTitleAgainst('You Should Buy Bank Stocks Now', 'search', src).ok, false);
+  assert.equal(checkTitleAgainst('Why Banks Profit From Your Savings', 'clickbait', src).ok, false, 'unknown type');
+});
