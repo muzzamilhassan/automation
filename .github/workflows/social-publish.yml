@@ -1,9 +1,14 @@
 # 📣 Social publisher (#132). Claims due `publications` rows in Neon and hands
 # each to its platform adapter, recording attempts and outcomes.
 #
-# PHASE 1 (shadow): every platform maps to the dry-run adapter — NOTHING is
-# posted anywhere; shadow rows end as held/shadow. Manual dispatch only, no
-# schedule. Phase 2 adds the Facebook adapter and a cron.
+# PHASE 1 (shadow): shadow rows go to the dry-run adapter and end held/shadow.
+# PHASE 2 (spec 2026-12-19): real rows (only written when SOCIAL_V2=live and
+# the channel's "Post to Facebook" switch is on) are posted as Facebook Reels.
+# While SOCIAL_V2 is shadow no real row exists, so a run posts nothing.
+#
+# Schedule: OFF until rollout step C (owner go). To switch on, uncomment:
+#   schedule:
+#     - cron: '10,30,50 * * * *'   # every 20 min
 name: 📣 Social publisher
 
 on:
@@ -39,9 +44,17 @@ jobs:
       - name: 📦 Install dependencies
         run: npm install
 
+      # ffprobe checks each clip against Meta's Reels rules before upload
+      - name: 🔊 Setup FFmpeg
+        uses: ./.github/actions/setup-ffmpeg
+
       - name: 📣 Process due publications
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          # archive download (release assets of this repo) — header only, never logged
+          GITHUB_TOKEN: ${{ github.token }}
+          # one alert per account when Facebook needs reconnecting (S2-15)
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           LIMIT: ${{ inputs.limit }}
         run: node social-publisher.mjs --limit "${LIMIT:-20}"

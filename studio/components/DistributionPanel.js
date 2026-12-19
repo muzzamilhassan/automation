@@ -1,11 +1,14 @@
 'use client';
-// #132 Phase 1 (spec D8, EARS S1-9) — read-only "Distribution" list for one
-// channel: where its videos are queued to go (Facebook / Instagram / TikTok)
-// and what happened. Phase 1 is shadow mode, so rows say "Shadow — not
-// posted" honestly. No buttons until Phase 2.
-import { useEffect, useState } from 'react';
+// #132 — the channel page's "Distribution" card: where this channel's videos
+// go besides YouTube (Facebook now; Instagram / TikTok later) and what
+// happened to each.
+// Phase 1 (spec D8): read-only rows; shadow rows say "Shadow — not posted".
+// Phase 2 (spec D3, D12; EARS S2-18, S2-19): the "Post to Facebook" switch and
+// the Facebook connection (owner), Cancel / Retry (owner + staff), and a
+// plain-words reason under every held, failed or cancelled row.
+import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { Chip } from '@/components/ui';
+import { Chip, Switch } from '@/components/ui';
 
 const YT_ID = /^[A-Za-z0-9_-]{6,20}$/;
 const KIND = { short: 'Short', doc: 'Documentary', clip: 'Clip' };
@@ -14,46 +17,161 @@ const fmtWhen = (iso) => {
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
+const CONNECT_MSG = {
+  declined: 'Facebook connect was cancelled on Facebook.',
+  state: 'The connect took too long or was opened in another tab — start the connect again.',
+  session: 'Your Studio sign-in was missing during the connect — sign in and start the connect again.',
+  exchange: "Facebook didn't accept the connect — start the connect again.",
+  vault: "Studio couldn't lock the Facebook keys (MASTER_KEY missing on the server).",
+  database: "Studio couldn't save the connection — try again in a minute.",
+  nocode: 'Facebook sent no approval code — start the connect again.',
+};
 
 export default function DistributionPanel({ slug }) {
-  const [state, setState] = useState({ phase: 'loading', rows: [], note: '' });
-  useEffect(() => {
-    let live = true;
-    fetch(`/api/social/publications?slug=${encodeURIComponent(slug)}`)
-      .then(async (r) => {
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
-        if (!live) return;
-        const note = d.available === false ? (d.error || "Distribution records aren't available on this server.") : '';
-        setState({ phase: 'done', rows: Array.isArray(d.publications) ? d.publications : [], note });
-      })
-      .catch(() => { if (live) setState({ phase: 'done', rows: [], note: "Couldn't load distribution records right now." }); });
-    return () => { live = false; };
+  const [state, setState] = useState({ phase: 'loading', rows: [], note: '', destinations: [], connection: null, permissions: {} });
+  const [busy, setBusy] = useState('');
+  const [msg, setMsg] = useState('');
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/social/publications?slug=${encodeURIComponent(slug)}`);
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+      const note = d.available === false ? (d.error || "Distribution records aren't available on this server.") : '';
+      setState({
+        phase: 'done',
+        rows: Array.isArray(d.publications) ? d.publications : [],
+        note,
+        destinations: Array.isArray(d.destinations) ? d.destinations : [],
+        connection: d.connection || null,
+        permissions: d.permissions || {},
+      });
+    } catch {
+      setState((s) => ({ ...s, phase: 'done', rows: [], note: "Couldn't load distribution records right now." }));
+    }
   }, [slug]);
 
+  useEffect(() => { load(); }, [load]);
+
+  // the Meta callback lands back here with ?facebook=connected|error&reason=
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const f = q.get('facebook');
+    if (f === 'connected') setMsg(`Facebook connected — ${q.get('pages') || 0} Page(s) saved.`);
+    else if (f === 'error') setMsg(CONNECT_MSG[q.get('reason')] || 'Facebook connect failed — start the connect again.');
+  }, []);
+
+  async function post(url, body, label) {
+    setBusy(label);
+    setMsg('');
+    try {
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) setMsg(d.error || `That didn't work (HTTP ${r.status}).`);
+      else if (d.note) setMsg(d.note);
+      await load();
+    } finally {
+      setBusy('');
+    }
+  }
+
+  async function connect() {
+    setBusy('connect');
+    setMsg('');
+    try {
+      const r = await fetch(`/api/social/meta/start?slug=${encodeURIComponent(slug)}`);
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.url) { window.location.href = d.url; return; }
+      setMsg(d.error || `Couldn't start the Facebook connect (HTTP ${r.status}).`);
+    } finally {
+      setBusy('');
+    }
+  }
+
+  function disconnect() {
+    if (!window.confirm('Disconnect Facebook? Posting stops on every Page and the saved keys are deleted. Queued Reels are kept on hold.')) return;
+    post('/api/social/meta/disconnect', {}, 'disconnect');
+  }
+
   if (state.phase === 'loading') return <p className="t-12 text-muted">Loading distribution…</p>;
+  const { canAct, canManage } = state.permissions;
+  const fb = state.connection && state.connection.facebook;
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
+      {msg ? <p className="t-12 text-ink" role="status">{msg}</p> : null}
+
+      {canManage && fb ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="t-12 text-ink">Facebook</span>
+          {fb.status === 'connected' ? <Chip tone="ok">Connected · {fb.pages} Page{fb.pages === 1 ? '' : 's'}</Chip>
+            : fb.status === 'needs_relogin' ? <Chip tone="bad">Needs reconnecting</Chip>
+            : <Chip tone="plain">Not connected</Chip>}
+          <button type="button" className="btn btn-outline btn-sm" onClick={connect} disabled={!!busy}>
+            {fb.status === 'none' ? 'Connect Facebook' : 'Reconnect Facebook'}
+          </button>
+          {fb.status !== 'none' ? (
+            <button type="button" className="btn btn-outline btn-sm" onClick={disconnect} disabled={!!busy}>Disconnect</button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {state.destinations.length ? (
+        <ul className="space-y-1">
+          {state.destinations.map((d) => (
+            <li key={d.platform} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {canManage ? (
+                <Switch
+                  checked={d.enabled}
+                  label={`Post to ${d.platformLabel}`}
+                  onChange={(on) => post('/api/social/destinations', { slug, platform: d.platform, enabled: on }, `switch-${d.platform}`)}
+                />
+              ) : null}
+              <span className="t-13 text-ink">Post to {d.platformLabel}</span>
+              <span className="t-12 text-muted">
+                {d.enabled ? 'On' : 'Off'}
+                {d.accountName ? ` · ${d.accountName}` : d.linked ? '' : ' · Page not connected'}
+                {d.accountStatus === 'needs_relogin' ? ' · needs reconnecting' : ''}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
       {state.note ? <p className="t-12 text-muted">{state.note}</p> : null}
       {state.rows.length ? (
         <ul className="divide-y divide-[var(--line)]">
           {state.rows.map((p) => (
-            <li key={p.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
-              <Chip tone={p.tone}>{p.statusLabel}</Chip>
-              <span className="t-12 text-ink shrink-0">{p.platformLabel}</span>
-              <span className="t-11 text-faint shrink-0">{KIND[p.sourceKind] || 'Video'}</span>
-              {p.permalink ? (
-                <a href={p.permalink} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-0 flex-1 hover:underline">
-                  {p.title || p.sourceVideoId} <ExternalLink size={11} className="inline text-faint" aria-hidden />
-                </a>
-              ) : YT_ID.test(p.sourceVideoId) ? (
-                <a href={`https://www.youtube.com/watch?v=${p.sourceVideoId}`} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-0 flex-1 hover:underline" title="The YouTube video this came from">
-                  {p.title || p.sourceVideoId} <ExternalLink size={11} className="inline text-faint" aria-hidden />
-                </a>
-              ) : (
-                <span className="t-13 text-ink break-words min-w-0 flex-1">{p.title || p.sourceVideoId}</span>
-              )}
-              <span className="t-11 text-faint tnum shrink-0">{fmtWhen(p.createdAt)}</span>
+            <li key={p.id} className="py-2 space-y-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+                <Chip tone={p.tone}>{p.statusLabel}</Chip>
+                <span className="t-12 text-ink shrink-0">{p.platformLabel}</span>
+                <span className="t-11 text-faint shrink-0">{KIND[p.sourceKind] || 'Video'}</span>
+                {p.permalink ? (
+                  <a href={p.permalink} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-0 flex-1 hover:underline">
+                    {p.title || p.sourceVideoId} <ExternalLink size={11} className="inline text-faint" aria-hidden />
+                  </a>
+                ) : YT_ID.test(p.sourceVideoId) ? (
+                  <a href={`https://www.youtube.com/watch?v=${p.sourceVideoId}`} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-0 flex-1 hover:underline" title="The YouTube video this came from">
+                    {p.title || p.sourceVideoId} <ExternalLink size={11} className="inline text-faint" aria-hidden />
+                  </a>
+                ) : (
+                  <span className="t-13 text-ink break-words min-w-0 flex-1">{p.title || p.sourceVideoId}</span>
+                )}
+                <span className="t-11 text-faint tnum shrink-0">{fmtWhen(p.publishedAt || p.createdAt)}</span>
+                {canAct && p.canCancel ? (
+                  <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => post('/api/social/publications', { id: p.id, action: 'cancel' }, `cancel-${p.id}`)}>Cancel</button>
+                ) : null}
+                {canAct && p.canRetry ? (
+                  <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => post('/api/social/publications', { id: p.id, action: 'retry' }, `retry-${p.id}`)}>Retry</button>
+                ) : null}
+              </div>
+              {p.reason || (!p.shadow && p.status === 'queued' && (p.nextAttemptAt || p.scheduledFor)) ? (
+                <p className="t-11 text-muted break-words">
+                  {p.reason}
+                  {!p.shadow && p.status === 'queued' && (p.nextAttemptAt || p.scheduledFor) ? `${p.reason ? ' · ' : ''}posts around ${fmtWhen(p.nextAttemptAt || p.scheduledFor)}` : ''}
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>
