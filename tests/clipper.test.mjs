@@ -239,3 +239,30 @@ test('owner 2026-12-19: clip titles enforced on every assignable template; schem
   assert.match(src, /clipEnforce = clipPackaging && resolveQuality\(REGISTRY_META\[clipTemplateId\]\)\.clip_titles === 'enforce'/);
   assert.match(src, /packClipPick\(p, windows\[p\.index\]\?\.text, checkTitleAgainst, \{ enforce: clipEnforce \}\)/);
 });
+
+// Clip descriptions and tags (owner 2026-12-19: "turn on descriptions and tags for clips too").
+test('clipSeo: the clip\'s own first sentence, the doc\'s checked tags (clip-related first), ≤3 hashtags', async () => {
+  const { clipSeo } = await import('../lib/clipper.mjs');
+  const doc = { tags: ['quiet wealth', 'vienna mansions', 'early arrival', 'unbranded fashion'], hashtags: ['#QuietWealth', '#OldMoney', '#Wealth', '#Extra'] };
+  const s = clipSeo({ clipText: '  Wealthy families arrive early.   Being early is quiet power. ', docPackaging: doc });
+  assert.equal(s.lead, 'Wealthy families arrive early.');
+  assert.deepEqual(s.tags.slice(0, 2), ['quiet wealth', 'early arrival'], 'tags the clip talks about come first');
+  assert.equal(s.tags.length, 4, 'the rest of the doc tags follow');
+  assert.deepEqual(s.hashtags, ['#QuietWealth', '#OldMoney', '#Wealth']);
+  assert.equal(clipSeo({ clipText: 'x', docPackaging: null }), null);
+});
+
+test('clipDescription: title, the clip\'s own line, the documentary link, subscribe, hashtags — no "daily" promise', async () => {
+  const { clipDescription } = await import('../lib/clipper.mjs');
+  const d = clipDescription({ title: 'Why Wealthy Families Arrive Early', seo: { lead: 'Wealthy families arrive early.', tags: [], hashtags: ['#QuietWealth'] }, docTitle: 'How Early Arrival Secures Quiet Wealth', label: 'Debt-Free Doctrine' });
+  assert.deepEqual(d.split('\n'), ['Why Wealthy Families Arrive Early', '', 'Wealthy families arrive early.', '', 'From our documentary "How Early Arrival Secures Quiet Wealth". Watch the full episode on the channel.', 'Subscribe to Debt-Free Doctrine for more.', '#QuietWealth']);
+  assert.doesNotMatch(d, /daily/i);
+});
+
+test('wiring: clips get seo at cut time when packaging is on, and the upload uses it (older queue entries unchanged)', () => {
+  const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(src, /\.\.\.\(clipPackaging && docPackagingRec \? \{ seo: clipSeo\(\{ clipText: w\.text, docPackaging: docPackagingRec \}\) \} : \{\}\)/);
+  assert.match(src, /const clipDescText = clip\.seo \? clipDescription\(/);
+  assert.match(src, /const clipTags = clip\.seo\?\.tags\?\.length >= 3 \? clip\.seo\.tags : \(b\.tags \|\| \[\]\)\.slice\(0, 12\);/);
+  assert.match(src, /tags: clipTags, categoryId: '27'/);
+});

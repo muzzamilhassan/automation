@@ -20,7 +20,7 @@ import sharp from 'sharp';
 import { containsSyntheticMediaFor } from '../lib/synthetic-media.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { parseSrt } from '../lib/srt.mjs';
-import { candidateWindows, parseSelection, pickTitles, cuesToWords, cardSvg, headerSvg, titleProblems } from '../lib/clipper.mjs';
+import { candidateWindows, parseSelection, pickTitles, cuesToWords, cardSvg, headerSvg, titleProblems, clipSeo, clipDescription } from '../lib/clipper.mjs';
 import { checkSentence } from '../lib/claim-check.mjs';
 import { buildAssCaptions, resolveTemplateId } from '../youtube-engine.mjs';
 import { isDupTitle } from '../lib/dup-gate.mjs';
@@ -364,6 +364,7 @@ log(`${windows.length} candidate windows (target ${maxArg})`);
 // Any failure = no brief, the prompt is exactly as before.
 let clipBrief = '';
 let clipPackaging = false; // packaged clip titles (owner 2026-12-19) when the template has quality.packaging on
+let docPackagingRec = null; // the clipped documentary's checked packaging (descriptions + tags for clips, 2026-12-19)
 let clipEnforce = false; // enforced clip titles (owner 2026-12-19): quality.clip_titles 'enforce' — unchecked titles never go out
 try {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
@@ -372,13 +373,20 @@ try {
   const clipTemplateId = await resolveTemplateId(slug);
   if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipPackaging = resolveQuality(REGISTRY_META[clipTemplateId]).packaging === 'on';
   if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipEnforce = clipPackaging && resolveQuality(REGISTRY_META[clipTemplateId]).clip_titles === 'enforce';
-  if (clipTemplateId && REGISTRY_META[clipTemplateId] && resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on') {
+  const clipResearch = Boolean(clipTemplateId && REGISTRY_META[clipTemplateId]) && resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on';
+  if (clipResearch || clipPackaging) {
     const { db, dbReady } = await import('../studio/lib/db.mjs');
     if (dbReady && db) {
-      const rows = await db`SELECT title, full_render_input->'research'->'brief' AS brief FROM scripts WHERE channel_id = ${slug} AND kind = 'doc' AND full_render_input ? 'research' ORDER BY created_at DESC LIMIT 10`;
+      const rows = await db`SELECT title, full_render_input->'research'->'brief' AS brief, full_render_input->'packaging' AS packaging FROM scripts WHERE channel_id = ${slug} AND kind = 'doc' ORDER BY created_at DESC LIMIT 10`;
       const row = scriptForDoc(rows, docTitle(meta), isDupTitle);
-      clipBrief = clipBriefLines(row?.brief);
-      log(clipBrief ? `research: the clips use "${String(row.title).slice(0, 50)}"'s audience brief` : 'research: no brief saved for this documentary — titles as before');
+      if (clipResearch) {
+        clipBrief = clipBriefLines(row?.brief);
+        log(clipBrief ? `research: the clips use "${String(row.title).slice(0, 50)}"'s audience brief` : 'research: no brief saved for this documentary — titles as before');
+      }
+      if (clipPackaging) {
+        docPackagingRec = row?.packaging && typeof row.packaging === 'object' ? row.packaging : null;
+        log(docPackagingRec ? 'packaging: clip descriptions and tags come from the documentary\'s checked packaging' : 'packaging: no packaging saved for this documentary — clip descriptions and tags as before');
+      }
     }
   }
 } catch (e) { clipBrief = ''; log(`research: skipped (${String(e.message).slice(0, 80)}) — titles as before`); }
@@ -431,7 +439,7 @@ for (let n = 0; n < titled.length; n++) {
   const headerPng = path.join(workDir, `head-${n + 1}.png`);
   await sharp(Buffer.from(headerSvg({ title: p.title, brand: b.label, accent: b.accent }))).png().toFile(headerPng);
   cutClip(videoFile, out, w.startSec, w.durSec, assFile, cardPng, headerPng);
-  clips.push({ part: n + 1, file: out, title: p.title, startSec: w.startSec, durSec: w.durSec });
+  clips.push({ part: n + 1, file: out, title: p.title, startSec: w.startSec, durSec: w.durSec, ...(clipPackaging && docPackagingRec ? { seo: clipSeo({ clipText: w.text, docPackaging: docPackagingRec }) } : {}) });
   log(`✓ clip ${n + 1}: "${p.title}" (${w.startSec}s +${w.durSec}s)`);
 }
 if (!clips.length) await fail('zero clips encoded');
@@ -663,13 +671,17 @@ async function postNext() {
   // declared = the description is byte-identical.
   let clipDisclaimers = null;
   try { clipDisclaimers = await declaredDisclaimers(await resolveTemplateId(slug)); } catch { }
-  const description = appendDisclaimers([
+  // Clip descriptions and tags (owner 2026-12-19): a clip cut with packaging on carries `seo` (its own first
+  // sentence + the documentary's checked tags/hashtags); older queue entries keep today's text.
+  const clipDescText = clip.seo ? clipDescription({ title: clip.title, seo: clip.seo, docTitle: st.clipQueue?.docTitle || b.label, label: b.label }) : [
     clip.title,
     '',
     `From our documentary "${st.clipQueue?.docTitle || b.label}".`,
     `Follow for daily ${b.kwShort || b.niche}.`,
     ...(b.hashtags ? [b.hashtags] : []),
-  ].join('\n').trim(), clipDisclaimers);
+  ].join('\n').trim();
+  const description = appendDisclaimers(clipDescText, clipDisclaimers);
+  const clipTags = clip.seo?.tags?.length >= 3 ? clip.seo.tags : (b.tags || []).slice(0, 12);
 
   log(`posting "${clip.title}" (part ${clip.part}) -> public ${publishAt}`);
   // #106 T3 (D6/AC-P4-6/7): two-step resumable upload — the intent row is the
@@ -682,7 +694,7 @@ async function postNext() {
     title: clipUploadTitle, jobId: process.env.PIPELINE_JOB_ID || null,
     accessToken: await oauthAccessToken(auth),
     resource: {
-      snippet: { title: clipUploadTitle, description, tags: (b.tags || []).slice(0, 12), categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
+      snippet: { title: clipUploadTitle, description, tags: clipTags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
       status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ kit: b }) },
     },
     bytes: fs.readFileSync(file), mediaPath: file, publishAt,
@@ -739,7 +751,7 @@ async function postNext() {
   fs.mkdirSync(`fb-outbox/${slug}`, { recursive: true });
   const stamp = `clip-${Date.now()}`;
   fs.copyFileSync(file, `fb-outbox/${slug}/${stamp}.mp4`);
-  fs.writeFileSync(`fb-outbox/${slug}/${stamp}.json`, JSON.stringify({ videoFile: `fb-outbox/${slug}/${stamp}.mp4`, publishAt, title: clip.title, description, tags: (b.tags || []).slice(0, 12), slug }, null, 2));
+  fs.writeFileSync(`fb-outbox/${slug}/${stamp}.json`, JSON.stringify({ videoFile: `fb-outbox/${slug}/${stamp}.mp4`, publishAt, title: clip.title, description, tags: clipTags, slug }, null, 2));
   log(`✓ fb-outbox staged (${stamp}.mp4)`);
 
   try {
