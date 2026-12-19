@@ -199,8 +199,7 @@ gh: `bash scripts/gh-personal <args>`. Use the personal account only. Never `gh 
    - Research is thin on narrow topics, where few comments come back.
    - Performance data is not yet fed back into briefs or title choice (the loop is still open).
    - `docs/qa/script-intelligence-qa.md` and the rollout plan only cover phases 0–6. Update them.
-   - About 22 merged feature branches are left on the remote (script-intelligence, reviewer-shadow,
-     … weekly-report). Delete them only with the owner's OK.
+   - Done 19 Dec (owner OK): the 22 merged feature branches of this work were deleted from the remote.
 
 ---
 
