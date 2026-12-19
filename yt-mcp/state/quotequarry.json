@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "HPtzW462GKE",
-      "publishAt": "2026-12-18T18:35:00Z",
-      "title": "Turning Doubt Into Dialogue"
+      "videoId": "tVyro2dNeBY",
+      "publishAt": "2026-12-19T18:35:00Z",
+      "title": "Doubt Is Not a Betrayal"
     }
   ],
   "deepdiveDate": "2026-12-16",
@@ -231,13 +231,18 @@
       "t": "Turning Doubt Into Dialogue",
       "at": "2026-12-18T18:35:00Z",
       "v": "HPtzW462GKE"
+    },
+    {
+      "t": "Doubt Is Not a Betrayal",
+      "at": "2026-12-19T18:35:00Z",
+      "v": "tVyro2dNeBY"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "count": 1
   },
   "clipQueue": {
@@ -287,7 +292,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888625188",
         "startSec": 40.4,
         "durSec": 20.7,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
+        "postedAt": "2026-12-19T02:33:28.090Z"
       },
       {
         "part": 4,
@@ -300,7 +306,7 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-18",
+  "clipLastPostDate": "2026-12-19",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -313,7 +319,8 @@
     "Do Your Friends REALLY Respect You? 🤯 3 Psychology Tests#shorts",
     "ASMR Carl Jung & Analytical Psychology | Soft Spoken Teacher Roleplay",
     "10 Cold Rules to Command Respect and Build Unshakable Confidence | #shorts #lifelessons",
-    "5 Tahun Pacaran, Dia Bilang \"Aku Nggak Yakin\". Sinta Cuma Jawab \"Oke\""
+    "5 Tahun Pacaran, Dia Bilang \"Aku Nggak Yakin\". Sinta Cuma Jawab \"Oke\"",
+    "Pov:- bro smartwork iQ 999+🤯 #selfimprovement​​ #motivation​​ #success​​ #quotes​​ #advice​​ #shorts"
   ],
   "todayTopic": {
     "at": "2026-11-25",
@@ -328,6 +335,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-18T02:37:55.127Z"
+    "checkedAt": "2026-12-19T02:33:19.117Z"
   }
 }
