@@ -113,6 +113,11 @@ export default function DistributionPanel({ slug }) {
           {fb.status !== 'none' ? (
             <button type="button" className="btn btn-outline btn-sm" onClick={disconnect} disabled={!!busy}>Disconnect</button>
           ) : null}
+          {Array.isArray(fb.pageList) && fb.pageList.length ? (
+            <span className="t-11 text-muted basis-full">
+              {fb.pageList.map((p) => `${p.name}${p.status === 'connected' ? '' : ` (${p.status === 'needs_relogin' ? 'needs reconnecting' : p.status})`}`).join(' · ')}
+            </span>
+          ) : null}
         </div>
       ) : null}
 
@@ -120,11 +125,11 @@ export default function DistributionPanel({ slug }) {
         <ul className="space-y-1">
           {state.destinations.map((d) => (
             <li key={d.platform} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {canManage ? (
+              {canManage && d.platform === 'facebook' ? (
                 <Switch
                   checked={d.enabled}
                   label={`Post to ${d.platformLabel}`}
-                  onChange={(on) => post('/api/social/destinations', { slug, platform: d.platform, enabled: on }, `switch-${d.platform}`)}
+                  onChange={(on) => { if (!busy) post('/api/social/destinations', { slug, platform: d.platform, enabled: on }, `switch-${d.platform}`); }}
                 />
               ) : null}
               <span className="t-13 text-ink">Post to {d.platformLabel}</span>

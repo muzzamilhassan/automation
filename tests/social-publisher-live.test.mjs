@@ -2,7 +2,7 @@
 // D11; EARS S2-9, S2-11, S2-13, S2-14, S2-15, S2-17). QA rows 9, 11, 13, 14, 15, 17.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runPublisher, MAX_ATTEMPTS, BACKOFF_MS, STALE_MS } from '../social-publisher.mjs';
+import { runPublisher, MAX_LIVE_TRIES, BACKOFF_MS, STALE_MS } from '../social-publisher.mjs';
 import { makeFacebookAdapter } from '../lib/social/adapters/facebook.mjs';
 import { makeSocialStore } from '../lib/social/social-store.mjs';
 import { makeSocialFakeDb } from './fixtures/social-fake-db.mjs';
@@ -12,7 +12,7 @@ const PAGE = '114550268199751';
 const T0 = new Date('2026-12-20T14:00:00Z');
 const BYTES = Buffer.alloc(2048, 1);
 
-async function world({ now = T0, meta = makeFakeMeta(), token = { ok: true, token: PAGE_TOKEN }, enabled = true } = {}) {
+async function world({ now = T0, meta = makeFakeMeta(), token = { ok: true, token: PAGE_TOKEN }, enabled = true, markUploading = null } = {}) {
   const db = makeSocialFakeDb();
   let clock = now;
   const store = makeSocialStore({ dbClient: db.client, warn: () => {}, now: () => clock });
@@ -25,11 +25,11 @@ async function world({ now = T0, meta = makeFakeMeta(), token = { ok: true, toke
     fetch: meta.fetch,
     getPageToken: async () => token,
     loadMedia: async (pub) => { loads.push(pub.id); return { ok: true, bytes: BYTES }; },
-    markUploading: (id, h) => store.markUploading(id, h),
+    markUploading: markUploading || ((id, h, hash) => store.markUploading(id, h, hash)),
     sleep: async () => {}, pollTries: 4, pollMs: 0,
   });
   const alerts = [];
-  const run = (extra = {}) => runPublisher({ store, adapters: { facebook: fb }, log: () => {}, now: () => clock, alert: async (f) => { alerts.push(f); }, ...extra });
+  const run = (extra = {}) => runPublisher({ store, adapters: { facebook: fb }, log: () => {}, now: () => clock, alert: async (f) => { alerts.push(f); }, mode: 'live', ...extra });
   const enqueue = (videoId, o = {}) => store.enqueuePublication({ channelSlug: 'quotequarry', platform: 'facebook', accountRef: PAGE, sourceKind: 'clip', sourceVideoId: videoId, title: `T ${videoId}`, caption: `T ${videoId}\n\nbody`, socialAccountId: acc.account.id, options: { shadow: false }, scheduledFor: clock, sourceAsset: { tag: 'archive-2026-12', name: `${videoId}.mp4` }, ...o });
   const row = (videoId) => db.tables.publications.find((p) => p.source_video_id === videoId);
   return { db, store, meta, run, enqueue, row, alerts, loads, accountId: acc.account.id, setClock: (d) => { clock = d; } };
@@ -75,7 +75,7 @@ test('D3: the Page switch turned off after queueing → held switched_off, nothi
   assert.equal(w.meta.counts.start, 0);
 });
 
-test('S2-13: one Reel per Page per UTC day — the second waits until the same time tomorrow, no attempt used', async () => {
+test('S2-13: one Reel per Page per UTC day — the second waits until the next UTC day starts (review #4), no attempt used', async () => {
   const w = await world();
   await w.enqueue('first');
   await w.enqueue('second');
@@ -84,12 +84,25 @@ test('S2-13: one Reel per Page per UTC day — the second waits until the same t
   const s = w.row('second');
   assert.equal(s.status, 'queued');
   assert.equal(s.last_error_class, 'daily_limit');
-  assert.equal(s.next_attempt_at.toISOString(), '2026-12-21T14:00:00.000Z');
+  assert.equal(s.next_attempt_at.toISOString(), '2026-12-21T00:00:00.000Z');
   assert.equal(s.attempts, 0, 'waiting for tomorrow is not an attempt');
   assert.equal(w.meta.counts.start, 1);
-  w.setClock(new Date('2026-12-21T14:00:00Z'));
+  w.setClock(new Date('2026-12-21T00:00:00Z'));
   await w.run();
   assert.equal(w.row('second').status, 'published');
+});
+
+test('review #4: the backlog goes first — an older deferred clip beats a newer one on the next day', async () => {
+  const w = await world();
+  await w.enqueue('A');
+  await w.enqueue('B', { scheduledFor: new Date('2026-12-20T13:00:00Z') });
+  await w.run(); // B is older (13:00) → B posts, A waits
+  assert.equal(w.row('B').status, 'published');
+  w.setClock(new Date('2026-12-21T00:00:00Z'));
+  await w.enqueue('C', { scheduledFor: new Date('2026-12-21T00:00:00Z') });
+  await w.run();
+  assert.equal(w.row('A').status, 'published', 'yesterday\'s A goes before today\'s C');
+  assert.equal(w.row('C').last_error_class, 'daily_limit');
 });
 
 test('S2-13: a row still unposted 3 days after its time is cancelled stale_backlog, not posted', async () => {
@@ -102,22 +115,23 @@ test('S2-13: a row still unposted 3 days after its time is cancelled stale_backl
   assert.equal(STALE_MS, 3 * 86_400_000);
 });
 
-test('S2-14: retryable errors back off 5 min, 30 min, then fail after 3 attempts', async () => {
+test('S2-14 (review #1): a real post is retried after 5 min, 30 min and 2 h, then fails (4 tries)', async () => {
   const w = await world();
   await w.enqueue('c1');
   assert.deepEqual(BACKOFF_MS, [5 * 60_000, 30 * 60_000, 2 * 3_600_000]);
-  for (let i = 1; i <= MAX_ATTEMPTS; i++) {
+  assert.equal(MAX_LIVE_TRIES, 4);
+  for (let i = 1; i <= MAX_LIVE_TRIES; i++) {
     w.meta.failNext('start', { status: 500, body: { error: { code: 2, message: 'Service temporarily unavailable' } } });
     await w.run();
     const p = w.row('c1');
-    if (i < MAX_ATTEMPTS) {
+    if (i < MAX_LIVE_TRIES) {
       assert.equal(p.status, 'queued', `attempt ${i}`);
       assert.equal(p.last_error_class, 'retryable');
       assert.equal(p.next_attempt_at.toISOString(), new Date(T0.getTime() + BACKOFF_MS[i - 1]).toISOString());
       p.next_attempt_at = null; // make it due again
     } else {
       assert.equal(p.status, 'failed');
-      assert.match(p.last_error, /gave up after 3 attempts/);
+      assert.match(p.last_error, /gave up after 4 attempts/);
     }
   }
   assert.equal(w.meta.counts.start, 0);
@@ -203,8 +217,13 @@ test('processing at Meta after the poll budget → processing with a re-check ti
   const p = w.row('c1');
   assert.equal(p.status, 'processing');
   assert.ok(p.next_attempt_at > T0);
-  w.setClock(new Date(p.next_attempt_at.getTime() + 1000));
-  await w.run();
+  // review #5: each later run checks Meta ONCE (no 10 × 30 s poll per stuck row)
+  for (let i = 0; i < 5 && w.row('c1').status !== 'published'; i++) {
+    const before = w.meta.counts.status;
+    w.setClock(new Date(w.row('c1').next_attempt_at.getTime() + 1000));
+    await w.run();
+    assert.equal(w.meta.counts.status - before, 1, 'one status check per run');
+  }
   assert.equal(w.row('c1').status, 'published');
   assert.equal(w.meta.counts.start, 1);
 });
@@ -226,4 +245,56 @@ test('S2-17: publisher log lines and attempt rows never carry the token', async 
   await w.run({ log: (m) => lines.push(m) });
   const text = lines.join('\n') + JSON.stringify(w.db.tables.publication_attempts) + JSON.stringify(w.db.tables.publications);
   assert.ok(!text.includes(PAGE_TOKEN));
+});
+
+test('review #2: when SOCIAL_V2 is not live, a new real post is held "paused" (nothing sent); the first live run puts it back and posts it', async () => {
+  const w = await world();
+  await w.enqueue('c1');
+  await w.run({ mode: 'shadow' });
+  assert.equal(w.row('c1').status, 'held');
+  assert.equal(w.row('c1').last_error_class, 'paused');
+  assert.equal(w.meta.counts.start, 0);
+  await w.run({ mode: 'live' }); // releases, then the next claim posts
+  await w.run({ mode: 'live' });
+  assert.equal(w.row('c1').status, 'published');
+});
+
+test('review #2: a post already at Meta still finishes when posting is paused (no stranded upload)', async () => {
+  const w = await world();
+  await w.enqueue('c1');
+  w.meta.failNext('upload', 'partial');
+  await w.run();
+  w.row('c1').next_attempt_at = null;
+  await w.run({ mode: 'off' });
+  assert.equal(w.row('c1').status, 'published');
+  assert.equal(w.meta.counts.start, 1);
+});
+
+test('review #8: a Disconnected account holds its posts without "needs reconnecting" or a phone alert', async () => {
+  const w = await world({ token: { ok: false, errorClass: 'account_disconnected', detail: 'Facebook was disconnected in Studio' } });
+  await w.enqueue('c1');
+  await w.run();
+  assert.equal(w.row('c1').status, 'held');
+  assert.equal(w.row('c1').last_error_class, 'account_disconnected');
+  assert.equal(w.db.tables.social_accounts[0].status, 'connected', 'status not overwritten by the publisher');
+  assert.equal(w.alerts.length, 0);
+});
+
+test('review #10: a row another run owns is skipped — not recorded, not overwritten', async () => {
+  const w = await world({ markUploading: async () => ({ ok: false, error: 'handle_already_set' }) });
+  await w.enqueue('c1');
+  await w.run();
+  assert.equal(w.row('c1').status, 'processing', 'left as the claim set it for the owning run');
+  assert.equal(w.db.tables.publication_attempts.length, 0);
+});
+
+test('review #5: an upload Meta never confirms is failed after 3 days instead of being re-checked forever', async () => {
+  const w = await world({ meta: makeFakeMeta({ processingPolls: 1e9 }) });
+  await w.enqueue('c1');
+  await w.run();
+  assert.equal(w.row('c1').status, 'processing');
+  w.setClock(new Date(T0.getTime() + STALE_MS + 60_000));
+  await w.run();
+  assert.equal(w.row('c1').status, 'failed');
+  assert.match(w.row('c1').last_error, /never confirmed this Reel within 3 days/);
 });

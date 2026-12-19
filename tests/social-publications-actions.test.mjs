@@ -66,7 +66,7 @@ test('S2-18/19: GET adds the Page switch, the connection and what this user may 
   const o = await handlePublicationsGet({ user: owner, slug: 'quotequarry', canAccess, getStore: w.getStore });
   assert.deepEqual(o.body.permissions, { canAct: true, canManage: true });
   assert.deepEqual(o.body.destinations, [{ platform: 'facebook', platformLabel: 'Facebook', enabled: false, linked: true, accountName: 'Reliq North', accountStatus: 'connected' }]);
-  assert.deepEqual(o.body.connection, { facebook: { status: 'connected', pages: 1 } });
+  assert.deepEqual(o.body.connection, { facebook: { status: 'connected', pages: 1, pageList: [{ name: 'Reliq North', status: 'connected' }] } });
   const s = await handlePublicationsGet({ user: staff, slug: 'quotequarry', canAccess, getStore: w.getStore });
   assert.deepEqual(s.body.permissions, { canAct: true, canManage: false });
   assert.equal(s.body.connection, undefined, 'connection details are owner-only');
@@ -131,4 +131,20 @@ test('D3: switching ON needs a connected linked Page (409 otherwise); switching 
     assert.equal((await handleDestinationToggle({ user: owner, body, getStore: w.getStore, audit: w.audit })).status, 400);
   }
   assert.equal((await handleDestinationToggle({ user: owner, body: { slug: 'nochannel', platform: 'facebook', enabled: false }, getStore: w.getStore, audit: w.audit })).status, 404);
+});
+
+test('review #12: switching ON re-queues this Page\'s posts held while it was off (only those)', async () => {
+  const w = await world();
+  await w.add('held1', { status: 'held', lastErrorClass: 'switched_off' });
+  await w.add('doc1', { sourceKind: 'doc', status: 'held', lastErrorClass: 'kind_not_published' });
+  const r = await handleDestinationToggle({ user: owner, body: { slug: 'quotequarry', platform: 'facebook', enabled: true }, getStore: w.getStore, audit: w.audit });
+  assert.equal(r.body.released, 1);
+  assert.equal(w.row('held1').status, 'queued');
+  assert.equal(w.row('doc1').status, 'held');
+  assert.match(w.audits[0][2], /1 held post\(s\) re-queued/);
+});
+
+test('review #13: no Cancel button once Facebook has the video', () => {
+  const [p] = shapePublications([{ id: '1', platform: 'facebook', status: 'queued', options: { shadow: false }, external_handle: 'h' }]);
+  assert.equal(p.canCancel, false);
 });

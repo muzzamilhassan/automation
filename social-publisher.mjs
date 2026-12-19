@@ -10,35 +10,35 @@
 //   - before a NEW post (no platform handle yet): the Page's switch must be on
 //     (D3), the row must not be 3 days stale (D7) and the Page must not have
 //     reached its daily limit (D7, UTC day) — waiting is not an attempt;
-//   - outcome classes → statuses: retryable backs off 5 min / 30 min / 2 h and
-//     fails after MAX_ATTEMPTS; rate_limited defers without using an attempt;
-//     terminal_media fails at once; auth marks the account needs_relogin,
-//     holds its queued rows and raises ONE alert per account (S2-15).
+//   - outcome classes → statuses: retryable retries after 5 min, 30 min and
+//     2 h, then fails (MAX_LIVE_TRIES); rate_limited defers without using an
+//     attempt; terminal_media fails at once; auth marks the account
+//     needs_relogin, holds its queued rows and raises ONE alert per account
+//     (S2-15); a Disconnected account just holds (no alert);
+//   - SOCIAL_V2 must be 'live' for a NEW real post: otherwise the row is held
+//     'paused' (posts already at Meta still finish) and released again by the
+//     first live run — one switch stops both enqueue and posting (review #2).
 //
 // Run: node social-publisher.mjs [--limit N]
 // CI:  .github/workflows/social-publish.yml
 import { pathToFileURL } from 'node:url';
 import dryrun from './lib/social/adapters/dryrun.mjs';
 import { redactSecrets } from './lib/social/social-store.mjs';
+import { LIVE_KINDS, socialMode } from './lib/social/enqueue.mjs';
 
 // Default map: nothing real. main() wires the live Facebook adapter.
 export const ADAPTERS = Object.freeze({ facebook: dryrun, instagram: dryrun, tiktok: dryrun });
+// Phase 1 bound for dry-run (shadow) rows whose adapter crashes.
 export const MAX_ATTEMPTS = 3;
+// Phase 2 (spec D11): a real post is tried once, then retried after 5 min, 30 min and 2 h.
 export const BACKOFF_MS = Object.freeze([5 * 60_000, 30 * 60_000, 2 * 3_600_000]);
+export const MAX_LIVE_TRIES = BACKOFF_MS.length + 1;
 export const STALE_MS = 3 * 86_400_000;
 export const DAILY_LIMIT = Object.freeze({ facebook: 1 });
 const DAY_MS = 86_400_000;
-const LIVE_KINDS = ['short', 'clip'];
 
 const isShadow = (pub) => !(pub && pub.options && pub.options.shadow === false);
 const utcDay = (d) => { const s = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); return [s, new Date(s.getTime() + DAY_MS)]; };
-
-/** The same time of day as `base`, on the first day after `dayEnd`'s day starts. */
-function sameTimeTomorrow(base, dayEnd) {
-  let t = base.getTime();
-  while (t < dayEnd.getTime()) t += DAY_MS;
-  return new Date(t);
-}
 
 /**
  * Checks before a NEW real post. Returns null to go ahead, or an outcome
@@ -58,25 +58,29 @@ async function preflight(pub, { store, now }) {
     const c = await store.countPostedOnDay({ platform: pub.platform, accountRef: pub.account_ref, dayStart, dayEnd, excludeId: pub.id });
     if (!c.ok) return { phase: 'prepare', status: 'queued', errorClass: 'retryable', detail: 'could not check today\'s posts', retryInMs: BACKOFF_MS[0], attemptsDelta: -1 };
     if (c.count >= limit) {
-      const next = sameTimeTomorrow(base, dayEnd);
-      return { phase: 'prepare', status: 'queued', errorClass: 'daily_limit', detail: `this Page already has ${c.count} Reel(s) today — next try ${next.toISOString()}`, nextAttemptAt: next, attemptsDelta: -1 };
+      // review #4: wait for the start of the next UTC day, so the backlog
+      // (oldest first) takes the next slot instead of being overtaken daily.
+      return { phase: 'prepare', status: 'queued', errorClass: 'daily_limit', detail: `this Page already has ${c.count} Reel(s) today — next try ${dayEnd.toISOString()}`, nextAttemptAt: dayEnd, attemptsDelta: -1 };
     }
   }
   return null;
 }
 
 /** Adapter outcome (status or errorClass) → the row's next state. */
-function resolve(outcome, pub, now) {
+function resolve(outcome, pub, now, shadow) {
   if (outcome.status) {
     const nextAttemptAt = outcome.nextAttemptAt || (outcome.retryInMs ? new Date(now.getTime() + outcome.retryInMs) : null);
     return { ...outcome, nextAttemptAt };
   }
   const attempts = pub.attempts || 1;
+  const maxTries = shadow ? MAX_ATTEMPTS : MAX_LIVE_TRIES;
   switch (outcome.errorClass) {
     case 'retryable':
     case 'adapter_error':
-      if (attempts >= MAX_ATTEMPTS) return { ...outcome, status: 'failed', detail: `gave up after ${MAX_ATTEMPTS} attempts: ${outcome.detail || ''}` };
+      if (attempts >= maxTries) return { ...outcome, status: 'failed', detail: `gave up after ${maxTries} attempts: ${outcome.detail || ''}` };
       return { ...outcome, status: 'queued', nextAttemptAt: new Date(now.getTime() + BACKOFF_MS[Math.min(attempts, BACKOFF_MS.length) - 1]) };
+    case 'account_disconnected':
+      return { ...outcome, status: 'held' };
     case 'rate_limited':
       return { ...outcome, status: 'queued', nextAttemptAt: new Date(now.getTime() + (outcome.retryInMs || 3_600_000)), attemptsDelta: -1 };
     case 'auth':
@@ -87,9 +91,14 @@ function resolve(outcome, pub, now) {
   }
 }
 
-export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log = console.log, now = () => new Date(), alert = null } = {}) {
+export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log = console.log, now = () => new Date(), alert = null, mode = 'off' } = {}) {
   const summary = { claimed: 0, processed: 0, failed: 0, byStatus: {} };
   if (!store) { log('[social-publisher] no database configured — nothing to do'); return { ok: false, error: 'db_unavailable', ...summary }; }
+  const live = mode === 'live';
+  if (live && typeof store.releaseHeld === 'function') {
+    const rel = await store.releaseHeld({ classes: ['paused'] });
+    if (rel.ok && rel.released) log(`[social-publisher] posting is live again: ${rel.released} paused post(s) back in the queue`);
+  }
   const claim = await store.claimDue({ limit });
   if (!claim.ok) { log(`[social-publisher] claim failed (${claim.error}) — will retry next run`); return { ok: false, error: claim.error, ...summary }; }
   summary.claimed = claim.claimed.length;
@@ -103,8 +112,13 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
       outcome = { phase: 'prepare', status: 'held', errorClass: 'no_adapter', detail: `posting to ${pub.platform} is not built yet` };
     } else if (!shadow && pub.social_account_id && brokenAccounts.has(pub.social_account_id)) {
       outcome = { phase: 'prepare', errorClass: 'auth', detail: 'account needs reconnecting (found earlier in this run)' };
+    } else if (!shadow && !pub.external_handle && !live) {
+      outcome = { phase: 'prepare', status: 'held', errorClass: 'paused', detail: 'posting is paused (SOCIAL_V2 is not live) — it goes back in the queue when posting is live again' };
     } else if (!shadow && !pub.external_handle) {
       outcome = await preflight(pub, { store, now: at });
+    } else if (!shadow && pub.external_handle && at.getTime() - new Date(pub.scheduled_for || pub.created_at || at).getTime() > STALE_MS) {
+      // review #5: never re-check a stuck upload forever
+      outcome = { phase: 'poll', errorClass: 'terminal_media', detail: 'Facebook never confirmed this Reel within 3 days — check the Page before retrying', externalHandle: pub.external_handle };
     }
     if (!outcome) {
       try {
@@ -115,7 +129,12 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
         outcome = { phase: shadow ? 'dryrun' : 'prepare', errorClass: 'adapter_error', detail: redactSecrets(e) };
       }
     }
-    const fin = resolve(outcome, pub, at);
+    if (outcome && outcome.skip) {
+      // review #10: another run owns this row (its upload handle is already saved) — leave it alone
+      log(`[social-publisher] ${pub.platform} ${pub.source_video_id} → skipped (${outcome.detail || 'owned by another run'})`);
+      continue;
+    }
+    const fin = resolve(outcome, pub, at, shadow);
 
     if (fin.errorClass === 'auth' && !shadow && pub.social_account_id) {
       if (!brokenAccounts.has(pub.social_account_id)) {
@@ -169,6 +188,8 @@ export async function liveAdapters(store) {
     if (!pub.social_account_id) return { ok: false, errorClass: 'auth', detail: 'no Facebook account is linked to this Page' };
     const a = await store.getAccountToken(pub.social_account_id);
     if (!a.ok) return a.error === 'not_found' ? { ok: false, errorClass: 'auth', detail: 'the linked account was removed' } : { ok: false, errorClass: 'retryable', detail: 'could not read the account' };
+    // review #8: a deliberate Disconnect is not a broken key — hold, no alert
+    if (a.account.status === 'revoked') return { ok: false, errorClass: 'account_disconnected', detail: 'Facebook was disconnected in Studio' };
     if (a.account.status !== 'connected') return { ok: false, errorClass: 'auth', detail: `the account is ${a.account.status}` };
     const t = decryptToken(a.account.token_enc);
     if (!t || !t.access_token) return { ok: false, errorClass: 'auth', detail: 'the saved key could not be decrypted' };
@@ -193,7 +214,7 @@ async function main() {
     const ws = await getDefaultWarningsStore();
     await emitWarning(ws || { openWarning: async () => ({ ok: false, error: 'warnings store unavailable' }) }, fields);
   };
-  const r = await runPublisher({ store, adapters, limit, alert });
+  const r = await runPublisher({ store, adapters, limit, alert, mode: socialMode(process.env) });
   try { const { closeDb } = await import('./studio/lib/db.mjs'); await closeDb(); } catch { }
   process.exit(r.ok || r.error === 'db_unavailable' ? 0 : 1);
 }

@@ -89,7 +89,13 @@ test('S2-11: died after finish (status check failed) → resume only checks stat
   const first = await s.adapter.process({ ...basePub });
   assert.equal(first.errorClass, 'retryable');
   const counts = { ...s.meta.counts };
-  const second = await s.adapter.process({ ...basePub, external_handle: s.handles.get('pub-1') });
+  // review #5: each resume checks Meta once; a later run confirms the publish
+  let second;
+  for (let i = 0; i < 3; i++) {
+    second = await s.adapter.process({ ...basePub, external_handle: s.handles.get('pub-1') });
+    if (second.status === 'published') break;
+    assert.equal(second.status, 'processing');
+  }
   assert.equal(second.status, 'published');
   assert.equal(s.meta.counts.start, 1);
   assert.equal(s.meta.counts.upload, counts.upload);
@@ -205,4 +211,77 @@ test('S2-17: no outcome ever carries the page token, an upload URL or a raw Meta
   assert.ok(!text.includes(PAGE_TOKEN), text);
   assert.ok(!text.includes('rupload.facebook.com'), text);
   for (const o of outcomes) assert.ok(String(o.detail || '').length <= 300);
+});
+
+test('review #5: Meta refusing to publish (publishing_phase error) is terminal, not an endless re-check', async () => {
+  const s = setup();
+  s.meta.failNext('status', 'network');
+  await s.adapter.process({ ...basePub });
+  const v = s.meta.videos.get(s.handles.get('pub-1'));
+  const real = s.meta.fetch;
+  const out = await makeFacebookAdapter({
+    fetch: async (url, init) => {
+      const r = await real(url, init);
+      if (!String(url).includes('fields=status')) return r;
+      const b = await r.json();
+      b.status.publishing_phase = { status: 'error', publish_status: 'error' };
+      return Response.json(b);
+    },
+    getPageToken: async () => ({ ok: true, token: PAGE_TOKEN }), loadMedia: async () => ({ ok: true, bytes: BYTES }), markUploading: async () => ({ ok: true }), sleep: async () => {}, pollTries: 2, pollMs: 0,
+  }).process({ ...basePub, external_handle: v.id });
+  assert.equal(out.errorClass, 'terminal_media');
+  assert.match(out.detail, /refused to publish/);
+});
+
+test('review #7: resuming mid-upload with a DIFFERENT archived file is refused (no spliced video)', async () => {
+  const s = setup({ media: { ok: true, bytes: BYTES, sha256: 'hash-new' } });
+  s.meta.failNext('upload', 'partial');
+  await s.adapter.process({ ...basePub });
+  const out = await s.adapter.process({ ...basePub, external_handle: s.handles.get('pub-1'), content_hash: 'hash-original' });
+  assert.equal(out.errorClass, 'terminal_media');
+  assert.match(out.detail, /changed/);
+  assert.equal(s.meta.counts.upload, 0);
+});
+
+test('review #7: the clip hash is saved together with the handle', async () => {
+  const saved = [];
+  const meta = makeFakeMeta();
+  const a = makeFacebookAdapter({ fetch: meta.fetch, getPageToken: async () => ({ ok: true, token: PAGE_TOKEN }), loadMedia: async () => ({ ok: true, bytes: BYTES, sha256: 'h1' }), markUploading: async (id, h, hash) => { saved.push(hash); return { ok: true }; }, sleep: async () => {}, pollTries: 3, pollMs: 0 });
+  await a.process({ ...basePub });
+  assert.deepEqual(saved, ['h1']);
+});
+
+test('review #10: another run already owns the row (handle_already_set) → skip, nothing uploaded', async () => {
+  const handles = new Map([['pub-1', 'someone-else']]);
+  const s = setup({ handles });
+  const out = await s.adapter.process({ ...basePub });
+  assert.equal(out.skip, true);
+  assert.equal(s.meta.counts.upload, 0);
+});
+
+test('review #14: a repeated finish that Meta refuses falls back to one status check', async () => {
+  const s = setup();
+  s.meta.failNext('finish', 'network');
+  await s.adapter.process({ ...basePub });
+  const v = s.meta.videos.get(s.handles.get('pub-1'));
+  // simulate: the first finish DID land at Meta (published) but its answer was lost, and Meta rejects a repeat
+  Object.assign(v, { finished: true, published: true });
+  const real = s.meta.fetch;
+  let statusCalls = 0;
+  const out = await makeFacebookAdapter({
+    fetch: async (url, init) => {
+      if (String(url).includes('fields=status')) {
+        statusCalls++;
+        if (statusCalls === 1) { // the resume's first look: pretend publishing has not started
+          const b = await (await real(url, init)).json();
+          b.status.publishing_phase = { status: 'not_started', publish_status: 'draft' };
+          return Response.json(b);
+        }
+      }
+      if (init && init.body && String(init.body).includes('"finish"')) return Response.json({ error: { code: 100, message: 'video already finished' } }, { status: 400 });
+      return real(url, init);
+    },
+    getPageToken: async () => ({ ok: true, token: PAGE_TOKEN }), loadMedia: async () => ({ ok: true, bytes: BYTES }), markUploading: async () => ({ ok: true }), sleep: async () => {}, pollTries: 2, pollMs: 0,
+  }).process({ ...basePub, external_handle: v.id });
+  assert.equal(out.status, 'published');
 });

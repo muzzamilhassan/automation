@@ -34,6 +34,8 @@ export const DEFAULT_VARIANT = 'default';
 export const ENQUEUE_STATUSES = ['queued', 'held'];
 // Phase 2 (spec D8): an uploading/processing row untouched this long belongs to a dead run.
 export const STUCK_MS = 30 * 60_000;
+// Review #5: an unconfirmed platform upload blocks its Page's daily slot for at most this long.
+export const INFLIGHT_MS = 24 * 3_600_000;
 const ACCOUNT_STATUSES = ['connected', 'needs_relogin', 'revoked', 'disabled'];
 const ACCOUNT_PUBLIC_COLS = `id, platform, external_id, parent_account_id, handle, display_name, account_type, scopes,
   status, connected_by, connected_at, last_checked_at, last_error`;
@@ -303,6 +305,10 @@ export function makeSocialStore(deps) {
          RETURNING ${PUBLICATION_COLS}`,
         [at, horizon, n, stuckBefore],
       );
+      // Postgres does not keep the subquery's ORDER BY in UPDATE … RETURNING:
+      // sort here so the oldest post really goes first (spec D7, review #3).
+      const t = (r) => new Date(r.scheduled_for || r.created_at || 0).getTime();
+      rows.sort((a, b) => t(a) - t(b) || new Date(a.created_at || 0) - new Date(b.created_at || 0));
       return { ok: true, claimed: rows };
     } catch (e) {
       return degrade(e);
@@ -490,32 +496,37 @@ export function makeSocialStore(deps) {
    * S2-10: persist the platform's video handle BEFORE any bytes are sent.
    * Only a row without a handle can take one — one row, at most one video.
    */
-  function markUploading(id, externalHandle) {
+  function markUploading(id, externalHandle, contentHash = null) {
     return guarded(async () => {
       if (!isStr(id) || !isStr(externalHandle)) return { ok: false, error: 'id_and_handle_required' };
       const rows = await dbClient(
-        `UPDATE publications SET status = 'uploading', external_handle = $2, updated_at = $3
+        `UPDATE publications SET status = 'uploading', external_handle = $2, content_hash = COALESCE($4, content_hash), updated_at = $3
          WHERE id = $1 AND external_handle IS NULL
          RETURNING id`,
-        [id, externalHandle, now()],
+        [id, externalHandle, now(), contentHash],
       );
       return rows.length ? { ok: true } : { ok: false, error: 'handle_already_set' };
     });
   }
 
   /**
-   * D7 / S2-13: posts on this account in [dayStart, dayEnd) plus posts in
-   * flight at the platform (handle set, not finished — including a row
-   * waiting to retry its upload) — never the row itself.
+   * D7 / S2-13: posts on this account in [dayStart, dayEnd) plus posts that
+   * reached the platform but are not confirmed published (handle set — in
+   * flight, waiting to retry, or failed/cancelled after Meta had the video)
+   * and were touched in the last INFLIGHT_MS — never the row itself. The
+   * window keeps one stuck video from blocking its Page for good (review #5).
    */
   function countPostedOnDay({ platform, accountRef, dayStart, dayEnd, excludeId } = {}) {
     return guarded(async () => {
+      const since = new Date(now().getTime() - INFLIGHT_MS);
       const rows = await dbClient(
         `SELECT count(*)::int AS n FROM publications
          WHERE platform = $1 AND account_ref = $2 AND id <> $5
            AND ((published_at >= $3 AND published_at < $4)
-                OR (external_handle IS NOT NULL AND status IN ('queued', 'uploading', 'processing')))`,
-        [platform, accountRef, dayStart, dayEnd, excludeId || '00000000-0000-0000-0000-000000000000'],
+                OR (external_handle IS NOT NULL AND published_at IS NULL
+                    AND status IN ('queued', 'uploading', 'processing', 'failed', 'cancelled')
+                    AND updated_at >= $6))`,
+        [platform, accountRef, dayStart, dayEnd, excludeId || '00000000-0000-0000-0000-000000000000', since],
       );
       return { ok: true, count: Number(rows[0]?.n || 0) };
     });
@@ -549,13 +560,34 @@ export function makeSocialStore(deps) {
     });
   }
 
-  /** S2-18: Cancel — queued rows only. */
+  /**
+   * Review #2 / #12: put real rows held for a lifted reason back in the
+   * queue (posting un-paused, a Page switched back on). Shadow rows never.
+   * The stale and daily-limit checks still apply, so a backlog cannot flood.
+   */
+  function releaseHeld({ classes = [], channelSlug = null, platform = null } = {}) {
+    return guarded(async () => {
+      const list = (Array.isArray(classes) ? classes : []).filter((c) => /^[a-z_]+$/.test(c));
+      if (!list.length) return { ok: false, error: 'classes_required' };
+      const rows = await dbClient(
+        `UPDATE publications SET status = 'queued', last_error_class = NULL, last_error = NULL, next_attempt_at = NULL, updated_at = $1
+         WHERE status = 'held' AND last_error_class = ANY(string_to_array($2::text, ','))
+           AND ($3::text IS NULL OR channel_slug = $3) AND ($4::text IS NULL OR platform = $4)
+           AND options->>'shadow' = 'false'
+         RETURNING id`,
+        [now(), list.join(','), channelSlug, platform],
+      );
+      return { ok: true, released: rows.length };
+    });
+  }
+
+  /** S2-18: Cancel — queued rows only, and only before the platform has the video (review #13). */
   function cancelPublication(id) {
     return guarded(async () => {
       if (!isStr(id)) return { ok: false, error: 'id_required' };
       const rows = await dbClient(
         `UPDATE publications SET status = 'cancelled', last_error_class = 'cancelled_by_user', next_attempt_at = NULL, updated_at = $2
-         WHERE id = $1 AND status = 'queued'
+         WHERE id = $1 AND status = 'queued' AND external_handle IS NULL
          RETURNING id, status`,
         [id, now()],
       );
@@ -563,12 +595,12 @@ export function makeSocialStore(deps) {
     });
   }
 
-  /** S2-18: Retry — failed rows only; a fresh set of attempts. */
+  /** S2-18: Retry — failed rows only; a fresh set of attempts and a fresh 3-day clock (review #9). */
   function retryPublication(id) {
     return guarded(async () => {
       if (!isStr(id)) return { ok: false, error: 'id_required' };
       const rows = await dbClient(
-        `UPDATE publications SET status = 'queued', attempts = 0, next_attempt_at = NULL, last_error_class = NULL, last_error = NULL, updated_at = $2
+        `UPDATE publications SET status = 'queued', attempts = 0, next_attempt_at = NULL, last_error_class = NULL, last_error = NULL, scheduled_for = $2, updated_at = $2
          WHERE id = $1 AND status = 'failed'
          RETURNING id, status`,
         [id, now()],
@@ -588,7 +620,7 @@ export function makeSocialStore(deps) {
   return {
     ensureSchema, seedDestination, listDestinations, enqueuePublication, claimDue, recordAttempt, finishPublication, listForChannel,
     upsertAccount, listAccounts, getAccountToken, setAccountStatus, revokeMetaAccounts, linkDestinations, destinationsWithAccounts,
-    setDestinationEnabled, markUploading, countPostedOnDay, holdAccountRows, releaseAuthHolds, cancelPublication, retryPublication, getPublication,
+    setDestinationEnabled, markUploading, countPostedOnDay, holdAccountRows, releaseAuthHolds, releaseHeld, cancelPublication, retryPublication, getPublication,
   };
 }
 

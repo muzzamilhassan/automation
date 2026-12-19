@@ -12,7 +12,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET(req) {
   const url = new URL(req.url);
-  const r = await handleMetaCallback({
+  let r;
+  try {
+    r = await handleMetaCallback({
     user: await getUser(req),
     url,
     cookieHeader: req.headers.get('cookie') || '',
@@ -20,6 +22,10 @@ export async function GET(req) {
     store: await getSocialStore(),
     encrypt: encryptToken,
     audit: appendAudit,
-  });
+    });
+  } catch {
+    // never a raw 500: the owner lands back in Studio with a "start again" note
+    r = { redirect: '/channels?facebook=error&reason=exchange', clearCookie: 'qs_meta_oauth=; Path=/api/social/meta; HttpOnly; SameSite=Lax; Max-Age=0' };
+  }
   return new Response(null, { status: 302, headers: { Location: `${url.origin}${r.redirect}`, 'Set-Cookie': r.clearCookie } });
 }

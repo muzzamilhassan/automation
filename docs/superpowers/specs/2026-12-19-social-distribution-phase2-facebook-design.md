@@ -49,12 +49,13 @@ A real Facebook Reel for every eligible clip on the enabled Page(s), posted once
   - The lanes already hold it as `publishAt` and pass it in the existing `enqueueSafe` call, one added field per call, still inside the try/catch. Without it, `scheduled_for` = now.
   - The publisher posts on its first run after that time, using `video_state=PUBLISHED`. Facebook's own scheduling isn't used, so there's no second schedule to keep in step.
   - The workflow runs **every 20 minutes**. The repo is public, so Actions minutes are free.
-- **D7: Daily limit, about 1 per Page.** Before posting, the publisher counts that Page's `published` rows for the same UTC day. If there is already one, the row stays `queued` and moves to the same time the next day (`next_attempt_at`).
-  - Oldest first.
+- **D7: Daily limit, about 1 per Page.** Before posting, the publisher counts that Page's `published` rows for the same UTC day. If there is already one, the row stays `queued` until the start of the next UTC day (`next_attempt_at` = 00:00 UTC), so the oldest waiting clip takes the next slot. *(Changed after code review: waiting until "the same time tomorrow" let newer clips overtake older ones every day.)*
+  - Oldest first: each claimed batch is sorted by its time in code, because Postgres doesn't keep a subquery's order in `UPDATE … RETURNING`.
+  - Rows Facebook already has but hasn't confirmed (in flight, waiting to retry, or failed or cancelled after the upload started) also count, for 24 hours.
   - A row that still hasn't posted 3 days after its `scheduled_for` becomes `cancelled`, with class `stale_backlog`, so a backlog can never flood a Page.
   - Two posts in one day are still possible, in rare cases: if a run dies after Facebook received the upload but before the row was saved, an older row can still be `processing` when a newer one posts. This is accepted for the pilot.
 - **D8: One row, at most one Facebook video (no double posts).** The Facebook adapter follows the three-call `video_reels` flow from the runbook (§4):
-  1. Download the archive asset (`source_asset`: release `archive-YYYY-MM`, `<videoId>.mp4`) with `GITHUB_TOKEN`, and save its sha256 in `content_hash`.
+  1. Download the archive asset (`source_asset`: release `archive-YYYY-MM`, `<videoId>.mp4`) with `GITHUB_TOKEN`, and save its sha256 in `content_hash`, together with the handle. A resume with a different file is refused (`terminal_media`).
   2. `upload_phase=start`. **Save the returned `video_id` in `external_handle` and set the status to `uploading` before sending any bytes.**
   3. Upload to rupload with `offset` and `file_size`.
   4. `upload_phase=finish`, with `video_state=PUBLISHED` and the caption.
@@ -74,9 +75,10 @@ A real Facebook Reel for every eligible clip on the enabled Page(s), posted once
 
   | Class | When | What happens |
   |---|---|---|
-  | `retryable` | 5xx, network errors, `ProcessingFailedError` | Retried at 5 min, 30 min, then 2 h; at most 3 attempts |
-  | `rate_limited` | 4 / 17 / 32 / 80001 | Retried at the time Meta gives, without using up an attempt |
-  | `auth` | 190, or a token that won't decrypt | The account becomes `needs_relogin` and its rows `held`; one Studio warning and one phone alert (ntfy) |
+  | `retryable` | 5xx, network errors, `ProcessingFailedError`, unknown 4xx | Retried at 5 min, 30 min, then 2 h: 4 tries in all, then `failed` |
+  | `rate_limited` | 4 / 17 / 32 / 613 / 80001, HTTP 429 | Retried at the time Meta gives, without using up an attempt |
+  | `auth` | 190 / 102 / 10 / 200–299 (permission errors, which a reconnect fixes), or a token that won't decrypt | The account becomes `needs_relogin` and its rows `held`; one Studio warning and one phone alert (ntfy) |
+  | `account_disconnected` | the account was disconnected in Studio | Rows `held`; no status change, no alert |
   | `terminal_media` | 1363xxx, or a missing archive asset | `failed`, with the reason shown in Studio |
 
   No token, upload URL or raw Meta response is ever logged or saved. This matters more now, because **this repo's workflow logs are public**.
@@ -105,13 +107,13 @@ Claude can drive the browser with Playwright; the owner types the Facebook passw
 |---|---|---|
 | A | Build, test, deploy Studio, push to main. `SOCIAL_V2` stays `shadow`, so the new code does nothing yet | No |
 | B | Owner setup 1–5. Studio shows 4 connected Pages | No |
-| C | Owner go: `SOCIAL_V2: live` in `channel-autopilot.yml`, plus the publisher cron. Owner switches **Post to Facebook** on for quotequarry only | Reliq North only |
+| C | Owner go: set the repo variable **`SOCIAL_V2=live`** (read by both `channel-autopilot.yml` and `social-publish.yml`), plus the publisher cron. Owner switches **Post to Facebook** on for quotequarry only | Reliq North only |
 | D | First Reel: opened in a logged-out browser on desktop and mobile; the row shows Posted with a link | — |
 | E | 7-day pilot (exit gate below) | Reliq North only |
 | F | Owner go: switch on Silent Wealth, Eon Ventures and The Boundaries Club | All 4 Pages |
 | G | Separate, reviewed slice: retire the old Reels path (`fb-crosspost.mjs` Reels, the `fb-now.yml` reels job, `fb-outbox` caches) and the old "autopost" values in `.env` | — |
 
-**Ways to stop it, fastest first:** turn the Page's switch off in Studio (from the next run); set `SOCIAL_V2: shadow` (back to notes only); disable the `social-publish.yml` workflow.
+**Ways to stop it, fastest first:** turn the Page's switch off in Studio (from the next run); set the repo variable `SOCIAL_V2` to `shadow` (no new real rows; new posts are held "paused", while uploads already at Meta finish, and the paused posts go back in the queue when it's `live` again); disable the `social-publish.yml` workflow.
 
 ## Touch list
 
@@ -132,6 +134,8 @@ Claude can drive the browser with Playwright; the owner types the Facebook passw
 | tests | `tests/social-facebook-adapter.test.mjs`, `social-caption`, `social-meta-connect`, plus extensions of the existing `social-*` tests |
 
 `yt-deepdive.mjs` is not touched: documentaries are not posted.
+
+**Operating rule until step G:** don't run the old manual `fb-now.yml` Reels job for a Page that is switched on here. It would post the same clip a second time.
 
 ## Out of scope
 
@@ -158,8 +162,8 @@ Instagram posting (Phase 3); analytics and `social_metrics` (Phase 4); TikTok (P
 - **S2-10**: WHEN a real Facebook row is due, THE adapter SHALL save Meta's `video_id` in `external_handle` before uploading any bytes. WHEN a row already has an `external_handle`, THE adapter SHALL NOT call `upload_phase=start` again.
 - **S2-11**: IF a run dies at any point (after start, mid-upload, after finish), THEN the next run SHALL finish the same Facebook video, and the Page SHALL end with exactly one Reel for that row (test: kill after each phase, re-run, count `start` calls = 1).
 - **S2-12**: WHEN Meta reports `publishing_phase.publish_status = published`, THE row SHALL become `published` with a `https://www.facebook.com/...` permalink. IF the file is under 3 or over 90 seconds, not vertical, or under 540×960, THEN THE adapter SHALL fail the row (`terminal_media`) without calling Meta.
-- **S2-13**: WHEN the Page already has a `published` row on the same UTC day, THE publisher SHALL NOT post, and SHALL move the row to the next day. WHEN a row is still unposted 3 days after `scheduled_for`, it SHALL become `cancelled` (`stale_backlog`).
-- **S2-14**: WHEN Meta returns a `retryable` error, THE row SHALL retry at 5 min, 30 min, then 2 h, and SHALL become `failed` after 3 attempts. A `rate_limited` error SHALL defer the row without using up an attempt. A `terminal_media` error SHALL fail the row at once, with the reason.
+- **S2-13**: WHEN the Page already has a `published` row on the same UTC day, THE publisher SHALL NOT post, and SHALL move the row to the start of the next UTC day. WHEN a row is still unposted 3 days after `scheduled_for`, it SHALL become `cancelled` (`stale_backlog`).
+- **S2-14**: WHEN Meta returns a `retryable` error, THE row SHALL retry at 5 min, 30 min, then 2 h, and SHALL become `failed` after the 4th try. A `rate_limited` error SHALL defer the row without using up an attempt. A `terminal_media` error SHALL fail the row at once, with the reason.
 - **S2-15**: WHEN Meta returns an `auth` error (190) or a token won't decrypt, THE SYSTEM SHALL mark the account `needs_relogin`, hold its queued rows, and raise one Studio warning and one phone alert (not one per row).
 - **S2-16**: THE caption SHALL contain the title once, SHALL contain no youtube.com or youtu.be link, "subscribe" line or `#shorts`, and SHALL be at most 2,000 characters.
 - **S2-17**: No log line, attempt row, warning or API response SHALL contain a token, an upload URL, the app secret or a raw Meta response body (log-spy test, as in S1-8).
@@ -187,7 +191,7 @@ Seven consecutive days on Reliq North:
 - **Reels can be up to 20 minutes late.** With a 20-minute cron, a Reel goes up 0–20 minutes after the YouTube video goes public.
 
 ## Rollback
-- Turn the Page's switch off in Studio, or set `SOCIAL_V2: shadow`. Both are instant and leave Reels already posted in place.
+- Turn the Page's switch off in Studio, or set the repo variable `SOCIAL_V2` to `shadow`. Both take effect on the next run and leave Reels already posted in place.
 - Reverting the code is safe: the new columns' values are additive, and shadow behaviour is unchanged.
 
 ## Next after approval

@@ -113,7 +113,7 @@ test('S2-13: countPostedOnDay counts published_at inside the UTC day plus rows i
   const [a, b, c, d, e] = db.tables.publications;
   a.published_at = new Date('2026-12-20T03:00:00Z'); a.status = 'published';
   b.published_at = new Date('2026-12-19T23:59:00Z'); b.status = 'published'; // yesterday
-  Object.assign(c, { status: 'processing', external_handle: 'h' }); // in flight
+  Object.assign(c, { status: 'processing', external_handle: 'h', updated_at: T0 }); // in flight
   Object.assign(d, { status: 'processing', external_handle: null }); // merely claimed — not at Meta
   const dayStart = new Date('2026-12-20T00:00:00Z');
   const dayEnd = new Date('2026-12-21T00:00:00Z');
@@ -197,4 +197,63 @@ test('S2-18: cancel only queued rows, retry only failed rows; both report not_al
   const g = await store.getPublication(f.id);
   assert.equal(g.publication.channel_slug, 'quotequarry');
   assert.equal((await store.getPublication('missing')).error, 'not_found');
+});
+
+test('review #5/#13: in-flight rows count only for 24 h; failed/cancelled rows that reached Meta count too; published rows only by published_at', async () => {
+  const { db, store } = mk();
+  for (const v of ['old', 'failed', 'cancelled', 'x']) await store.enqueuePublication({ ...pub, sourceVideoId: v });
+  const [old, failed, cancelled, x] = db.tables.publications;
+  Object.assign(old, { status: 'processing', external_handle: 'h1', updated_at: new Date(T0 - 25 * 3_600_000) });
+  Object.assign(failed, { status: 'failed', external_handle: 'h2', updated_at: new Date(T0 - 3_600_000) });
+  Object.assign(cancelled, { status: 'cancelled', external_handle: null, updated_at: T0 });
+  const day = { platform: 'facebook', accountRef: PAGE, dayStart: new Date('2026-12-20T00:00:00Z'), dayEnd: new Date('2026-12-21T00:00:00Z'), excludeId: x.id };
+  assert.equal((await store.countPostedOnDay(day)).count, 1, 'only the failed-after-Meta row (the 25 h old one has aged out; no-handle cancel never reached Meta)');
+});
+
+test('review #13: a row Meta already has can no longer be cancelled', async () => {
+  const { db, store } = mk();
+  await store.enqueuePublication(pub);
+  const r = db.tables.publications[0];
+  r.external_handle = 'h';
+  assert.equal((await store.cancelPublication(r.id)).error, 'not_allowed');
+  assert.equal(r.status, 'queued');
+});
+
+test('review #9: Retry restarts the 3-day clock (scheduled_for = now)', async () => {
+  const { db, store } = mk();
+  await store.enqueuePublication({ ...pub, scheduledFor: new Date('2026-12-01T00:00:00Z') });
+  const r = db.tables.publications[0];
+  r.status = 'failed';
+  await store.retryPublication(r.id);
+  assert.equal(new Date(r.scheduled_for).toISOString(), T0.toISOString());
+});
+
+test('review #2/#12: releaseHeld puts back only real rows held for the given reasons, filtered by channel/platform', async () => {
+  const { db, store } = mk();
+  await store.enqueuePublication({ ...pub, sourceVideoId: 'a', status: 'held', lastErrorClass: 'switched_off' });
+  await store.enqueuePublication({ ...pub, sourceVideoId: 'b', status: 'held', lastErrorClass: 'paused' });
+  await store.enqueuePublication({ ...pub, sourceVideoId: 'c', status: 'held', lastErrorClass: 'kind_not_published' });
+  await store.enqueuePublication({ ...pub, sourceVideoId: 'd', status: 'held', lastErrorClass: 'switched_off', options: { shadow: true } });
+  await store.enqueuePublication({ ...pub, sourceVideoId: 'e', channelSlug: 'other', status: 'held', lastErrorClass: 'switched_off' });
+  const r = await store.releaseHeld({ classes: ['switched_off'], channelSlug: 'quotequarry', platform: 'facebook' });
+  assert.equal(r.released, 1);
+  const st = Object.fromEntries(db.tables.publications.map((p) => [p.source_video_id, p.status]));
+  assert.deepEqual(st, { a: 'queued', b: 'held', c: 'held', d: 'held', e: 'held' });
+  assert.equal((await store.releaseHeld({ classes: ['paused'] })).released, 1);
+  assert.equal((await store.releaseHeld({ classes: [] })).ok, false);
+});
+
+test('review #3: claimDue returns the oldest post first even though Postgres RETURNING order is arbitrary', async () => {
+  const { store } = mk();
+  await store.enqueuePublication({ ...pub, sourceVideoId: 'newer', scheduledFor: new Date(T0 - 1000) });
+  await store.enqueuePublication({ ...pub, sourceVideoId: 'older', scheduledFor: new Date(T0 - 9000) });
+  const c = await store.claimDue({ limit: 10 });
+  assert.deepEqual(c.claimed.map((r) => r.source_video_id), ['older', 'newer']);
+});
+
+test('review #7: markUploading stores the clip hash with the handle', async () => {
+  const { db, store } = mk();
+  await store.enqueuePublication(pub);
+  await store.markUploading(db.tables.publications[0].id, 'h', 'abc123');
+  assert.equal(db.tables.publications[0].content_hash, 'abc123');
 });

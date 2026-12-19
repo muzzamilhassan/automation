@@ -11,6 +11,7 @@ export function isPublicPath(pathname) {
     pathname === '/api/login' ||
     pathname === '/api/logout' ||
     pathname === '/api/oauth/callback' || // self-authenticating (signed link / session)
+    pathname === '/api/social/meta/callback' || // #132: checks owner session + state itself; shows "start again"
     pathname.startsWith('/api/auth/google/') ||
     pathname === '/api/thumbs/demo' ||
     pathname.startsWith('/api/template-previews/') ||

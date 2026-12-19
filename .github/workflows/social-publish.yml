@@ -6,7 +6,9 @@
 # the channel's "Post to Facebook" switch is on) are posted as Facebook Reels.
 # While SOCIAL_V2 is shadow no real row exists, so a run posts nothing.
 #
-# Schedule: OFF until rollout step C (owner go). To switch on, uncomment:
+# Rollout step C (owner go): set the repo variable SOCIAL_V2=live, switch the
+# Page on in Studio, and uncomment the schedule below.
+# Schedule: OFF until then. To switch on, uncomment:
 #   schedule:
 #     - cron: '10,30,50 * * * *'   # every 20 min
 name: 📣 Social publisher
@@ -52,6 +54,9 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          # the same switch channel-autopilot.yml reads: not 'live' = new posts are
+          # held "paused" (uploads already at Meta still finish)
+          SOCIAL_V2: ${{ vars.SOCIAL_V2 || 'shadow' }}
           # archive download (release assets of this repo) — header only, never logged
           GITHUB_TOKEN: ${{ github.token }}
           # one alert per account when Facebook needs reconnecting (S2-15)

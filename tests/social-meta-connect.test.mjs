@@ -206,3 +206,11 @@ test('S2-18: route-roles — connect/disconnect and the Page switch are owner-on
   }
   assert.equal(allowedRoles('/api/social/publications'), null);
 });
+
+test('S2-2 (review #6): the Meta callback passes the proxy so a missing session gets "start again", not raw JSON; start/disconnect stay gated', async () => {
+  const { isPublicPath } = await import('../studio/lib/public-paths.js');
+  assert.equal(isPublicPath('/api/social/meta/callback'), true);
+  assert.equal(isPublicPath('/api/social/meta/start'), false);
+  assert.equal(isPublicPath('/api/social/meta/disconnect'), false);
+  assert.equal(isPublicPath('/api/social/destinations'), false);
+});

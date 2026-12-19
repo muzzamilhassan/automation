@@ -75,7 +75,7 @@ export function shapePublications(rows = []) {
       scheduledFor: iso(r?.scheduled_for),
       nextAttemptAt: iso(r?.next_attempt_at),
       publishedAt: iso(r?.published_at),
-      canCancel: real && r?.status === 'queued',
+      canCancel: real && r?.status === 'queued' && !r?.external_handle,
       canRetry: real && r?.status === 'failed',
       createdAt: iso(r?.created_at),
       updatedAt: iso(r?.updated_at),
@@ -98,7 +98,8 @@ function connectionSummary(accounts = []) {
   const pages = accounts.filter((a) => a.platform === 'facebook' && a.account_type === 'page');
   const live = pages.filter((a) => a.status !== 'revoked');
   const status = !live.length ? 'none' : live.some((a) => a.status === 'needs_relogin') ? 'needs_relogin' : 'connected';
-  return { facebook: { status, pages: live.length } };
+  // D12 (review #15): each connected Page and its own status
+  return { facebook: { status, pages: live.length, pageList: live.map((a) => ({ name: a.display_name || a.external_id, status: a.status })) } };
 }
 
 /**
@@ -175,6 +176,13 @@ export async function handleDestinationToggle({ user, body = {}, getStore, audit
   }
   const r = await store.setDestinationEnabled({ channelSlug: slug, platform, enabled, updatedBy: user.email || 'owner' });
   if (!r.ok) return r.error === 'not_found' ? { status: 404, body: { error: 'this channel has no such destination' } } : { status: 503, body: { error: 'could not save the change' } };
-  await audit(user.email || 'owner', 'social.switch', `${slug} ${platform} ${enabled ? 'on' : 'off'}`);
-  return { status: 200, body: { ok: true, slug, platform, enabled } };
+  // review #12: posts held while the switch was off go back in the queue
+  // (the stale and daily-limit checks still apply, so nothing floods).
+  let released = 0;
+  if (enabled && typeof store.releaseHeld === 'function') {
+    const rel = await store.releaseHeld({ classes: ['switched_off'], channelSlug: slug, platform });
+    released = rel.ok ? rel.released : 0;
+  }
+  await audit(user.email || 'owner', 'social.switch', `${slug} ${platform} ${enabled ? 'on' : 'off'}${released ? ` (${released} held post(s) re-queued)` : ''}`);
+  return { status: 200, body: { ok: true, slug, platform, enabled, released } };
 }

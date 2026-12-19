@@ -105,7 +105,9 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
         .sort((a, b) => a.created_at - b.created_at)
         .slice(0, limit);
       for (const r of due) { if (r.status === 'queued') r.attempts += 1; r.status = 'processing'; r.next_attempt_at = null; r.updated_at = at; }
-      return due.map((r) => ({ ...r }));
+      // Postgres returns UPDATE … RETURNING rows in no guaranteed order: hand them back reversed
+      // so a test only passes if the store sorts them itself (review #3).
+      return due.map((r) => ({ ...r })).reverse();
     }
     if (sql.startsWith('INSERT INTO publication_attempts')) {
       const [publication_id, attempt_no, phase, finished_at, http_status, error_code, error_class, detail] = params;
@@ -128,12 +130,14 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
       const r = pubById(params[0]);
       if (!r || r.external_handle) return [];
       Object.assign(r, { status: 'uploading', external_handle: params[1], updated_at: params[2] });
+      if (params[3]) r.content_hash = params[3];
       return [{ id: r.id }];
     }
     if (sql.startsWith('SELECT count(*)::int AS n FROM publications')) {
-      const [platform, account_ref, dayStart, dayEnd, excludeId] = params;
+      const [platform, account_ref, dayStart, dayEnd, excludeId, since] = params;
       const n = tables.publications.filter((r) => r.platform === platform && r.account_ref === account_ref && r.id !== excludeId
-        && ((r.published_at && r.published_at >= dayStart && r.published_at < dayEnd) || (r.external_handle && ['queued', 'uploading', 'processing'].includes(r.status)))).length;
+        && ((r.published_at && r.published_at >= dayStart && r.published_at < dayEnd)
+          || (r.external_handle && !r.published_at && ['queued', 'uploading', 'processing', 'failed', 'cancelled'].includes(r.status) && r.updated_at >= since))).length;
       return [{ n }];
     }
     if (sql.startsWith("UPDATE publications SET status = 'held', last_error_class = $2")) {
@@ -141,21 +145,29 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
       for (const r of hit) Object.assign(r, { status: 'held', last_error_class: params[1], updated_at: params[2] });
       return hit.map((r) => ({ id: r.id }));
     }
-    if (sql.startsWith("UPDATE publications SET status = 'queued', last_error_class = NULL")) {
+    if (sql.startsWith("UPDATE publications SET status = 'queued', last_error_class = NULL, last_error = NULL, next_attempt_at = NULL, updated_at = $2")) {
       const hit = tables.publications.filter((r) => r.social_account_id === params[0] && r.status === 'held' && ['auth', 'account_disconnected'].includes(r.last_error_class));
       for (const r of hit) Object.assign(r, { status: 'queued', last_error_class: null, last_error: null, next_attempt_at: null, updated_at: params[1] });
       return hit.map((r) => ({ id: r.id }));
     }
+    if (sql.startsWith("UPDATE publications SET status = 'queued', last_error_class = NULL, last_error = NULL, next_attempt_at = NULL, updated_at = $1")) {
+      const [at, csv, slug, platform] = params;
+      const classes = String(csv).split(',');
+      const hit = tables.publications.filter((r) => r.status === 'held' && classes.includes(r.last_error_class)
+        && (slug == null || r.channel_slug === slug) && (platform == null || r.platform === platform) && r.options && r.options.shadow === false);
+      for (const r of hit) Object.assign(r, { status: 'queued', last_error_class: null, last_error: null, next_attempt_at: null, updated_at: at });
+      return hit.map((r) => ({ id: r.id }));
+    }
     if (sql.startsWith("UPDATE publications SET status = 'cancelled'")) {
       const r = pubById(params[0]);
-      if (!r || r.status !== 'queued') return [];
+      if (!r || r.status !== 'queued' || r.external_handle) return [];
       Object.assign(r, { status: 'cancelled', last_error_class: 'cancelled_by_user', next_attempt_at: null, updated_at: params[1] });
       return [{ id: r.id, status: r.status }];
     }
     if (sql.startsWith("UPDATE publications SET status = 'queued', attempts = 0")) {
       const r = pubById(params[0]);
       if (!r || r.status !== 'failed') return [];
-      Object.assign(r, { status: 'queued', attempts: 0, next_attempt_at: null, last_error_class: null, last_error: null, updated_at: params[1] });
+      Object.assign(r, { status: 'queued', attempts: 0, next_attempt_at: null, last_error_class: null, last_error: null, scheduled_for: params[1], updated_at: params[1] });
       return [{ id: r.id, status: r.status }];
     }
     if (sql.startsWith('SELECT') && sql.includes('FROM publications WHERE channel_slug = $1')) {

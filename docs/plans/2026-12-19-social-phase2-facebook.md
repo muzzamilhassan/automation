@@ -11,7 +11,7 @@ Branch `social-phase2` in worktree `.claude/worktrees/social-distribution`. Test
 | T2 | Store: `published_at` column; `upsertAccount`, `listAccounts`, `getAccount`, `setAccountStatus`, `revokeAccounts`; `linkDestinations`, `destinationsWithAccounts`, `setDestinationEnabled`; `markUploading` (only when there is no handle yet); `countPostedOnDay`; `claimDue` picks up stuck and waiting rows and clears `next_attempt_at`; `holdAccountRows`, `releaseAuthHolds`; `cancelPublication`, `retryPublication`, `getPublication`; `enqueuePublication` accepts `status` and `lastErrorClass`; `finishPublication` takes `attemptsDelta` and sets `published_at` | `studio/lib/social/social-store.mjs`, `tests/fixtures/social-fake-db.mjs` | `tests/social-store.test.mjs` (3, 10, 13) |
 | T3 | Enqueue `live` mode plus `publishAt` → `scheduled_for`; held doc rows | `lib/social/enqueue.mjs` | `tests/social-enqueue.test.mjs` (5, 6, 7) |
 | T4 | Lanes pass `publishAt` | `yt-daily.mjs` ×2, `longvideo/shorts-clips.mjs` ×1 | lane source test (8) |
-| T5 | Archive download (release tag → asset → temp file + sha256) and ffprobe check | `lib/social/archive-asset.mjs`, `lib/social/reel-check.mjs` | adapter tests (12) |
+| T5 | Archive download (release tag → asset → temp file + sha256) and ffprobe check | `lib/social/media.mjs` (download + ffprobe; the Reels rules live in `adapters/facebook.mjs` `checkReelSpec`) | adapter tests (12) |
 | T6 | Facebook adapter: start → `markUploading` → rupload (resume from `bytes_transfered`) → finish → status check; error classes | `lib/social/adapters/facebook.mjs` | `tests/social-facebook-adapter.test.mjs` (10, 11, 12, 14, 17) |
 | T7 | Publisher: shadow → dry run, adapter selection, stale and daily limit, backoff 5m/30m/2h, rate-limit refund, auth → needs_relogin + hold + one warning per account | `social-publisher.mjs` | `tests/social-publisher.test.mjs` (9, 13, 14, 15) |
 | T8 | Meta connect: pure handlers (start URL, callback exchange, disconnect) and routes | `studio/lib/social/meta-connect.mjs`, `studio/app/api/social/meta/{start,callback}/route.js`, `studio/app/api/social/accounts/route.js` | `tests/social-meta-connect.test.mjs` (1–4, 17, 18) |
@@ -30,3 +30,7 @@ Branch `social-phase2` in worktree `.claude/worktrees/social-distribution`. Test
 ## Not in this build
 
 Turning on the cron, setting `SOCIAL_V2: live`, and switching on Reliq North are rollout step C (owner go). Instagram posting, analytics and `fb-variant` are out of scope.
+
+## Changes after code review (2026-12-19)
+
+A fresh-context review found 7 must-fix issues and several minor ones; all were fixed with tests (QA results list them). Spec text was updated to match: D7 (wait until 00:00 UTC, oldest first), D8 (hash with handle), D11 (4 tries, the full code list, `account_disconnected`), rollout C and the stop switch (one repo variable `SOCIAL_V2` for both workflows).
