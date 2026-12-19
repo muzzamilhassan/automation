@@ -30,12 +30,19 @@ export const PUBLICATION_STATUSES = ['queued', 'awaiting_confirm', 'uploading', 
 export const TERMINAL_STATUSES = ['published', 'held', 'failed', 'cancelled', 'scheduled'];
 export const ATTEMPT_PHASES = ['dryrun', 'prepare', 'upload', 'poll', 'finalize'];
 export const DEFAULT_VARIANT = 'default';
+// Phase 2: a row may be born held (a documentary for Facebook, spec D4).
+export const ENQUEUE_STATUSES = ['queued', 'held'];
+// Phase 2 (spec D8): an uploading/processing row untouched this long belongs to a dead run.
+export const STUCK_MS = 30 * 60_000;
+const ACCOUNT_STATUSES = ['connected', 'needs_relogin', 'revoked', 'disabled'];
+const ACCOUNT_PUBLIC_COLS = `id, platform, external_id, parent_account_id, handle, display_name, account_type, scopes,
+  status, connected_by, connected_at, last_checked_at, last_error`;
 
 // Columns safe to return to Studio / logs (no token material exists on this table).
 export const PUBLICATION_COLS = `id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind,
   source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for,
   external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error,
-  created_at, updated_at`;
+  created_at, updated_at, published_at`;
 
 const SCHEMA_DDL = [
   `CREATE TABLE IF NOT EXISTS social_accounts (
@@ -100,6 +107,8 @@ const SCHEMA_DDL = [
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now()
   )`,
+  // #132 Phase 2 (spec D7): when a row was published — the daily-limit count.
+  `ALTER TABLE publications ADD COLUMN IF NOT EXISTS published_at timestamptz`,
   `CREATE INDEX IF NOT EXISTS publications_due_idx ON publications (status, next_attempt_at, scheduled_for)`,
   `CREATE INDEX IF NOT EXISTS publications_channel_idx ON publications (channel_slug, created_at DESC)`,
   `CREATE TABLE IF NOT EXISTS publication_attempts (
@@ -229,7 +238,9 @@ export function makeSocialStore(deps) {
         channelSlug, platform, accountRef, sourceKind, sourceVideoId,
         jobId = null, sourceAsset = null, contentHash = null, caption = null, title = null,
         options = {}, scheduledFor = null, socialAccountId = null, variant = DEFAULT_VARIANT,
+        status = 'queued', lastErrorClass = null,
       } = p;
+      if (!ENQUEUE_STATUSES.includes(status)) return { ok: false, error: 'invalid_initial_status' };
       if (!isStr(channelSlug)) return { ok: false, error: 'channel_slug_required' };
       if (!PLATFORMS.includes(platform)) return { ok: false, error: 'invalid_platform' };
       if (!isStr(accountRef)) return { ok: false, error: 'account_ref_required' };
@@ -239,17 +250,17 @@ export function makeSocialStore(deps) {
       const key = publicationDedupeKey({ platform, accountRef, sourceVideoId, variant });
       const inserted = await dbClient(
         `INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind,
-           source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+           source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
          ON CONFLICT (dedupe_key) DO NOTHING
          RETURNING id`,
         [id, key, channelSlug, platform, socialAccountId, accountRef, sourceKind, sourceVideoId, jobId,
           sourceAsset && typeof sourceAsset === 'object' ? sourceAsset : null, contentHash, // jsonb: pass objects (postgres.js serializes; a string would be double-encoded)
           caption ? String(caption).slice(0, 2200) : null, title ? String(title).slice(0, 255) : null,
-          options && typeof options === 'object' ? options : {}, 'queued', scheduledFor],
+          options && typeof options === 'object' ? options : {}, status, scheduledFor, lastErrorClass],
       );
       const rows = await dbClient(`SELECT ${PUBLICATION_COLS} FROM publications WHERE dedupe_key = $1`, [key]);
-      if (inserted.length > 0) return { ok: true, created: true, publication: rows[0] ?? { id, dedupe_key: key, status: 'queued' } };
+      if (inserted.length > 0) return { ok: true, created: true, publication: rows[0] ?? { id, dedupe_key: key, status } };
       if (!rows.length) return { ok: false, error: 'publication_conflict_unresolved' };
       return { ok: true, created: false, existing: rows[0] };
     } catch (e) {
@@ -261,27 +272,36 @@ export function makeSocialStore(deps) {
    * Atomic claim (S1-6): one statement selects due queued rows with
    * FOR UPDATE SKIP LOCKED and flips them to 'processing' — a concurrent run
    * skips locked rows and can never take the same publication.
+   * Phase 2 (spec D8, S2-11) also re-takes rows a run left mid-way: a status
+   * check that is due (next_attempt_at), or an uploading/processing row
+   * untouched for STUCK_MS (the run died). Only a queued row counts as a new
+   * attempt; next_attempt_at is cleared so no other run re-claims it.
    */
-  async function claimDue({ limit = 10, leadMs = 0 } = {}) {
+  async function claimDue({ limit = 10, leadMs = 0, stuckMs = STUCK_MS } = {}) {
     try {
       const s = await ensureSchema();
       if (!s.ok) return s;
       const at = now();
       const horizon = new Date(at.getTime() + Math.max(0, leadMs));
       const n = Math.max(1, Math.min(100, Number(limit) || 10));
+      const stuckBefore = new Date(at.getTime() - Math.max(0, stuckMs));
       const rows = await dbClient(
-        `UPDATE publications SET status = 'processing', attempts = attempts + 1, updated_at = $1
+        `UPDATE publications SET status = 'processing',
+           attempts = attempts + CASE WHEN status = 'queued' THEN 1 ELSE 0 END,
+           next_attempt_at = NULL, updated_at = $1
          WHERE id IN (
            SELECT id FROM publications
-           WHERE status = 'queued'
-             AND (next_attempt_at IS NULL OR next_attempt_at <= $1)
-             AND (scheduled_for IS NULL OR scheduled_for <= $2)
+           WHERE (status = 'queued'
+                  AND (next_attempt_at IS NULL OR next_attempt_at <= $1)
+                  AND (scheduled_for IS NULL OR scheduled_for <= $2))
+              OR (status IN ('processing', 'uploading')
+                  AND ((next_attempt_at IS NOT NULL AND next_attempt_at <= $1) OR updated_at < $4))
            ORDER BY created_at
            LIMIT $3
            FOR UPDATE SKIP LOCKED
          )
          RETURNING ${PUBLICATION_COLS}`,
-        [at, horizon, n],
+        [at, horizon, n, stuckBefore],
       );
       return { ok: true, claimed: rows };
     } catch (e) {
@@ -307,7 +327,7 @@ export function makeSocialStore(deps) {
     }
   }
 
-  async function finishPublication(id, { status, lastErrorClass = null, lastError = null, externalHandle = null, externalPostId = null, permalink = null, nextAttemptAt = null } = {}) {
+  async function finishPublication(id, { status, lastErrorClass = null, lastError = null, externalHandle = null, externalPostId = null, permalink = null, nextAttemptAt = null, attemptsDelta = 0 } = {}) {
     try {
       const s = await ensureSchema();
       if (!s.ok) return s;
@@ -316,10 +336,13 @@ export function makeSocialStore(deps) {
       const rows = await dbClient(
         `UPDATE publications SET status = $2, last_error_class = $3, last_error = $4,
            external_handle = COALESCE($5, external_handle), external_post_id = COALESCE($6, external_post_id),
-           permalink = COALESCE($7, permalink), next_attempt_at = $8, updated_at = $9
+           permalink = COALESCE($7, permalink), next_attempt_at = $8, updated_at = $9,
+           attempts = GREATEST(0, attempts + $10),
+           published_at = CASE WHEN $2 = 'published' THEN COALESCE(published_at, $9) ELSE published_at END
          WHERE id = $1
          RETURNING id, status`,
-        [id, status, lastErrorClass, lastError ? redactSecrets(lastError) : null, externalHandle, externalPostId, permalink, nextAttemptAt, now()],
+        [id, status, lastErrorClass, lastError ? redactSecrets(lastError) : null, externalHandle, externalPostId, permalink, nextAttemptAt, now(),
+          Math.trunc(Number(attemptsDelta) || 0)],
       );
       return rows.length ? { ok: true, publication: rows[0] } : { ok: false, error: 'not_found' };
     } catch (e) {
@@ -342,7 +365,230 @@ export function makeSocialStore(deps) {
     }
   }
 
-  return { ensureSchema, seedDestination, listDestinations, enqueuePublication, claimDue, recordAttempt, finishPublication, listForChannel };
+  // -------------------------------------------------------------------------
+  // #132 Phase 2 — accounts, destination switch, upload handle, daily limit,
+  // holds, cancel/retry. Same contract as above: never throw, { ok, ... }.
+  // -------------------------------------------------------------------------
+  const guarded = async (fn) => {
+    try {
+      const s = await ensureSchema();
+      if (!s.ok) return s;
+      return await fn();
+    } catch (e) {
+      return degrade(e);
+    }
+  };
+
+  /** S2-3: one row per (platform, external_id); a reconnect updates it (new token, status connected). */
+  function upsertAccount({ platform, externalId, parentAccountId = null, handle = null, displayName = null, accountType = null, tokenEnc = null, scopes = [], connectedBy = null, meta = null } = {}) {
+    return guarded(async () => {
+      if (!PLATFORMS.includes(platform)) return { ok: false, error: 'invalid_platform' };
+      if (!isStr(externalId)) return { ok: false, error: 'external_id_required' };
+      const scopeList = (Array.isArray(scopes) ? scopes : []).map(String).filter((x) => /^[a-z0-9_.]+$/i.test(x)).join(',');
+      const rows = await dbClient(
+        `INSERT INTO social_accounts (id, platform, external_id, parent_account_id, handle, display_name, account_type,
+           token_enc, scopes, status, connected_by, connected_at, last_error, meta)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, string_to_array($9::text, ','), 'connected', $10, $11, NULL, $12)
+         ON CONFLICT (platform, external_id) DO UPDATE SET
+           parent_account_id = EXCLUDED.parent_account_id, handle = EXCLUDED.handle, display_name = EXCLUDED.display_name,
+           account_type = EXCLUDED.account_type, token_enc = EXCLUDED.token_enc, token_rev = social_accounts.token_rev + 1,
+           scopes = EXCLUDED.scopes, status = 'connected', connected_by = EXCLUDED.connected_by,
+           connected_at = EXCLUDED.connected_at, last_error = NULL, meta = EXCLUDED.meta
+         RETURNING id, platform, external_id`,
+        [randomUUID(), platform, externalId, parentAccountId, handle, displayName, accountType, tokenEnc, scopeList,
+          connectedBy, now(), meta && typeof meta === 'object' ? meta : null],
+      );
+      return rows.length ? { ok: true, account: rows[0] } : { ok: false, error: 'account_upsert_failed' };
+    });
+  }
+
+  /** Accounts for display: never the token. */
+  function listAccounts() {
+    return guarded(async () => {
+      const rows = await dbClient(`SELECT ${ACCOUNT_PUBLIC_COLS} FROM social_accounts ORDER BY platform, display_name`, []);
+      return { ok: true, accounts: rows };
+    });
+  }
+
+  /** Publisher only: the encrypted token of one account. */
+  function getAccountToken(id) {
+    return guarded(async () => {
+      if (!isStr(id)) return { ok: false, error: 'id_required' };
+      const rows = await dbClient(`SELECT id, platform, external_id, status, token_enc FROM social_accounts WHERE id = $1`, [id]);
+      return rows.length ? { ok: true, account: rows[0] } : { ok: false, error: 'not_found' };
+    });
+  }
+
+  function setAccountStatus(id, { status, lastError = null } = {}) {
+    return guarded(async () => {
+      if (!isStr(id)) return { ok: false, error: 'id_required' };
+      if (!ACCOUNT_STATUSES.includes(status)) return { ok: false, error: 'invalid_status' };
+      const rows = await dbClient(
+        `UPDATE social_accounts SET status = $2, last_error = $3, last_checked_at = $4 WHERE id = $1 RETURNING id`,
+        [id, status, lastError ? redactSecrets(lastError, 200) : null, now()],
+      );
+      return rows.length ? { ok: true } : { ok: false, error: 'not_found' };
+    });
+  }
+
+  /** S2-4: Disconnect wipes every Meta (Facebook + Instagram) token. */
+  function revokeMetaAccounts({ reason = 'disconnected' } = {}) {
+    return guarded(async () => {
+      const rows = await dbClient(
+        `UPDATE social_accounts SET status = 'revoked', token_enc = NULL, last_error = $1, last_checked_at = $2
+         WHERE platform IN ('facebook', 'instagram') AND status <> 'revoked'
+         RETURNING id`,
+        [String(reason).slice(0, 200), now()],
+      );
+      return { ok: true, revoked: rows.map((r) => r.id) };
+    });
+  }
+
+  /** D2: link a connected Page to every channel destination that names it. */
+  function linkDestinations({ platform, accountRef, accountId } = {}) {
+    return guarded(async () => {
+      if (!PLATFORMS.includes(platform) || !isStr(accountRef) || !isStr(accountId)) return { ok: false, error: 'invalid_link' };
+      const rows = await dbClient(
+        `UPDATE channel_destinations SET social_account_id = $3, updated_at = $4
+         WHERE platform = $1 AND account_ref = $2
+         RETURNING channel_slug`,
+        [platform, accountRef, accountId, now()],
+      );
+      return { ok: true, linked: rows.map((r) => r.channel_slug) };
+    });
+  }
+
+  /** D4 / D12: a channel's destinations with their linked account's status and name. */
+  function destinationsWithAccounts(channelSlug) {
+    return guarded(async () => {
+      const rows = await dbClient(
+        `SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config,
+                d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name
+         FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id
+         WHERE d.channel_slug = $1 ORDER BY d.platform`,
+        [channelSlug],
+      );
+      return { ok: true, destinations: rows };
+    });
+  }
+
+  /** D3: the per-Page "Post to …" switch. */
+  function setDestinationEnabled({ channelSlug, platform, enabled, updatedBy = null } = {}) {
+    return guarded(async () => {
+      if (!isStr(channelSlug) || !PLATFORMS.includes(platform) || typeof enabled !== 'boolean') return { ok: false, error: 'invalid_destination' };
+      const rows = await dbClient(
+        `UPDATE channel_destinations SET enabled = $3, updated_by = $4, updated_at = $5
+         WHERE channel_slug = $1 AND platform = $2
+         RETURNING channel_slug, platform, enabled`,
+        [channelSlug, platform, enabled, updatedBy, now()],
+      );
+      return rows.length ? { ok: true, destination: rows[0] } : { ok: false, error: 'not_found' };
+    });
+  }
+
+  /**
+   * S2-10: persist the platform's video handle BEFORE any bytes are sent.
+   * Only a row without a handle can take one — one row, at most one video.
+   */
+  function markUploading(id, externalHandle) {
+    return guarded(async () => {
+      if (!isStr(id) || !isStr(externalHandle)) return { ok: false, error: 'id_and_handle_required' };
+      const rows = await dbClient(
+        `UPDATE publications SET status = 'uploading', external_handle = $2, updated_at = $3
+         WHERE id = $1 AND external_handle IS NULL
+         RETURNING id`,
+        [id, externalHandle, now()],
+      );
+      return rows.length ? { ok: true } : { ok: false, error: 'handle_already_set' };
+    });
+  }
+
+  /**
+   * D7 / S2-13: posts on this account in [dayStart, dayEnd) plus posts in
+   * flight at the platform (handle set, not finished) — never the row itself.
+   */
+  function countPostedOnDay({ platform, accountRef, dayStart, dayEnd, excludeId } = {}) {
+    return guarded(async () => {
+      const rows = await dbClient(
+        `SELECT count(*)::int AS n FROM publications
+         WHERE platform = $1 AND account_ref = $2 AND id <> $5
+           AND ((published_at >= $3 AND published_at < $4)
+                OR (external_handle IS NOT NULL AND status IN ('uploading', 'processing')))`,
+        [platform, accountRef, dayStart, dayEnd, excludeId || '00000000-0000-0000-0000-000000000000'],
+      );
+      return { ok: true, count: Number(rows[0]?.n || 0) };
+    });
+  }
+
+  /** S2-15 / S2-4: hold an account's queued rows (auth broken / disconnected). */
+  function holdAccountRows(accountId, reasonClass = 'auth') {
+    return guarded(async () => {
+      if (!isStr(accountId)) return { ok: false, error: 'account_id_required' };
+      const rows = await dbClient(
+        `UPDATE publications SET status = 'held', last_error_class = $2, updated_at = $3
+         WHERE social_account_id = $1 AND status = 'queued'
+         RETURNING id`,
+        [accountId, reasonClass, now()],
+      );
+      return { ok: true, held: rows.length };
+    });
+  }
+
+  /** After a reconnect: rows held for auth go back to the queue. */
+  function releaseAuthHolds(accountId) {
+    return guarded(async () => {
+      if (!isStr(accountId)) return { ok: false, error: 'account_id_required' };
+      const rows = await dbClient(
+        `UPDATE publications SET status = 'queued', last_error_class = NULL, last_error = NULL, next_attempt_at = NULL, updated_at = $2
+         WHERE social_account_id = $1 AND status = 'held' AND last_error_class IN ('auth', 'account_disconnected')
+         RETURNING id`,
+        [accountId, now()],
+      );
+      return { ok: true, released: rows.length };
+    });
+  }
+
+  /** S2-18: Cancel — queued rows only. */
+  function cancelPublication(id) {
+    return guarded(async () => {
+      if (!isStr(id)) return { ok: false, error: 'id_required' };
+      const rows = await dbClient(
+        `UPDATE publications SET status = 'cancelled', last_error_class = 'cancelled_by_user', next_attempt_at = NULL, updated_at = $2
+         WHERE id = $1 AND status = 'queued'
+         RETURNING id, status`,
+        [id, now()],
+      );
+      return rows.length ? { ok: true, publication: rows[0] } : { ok: false, error: 'not_allowed' };
+    });
+  }
+
+  /** S2-18: Retry — failed rows only; a fresh set of attempts. */
+  function retryPublication(id) {
+    return guarded(async () => {
+      if (!isStr(id)) return { ok: false, error: 'id_required' };
+      const rows = await dbClient(
+        `UPDATE publications SET status = 'queued', attempts = 0, next_attempt_at = NULL, last_error_class = NULL, last_error = NULL, updated_at = $2
+         WHERE id = $1 AND status = 'failed'
+         RETURNING id, status`,
+        [id, now()],
+      );
+      return rows.length ? { ok: true, publication: rows[0] } : { ok: false, error: 'not_allowed' };
+    });
+  }
+
+  function getPublication(id) {
+    return guarded(async () => {
+      if (!isStr(id)) return { ok: false, error: 'id_required' };
+      const rows = await dbClient(`SELECT ${PUBLICATION_COLS} FROM publications WHERE id = $1`, [id]);
+      return rows.length ? { ok: true, publication: rows[0] } : { ok: false, error: 'not_found' };
+    });
+  }
+
+  return {
+    ensureSchema, seedDestination, listDestinations, enqueuePublication, claimDue, recordAttempt, finishPublication, listForChannel,
+    upsertAccount, listAccounts, getAccountToken, setAccountStatus, revokeMetaAccounts, linkDestinations, destinationsWithAccounts,
+    setDestinationEnabled, markUploading, countPostedOnDay, holdAccountRows, releaseAuthHolds, cancelPublication, retryPublication, getPublication,
+  };
 }
 
 /** Production entry: lazy DB import; null when Neon is not configured. */
