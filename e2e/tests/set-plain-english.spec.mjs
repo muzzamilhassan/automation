@@ -35,7 +35,8 @@ test(`switch plain English on for ${SLUG || '<channel>'}${CONFIRM ? '' : ' (rehe
   await drawer.getByRole('button', { name: /Save audience/ }).click();
   const res = await saveResp;
   expect(res.ok(), `save answered ${res.status()} ${await res.text().catch(() => '')}`).toBeTruthy();
-  await expect(drawer.getByText(/in plain English \(B1\)/)).toBeVisible({ timeout: 30_000 });
+  // the success message (role=status) — the checkbox label also says "plain English (B1)" (20 Dec: the first live run tripped on that)
+  await expect(drawer.getByRole('status').filter({ hasText: /in plain English \(B1\)/ })).toBeVisible({ timeout: 30_000 });
   await shot('2-saved.png');
   const back = await (await page.request.get(`/api/channels/profile?slug=${encodeURIComponent(SLUG)}`)).json();
   expect(back.channel?.kit?.plainEnglish, 'the panel reads back B1').toBe('B1');
