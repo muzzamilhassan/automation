@@ -338,9 +338,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "gHLNvWlWDiE",
-        "publishAt": "2026-12-20T00:05:00Z",
-        "title": "Why Saving Feels Like Heavy Manual Labor"
+        "videoId": "njf4lS0fB6Q",
+        "publishAt": "2026-12-21T00:05:00Z",
+        "title": "Why Schools Never Taught Net Worth Before 2006"
       }
     ],
     "imageDate": "2026-10-18",
@@ -579,6 +579,11 @@
         "t": "Why Saving Feels Like Heavy Manual Labor",
         "at": "2026-12-20T00:05:00Z",
         "v": "gHLNvWlWDiE"
+      },
+      {
+        "t": "Why Schools Never Taught Net Worth Before 2006",
+        "at": "2026-12-21T00:05:00Z",
+        "v": "njf4lS0fB6Q"
       }
     ],
     "cooldownSeeds": [
@@ -632,7 +637,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/894125425",
           "startSec": 506.2,
           "durSec": 22.5,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
+          "postedAt": "2026-12-20T03:37:27.677Z"
         },
         {
           "part": 4,
@@ -645,15 +651,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-19",
+    "clipLastPostDate": "2026-12-20",
     "uploadsToday": {
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-19T03:38:03.074Z"
+      "checkedAt": "2026-12-20T03:37:23.537Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
