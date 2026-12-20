@@ -1,0 +1,33 @@
+# VOA Learning English articles used to calibrate the plain-English checker (L1), fetched 2026-12-20.
+# Sections: As It Is (z/3521, pages 1-2), Science & Technology (z/1579), Education (z/959), Health & Lifestyle (z/955).
+# Only these links are stored; the article text is measured in memory and never saved.
+https://learningenglish.voanews.com/a/researchers-south-korea-s-birth-rate-increase-last-year-unclear-/7997203.html
+https://learningenglish.voanews.com/a/australian-navy-rescues-rower-crossing-pacific-from-california/8002695.html
+https://learningenglish.voanews.com/a/pearl-s-buck-the-first-american-woman-to-win-a-nobel-prize-in-literature-/7980858.html
+https://learningenglish.voanews.com/a/france-sets-new-plasma-record-in-hunt-for-nuclear-fusion/7983265.html
+https://learningenglish.voanews.com/a/senegal-starts-introducing-english-in-preschools/7972239.html
+https://learningenglish.voanews.com/a/who-launches-new-cancer-drug-plan-for-children-/7972396.html
+https://learningenglish.voanews.com/a/yellowstone-the-world-s-first-national-park/7974034.html
+https://learningenglish.voanews.com/a/monarch-butterfly-count-nears-30-year-low/7966513.html
+https://learningenglish.voanews.com/a/nepal-increases-cost-of-permits-to-climb-everest-/7967044.html
+https://learningenglish.voanews.com/a/george-washington-first-president/7972056.html
+https://learningenglish.voanews.com/a/cambodia-warns-of-aggressive-monkeys-around-angkor-wat/7969789.html
+https://learningenglish.voanews.com/a/american-places-gettysburg-pennsylvania/7965779.html
+https://learningenglish.voanews.com/a/wilbur-and-orville-wright-the-first-airplane/7998765.html
+https://learningenglish.voanews.com/a/methods-for-protecting-earth-against-an-asteroid-strike/7989189.html
+https://learningenglish.voanews.com/a/total-lunar-eclipse-to-turn-moon-red/8005741.html
+https://learningenglish.voanews.com/a/study-shows-how-earth-s-orbit-affects-ice-ages/7997495.html
+https://learningenglish.voanews.com/a/a-short-history-of-spacecraft-landings-on-the-moon/8001341.html
+https://learningenglish.voanews.com/a/scientists-link-gene-to-human-speech/7985890.html
+https://learningenglish.voanews.com/a/private-lander-carrying-nasa-experiments-lands-on-the-moon/7998600.html
+https://learningenglish.voanews.com/a/new-discovery-could-explain-what-gives-mars-its-red-color/7990107.html
+https://learningenglish.voanews.com/a/scientists-discover-stonehenge-like-circle-in-denmark/7990025.html
+https://learningenglish.voanews.com/a/the-planets-gather-for-a-show-in-the-evening-sky-/7989321.html
+https://learningenglish.voanews.com/a/japan-s-toyota-builds-a-city-like-center-to-test-robotics-ai/7987758.html
+https://learningenglish.voanews.com/a/american-inventors-rocket-scientist-robert-goddard/7979682.html
+https://learningenglish.voanews.com/a/norway-nears-goal-to-sell-only-electric-new-cars-/7963018.html
+https://learningenglish.voanews.com/a/japan-launches-new-satellite-to-improve-navigation-system/7963028.html
+https://learningenglish.voanews.com/a/new-zealand-recognizes-a-mountain-as-a-legal-person/7962441.html
+https://learningenglish.voanews.com/a/us-approves-treatment-for-severe-high-blood-pressure-/7948119.html
+https://learningenglish.voanews.com/a/us-company-gives-over-18-000-kilograms-of-salmon-to-food-bank/7958185.html
+https://learningenglish.voanews.com/a/conflict-complicates-environmental-problems-at-the-dead-sea/7958149.html
