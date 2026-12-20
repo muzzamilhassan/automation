@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "LqPURCQG2VE",
-        "publishAt": "2026-12-19T23:35:00Z",
-        "title": "Benjamin Graham spots overpriced stocks"
+        "videoId": "j6EaoL7aKaQ",
+        "publishAt": "2026-12-20T23:35:00Z",
+        "title": "Low turnover = deep institutional knowledge"
       }
     ],
     "imageDate": "2026-10-17",
@@ -228,6 +228,11 @@
         "t": "Benjamin Graham spots overpriced stocks",
         "at": "2026-12-19T23:35:00Z",
         "v": "LqPURCQG2VE"
+      },
+      {
+        "t": "Low turnover = deep institutional knowledge",
+        "at": "2026-12-20T23:35:00Z",
+        "v": "j6EaoL7aKaQ"
       }
     ],
     "cooldownSeeds": [
@@ -235,7 +240,7 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "count": 1
     },
     "usedLongSeeds": [
@@ -249,7 +254,8 @@
       "Billionaire's WARNING: The AI Bubble Is A Massive Lie! | Steve Eisman",
       "7 Asset that can make u wealthy over time #motivation #psychology #HumanImprovement",
       "Remembering the life and legacy of billionaire investor Warren Buffett",
-      "Can you last 150 seconds? 📱 #Shorts"
+      "Can you last 150 seconds? 📱 #Shorts",
+      "Market Talk - SNL"
     ],
     "todayTopic": {
       "at": "2026-11-18",
@@ -311,15 +317,16 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553723",
           "startSec": 41.7,
           "durSec": 20.2,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4"
+          "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4",
+          "postedAt": "2026-12-20T03:07:13.012Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-19",
+    "clipLastPostDate": "2026-12-20",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-19T03:07:47.831Z"
+      "checkedAt": "2026-12-20T03:07:06.999Z"
     }
   },
   "money-rulebook": {
