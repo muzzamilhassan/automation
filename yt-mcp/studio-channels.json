@@ -137,7 +137,42 @@
           "speed": 1
         },
         "autoApproveHours": "now",
-        "audience": "long-term investors who want to stay calm when markets swing"
+        "audience": "long-term investors who want to stay calm when markets swing",
+        "plainEnglish": "B1",
+        "glossary": [
+          {
+            "term": "investor",
+            "plain": "a person who buys things like stocks to make money over time"
+          },
+          {
+            "term": "stock",
+            "plain": "a small piece of a company that you can buy and sell"
+          },
+          {
+            "term": "asset",
+            "plain": "something you own that has money value, like a house or stocks"
+          },
+          {
+            "term": "portfolio",
+            "plain": "all the things one person owns to make money, like stocks"
+          },
+          {
+            "term": "earnings",
+            "plain": "the money a company makes after paying its costs"
+          },
+          {
+            "term": "inflation",
+            "plain": "when prices go up over time, so money buys less"
+          },
+          {
+            "term": "valuation",
+            "plain": "how much people think a company is worth"
+          },
+          {
+            "term": "volatility",
+            "plain": "how much and how fast a price goes up and down"
+          }
+        ]
       },
       "destinations": null,
       "ownerEmail": "",
