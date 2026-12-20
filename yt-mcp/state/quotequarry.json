@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "tVyro2dNeBY",
-      "publishAt": "2026-12-19T18:35:00Z",
-      "title": "Doubt Is Not a Betrayal"
+      "videoId": "S_euTzCFP_Y",
+      "publishAt": "2026-12-20T18:35:00Z",
+      "title": "Carl Jung on the Shadow in Love"
     }
   ],
   "deepdiveDate": "2026-12-16",
@@ -236,13 +236,18 @@
       "t": "Doubt Is Not a Betrayal",
       "at": "2026-12-19T18:35:00Z",
       "v": "tVyro2dNeBY"
+    },
+    {
+      "t": "Carl Jung on the Shadow in Love",
+      "at": "2026-12-20T18:35:00Z",
+      "v": "S_euTzCFP_Y"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "count": 1
   },
   "clipQueue": {
@@ -302,11 +307,12 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888625278",
         "startSec": 103.2,
         "durSec": 22.6,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4",
+        "postedAt": "2026-12-20T02:37:20.354Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-19",
+  "clipLastPostDate": "2026-12-20",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -320,7 +326,8 @@
     "ASMR Carl Jung & Analytical Psychology | Soft Spoken Teacher Roleplay",
     "10 Cold Rules to Command Respect and Build Unshakable Confidence | #shorts #lifelessons",
     "5 Tahun Pacaran, Dia Bilang \"Aku Nggak Yakin\". Sinta Cuma Jawab \"Oke\"",
-    "Pov:- bro smartwork iQ 999+🤯 #selfimprovement​​ #motivation​​ #success​​ #quotes​​ #advice​​ #shorts"
+    "Pov:- bro smartwork iQ 999+🤯 #selfimprovement​​ #motivation​​ #success​​ #quotes​​ #advice​​ #shorts",
+    "The Painless Habit Slowly Draining You #trending #viral #storytelling #moralstories #dopamine"
   ],
   "todayTopic": {
     "at": "2026-11-25",
@@ -335,6 +342,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-19T03:07:35.747Z"
+    "checkedAt": "2026-12-20T02:37:14.997Z"
   }
 }
