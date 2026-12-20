@@ -7,13 +7,17 @@
 // file), so a later profile save can't drop it. Empty = cleared (the template's default, if any).
 // Owner edits; staff sees the same view read-only (the route is owner-only).
 //
+// Plain English L2 (docs/superpowers/specs/2026-12-20-plain-english-l2-write-simply.md E7): a "Write in plain
+// English (B1)" switch and a "Key terms" box for this channel, saved with the audience through the same one-key
+// kit save (kit.plainEnglish, kit.glossary). A channel switch, not a template one — templates are shared.
+//
 // Drawer contract (same as VoicePanel): `frame(body, footer, { dirty })` lets the drawer own the layout
 // with Save in its sticky footer (and warn on close while `dirty`); without a frame: an inline tile.
 import { useCallback, useEffect, useState } from 'react';
 import { Users, CheckCircle2, XCircle, Info, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/untitledui/base/buttons/button';
 import { useMe } from '@/components/use-me';
-import { AUDIENCE_MAX } from '@/lib/channel-kit-fields.mjs';
+import { AUDIENCE_MAX, GLOSSARY_MAX, glossaryFromText, glossaryToText } from '@/lib/channel-kit-fields.mjs';
 
 const tidy = (v) => String(v || '').replace(/\s+/g, ' ').trim();
 
@@ -22,6 +26,10 @@ export default function AudiencePanel({ slug, frame }) {
   const isOwner = me?.role === 'owner';
   const [saved, setSaved] = useState('');   // the audience on the server ('' = none)
   const [draft, setDraft] = useState('');   // the audience being edited
+  const [savedPe, setSavedPe] = useState(false);   // plain English (B1) on the server
+  const [draftPe, setDraftPe] = useState(false);
+  const [savedTerms, setSavedTerms] = useState(''); // key terms, one per line, as saved
+  const [draftTerms, setDraftTerms] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [loadErr, setLoadErr] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -39,6 +47,12 @@ export default function AudiencePanel({ slug, frame }) {
         const a = tidy(d.channel.kit?.audience);
         setSaved(a);
         setDraft(a);
+        const pe = d.channel.kit?.plainEnglish === 'B1';
+        setSavedPe(pe);
+        setDraftPe(pe);
+        const terms = glossaryToText(d.channel.kit?.glossary);
+        setSavedTerms(terms);
+        setDraftTerms(terms);
         setLoadErr(null);
         setLoaded(true);
       })
@@ -60,17 +74,24 @@ export default function AudiencePanel({ slug, frame }) {
     setSaving(true);
     setMsg(null);
     const value = tidy(draft);
+    const terms = glossaryFromText(draftTerms);
+    if (!terms.ok) { setMsg({ ok: false, text: terms.error }); setSaving(false); return; }
     try {
       const r = await fetch('/api/channels/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, kit: { audience: value || null } }),
+        body: JSON.stringify({ slug, kit: { audience: value || null, plainEnglish: draftPe ? 'B1' : null, glossary: terms.value } }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `Save failed (HTTP ${r.status})`);
       setSaved(value);
       setDraft(value);
-      setMsg({ ok: true, text: value ? 'Saved — the next scripts are written for this audience.' : 'Cleared — the next scripts use the template’s audience, if it has one.' });
+      const shown = glossaryToText(terms.value);
+      setSavedPe(draftPe);
+      setSavedTerms(shown);
+      setDraftTerms(shown);
+      const who = value ? 'Saved — the next scripts are written for this audience' : 'Saved — the next scripts use the template’s audience, if it has one';
+      setMsg({ ok: true, text: `${who}${draftPe ? ', in plain English (B1). Each new script gets an English report (warnings only — nothing is ever stopped).' : '.'}` });
     } catch (e) {
       setMsg({ ok: false, text: String(e.message || e) });
     } finally {
@@ -110,7 +131,9 @@ export default function AudiencePanel({ slug, frame }) {
   }
 
   const value = tidy(draft);
-  const dirty = loaded && value !== saved;
+  const termsCheck = glossaryFromText(draftTerms);
+  const termCount = termsCheck.ok && termsCheck.value ? termsCheck.value.length : 0;
+  const dirty = loaded && (value !== saved || draftPe !== savedPe || draftTerms.trim() !== savedTerms.trim());
   const tooShort = value.length > 0 && value.length < 3;
   const id = `audience-${slug}`;
 
@@ -145,6 +168,40 @@ export default function AudiencePanel({ slug, frame }) {
           The script writer is told: <span className="text-ink">&ldquo;for this audience: {value}&rdquo;</span>
         </p>
       ) : null}
+      <fieldset className="space-y-3 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
+        <legend className="t-13 font-semibold text-ink">Plain English</legend>
+        <label htmlFor={`${id}-pe`} className="flex items-start gap-2 t-13 text-ink">
+          <input
+            id={`${id}-pe`}
+            type="checkbox"
+            className="mt-0.5"
+            checked={draftPe}
+            disabled={!isOwner}
+            onChange={(e) => { setDraftPe(e.target.checked); setMsg(null); }}
+          />
+          <span>
+            Write this channel&apos;s scripts in plain English (B1)
+            <span className="block t-12 text-faint">Everyday words, one idea per sentence, each key term explained once. Each new script gets an English report — warnings only, nothing is ever stopped.</span>
+          </span>
+        </label>
+        <div>
+          <label htmlFor={`${id}-terms`} className="block t-13 font-semibold text-ink mb-2">Key terms (explained once in each video)</label>
+          <textarea
+            id={`${id}-terms`}
+            rows={6}
+            value={draftTerms}
+            readOnly={!isOwner}
+            onChange={(e) => { setDraftTerms(e.target.value); setMsg(null); }}
+            placeholder={'investor — a person who buys things like stocks to make money over time\nstock — a small piece of a company that you can buy'}
+            aria-invalid={!termsCheck.ok}
+            aria-describedby={`${id}-terms-help`}
+            className="input w-full"
+          />
+          <p id={`${id}-terms-help`} className="mt-1.5 t-12" style={{ color: termsCheck.ok ? 'var(--faint)' : 'var(--bad-ink)' }}>
+            {termsCheck.ok ? `One per line: term — simple meaning. ${termCount}/${GLOSSARY_MAX}. Words that are not here should be replaced by simpler ones.` : termsCheck.error}
+          </p>
+        </div>
+      </fieldset>
       {msg ? (
         <div
           role="status"
@@ -166,11 +223,11 @@ export default function AudiencePanel({ slug, frame }) {
   const footer = isOwner ? (
     <>
       {dirty ? (
-        <button type="button" className="btn btn-outline" onClick={() => { setDraft(saved); setMsg(null); }}>
+        <button type="button" className="btn btn-outline" onClick={() => { setDraft(saved); setDraftPe(savedPe); setDraftTerms(savedTerms); setMsg(null); }}>
           Undo changes
         </button>
       ) : null}
-      <Button color="primary" onClick={save} isDisabled={!dirty || saving || !loaded || tooShort}>
+      <Button color="primary" onClick={save} isDisabled={!dirty || saving || !loaded || tooShort || !termsCheck.ok}>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />} Save audience
         </span>

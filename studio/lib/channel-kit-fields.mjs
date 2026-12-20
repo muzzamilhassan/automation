@@ -55,6 +55,54 @@ export function parseAudience(value) {
   return { ok: true, value: v };
 }
 
+// Plain English L2 (docs/superpowers/specs/2026-12-20-plain-english-l2-write-simply.md E1): a channel-level switch
+// (the template is shared — editorial-deck-dark serves two channels) and the few key terms the writer explains once.
+export const PLAIN_ENGLISH_LEVELS = Object.freeze(['B1']);
+export function parsePlainEnglish(value) {
+  if (value === null || value === '') return { ok: true, value: null };
+  if (typeof value === 'string' && PLAIN_ENGLISH_LEVELS.includes(value)) return { ok: true, value };
+  return { ok: false, error: `plainEnglish must be ${PLAIN_ENGLISH_LEVELS.join(' or ')}, or empty for off` };
+}
+
+export const GLOSSARY_MAX = 8;
+const words = (s) => s.split(' ').filter(Boolean).length;
+// { ok, value } — value is the tidied list, or null to clear it. Each item: { term (1–3 words, ≤ 30 chars),
+// plain (3–20 words, ≤ 140 chars) }; terms are unique ignoring case.
+export function parseGlossary(value) {
+  if (value === null || (Array.isArray(value) && value.length === 0)) return { ok: true, value: null };
+  if (!Array.isArray(value)) return { ok: false, error: 'glossary must be a list of { term, plain }' };
+  if (value.length > GLOSSARY_MAX) return { ok: false, error: `glossary: at most ${GLOSSARY_MAX} key terms` };
+  const out = [];
+  for (const [i, item] of value.entries()) {
+    const n = i + 1;
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return { ok: false, error: `glossary item ${n}: must be { term, plain }` };
+    if (Object.keys(item).some((k) => k !== 'term' && k !== 'plain')) return { ok: false, error: `glossary item ${n}: only term and plain are allowed` };
+    if (typeof item.term !== 'string' || typeof item.plain !== 'string') return { ok: false, error: `glossary item ${n}: term and plain must be text` };
+    if (/[\u0000-\u001f\u007f]/.test(item.term + item.plain)) return { ok: false, error: `glossary item ${n}: one line each, no tabs or line breaks` };
+    const term = item.term.replace(/\s+/g, ' ').trim();
+    const plain = item.plain.replace(/\s+/g, ' ').trim();
+    if (!term || words(term) > 3 || term.length > 30) return { ok: false, error: `glossary item ${n}: the term must be 1–3 words (at most 30 characters)` };
+    if (words(plain) < 3 || words(plain) > 20 || plain.length > 140) return { ok: false, error: `glossary item ${n} ("${term}"): the meaning must be 3–20 words (at most 140 characters)` };
+    if (out.some((o) => o.term.toLowerCase() === term.toLowerCase())) return { ok: false, error: `glossary: "${term}" is listed twice` };
+    out.push({ term, plain });
+  }
+  return { ok: true, value: out };
+}
+
+// E7: the Audience drawer's "Key terms" box — one per line, "term — simple meaning" (" - " and ":" also work).
+export function glossaryFromText(text) {
+  const lines = String(text ?? '').split(/\r?\n/).map((l) => l.trim());
+  const items = [];
+  for (const [i, line] of lines.entries()) {
+    if (!line) continue;
+    const m = line.match(/^(.+?)\s*(?:\s[—–-]\s|:\s*)\s*(.+)$/);
+    if (!m) return { ok: false, error: `Key terms, line ${i + 1}: write "term — simple meaning"` };
+    items.push({ term: m[1], plain: m[2] });
+  }
+  return items.length ? parseGlossary(items) : { ok: true, value: null };
+}
+export const glossaryToText = (list) => (Array.isArray(list) ? list.map((g) => `${g.term} — ${g.plain}`).join('\n') : '');
+
 export function parseHasChapters(value) {
   if (value === true || value === false || value === null) return { ok: true, value };
   return { ok: false, error: 'hasChapters must be true (chapters), false (full story) or null (template default)' };
@@ -93,6 +141,16 @@ export function kitFieldPatch(k) {
     if (!r.ok) return { patch: {}, error: r.error };
     patch.audience = r.value;
   }
+  if (Object.prototype.hasOwnProperty.call(k, 'plainEnglish')) {
+    const r = parsePlainEnglish(k.plainEnglish);
+    if (!r.ok) return { patch: {}, error: r.error };
+    patch.plainEnglish = r.value;
+  }
+  if (Object.prototype.hasOwnProperty.call(k, 'glossary')) {
+    const r = parseGlossary(k.glossary);
+    if (!r.ok) return { patch: {}, error: r.error };
+    patch.glossary = r.value;
+  }
   if (Object.prototype.hasOwnProperty.call(k, 'voiceProfile')) {
     const r = parseVoiceProfile(k.voiceProfile);
     if (!r.ok) return { patch: {}, error: r.error };
@@ -104,7 +162,7 @@ export function kitFieldPatch(k) {
 // Kit keys a panel saves ON THEIR OWN through setChannelKitFields (patch the
 // Neon kit + only that key in the engine file) instead of the full-entry
 // upsert: the Voice drawer and the Audience drawer; other panels keep their save path.
-export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile', 'audience']);
+export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile', 'audience', 'plainEnglish', 'glossary']);
 
 // true = the body is { slug, kit: { <only KIT_ONLY_KEYS> } } and nothing else
 export function kitOnlySave(body) {

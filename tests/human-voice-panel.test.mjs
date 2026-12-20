@@ -176,7 +176,7 @@ describe('HV-S: saving the setting', () => {
   });
 
   test('HV-S2 a voice-only save is recognised (and nothing else is)', () => {
-    assert.deepEqual([...KIT_ONLY_KEYS], ['voiceProfile', 'audience']); // + the Audience drawer (2026-12-17)
+    assert.deepEqual([...KIT_ONLY_KEYS], ['voiceProfile', 'audience', 'plainEnglish', 'glossary']); // + the Audience drawer (2026-12-17) + plain English L2 (2026-12-20)
     assert.equal(kitOnlySave({ slug: 'mr', kit: { voiceProfile: { human: true } } }), true);
     assert.equal(kitOnlySave({ slug: 'mr', kit: { voiceProfile: {} , tagline: 'x' } }), false);
     assert.equal(kitOnlySave({ slug: 'mr', label: 'X', kit: { voiceProfile: {} } }), false);

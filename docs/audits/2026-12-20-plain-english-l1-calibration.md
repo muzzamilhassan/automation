@@ -182,7 +182,9 @@ The basis column says whether each number comes from the data above or is a desi
    group-level gap (85.5% vs 95.8%) is large and consistent.
 5. **Speed comes from subtitle cue times.** These approximate the start and end of speech; they are not measured from
    the audio.
-6. **The checker counts words, not meaning.** A sentence made of easy words can still be hard to follow. Short, choppy
+6. **The intro was not measured.** `scripts.text` holds the title, the chapters and the outro, but not the intro (found
+   20 Dec while building L2). L2's stored report measures intro + chapters + outro.
+7. **The checker counts words, not meaning.** A sentence made of easy words can still be hard to follow. Short, choppy
    sentences can pass the numbers and sound robotic. The critic must keep judging flow (research §5).
 
 ## 6. What L2 would do (needs the owner's OK)

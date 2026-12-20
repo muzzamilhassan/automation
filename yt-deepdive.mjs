@@ -30,6 +30,7 @@ import { bySlug } from './yt-brands/brands.mjs';
 // module executes top-level code, so the logic lives in lib/ for the suite.
 import { docStoryPlan, docStoryPlanLines, docHookSpec, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
 import { resolveStyle, applyDocStyle, resolveQuality } from './lib/script-styles.mjs';
+import { plainEnglishReport } from './lib/plain-english.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
 // TRANSPARENT chapter lower-third (the old opaque card covered the b-roll
 // under overlay=0:0) and the fail-closed b-roll gate (zero clips = refuse).
@@ -1403,7 +1404,7 @@ await station('topic', 'succeeded');
 await station('script', 'running');
 // 2026-11-25 FACTS FIRST (docs/qa/facts-first-qa.md): the script may use only numbers,
 // names and quotes found in fetched sources; lib/claim-check.mjs checks every sentence.
-DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases });
+DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases, plainEnglish: b.plainEnglish, glossary: b.glossary });
 // Script Intelligence Phase 5 (spec §11, R1–R5): an evidence-based audience brief (official YouTube Data API:
 // 2 searches, video details, question comments) steers the ANGLE, never the facts. OFF unless the template sets
 // quality.research. Any failure = no brief, the lane runs exactly as before (R4).
@@ -1518,6 +1519,13 @@ if (docQuality.packaging !== 'off') {
 }
 DOC_PACKAGING = packagingRecord;
 
+// Plain English L2 (spec 2026-12-20-plain-english-l2-write-simply.md E5/E6): an English report, WARN ONLY — it never
+// stops, changes or delays the script; a failure inside it becomes { error }. Every channel gets the one-line log;
+// the report is STORED only for channels whose kit switches plain English on (Manage → Audience).
+const plainEnglishRecord = plainEnglishReport(script, { level: DOC_STYLE?.plain_english?.level || null, glossary: DOC_STYLE?.plain_english?.glossary || [] });
+if (plainEnglishRecord.error) console.log(`[plain-english] report failed (${plainEnglishRecord.error}) — the script is unchanged`);
+else console.log(`[plain-english] ${plainEnglishRecord.level || 'off'}: known ${(100 * plainEnglishRecord.metrics.coverage).toFixed(1)}%, above B1 ${(100 * plainEnglishRecord.metrics.aboveB1Share).toFixed(1)}%, mean sentence ${plainEnglishRecord.metrics.meanSentence}; ${plainEnglishRecord.warnings.length ? `warnings: ${plainEnglishRecord.warnings.map((w) => w.code).join(', ')}` : 'no warnings'} (warn only)`);
+
 // #106 T5c SEAM 1 (generate-only): the pipeline's gate held this run with no
 // approved script — the doc generation ran EXACTLY as today (the brain's
 // dedupe walk inside llmScript; an exhausted/blocked walk THREW above and
@@ -1577,6 +1585,8 @@ if (GENERATE_ONLY) {
     quality: qualityReview ? (await import('./lib/script-pipeline.mjs')).qualityRecord(qualityReview) : null,
     packaging: packagingRecord,
     research: researchRecord ? { brief: researchRecord.brief, quota: researchRecord.evidence.quota, videos: researchRecord.evidence.videos.length, questions: researchRecord.evidence.comments.length, version: researchRecord.version } : null,
+    // stored only for channels that switched plain English on — every other channel's record is byte-for-byte as before
+    plainEnglish: DOC_STYLE?.plain_english ? plainEnglishRecord : null,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,
