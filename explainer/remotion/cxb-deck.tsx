@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { onColour } from "./on-colour.mjs";
 import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
+import { cueTimes, norm, spokenPieces, withSpread } from "./cue-times.mjs";
 
 // ============ CXB DECK — white editorial explainer ============
 // Re-measured from the reference video itself on 2026-12-12
@@ -111,38 +112,9 @@ const loadFonts = () => {
 type Word = { w: string; t0: number; t1?: number };
 type Cueable = string | { text?: string; title?: string; label?: string; cue?: string } | undefined;
 
-const STOP = new Set(["the", "a", "an", "and", "of", "to", "in", "on", "for", "is", "it", "you", "your", "its", "are", "with", "that", "this", "one", "two", "who"]);
-const norm = (w: string) => String(w || "").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-const keysOf = (text: string) => String(text || "").split(/\s+/).map(norm).filter((k) => k.length >= 3 && !STOP.has(k));
-const same = (k: string, q: string) => k === q || (k.length >= 4 && q.length >= 4 && (k.startsWith(q) || q.startsWith(k)));
 
-/**
- * When each element appears: ON the spoken word that names it (an explicit `cue` word, or the first
- * content word of its text), searched in order through the line. An element the voice never names
- * lands `step` seconds after the one before. Never earlier than `start`, never out of order.
- */
-/** Spoken words as single normalised pieces with their start time in seconds. */
-function spokenPieces(words: Word[] | undefined) {
-  return (words || []).flatMap((x) => String(x.w).split(/\s+/).map((piece) => ({ k: norm(piece), t: x.t0 / 1000 })));
-}
-
-function cueTimes(words: Word[] | undefined, items: Cueable[], start = 0.6, step = 0.4): number[] {
-  // the voice sometimes reports two words as one ("1 second"): every piece keeps that word's time
-  const ws = spokenPieces(words);
-  let ptr = 0;
-  let prev = start - step;
-  return items.map((it) => {
-    const text = typeof it === "string" ? it : it?.text || it?.title || it?.label || "";
-    const keys = typeof it === "object" && it?.cue ? [norm(it.cue)] : keysOf(text);
-    let t: number | null = null;
-    for (let j = ptr; j < ws.length && keys.length; j++) {
-      if (keys.some((q) => same(ws[j].k, q))) { t = ws[j].t; ptr = j + 1; break; }
-    }
-    if (t === null || t < prev + 0.15) t = Math.max(t ?? 0, prev + step, start);
-    prev = t;
-    return t;
-  });
-}
+// When each element appears: ON the spoken word that names it — the rule (and T1a's spread mode) lives in
+// ./cue-times.mjs, shared with tests/cue-times.test.mjs (spec 2026-12-20-motion-floor-t1a-editorial.md F3/F4).
 
 const useT = () => {
   const f = useCurrentFrame();
@@ -1499,7 +1471,8 @@ export const CxbDeck: React.FC<any> = (props) => {
         return (
           <Sequence key={`s${i}`} from={u(starts[i] || 0)} durationInFrames={u(durs[i] || 4)}>
             <SceneCh.Provider value={{ no: Number(s.chapterNo) || 0, start: !!s.chapterStart, count: Number(props?.chapterCount) || 0 }}>
-              <R s={s} />
+              {/* T1a: scene_pacing "sentence" — unheard elements keep building until the speech ends (cue-times.mjs) */}
+              <R s={s.spreadUntil ? { ...s, words: withSpread(s.words, s.spreadUntil) } : s} />
               <Mark />
               <ChapterProgress />
             </SceneCh.Provider>

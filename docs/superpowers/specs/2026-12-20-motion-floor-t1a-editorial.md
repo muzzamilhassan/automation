@@ -1,0 +1,44 @@
+# T1a — Motion floor for the editorial deck (spec, EARS)
+
+*Plan: [templates, niche and plain English](../../research/2026-12-20-templates-niche-and-plain-english.md) §7, Track T.
+QA: [motion-floor-t1a-qa.md](../../qa/motion-floor-t1a-qa.md).*
+
+**Owner decisions:**
+- 20 Dec: "keep cxb look".
+- 20 Dec: "yes start T1".
+
+**What T1a is:** the editorial deck (`editorial-deck`, `editorial-deck-dark`; Behind The AI Bill, Debt-Free Doctrine,
+Investor's Compass) stops freezing inside a scene. It does this **the way the Cloud X Berry reference does**:
+- one spoken sentence per scene;
+- content that keeps building on the voice.
+
+No camera movement and no animated headline, because the reference has neither (handoff CORRECTIONS box, points 3 and
+6).
+
+## Evidence (measured 20 Dec with the M0 tool)
+| Video | Still for 4 s+ | Longest still | Median shot |
+|---|---|---|---|
+| Cloud X Berry reference, excerpt 05:00–15:00 | **28.8%** | 8.8 s | 9.1 s |
+| Cloud X Berry reference, excerpt 46:00–56:00 | **19.2%** | 11.2 s | 5.6 s |
+| Ours, yt-bot 17 Dec (editorial-deck 1.10) | 51.1% | 23.1 s | 7.8 s |
+| Ours, DFD 18 Dec (editorial-deck-dark 1.6) | 55.5% | 17.9 s | 7.6 s |
+
+**What the numbers show:**
+- Shot lengths are similar, so the gap is what happens **inside** a scene.
+- A 10-second strip of the reference changes every second: a code line, a "SAVED" card, a "CRASH", a red X.
+- Our planner front-loads its scenes:
+  - it lets two sentences share a scene (up to 32 words);
+  - the renderer places any item whose cue word isn't heard just 0.4 s after the previous item (`cxb-deck.tsx`
+    `cueTimes`), so builds finish early and the frame then holds.
+
+## Requirements (EARS)
+
+| ID | Requirement |
+|---|---|
+| F1 | A pure check (`pacingReport`) SHALL report the planned scene lengths of an episode: the number of scenes, the median, the longest, and how many run over 8 s. The doc lane SHALL log it. The rendered video's still time is measured by the M0 tool (F6). *(Narrowed 20 Dec while building: element-level timing depends on per-scene-type item lists that live in the renderer, so the planner reports scene lengths and the render is measured directly.)* |
+| F2 | WHEN a template's `doc_presentation.scene_pacing` is `'sentence'`, the editorial planner SHALL give each spoken sentence its own scene, and SHALL pair two sentences only when together they are 12 words or fewer. WHEN it is absent, grouping SHALL be exactly as today (pairs up to 22 words, 32 max). |
+| F3 | WHEN `scene_pacing` is `'sentence'`, an item whose cue word is not heard SHALL be placed evenly between the previous item's time and the last spoken word of the scene, instead of 0.4 s after the previous item. Items whose cue word is heard SHALL keep their spoken-word times. WHEN it is absent, cue times SHALL be byte-identical to today's. |
+| F4 | The cue-time logic SHALL live in one shared pure module, used by both the renderer and the tests. Today's behaviour SHALL be pinned by tests before anything changes. |
+| F5 | The headline SHALL never animate, and no camera movement SHALL be added (Cloud X Berry rule). |
+| F6 | **Before any template version bump**, the same script SHALL be rendered twice in CI (`diagram-dryrun.yml`, never uploads): once with `editorial-deck-dark` as today, once with `scene_pacing: 'sentence'`. Both SHALL be measured with the M0 tool. **Target:** static time ≤ 30% and no still stretch longer than 8 s (the reference: 19–29%, 8.8–11.2 s). The owner watches both before anything goes live. |
+| F7 | Turning it on for a channel's template SHALL be a minor version bump with a changelog row, so rolling back is one bump. |
