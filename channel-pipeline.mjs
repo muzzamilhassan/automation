@@ -854,6 +854,15 @@ if (REVIEW_QUEUE_ENABLED) {
       const okGen = run('yt-deepdive.mjs', [slug, ...(FORCE ? ['--force'] : [])]);
       if (!okGen) await jobCtl?.failOpenStations('doc script generation failed');
       await jobCtl?.finishStep('episode', okGen ? 'succeeded' : 'failed', okGen ? null : 'generate-only doc generation failed');
+      // 2026-12-20 (docs/qa/script-outage-retry-qa.md): mark a failed documentary script so the scheduler's catch-up
+      // retries it today even though the Short already posted; a success clears the mark. Never blocks the run.
+      try {
+        const { loadChannelState, saveChannelState } = await import('./lib/state.mjs');
+        const { docOutcomeState, DOC_RETRY_MAX_FAILURES } = await import('./lib/schedule-slot.mjs');
+        const next = docOutcomeState(loadChannelState(slug) || {}, today, okGen);
+        saveChannelState(slug, next);
+        if (!okGen) log(`[review] doc script failed (${next.docFailures}/${DOC_RETRY_MAX_FAILURES} today) — ${next.docFailures < DOC_RETRY_MAX_FAILURES ? 'the next catch-up tick retries it' : 'no more retries today'}`);
+      } catch (e) { log(`[review] WARN could not record the doc outcome (${String(e.message).slice(0, 80)}) — catch-up behaves as before`); }
     } else if (gate.published) {
       log(`[review] today's video is already published — no new script`);
     } else if (notDue) {

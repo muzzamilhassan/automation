@@ -28,6 +28,8 @@ import {
   scriptShapeGate,
   callScriptBrain,
   generateYouTubeScript,
+  transientOutage,
+  OUTAGE_WAITS_MS,
 } from '../youtube-engine.mjs';
 import { PROVIDERS, capabilityProviders } from '../studio/lib/provider-catalog.js';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
@@ -277,8 +279,18 @@ test('callScriptBrain: escalation walk appends the raw-JSON suffix chain-wide', 
   assert.ok(body2.messages[0].content.startsWith('write a script'), 'suffix appended, prompt unchanged');
 });
 
-test('callScriptBrain: hard outage does NOT escalate (single walk, ok:false, never throws)', async () => {
-  const { writer } = makeWriterStub();
+// 2026-12-20 (owner OK, docs/qa/script-outage-retry-qa.md): this test used to pin "a hard outage does NOT escalate"
+// (no re-walk, to save free-tier quota). Money Rulebook lost its 20 Dec documentary to one second of Groq 429 +
+// Gemini 503, so a TEMPORARY outage (408/429/5xx/network on every provider that was called) now waits 30 s, then
+// 90 s, and walks the chain again — at most twice. Permanent failures (401/402/400) still fail at once, no wait.
+const outageRouting = () => routingWith([
+  { providerId: 'groq', priority: 1, source: 'default' },
+  { providerId: 'mistral', priority: 2, source: 'default' },
+]);
+const twoKeys = (slug, env) => { env.GROQ_API_KEY = 'gsk_x'; env.MISTRAL_API_KEY = 'mlt_x'; return ['groq', 'mistral']; };
+
+test('callScriptBrain: a temporary outage (5xx on every provider) waits 30 s then 90 s and re-walks at most twice; never throws', async () => {
+  const waits = [];
   const fetchStub = makeFetchStub([
     { match: 'api.groq.com', status: 500, body: { error: 'down' } },
     { match: 'api.mistral.ai', status: 503, body: { error: 'down' } },
@@ -286,20 +298,72 @@ test('callScriptBrain: hard outage does NOT escalate (single walk, ok:false, nev
   const res = await callScriptBrain(brainOpts({
     maxAttempts: 3,
     suffix: '\nReply with the raw JSON object ONLY.',
-    injected: {
-      realRouting: routingWith([
-        { providerId: 'groq', priority: 1, source: 'default' },
-        { providerId: 'mistral', priority: 2, source: 'default' },
-      ]),
-      keys: (slug, env) => { env.GROQ_API_KEY = 'gsk_x'; env.MISTRAL_API_KEY = 'mlt_x'; return ['groq', 'mistral']; },
-      writer,
-      fetch: fetchStub,
-      env: {},
-    },
+    injected: { realRouting: outageRouting(), keys: twoKeys, writer: makeWriterStub().writer, fetch: fetchStub, env: {}, sleep: async (ms) => { waits.push(ms); } },
   }));
   assert.equal(res.ok, false);
   assert.equal(res.error, 'all_providers_failed');
-  assert.equal(fetchStub.calls.length, 2, 'HTTP-dead providers must not be re-walked (outage economics preserved)');
+  assert.deepEqual(waits, [30000, 90000], 'two waits, growing');
+  assert.equal(fetchStub.calls.length, 6, '3 rounds x 2 providers — bounded');
+  for (const c of fetchStub.calls) assert.ok(!JSON.parse(c.init.body).messages[0].content.includes('raw JSON object ONLY'), 'an outage retry is not an escalation walk: same prompt');
+});
+
+test('callScriptBrain: the 20 Dec case — Groq 429 + second provider 503, then Groq answers after the first wait', async () => {
+  const waits = [];
+  const fetchStub = scriptedFetch((n, url) => {
+    if (n === 1) return stubResponse({ error: 'rate limit' }, { status: 429 });
+    if (n === 2) return stubResponse({ error: 'unavailable' }, { status: 503 });
+    return stubResponse({ choices: [{ message: { content: '{"title":"AFTER THE WAIT"}' } }] });
+  });
+  const res = await callScriptBrain(brainOpts({
+    injected: { realRouting: outageRouting(), keys: twoKeys, writer: makeWriterStub().writer, fetch: fetchStub, env: {}, sleep: async (ms) => { waits.push(ms); } },
+  }));
+  assert.equal(res.ok, true);
+  assert.equal(res.parsed.title, 'AFTER THE WAIT');
+  assert.equal(res.provider, 'groq');
+  assert.deepEqual(waits, [30000]);
+  assert.equal(fetchStub.calls.length, 3);
+});
+
+test('callScriptBrain: permanent failures (401/402) are not retried — no wait, one walk (outage economics kept)', async () => {
+  const waits = [];
+  const fetchStub = makeFetchStub([
+    { match: 'api.groq.com', status: 401, body: { error: 'bad key' } },
+    { match: 'api.mistral.ai', status: 402, body: { error: 'payment required' } },
+  ]);
+  const res = await callScriptBrain(brainOpts({
+    maxAttempts: 3,
+    injected: { realRouting: outageRouting(), keys: twoKeys, writer: makeWriterStub().writer, fetch: fetchStub, env: {}, sleep: async (ms) => { waits.push(ms); } },
+  }));
+  assert.equal(res.ok, false);
+  assert.deepEqual(waits, []);
+  assert.equal(fetchStub.calls.length, 2, 'HTTP-dead providers must not be re-walked');
+});
+
+test('callScriptBrain: one temporary + one permanent failure is not retried (only an all-temporary outage waits)', async () => {
+  const waits = [];
+  const fetchStub = makeFetchStub([
+    { match: 'api.groq.com', status: 429, body: { error: 'rate limit' } },
+    { match: 'api.mistral.ai', status: 400, body: { error: 'bad request' } },
+  ]);
+  const res = await callScriptBrain(brainOpts({
+    injected: { realRouting: outageRouting(), keys: twoKeys, writer: makeWriterStub().writer, fetch: fetchStub, env: {}, sleep: async (ms) => { waits.push(ms); } },
+  }));
+  assert.equal(res.ok, false);
+  assert.deepEqual(waits, []);
+  assert.equal(fetchStub.calls.length, 2);
+});
+
+test('transientOutage: only 408/429/5xx and network errors count; skipped providers are ignored; timeouts and empty walks do not count', () => {
+  const a = (error_class, detail, extra = {}) => ({ provider: 'p', ok: false, error_class, detail, ...extra });
+  assert.equal(transientOutage([a('http_error', 'HTTP 429'), a('http_error', 'HTTP 503')]), true);
+  assert.equal(transientOutage([a('network_error', 'ECONNRESET'), a('no_key', 'missing', { skipped: true })]), true);
+  assert.equal(transientOutage([a('http_error', 'HTTP 408')]), true);
+  assert.equal(transientOutage([a('http_error', 'HTTP 402')]), false);
+  assert.equal(transientOutage([a('timeout', 'no answer within the time limit')]), false);
+  assert.equal(transientOutage([a('parse_error', 'x')]), false);
+  assert.equal(transientOutage([a('no_key', 'missing', { skipped: true })]), false, 'nothing was called');
+  assert.equal(transientOutage([]), false);
+  assert.deepEqual(OUTAGE_WAITS_MS, [30000, 90000]);
 });
 
 test('callScriptBrain: zero configured providers -> ok:false with the filtered baseline, no calls', async () => {
@@ -317,7 +381,8 @@ test('callScriptBrain: zero configured providers -> ok:false with the filtered b
   assert.deepEqual(attempted, ['gemini', 'groq', 'cerebras', 'mistral', 'openrouter', 'cloudflare'], 'baseline walk excludes hf AND openai');
 });
 
-test('callScriptBrain: rejecting fetch (network error) never throws past the brain', async () => {
+test('callScriptBrain: rejecting fetch (network error) never throws past the brain (and counts as a temporary outage)', async () => {
+  const waits = [];
   const fetchStub = async () => { throw new TypeError('fetch failed: ECONNRESET'); };
   const res = await callScriptBrain(brainOpts({
     injected: {
@@ -326,10 +391,12 @@ test('callScriptBrain: rejecting fetch (network error) never throws past the bra
       writer: makeWriterStub().writer,
       fetch: fetchStub,
       env: {},
+      sleep: async (ms) => { waits.push(ms); },
     },
   }));
   assert.equal(res.ok, false);
   assert.equal(res.attempts[0].error_class, 'network_error');
+  assert.deepEqual(waits, [30000, 90000]);
 });
 
 // ---- engine wiring: generateYouTubeScript ----

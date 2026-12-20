@@ -823,6 +823,21 @@ export function mirroredTemplateId(channelId, file = path.join(path.dirname(file
 // failures never re-walk (outage economics preserved: one walk, fail fast).
 const SHAPE_RETRY_CLASSES = new Set(['parse_error', 'empty_response']);
 
+// 2026-12-20 (docs/qa/script-outage-retry-qa.md): Money Rulebook lost its Sunday documentary to ONE second of
+// Groq HTTP 429 + Gemini HTTP 503 — the walk ended at once. A TEMPORARY outage (every provider that was actually
+// called answered 408/429/5xx or failed at the network) now waits and walks the chain again, at most twice.
+// Permanent failures (401/402/400…) and timeouts (already up to 240 s each; the doc lane has a 75-min budget) are
+// NOT retried, so the old outage economics hold for them. The diagram planners already wait like this
+// (lib/diagram-plan.mjs outageWaitMs).
+export const OUTAGE_WAITS_MS = Object.freeze([30000, 90000]);
+const TRANSIENT_HTTP = /^HTTP (?:408|429|5\d\d)\b/;
+/** true when at least one provider was called and EVERY called provider failed in a temporary way. */
+export function transientOutage(attempts) {
+  const called = (attempts || []).filter((a) => !a?.skipped);
+  return called.length > 0 && called.every((a) => !a.ok && (a.error_class === 'network_error' || (a.error_class === 'http_error' && TRANSIENT_HTTP.test(String(a.detail || '')))));
+}
+const realSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 /**
  * One script-brain request over the capability registry. Walks routeAndCall
  * up to maxAttempts times (attempt n>1 appends `suffix` to the prompt chain-
@@ -865,12 +880,20 @@ export async function callScriptBrain({ slug = null, jobId = null, prompt, isVal
     const varyGuidance = attempt > 1 && varyFrom !== null
       ? `\nYour previous video ('${varyFrom}') covered this — vary the hook and examples.`
       : '';
-    const res = await routeAndCall('script-gen', {
+    const callOnce = () => routeAndCall('script-gen', {
       slug: slug || undefined,
       jobId: jobId || undefined,
       prompt: attempt > 1 ? prompt + suffix + varyGuidance : prompt,
       injected: injectedAdapter,
     });
+    let res = await callOnce();
+    // a temporary outage on every provider: wait, then the SAME walk again (not an escalation walk)
+    for (let w = 0; !res.ok && w < OUTAGE_WAITS_MS.length && transientOutage(res.attempts); w++) {
+      const seen = (res.attempts || []).filter((a) => !a.skipped).map((a) => `${a.provider} ${a.detail || a.error_class}`).join(', ');
+      console.log(`[script-brain] every provider was busy or down (${seen}) — waiting ${OUTAGE_WAITS_MS[w] / 1000}s, then trying again (${w + 1}/${OUTAGE_WAITS_MS.length})`);
+      await (injected?.sleep || realSleep)(OUTAGE_WAITS_MS[w]);
+      res = await callOnce();
+    }
     last = res;
     if (res.ok) {
       let parsed = null;

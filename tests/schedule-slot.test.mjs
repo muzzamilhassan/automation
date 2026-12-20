@@ -30,6 +30,9 @@ import {
   toDiscoverChannels,
   selectChannelsForSlot,
   selectChannelsDueOrMissed,
+  docOutcomeState,
+  docRetryDue,
+  DOC_RETRY_MAX_FAILURES,
 } from '../lib/schedule-slot.mjs';
 import { parseHHMM, cronFromSlots } from '../studio/lib/schedule-projection.js';
 import { readyEntry, readyCadence, discoverFixtureRoot } from './fixtures/ready-channels.mjs';
@@ -388,4 +391,49 @@ test('selectChannelsDueOrMissed: catch-up window wraps modulo 1440 past midnight
   assert.deepEqual(selectChannelsDueOrMissed(chans, states, nov2(3, 50)).map((c) => c.slug), ['late'], '1 min before catch-up end selects');
   assert.deepEqual(selectChannelsDueOrMissed(chans, states, nov2(3, 51)), [], 'exact catch-up boundary is excluded');
   assert.deepEqual(selectChannelsDueOrMissed(chans, { late: { lastRunDate: '2026-11-02' } }, nov2(3, 50)), [], 'already ran today UTC is excluded');
+});
+
+// ---------- doc-day retry after a failed documentary script (2026-12-20, docs/qa/script-outage-retry-qa.md) ----------
+// Money Rulebook's 20 Dec run posted its Short, then the documentary script failed (provider outage). The catch-up
+// skipped it all day because clipLastPostDate === today. A failed doc now leaves a marker that re-opens catch-up.
+
+test('doc retry: a channel whose doc failed today is re-selected in catch-up even though its Short posted today', () => {
+  const chans = [{ slug: 'mr', cron: '21 3 * * *' }]; // 03:21 -> catch-up [03:21, 07:21)
+  const states = { mr: { clipLastPostDate: '2026-11-01', docFailedDate: '2026-11-01', docFailures: 1 } };
+  assert.deepEqual(selectChannelsDueOrMissed(chans, states, at(4, 5)).map((c) => c.slug), ['mr']);
+});
+
+test('doc retry: stops after 3 failures in a day, ignores yesterday\'s failure, and stays inside the catch-up window', () => {
+  const chans = [{ slug: 'mr', cron: '21 3 * * *' }];
+  assert.equal(DOC_RETRY_MAX_FAILURES, 3);
+  const posted = { clipLastPostDate: '2026-11-01' };
+  assert.deepEqual(selectChannelsDueOrMissed(chans, { mr: { ...posted, docFailedDate: '2026-11-01', docFailures: 3 } }, at(4, 5)), [], 'third failure = no more retries');
+  assert.deepEqual(selectChannelsDueOrMissed(chans, { mr: { ...posted, docFailedDate: '2026-10-31', docFailures: 1 } }, at(4, 5)), [], 'yesterday does not count');
+  assert.deepEqual(selectChannelsDueOrMissed(chans, { mr: { ...posted, docFailedDate: '2026-11-01', docFailures: 1 } }, at(8, 0)), [], 'outside the 240-min catch-up window');
+});
+
+test('doc retry: without a failure marker the catch-up is exactly as before', () => {
+  const chans = [{ slug: 'mr', cron: '21 3 * * *' }];
+  assert.deepEqual(selectChannelsDueOrMissed(chans, { mr: { clipLastPostDate: '2026-11-01' } }, at(4, 5)), []);
+  assert.equal(docRetryDue({}, '2026-11-01'), false);
+  assert.equal(docRetryDue(undefined, '2026-11-01'), false);
+});
+
+test('docOutcomeState: a failure sets the marker and counts within the day; success clears it; other keys are kept', () => {
+  const day = '2026-11-01';
+  const s1 = docOutcomeState({ clipLastPostDate: day }, day, false);
+  assert.deepEqual(s1, { clipLastPostDate: day, docFailedDate: day, docFailures: 1 });
+  const s2 = docOutcomeState(s1, day, false);
+  assert.equal(s2.docFailures, 2);
+  assert.equal(docOutcomeState({ docFailedDate: '2026-10-31', docFailures: 2 }, day, false).docFailures, 1, 'a new day starts again at 1');
+  assert.deepEqual(docOutcomeState(s2, day, true), { clipLastPostDate: day });
+  assert.equal(docRetryDue(s1, day), true);
+  assert.equal(docRetryDue(docOutcomeState(s2, day, false), day), false);
+});
+
+test('doc retry wiring: the generate-only doc branch of channel-pipeline records the outcome (pin, CRLF-safe)', async () => {
+  const fsMod = await import('node:fs');
+  const src = fsMod.readFileSync(new URL('../channel-pipeline.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  assert.match(src, /const okGen = run\('yt-deepdive\.mjs'[\s\S]{0,900}docOutcomeState\(loadChannelState\(slug\) \|\| \{\}, today, okGen\)/,
+    'the doc lane\'s generate-only result must reach docOutcomeState');
 });
