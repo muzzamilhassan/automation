@@ -210,9 +210,10 @@ Money Rulebook 0.089–0.093; Quote Quarry 0.043–0.045.
 - So the labels record a per-channel view: yt-bot's editorial pictures relate to the words only partly; for the other
   four channels the owner could not judge from this page.
 - The labels do **not** give a "fits" rate, a "doesn't fit" rate, or recurring per-shot problems.
-- The **reason** for "Can't tell" is not recorded (no notes). Possible causes include: stills without motion or sound;
-  dark text-card stills (Quote Quarry); the caption-free render (MR, QQ); or the narration fragments. These are
-  hypotheses, not findings.
+- **The owner's stated reason (20 Dec, in conversation):** "can't tell because the templates are not good animation
+  and motion graphics are not showing good". The owner could not judge picture-to-word fit because the animation and
+  motion graphics themselves are weak. This was given for the channels as a whole, not shot by shot. It is recorded as
+  the owner's explanation, not as a measured fact.
 - **Consequence:** the planned calibration set (plan AC6, ≥ 80% agreement before Visual QC enforce) does **not**
   exist yet.
 
@@ -344,7 +345,7 @@ On templated pages, a whole-frame hash mixes the template with the content. MR's
 ## 5. Unresolved issues
 | # | Issue | Why it matters |
 |---|---|---|
-| U1 | Why 87 of 109 shots were "Can't tell", and why each channel got one answer for all its shots | Decides whether the next calibration attempt needs a different format (e.g. short clips with sound per shot). Needs the owner's view. |
+| U1 | ~~Why 87 of 109 shots were "Can't tell"~~ — **answered 20 Dec by the owner:** the templates' animation and motion graphics are not good enough to judge. Still open: whether a later calibration should use clips with sound, and whether it should wait until the templates improve | Calibration (plan M5) should follow template work, otherwise it measures a look the owner already rejects |
 | U2 | No calibration set yet (0 Fits / 0 Doesn't fit) | Plan AC6 and the M5 judge calibration cannot start from M0's labels |
 | U3 | The "keep watching" score was answered for 1 of 10 openings | No baseline opening score to compare Hook Intelligence against |
 | U4 | Money Rulebook timing run: Edge refusals, then `IndexError` | Only one channel's narration was measured |
@@ -386,8 +387,9 @@ M1 is the storyboard envelope, shadow only. These are inputs to its spec; **noth
    already proposes. Do not change the aligner in M1: the outliers (U6) are not characterised yet.
 5. **Add no run time.** Quote Quarry's step already takes 75–77 min (U9). M1 should write only a JSON artifact and make
    no extra calls.
-6. **The next calibration attempt needs a different format, decided with the owner first (U1, U2).** A likely option is
-   short clips with sound per shot, but that is a hypothesis. This belongs before M5, not inside M1.
+6. **Template motion comes before calibration (U1, U2).** The owner's reason for "Can't tell" is weak animation and motion
+   graphics. A research pass on templates and niche channels was started on 20 Dec at the owner's request. Its outcome
+   should decide template changes before any new labelling round, and before M5.
 
 ---
 
