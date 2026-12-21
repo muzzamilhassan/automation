@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "S_euTzCFP_Y",
-      "publishAt": "2026-12-20T18:35:00Z",
-      "title": "Carl Jung on the Shadow in Love"
+      "videoId": "IOLnerJ6OLI",
+      "publishAt": "2026-12-21T18:35:00Z",
+      "title": "The Chemical Rush Delivers Endless Craving"
     }
   ],
   "deepdiveDate": "2026-12-20",
@@ -241,14 +241,19 @@
       "t": "Carl Jung on the Shadow in Love",
       "at": "2026-12-20T18:35:00Z",
       "v": "S_euTzCFP_Y"
+    },
+    {
+      "t": "The Chemical Rush Delivers Endless Craving",
+      "at": "2026-12-21T18:35:00Z",
+      "v": "IOLnerJ6OLI"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-19",
-    "count": 2
+    "date": "2026-12-20",
+    "count": 1
   },
   "clipQueue": {
     "lastRunId": "50573757002",
@@ -277,7 +282,8 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/909007519",
         "startSec": 233.1,
         "durSec": 21.3,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4",
+        "postedAt": "2026-12-21T02:23:38.206Z"
       },
       {
         "part": 2,
@@ -308,7 +314,7 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-20",
+  "clipLastPostDate": "2026-12-21",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -338,6 +344,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-20T03:07:36.456Z"
+    "checkedAt": "2026-12-21T02:23:32.572Z"
   }
 }
