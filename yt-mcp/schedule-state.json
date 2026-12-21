@@ -338,9 +338,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "njf4lS0fB6Q",
-        "publishAt": "2026-12-21T00:05:00Z",
-        "title": "Why Schools Never Taught Net Worth Before 2006"
+        "videoId": "3rhLItxx9q8",
+        "publishAt": "2026-12-22T00:05:00Z",
+        "title": "Why Your Early Savings Curve Looks Flat"
       }
     ],
     "imageDate": "2026-10-18",
@@ -584,6 +584,11 @@
         "t": "Why Schools Never Taught Net Worth Before 2006",
         "at": "2026-12-21T00:05:00Z",
         "v": "njf4lS0fB6Q"
+      },
+      {
+        "t": "Why Your Early Savings Curve Looks Flat",
+        "at": "2026-12-22T00:05:00Z",
+        "v": "3rhLItxx9q8"
       }
     ],
     "cooldownSeeds": [
@@ -647,19 +652,20 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/894125477",
           "startSec": 153.6,
           "durSec": 22.4,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4"
+          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4",
+          "postedAt": "2026-12-21T03:37:27.475Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-20",
+    "clipLastPostDate": "2026-12-21",
     "uploadsToday": {
-      "date": "2026-12-19",
+      "date": "2026-12-20",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-20T15:22:44.800Z"
+      "checkedAt": "2026-12-21T03:37:22.292Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
@@ -689,7 +695,8 @@
       "11 Old-Fashioned December Rules I Keep at 52 (My Small Check Lasts All Winter)",
       "6 money habits for financial stability #motivation #viral #shortfeed",
       "The $100,000 Rule: Why Your First $100K Is the Hardest (And What Happens After)",
-      "How to get INFINITE Money in GTA 6 (NEW) #gta6 #moneyglitch"
+      "How to get INFINITE Money in GTA 6 (NEW) #gta6 #moneyglitch",
+      "10 عادات مالية تجعلك ثريًّا… دون أن يلاحظ أحد"
     ],
     "deepdiveVideo": {
       "videoId": "jl27_xSyko4",
