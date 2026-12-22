@@ -84,7 +84,8 @@ export async function researchTrend(slug, auth, seeds, cacheDays = 1) {
     activeSubNiche,
     hotKeywords,
     viralChannels: [...new Set(videos.map(v => v.channel))].slice(0, 8),
-    videos: videos.slice(0, 10).map(v => ({ title: v.title, channel: v.channel, views: v.views, videoId: v.videoId }))
+    // tags ride along (already in the snippet — no extra call) for the doc lane's topic-fit check
+    videos: videos.slice(0, 10).map(v => ({ title: v.title, channel: v.channel, views: v.views, videoId: v.videoId, tags: v.tags.slice(0, 15) }))
   };
   fs.writeFileSync(file, JSON.stringify(trend, null, 2));
   return trend;

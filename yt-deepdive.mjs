@@ -1397,7 +1397,13 @@ if (FACTORY_DOC_TOPIC) {
   oauthLong.setCredentials({ refresh_token: tokLong.refresh_token });
   const trend = await researchTrend(slug, oauthLong, [...b.niches, ...b.tags.slice(0, 2)]);
   const usedLong = Array.isArray(state[slug]?.usedLongSeeds) ? state[slug].usedLongSeeds : [];
-  longSeed = trend.videos.find((v) => !usedLong.includes(v.title)) || trend.videos[0] || null;
+  // 2026-12-22 (docs/qa/seed-topic-fit-qa.md): only a seed that fits the niche — a GTA "infinite
+  // money glitch" video topped "money tips" on 20 Dec. None fit = no seed = the evergreen angle below.
+  const { pickFittingSeed, fitLogLine } = await import('./lib/topic-fit.mjs');
+  const pick = pickFittingSeed(trend.videos, usedLong, b);
+  longSeed = pick.seed;
+  const fitLine = fitLogLine(pick, trend.videos.length);
+  if (fitLine) console.log(fitLine);
   if (longSeed) {
     theme = `Build today's documentary around the THEME of this proven viral video in the niche: "${longSeed.title}" (${longSeed.views.toLocaleString('en-US')} views in the last 14 days). Reimagine it as a deep, original ${b.label} episode — do NOT copy its title or content; go much deeper with a fresh angle. What is working right now: ${trend.hotKeywords.slice(0, 8).join(', ')}.`;
   }

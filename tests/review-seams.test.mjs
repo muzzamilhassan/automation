@@ -1070,7 +1070,7 @@ const SPY_DOC_TREND = [
   "import { appendFileSync } from 'node:fs';",
   'const LOG = process.env.PIPELINE_SPY_LOG;',
   "function rec(fn, args) { try { appendFileSync(LOG, JSON.stringify({ mod: 'doctrend', fn, args }) + '\\n'); } catch {} }",
-  'export async function researchTrend() { rec("researchTrend", {}); return { videos: [{ title: "wave-doc-seed", views: 12345 }], hotKeywords: ["doc", "kw"] }; }',
+  'export async function researchTrend() { rec("researchTrend", {}); return { videos: [{ title: "wave-doc-seed", views: 12345, tags: ["psychology"] }], hotKeywords: ["doc", "kw"] }; }',
   'export default researchTrend;',
 ].join('\n');
 

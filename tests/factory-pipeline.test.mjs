@@ -122,8 +122,9 @@ test('EARS: unset = unchanged — yt-deepdive researches the theme exactly as be
   assert.doesNotMatch(deepdive, /^import .*factory-plan/m, 'no static import');
   assert.match(deepdive, /const FACTORY_DOC_TOPIC = process\.env\.FACTORY_TOPIC\s+\? \(await import\('\.\/studio\/lib\/factory-plan\.mjs'\)\)\.factoryTopicFor\('doc', process\.env\)\s+: null;/);
   assert.match(deepdive, /await station\('topic', 'running'\);\nif \(FACTORY_DOC_TOPIC\) \{[\s\S]{0,700}\} else try \{\n  const \{ researchTrend \} = await import\('\.\/trend-research\.mjs'\);/);
-  // the research body, the evergreen fallback and the station close are untouched
-  assert.match(deepdive, /longSeed = trend\.videos\.find\(\(v\) => !usedLong\.includes\(v\.title\)\) \|\| trend\.videos\[0\] \|\| null;/);
+  // the research body, the evergreen fallback and the station close are untouched (since 2026-12-22 the
+  // seed is picked through the topic-fit gate — docs/qa/seed-topic-fit-qa.md, tests/topic-fit.test.mjs)
+  assert.match(deepdive, /longSeed = pick\.seed;/);
   assert.match(deepdive, /if \(!theme\) \{\n  \/\/ Last-resort evergreen angle/);
   assert.match(deepdive, /await station\('topic', 'succeeded'\);\nawait station\('script', 'running'\);\n/);
   assert.ok(deepdive.includes('write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),'));
