@@ -97,7 +97,10 @@ jobs:
         run: |
           set -o pipefail   # a planner/render failure must fail THIS step, not hide behind grep
           START=$(date +%s)
-          node longvideo/diagram-episode-dryrun.mjs "$SLUG" "$SCRIPT" "$TEMPLATE" ${{ inputs.plan_only == '1' && '--plan-only' || '' }} ${LABEL:+--label "$LABEL"} ${ACCENT:+--accent "$ACCENT"} ${VOICE:+--voice "$VOICE"} ${MAX_CHAPTERS:+--max-chapters "$MAX_CHAPTERS"} 2>&1 | grep -v -E "Rendered [0-9]+/|Encoded [0-9]+/"
+          mkdir -p "longvideo/out/diagram-demo/${SLUG}-dryrun"
+          node longvideo/diagram-episode-dryrun.mjs "$SLUG" "$SCRIPT" "$TEMPLATE" ${{ inputs.plan_only == '1' && '--plan-only' || '' }} ${LABEL:+--label "$LABEL"} ${ACCENT:+--accent "$ACCENT"} ${VOICE:+--voice "$VOICE"} ${MAX_CHAPTERS:+--max-chapters "$MAX_CHAPTERS"} 2>&1 | grep -v -E "Rendered [0-9]+/|Encoded [0-9]+/" | tee "longvideo/out/diagram-demo/${SLUG}-dryrun/dryrun.log"
+          # evidence for diagnosis (docs/qa/motion-floor-t1a-qa.md): the exact props the renderer drew
+          cp "explainer/public/lf-${SLUG}-diagram.json" "longvideo/out/diagram-demo/${SLUG}-dryrun/props.json" 2>/dev/null || true
           echo "::notice::diagram dry run wall time: $(( ($(date +%s) - START) / 60 )) min (runner: $(nproc) vCPU)"
 
       - name: 🅱️ Same plan without the T1a in-scene timing (A/B)
@@ -113,5 +116,7 @@ jobs:
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode.mp4
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode.srt
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode-nospread.mp4
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/props.json
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/dryrun.log
           retention-days: 7
           if-no-files-found: error
