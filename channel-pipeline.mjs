@@ -1161,7 +1161,11 @@ try {
     } catch { }
     if (!title) title = `${b.label} documentary`;
     const keyword = (b.tags && b.tags[0]) || b.niche || 'documentary';
-    fs.writeFileSync(path.join('tt-lf', `lf-meta-${slug}.json`), JSON.stringify({ title, keyword }, null, 2));
+    // no double subtitles (docs/qa/clip-captions-qa.md): the render's own captionsBurnt rides in lf-meta
+    let render = null;
+    try { render = JSON.parse(fs.readFileSync(path.join('demos', `deepdive-${slug}`, 'episode-render.json'), 'utf8')); } catch { }
+    const { stagedDocMeta } = await import('./lib/clipper.mjs');
+    fs.writeFileSync(path.join('tt-lf', `lf-meta-${slug}.json`), JSON.stringify(stagedDocMeta({ title, keyword, render }), null, 2));
     // #96: SRT alongside the render — word-accurate cues for the clips lane (#97)
     const srtSrc = path.join('demos', `deepdive-${slug}`, 'episode.srt');
     if (fs.existsSync(srtSrc)) fs.copyFileSync(srtSrc, path.join('tt-lf', `lf-srt-${slug}.srt`));
@@ -1199,7 +1203,10 @@ try {
     fs.mkdirSync(feedDir, { recursive: true });
     fs.copyFileSync(clipSource(slug), path.join(feedDir, 'video.mp4'));
     if (fs.existsSync(path.join('tt-lf', `lf-srt-${slug}.srt`))) fs.copyFileSync(path.join('tt-lf', `lf-srt-${slug}.srt`), path.join(feedDir, 'episode.srt'));
-    fs.copyFileSync(path.join('tt-lf', `lf-meta-${slug}.json`), path.join(feedDir, 'meta.json'));
+    // the feed's meta describes the fed video: the caption-free copy has no captions (clip-captions-qa)
+    const { feedDocMeta } = await import('./lib/clipper.mjs');
+    const stagedMeta = JSON.parse(fs.readFileSync(path.join('tt-lf', `lf-meta-${slug}.json`), 'utf8'));
+    fs.writeFileSync(path.join(feedDir, 'meta.json'), JSON.stringify(feedDocMeta(stagedMeta, { clean: clipSource(slug).includes('lf-clean-') }), null, 2));
     // --max 4: 2 doc-days/week × 4 clips = 8/week supply for 7 short-days
     // (#101) — 2/doc starved the queue ~3 days a week at daily Shorts cadence
     // (#96) CI runners are ephemeral: in CI, --archive uploads the cut clips to

@@ -20,7 +20,7 @@ import sharp from 'sharp';
 import { containsSyntheticMediaFor } from '../lib/synthetic-media.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { parseSrt } from '../lib/srt.mjs';
-import { candidateWindows, capWindows, parseSelection, pickTitles, cuesToWords, cardSvg, headerSvg, titleProblems, clipSeo, clipDescription } from '../lib/clipper.mjs';
+import { candidateWindows, capWindows, clipCaptionPlan, templateBurnsCaptions, parseSelection, pickTitles, cuesToWords, cardSvg, headerSvg, titleProblems, clipSeo, clipDescription } from '../lib/clipper.mjs';
 import { checkSentence } from '../lib/claim-check.mjs';
 import { buildAssCaptions, resolveTemplateId } from '../youtube-engine.mjs';
 import { isDupTitle } from '../lib/dup-gate.mjs';
@@ -342,6 +342,7 @@ const st = loadChannelState(slug);
 const docTitle = (meta) => meta?.title || `${b.label} documentary`;
 const tmp = localDir ? null : path.join('longvideo', `sc-tmp-${slug}`);
 let videoFile, srtFile, meta, docRunId;
+let usedClean = false; // cut from the caption-free copy (artifact mode; the doc-day feed says so in its meta)
 
 if (localDir) {
   docRunId = localFeedRunId(process.env, Date.now());
@@ -376,6 +377,7 @@ if (localDir) {
   await downloadArtifact(chosen.srt, tmp);
   if (chosen.meta) await downloadArtifact(chosen.meta, tmp);
   videoFile = path.join(tmp, chosen.clean ? `lf-clean-${slug}.mp4` : `lf-${slug}.mp4`);
+  usedClean = Boolean(chosen.clean);
   log(chosen.clean ? 'clipping the caption-free copy' : 'no caption-free copy for this doc — clipping the full render');
   srtFile = path.join(tmp, `lf-srt-${slug}.srt`);
   const metaPath = path.join(tmp, `lf-meta-${slug}.json`);
@@ -401,11 +403,13 @@ let clipBrief = '';
 let clipPackaging = false; // packaged clip titles (owner 2026-12-19) when the template has quality.packaging on
 let docPackagingRec = null; // the clipped documentary's checked packaging (descriptions + tags for clips, 2026-12-19)
 let clipEnforce = false; // enforced clip titles (owner 2026-12-19): quality.clip_titles 'enforce' — unchecked titles never go out
+let templateHint = null; // does this channel's template render captions? (older lf-meta has no captionsBurnt flag)
 try {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const { resolveQuality } = await import('../lib/script-styles.mjs');
   const { clipBriefLines, scriptForDoc } = await import('../lib/clipper.mjs');
   const clipTemplateId = await resolveTemplateId(slug);
+  templateHint = templateBurnsCaptions(clipTemplateId ? REGISTRY_META[clipTemplateId] : null);
   if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipPackaging = resolveQuality(REGISTRY_META[clipTemplateId]).packaging === 'on';
   if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipEnforce = clipPackaging && resolveQuality(REGISTRY_META[clipTemplateId]).clip_titles === 'enforce';
   const clipResearch = Boolean(clipTemplateId && REGISTRY_META[clipTemplateId]) && resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on';
@@ -455,6 +459,9 @@ const titled = pickTitles(picks, recent, isDupTitle, grounded).slice(0, maxArg);
 if (!titled.length) await fail(picks.some((p) => p.rejected) ? 'no clip had a title that passed the title checks and was not a recent duplicate — no Shorts from this documentary' : 'every picked clip title collided with recent uploads');
 
 // ---------- cut + repack + release/queue ----------
+// No double subtitles (docs/qa/clip-captions-qa.md): clip captions only on a video without its own
+const capPlan = clipCaptionPlan({ clean: usedClean, meta, templateHint });
+log(`captions: ${capPlan.burn ? 'clip captions on' : 'no clip captions'} — ${capPlan.reason}`);
 const workDir = localDir ? path.join(localDir, 'clips') : tmp;
 fs.mkdirSync(workDir, { recursive: true });
 const clips = [];
@@ -466,11 +473,13 @@ for (let n = 0; n < titled.length; n++) {
   await sharp(Buffer.from(cardSvg({ title: p.title, brand: b.label, subline: docTitle(meta), accent: b.accent, bg: b.bg || '#0A0A0A' }))).png().toFile(cardPng);
   const winCues = cues.filter((c) => c.start >= w.startSec - 0.5 && c.end <= w.endSec + 0.5);
   let assFile = null;
-  try {
-    const ass = buildAssCaptions(cuesToWords(winCues, w.startSec), { w: 1080, h: 1920, y: CLIP_LAYOUT.captionY });
-    assFile = path.join(workDir, `cap-${n + 1}.ass`);
-    fs.writeFileSync(assFile, ass, 'utf8');
-  } catch (e) { log(`  [warn] captions skipped: ${String(e.message).slice(0, 60)}`); }
+  if (capPlan.burn) {
+    try {
+      const ass = buildAssCaptions(cuesToWords(winCues, w.startSec), { w: 1080, h: 1920, y: CLIP_LAYOUT.captionY });
+      assFile = path.join(workDir, `cap-${n + 1}.ass`);
+      fs.writeFileSync(assFile, ass, 'utf8');
+    } catch (e) { log(`  [warn] captions skipped: ${String(e.message).slice(0, 60)}`); }
+  }
   const headerPng = path.join(workDir, `head-${n + 1}.png`);
   await sharp(Buffer.from(headerSvg({ title: p.title, brand: b.label, accent: b.accent }))).png().toFile(headerPng);
   cutClip(videoFile, out, w.startSec, w.durSec, assFile, cardPng, headerPng);

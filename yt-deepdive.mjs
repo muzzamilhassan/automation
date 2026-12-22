@@ -41,6 +41,7 @@ import { chapterLowerThirdSvg, docBrollGate } from './lib/doc-frames.mjs';
 // BFCa-bRy-3M style). Pure helpers live in lib/doc-storybook.mjs; photos ride
 // the same Pexels→Pixabay lane make-longform proves, in portrait for the cards.
 import { heldLinePrompt, photoSearchPrompt, docRenderOf, docPresentation, edgeVoiceFor, buildStorybookBeats, timeBeats, buildStorybookDoc, storybookPhotoGate, photoQueryFor, srtFromBeats, planStoryDirectives, planEntityDirectives, entityDomainFor, planShots, shotQueriesFor, assignShotClips, storybookBrollGate } from './lib/doc-storybook.mjs';
+import { docBurnsCaptions } from './lib/clipper.mjs';
 import { fetchPhoto, fetchPhotoPixabay } from './explainer/assets-photos.mjs';
 // REGISTRY_META is registry DATA keyed by the ONE identity string (D19) — the
 // doc lane reads the ASSIGNED template's own block (no family fallback).
@@ -529,6 +530,7 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
     yt, auth, intents, longSeed, reviewScript, docTemplateId, docDisclaimerBlock,
     final, total, chapterLines, music,
     cleanupFiles: [joined, ...segs.map((s) => s.file)],
+    captionsBurnt: docBurnsCaptions({ lane: null }), // b-roll + lower-thirds, no captions
   });
 }
 
@@ -882,7 +884,7 @@ async function renderStorybookVisuals(script, pres) {
     const abs = r ? outPath : path.join(photoDir, `p-${best.i}.jpg`);
     if (fs.existsSync(abs)) thumbPhotos.push(abs);
   }
-  return { final, total: totalMs / 1000, chapterLines, music: track, cleanupFiles: [], thumbPhotos };
+  return { final, total: totalMs / 1000, chapterLines, music: track, cleanupFiles: [], thumbPhotos, captionsBurnt: docBurnsCaptions({ lane: 'storybook' }) };
 }
 
 // ---------- SHIP TAIL (SB-11 — shared verbatim by BOTH visual layers) ----------
@@ -890,8 +892,11 @@ async function renderStorybookVisuals(script, pres) {
 // visual layer, then hands off here; the storybook branch hands off after
 // renderStorybookVisuals). Only two generalizations: the description's chapter
 // lines arrive per-lane (chapterLines) and the cleanup list (cleanupFiles).
-async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewScript = null, docTemplateId = null, docDisclaimerBlock = null, final, total, chapterLines, music = null, cleanupFiles = [], thumbPhotos = [] }) {
+async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewScript = null, docTemplateId = null, docDisclaimerBlock = null, final, total, chapterLines, music = null, cleanupFiles = [], thumbPhotos = [], captionsBurnt = null }) {
   const work = `demos/deepdive-${slug}`;
+  // no double subtitles (docs/qa/clip-captions-qa.md): channel-pipeline copies this into lf-meta so
+  // the clips lane knows whether episode.mp4 already shows captions (null = not known)
+  try { fs.writeFileSync(path.join(work, 'episode-render.json'), JSON.stringify({ captionsBurnt: typeof captionsBurnt === 'boolean' ? captionsBurnt : null })); } catch { }
 
   // premium thumbnail from a mid-episode frame
   // R4 (red-flags spec): the active doc template's thumb_design drives the
