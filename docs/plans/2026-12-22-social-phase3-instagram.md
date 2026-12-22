@@ -29,3 +29,11 @@ Test-first, one commit per green task. Facebook adapter and its tests stay byte-
 ## Not in this build
 
 Deploying Studio, switching any Instagram destination on, setting variables, posting anything (steps C–F need the owner).
+
+## Changes during the build
+
+- The key resolver and the step-B probe live in `lib/social/instagram-keys.mjs`: the Phase 1 guard test forbids any platform endpoint inside `social-publisher.mjs`.
+- `.github/workflows/social-publish.yml` gained a dispatch input `probe: none | instagram` for step B (not in the spec's touch list).
+- Live enqueue reads database destinations for **Instagram only**; Facebook still comes only from the channel list, so Phase 2 behaviour is unchanged.
+- The `instagram` connection reuses Facebook's `classifyMetaError` (imported, the Facebook file is untouched) and adds Instagram's codes on top.
+- Facebook rows go first in each publisher run (S3-11), so Instagram's status checks can never delay a Facebook post.
