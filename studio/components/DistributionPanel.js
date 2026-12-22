@@ -6,11 +6,15 @@
 // Phase 2 (spec D3, D12; EARS S2-18, S2-19): the "Post to Facebook" switch and
 // the Facebook connection (owner), Cancel / Retry (owner + staff), and a
 // plain-words reason under every held, failed or cancelled row.
+// Phase 3 (spec D3; EARS S3-10): the same owner switch for "Post to Instagram"
+// (Instagram posts through the Facebook login — no separate connect).
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Chip, Switch } from '@/components/ui';
 
 const YT_ID = /^[A-Za-z0-9_-]{6,20}$/;
+// platforms that can post — each gets the owner's on/off switch
+const SWITCHABLE = ['facebook', 'instagram'];
 const KIND = { short: 'Short', doc: 'Documentary', clip: 'Clip' };
 const fmtWhen = (iso) => {
   if (!iso) return '';
@@ -131,7 +135,7 @@ export default function DistributionPanel({ slug }) {
         <ul className="space-y-1">
           {state.destinations.map((d) => (
             <li key={d.platform} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              {canManage && d.platform === 'facebook' ? (
+              {canManage && SWITCHABLE.includes(d.platform) ? (
                 <Switch
                   checked={d.enabled}
                   label={`Post to ${d.platformLabel}`}
@@ -141,7 +145,7 @@ export default function DistributionPanel({ slug }) {
               <span className="t-13 text-ink">Post to {d.platformLabel}</span>
               <span className="t-12 text-muted">
                 {d.enabled ? 'On' : 'Off'}
-                {d.accountName ? ` · ${d.accountName}` : d.linked ? '' : ' · Page not connected'}
+                {d.accountName ? ` · ${d.accountName}` : d.linked ? '' : d.platform === 'instagram' ? ' · account not connected' : ' · Page not connected'}
                 {d.accountStatus === 'needs_relogin' ? ' · needs reconnecting' : ''}
               </span>
             </li>

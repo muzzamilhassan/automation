@@ -7,9 +7,13 @@
 // per-Page "Post to Facebook" switch (owner only), Cancel (queued) and Retry
 // (failed) for owner/staff, the Facebook connection summary (owner only).
 // Every change is written to the audit log.
+// Phase 3 (spec D3; EARS S3-10): the same owner-only, audited switch for
+// Instagram ("Post to Instagram"); reasons on Instagram rows say Instagram.
 
 const SLUG_RE = /^[a-z0-9-]{1,60}$/i;
 const PLATFORMS = ['facebook', 'instagram', 'tiktok'];
+// Platforms that can actually post — the only ones with an on/off switch.
+const SWITCHABLE = ['facebook', 'instagram'];
 
 export const STATUS_VIEW = Object.freeze({
   queued: { label: 'Queued', tone: 'plain' },
@@ -39,9 +43,21 @@ const REASONS = Object.freeze({
   rate_limited: 'Facebook asked us to slow down — it will try again',
   terminal_media: 'Facebook refused this video',
   adapter_error: 'An unexpected error — it will try again',
+  quota: 'The platform\'s daily posting limit was reached — it waits until tomorrow',
 });
 
-export function reasonFor(cls) {
+// Phase 3: Instagram rows in Instagram words (Facebook's stay as they were).
+const INSTAGRAM_REASONS = Object.freeze({
+  switched_off: 'Posting to this Instagram account was switched off',
+  daily_limit: 'This account already had a Reel today — it waits until tomorrow',
+  auth: 'Instagram needs reconnecting — click Reconnect Facebook',
+  rate_limited: 'Instagram asked us to slow down — it will try again',
+  terminal_media: 'Instagram refused this video',
+  quota: 'Instagram\'s daily posting limit was reached — it waits until tomorrow',
+});
+
+export function reasonFor(cls, platform = 'facebook') {
+  if (platform === 'instagram' && INSTAGRAM_REASONS[cls]) return INSTAGRAM_REASONS[cls];
   return REASONS[cls] || (cls ? `Stopped (${cls})` : '');
 }
 
@@ -55,7 +71,7 @@ export function shapePublications(rows = []) {
     const isShadowHold = r?.status === 'held' && r?.last_error_class === 'shadow';
     const view = STATUS_VIEW[r?.status] || { label: String(r?.status || 'Unknown'), tone: 'plain' };
     const cls = r?.last_error_class || null;
-    let reason = cls && r?.status !== 'published' ? reasonFor(cls) : '';
+    let reason = cls && r?.status !== 'published' ? reasonFor(cls, r?.platform) : '';
     if (reason && r?.status === 'failed' && r?.last_error) reason = `${reason}: ${String(r.last_error).slice(0, 200)}`;
     return {
       id: String(r?.id || ''),
@@ -164,14 +180,16 @@ export async function handleDestinationToggle({ user, body = {}, getStore, audit
   const slug = String((body && body.slug) || '');
   const platform = body && body.platform;
   const enabled = body && body.enabled;
-  if (!SLUG_RE.test(slug) || !PLATFORMS.includes(platform) || typeof enabled !== 'boolean') return { status: 400, body: { error: 'expected { slug, platform, enabled: true|false }' } };
+  if (!SLUG_RE.test(slug) || !SWITCHABLE.includes(platform) || typeof enabled !== 'boolean') return { status: 400, body: { error: 'expected { slug, platform: "facebook" | "instagram", enabled: true|false }' } };
   const store = await getStore();
   if (!store) return { status: 503, body: { error: 'database unavailable' } };
   if (enabled) {
     const d = await store.destinationsWithAccounts(slug);
     const dest = d.ok ? (d.destinations || []).find((x) => x.platform === platform) : null;
     if (!dest || !dest.social_account_id || dest.account_status !== 'connected') {
-      return { status: 409, body: { error: `Connect ${PLATFORM_LABEL[platform]} first — this channel's Page is not connected` } };
+      return { status: 409, body: { error: platform === 'instagram'
+        ? 'This channel\'s Instagram account is not connected — Connect Facebook first (Instagram posts with the same login)'
+        : `Connect ${PLATFORM_LABEL[platform]} first — this channel's Page is not connected` } };
     }
   }
   const r = await store.setDestinationEnabled({ channelSlug: slug, platform, enabled, updatedBy: user.email || 'owner' });
