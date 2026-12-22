@@ -40,6 +40,10 @@ on:
         description: "optional: a short SAMPLE with the opening and only the first N chapters (e.g. 2); empty = the whole script"
         required: false
         default: ""
+      ab_spread:
+        description: "1 = also render the SAME plan without the T1a in-scene timing (editorial deck A/B, docs/qa/motion-floor-t1a-qa.md)"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
@@ -96,6 +100,10 @@ jobs:
           node longvideo/diagram-episode-dryrun.mjs "$SLUG" "$SCRIPT" "$TEMPLATE" ${{ inputs.plan_only == '1' && '--plan-only' || '' }} ${LABEL:+--label "$LABEL"} ${ACCENT:+--accent "$ACCENT"} ${VOICE:+--voice "$VOICE"} ${MAX_CHAPTERS:+--max-chapters "$MAX_CHAPTERS"} 2>&1 | grep -v -E "Rendered [0-9]+/|Encoded [0-9]+/"
           echo "::notice::diagram dry run wall time: $(( ($(date +%s) - START) / 60 )) min (runner: $(nproc) vCPU)"
 
+      - name: 🅱️ Same plan without the T1a in-scene timing (A/B)
+        if: ${{ inputs.plan_only != '1' && inputs.ab_spread == '1' }}
+        run: node longvideo/render-deck-ab.mjs "${{ inputs.slug }}" "longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode-nospread.mp4" 2>&1 | grep -v -E "Rendered [0-9]+/|Encoded [0-9]+/"
+
       - name: ⬆️ Attach the rendered episode
         if: ${{ inputs.plan_only != '1' }}
         uses: actions/upload-artifact@v4
@@ -104,5 +112,6 @@ jobs:
           path: |
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode.mp4
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode.srt
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode-nospread.mp4
           retention-days: 7
           if-no-files-found: error
