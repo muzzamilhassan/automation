@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useSteppedFrame } from "./stylepacks";
 import { FAMILIES } from "./families";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender } from "remotion";
+import { photoMove, photoTransform } from "./photo-motion.mjs";
 
 // ============ DOCUMENTARY V2 — themed layout engine with safe zones ============
 // Rules baked in:
@@ -442,15 +443,20 @@ export const BeatBackdrop: React.FC<{ file: string }> = ({ file }) => {
   );
 };
 
-export const Photo: React.FC<{ file: string; side: "left" | "right"; width: string | number }> = ({ file, side, width }) => {
+export const Photo: React.FC<{ file: string; side: "left" | "right"; width: string | number; move?: string; durMs?: number }> = ({ file, side, width, move, durMs }) => {
   const T = useT();
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const isVid = file && (file.endsWith(".mp4") || file.endsWith(".webm"));
+  // T1b: photo_motion 'drift' — a slow push/pull/pan across the slide (photo-motion.mjs); no move = still, as before
+  const m = move && durMs ? photoTransform(move, f / Math.max(1, (durMs / 1000) * fps)) : null;
+  const fill: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover", ...(m ? { transform: `translateX(${m.x}%) scale(${m.scale})` } : {}) };
   return (
     <div style={{ position: "absolute", top: 170, bottom: 320, [side]: SAFE.x, width, overflow: "hidden", borderRadius: 22, boxShadow: "0 26px 60px rgba(0,0,0,0.45)", border: `1px solid ${T.line}` }}>
       {isVid ? (
-        <OffthreadVideo src={staticFile(file)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <OffthreadVideo src={staticFile(file)} style={fill} />
       ) : (
-        <Img src={staticFile(file)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+        <Img src={staticFile(file)} style={fill} />
       )}
       <div style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, transparent 40%, ${T.photoTint || "rgba(0,0,0,0.5)"})` }} />
     </div>
@@ -521,7 +527,7 @@ const HeroLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
   );
 };
 
-const SplitLayout: React.FC<{ b: V2Beat; side: "left" | "right" }> = ({ b, side }) => {
+const SplitLayout: React.FC<{ b: V2Beat; side: "left" | "right"; move?: string }> = ({ b, side, move }) => {
   const T = useT();
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -532,7 +538,7 @@ const SplitLayout: React.FC<{ b: V2Beat; side: "left" | "right" }> = ({ b, side 
   const photoSide = side === "left" ? "right" : "left";
   return (
     <Content beat={b}>
-      {b.photo ? <Photo file={b.photo} side={photoSide} width={imgW} /> : null}
+      {b.photo ? <Photo file={b.photo} side={photoSide} width={imgW} move={move} durMs={b.ms} /> : null}
       <div style={{ position: "absolute", top: 280, [textSide]: SAFE.x, width: textW, textAlign: textSide, opacity: tIn, transform: `translateY(${(1 - tIn) * 30}px)` }}>
         <div style={{ marginBottom: 30 }}>
           <Kicker text={b.kicker || `PART ${String(b.n || 1).padStart(2, "0")}`} />
@@ -940,7 +946,7 @@ export const DocV2: React.FC<any> = (input) => {
   const defaultComp = (b: V2Beat, i: number) => b.layout === "hero" ? <HeroLayout b={b} /> : b.layout === "chapter" ? <ChapterLayout b={b} /> : b.layout === "stat" ? <StatLayout b={b} /> : b.layout === "end" ? <EndLayout b={b} />
     : b.layout === "quote" ? <QuoteLayout b={b} /> : b.layout === "process" ? <ProcessLayout b={b} /> : b.layout === "versus" ? <VersusLayout b={b} />
     : b.layout === "timeline" ? <TimelineLayout b={b} /> : b.layout === "map" ? <MapLayout b={b} /> : b.layout === "terminal" ? <TerminalLayout b={b} />
-    : <SplitLayout b={b} side={(b.photoSide || (i % 2 === 0 ? "left" : "right")) as "left" | "right"} />;
+    : <SplitLayout b={b} side={(b.photoSide || (i % 2 === 0 ? "left" : "right")) as "left" | "right"} move={doc.photoMotion === "drift" ? photoMove(i) : undefined} />;
   // continuous flow: the background is a SHOT layer under every beat; a
   // family frame (e.g. letterbox bars) mounts ONCE for the whole run
   const shots = shotsOf(doc.beats);
