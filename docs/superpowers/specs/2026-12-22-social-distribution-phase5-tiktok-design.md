@@ -314,3 +314,18 @@ Turn the channel's TikTok switch off, set `SOCIAL_V2=shadow`, or Disconnect. All
 
 ## Next after approval
 Step 0 (portal check, about 10 minutes, owner logs in). Then the QA file `docs/qa/social-phase5-qa.md` (one row per S5 criterion), the plan, and a test-first build of 5a as a background agent once Phase 3 is on main. Then rollout step A.
+
+## Step 0 result (2026-12-22, read-only check of TikTok for Developers; the owner logged in, Claude read the portal)
+
+| App | ID | Owner | Status | Notes |
+|---|---|---|---|---|
+| **autoposts** | 7678258289583360021 | organisation "automation" | Production: **Not approved** (rejected by TikTok Admin 2026-09-03). No sandbox created | **The `.env` keys (`TIKTOK_CLIENT_KEY`/`SECRET`) belong to this app.** It has Login Kit + Content Posting API with scopes `user.info.basic`, `video.upload`, `video.publish`, and Direct Post on. Its description was "Self-hosted social media scheduler that cross-posts our original motivational quote reels to TikTok." Its web redirect URI points to an expired temporary tunnel (`*.lhr.life`) |
+| Quarry Studio | 7681985430409742356 | the owner (individual) | Production: **Draft**, never submitted | Created 2026-09-05. No products, no scopes, empty description |
+
+**TikTok's written reason for the rejection** (reviewer note on autoposts): *"TikTok for Developers currently does not support personal or internal company use. Not acceptable: Display posts from the TikTok account(s) you or your team manage on your website. Not acceptable: A utility tool to help upload contents to the account(s) you or your team manages."*
+
+**What this changes in the plan.** The rejection covers our exact use case, uploading to our own accounts, so it applies to `video.upload` (drafts, 5a) as well as `video.publish` (Direct Post, 5b/5c). Submitting again with a truthful description would very likely be refused the same way, and the plan never misdescribes the app. So:
+- **D9, manual mode, becomes the default TikTok path.** It is free, needs no TikTok approval and makes no TikTok API calls. At go-public time the owner's phone gets the caption plus a Studio link to the clip, and the owner uploads in the TikTok app and presses "I posted it".
+- **5a drafts, 5b and 5c are on hold** unless TikTok's policy changes.
+- **5d, an approved vendor** (Zernio, free for 2 accounts; or Upload-Post, $16–24 a month), is the only hands-off route. It is the owner's decision.
+- The "autoposts" app and its `.env` keys stay unused; removing them is a later cleanup with the owner's OK.
