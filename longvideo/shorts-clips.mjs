@@ -20,7 +20,7 @@ import sharp from 'sharp';
 import { containsSyntheticMediaFor } from '../lib/synthetic-media.mjs';
 import { loadEnv } from '../lib/env.mjs';
 import { parseSrt } from '../lib/srt.mjs';
-import { candidateWindows, parseSelection, pickTitles, cuesToWords, cardSvg, headerSvg, titleProblems, clipSeo, clipDescription } from '../lib/clipper.mjs';
+import { candidateWindows, capWindows, parseSelection, pickTitles, cuesToWords, cardSvg, headerSvg, titleProblems, clipSeo, clipDescription } from '../lib/clipper.mjs';
 import { checkSentence } from '../lib/claim-check.mjs';
 import { buildAssCaptions, resolveTemplateId } from '../youtube-engine.mjs';
 import { isDupTitle } from '../lib/dup-gate.mjs';
@@ -79,6 +79,34 @@ export function pickDocRun(artifacts = [], clipQueue = {}) {
     return { runId: id };
   }
   return { runId: null, reason: 'no doc artifacts' };
+}
+
+// post-next's pick with ONE self-feed (2026-12-22, docs/qa/clips-refill-qa.md
+// R1-R3). DFD's queue held 4 posted clips — not empty, so the empty-queue
+// self-feed never ran and every run since 13 Dec skipped. Now: no usable pick
+// (queue empty, or every entry posted / a live-title dup) ⇒ refill() once
+// (ensureQueue: pickDocRun never re-cuts a doc in doneRuns/lastRunId), then
+// pick again through the same pickFrom (posted + dup checks). fedThisRun: the
+// empty-queue self-feed already ran this run — never a second refill.
+export async function pickOrSelfFeed({ queue = [], pickFrom, refill, fedThisRun = false }) {
+  const pick = queue.length ? pickFrom(queue) : null;
+  if (pick || fedThisRun) return { pick, queue, refilled: false };
+  const fresh = (await refill()) || [];
+  return { pick: fresh.length ? pickFrom(fresh) : null, queue: fresh, refilled: true };
+}
+
+// LLM retry policy (2026-12-22, R5): the 21 Dec refill died on Gemini 429 →
+// Groq 413 → Cerebras 402 with no retry. A busy answer (429/503) gets ONE more
+// try after 5s; anything else goes straight to the next provider. Bounded so a
+// CI run waits at most retries × backoffMs per provider.
+export const LLM_RETRY = Object.freeze({ statuses: Object.freeze([429, 503]), retries: 1, backoffMs: 5000 });
+export async function fetchWithRetry(doFetch, { retries = LLM_RETRY.retries, backoffMs = LLM_RETRY.backoffMs, statuses = LLM_RETRY.statuses, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), onRetry = () => { } } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    const res = await doFetch();
+    if (res.ok || attempt >= retries || !statuses.includes(res.status)) return res;
+    onRetry(res.status);
+    await sleep(backoffMs);
+  }
 }
 
 // CLI wiring — module-level lets so ensureQueue/postNext keep their closures;
@@ -148,9 +176,13 @@ async function downloadArtifact(art, into) {
 
 // ---------- LLM moment ranking (compact chain: gemini -> groq -> cerebras) ----------
 async function llm(prompt) {
-  const call = async (url, headers, body, pick) => {
+  // retries: Gemini/Groq get LLM_RETRY's one retry on 429/503; Cerebras none
+  const call = async (name, url, headers, body, pick, retries) => {
     try {
-      const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+      const res = await fetchWithRetry(() => fetch(url, { method: 'POST', headers, body: JSON.stringify(body) }), {
+        retries,
+        onRetry: (status) => log(`  [brain] ${name} HTTP ${status} — retrying once in ${LLM_RETRY.backoffMs / 1000}s`),
+      });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const txt = pick(await res.json());
       if (txt && String(txt).trim().length > 10) return String(txt);
@@ -159,22 +191,22 @@ async function llm(prompt) {
   };
   let t = null;
   if (process.env.GEMINI_API_KEY) {
-    t = await call(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+    t = await call('gemini', `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
       { 'Content-Type': 'application/json' },
       { contents: [{ parts: [{ text: prompt }] }] },
-      (j) => j?.candidates?.[0]?.content?.parts?.[0]?.text);
+      (j) => j?.candidates?.[0]?.content?.parts?.[0]?.text, LLM_RETRY.retries);
   }
   if (!t && process.env.GROQ_API_KEY) {
-    t = await call('https://api.groq.com/openai/v1/chat/completions',
+    t = await call('groq', 'https://api.groq.com/openai/v1/chat/completions',
       { Authorization: `Bearer ${process.env.GROQ_API_KEY}`, 'Content-Type': 'application/json' },
       { model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: prompt }], temperature: 0.4 },
-      (j) => j?.choices?.[0]?.message?.content);
+      (j) => j?.choices?.[0]?.message?.content, LLM_RETRY.retries);
   }
   if (!t && process.env.CEREBRAS_API_KEY) {
-    t = await call('https://api.cerebras.ai/v1/chat/completions',
+    t = await call('cerebras', 'https://api.cerebras.ai/v1/chat/completions',
       { Authorization: `Bearer ${process.env.CEREBRAS_API_KEY}`, 'Content-Type': 'application/json' },
       { model: 'gpt-oss-120b', messages: [{ role: 'user', content: prompt }], temperature: 0.4 },
-      (j) => j?.choices?.[0]?.message?.content);
+      (j) => j?.choices?.[0]?.message?.content, 0);
   }
   return t;
 }
@@ -354,9 +386,12 @@ if (localDir) {
 // ---------- candidates -> LLM ranking -> dup-safe titles ----------
 const cues = parseSrt(fs.readFileSync(srtFile, 'utf8'));
 if (!cues.length) await fail('SRT parsed to zero cues', new Error('empty srt'));
-const windows = candidateWindows(cues, { minDur: 20, maxDur: 60, stepCues: 2 });
-if (!windows.length) await fail('no candidate windows built from SRT');
-log(`${windows.length} candidate windows (target ${maxArg})`);
+const allWindows = candidateWindows(cues, { minDur: 20, maxDur: 60, stepCues: 2 });
+if (!allWindows.length) await fail('no candidate windows built from SRT');
+// R4 (docs/qa/clips-refill-qa.md): a bounded, evenly spread set goes to the ranking —
+// every later windows[p.index] reads THIS array (re-numbered 0..n-1)
+const windows = capWindows(allWindows);
+log(`${allWindows.length} candidate windows, ${windows.length} sent to the ranking (target ${maxArg})`);
 
 // Research for Shorts (owner 2026-12-19: research-led clip titles). When the channel's template turns research on,
 // the source documentary's saved audience brief (scripts.full_render_input.research) steers which moments are picked
@@ -522,10 +557,12 @@ async function postNext() {
     process.exit(CLIP_EXIT.NO_CLIP);
   }
   let queue = st.clipQueue?.clips || [];
+  let fedThisRun = false; // one self-feed per run (R2, docs/qa/clips-refill-qa.md)
   if (!queue.length) {
     // #101 self-feed: nothing queued — try clipping the newest doc before giving up
     log('queue empty — checking for a new doc to clip...');
     await ensureQueue();
+    fedThisRun = true;
     st = loadChannelState(slug);
     queue = (st.clipQueue && st.clipQueue.clips) || [];
     if (!queue.length) {
@@ -590,11 +627,15 @@ async function postNext() {
       if (o.status === 'abandoned') log(`open intent ${o.slotDate}#${o.slotIdx} abandoned — proceeding with a fresh clip`);
       else if (o.status === 'open') log(`open intent ${o.slotDate}#${o.slotIdx} left open (${o.reason}) — the slot mutex holds`);
     }
-    // Round-1 MAJOR 4 TERMINAL SWEEP: a run that died AFTER markUploaded but
-    // BEFORE its queue entry was marked posted would let title rotation
-    // re-pick — and weeks later RE-UPLOAD — the same clip. The intent row
-    // holds the fingerprint that prevents it: mark those entries posted
-    // before picking. Bookkeeping only — the pick below still proceeds.
+  }
+  // Round-1 MAJOR 4 TERMINAL SWEEP: a run that died AFTER markUploaded but
+  // BEFORE its queue entry was marked posted would let title rotation
+  // re-pick — and weeks later RE-UPLOAD — the same clip. The intent row
+  // holds the fingerprint that prevents it: mark those entries posted
+  // before picking. Bookkeeping only — the pick below still proceeds.
+  // A function since 2026-12-22: a refilled queue (R3) is swept too.
+  const sweepUploaded = async () => {
+    if (!intents) return;
     try {
       const done = await intents.uploadedIntentsFor(slug, { sinceMs: 7 * 24 * 3600_000 });
       const matches = matchUploadedIntentsToQueue({ uploadedIntents: done.ok ? done.intents : [], clips: st.clipQueue?.clips || [] });
@@ -606,10 +647,27 @@ async function postNext() {
     } catch (e) {
       log(`terminal sweep skipped (non-fatal): ${String(e.message).slice(0, 80)}`);
     }
-  }
+  };
+  await sweepUploaded();
 
   const liveTitles = await recentUploadTitles(yt, { max: 45 });
-  const pick = nextUnposted(queue, liveTitles, isDupTitle);
+  // R1-R3 (docs/qa/clips-refill-qa.md): no usable clip (all posted / dup vs
+  // live) ⇒ cut the newest unclipped doc ONCE, then pick again. DFD's 4 posted
+  // clips blocked this from 13 Dec — the self-feed above ran only when empty.
+  const fed = await pickOrSelfFeed({
+    queue,
+    fedThisRun,
+    pickFrom: (q) => nextUnposted(q, liveTitles, isDupTitle),
+    refill: async () => {
+      log('no clip left to post — checking for a new documentary to clip...');
+      await ensureQueue();
+      st = loadChannelState(slug);
+      await sweepUploaded();
+      return st.clipQueue?.clips || [];
+    },
+  });
+  queue = fed.queue;
+  const pick = fed.pick;
   if (!pick) {
     log(`queue exhausted (all posted or dup vs live uploads) — Shorts skipped today`);
     await sendAlert({

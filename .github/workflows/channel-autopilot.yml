@@ -185,8 +185,14 @@ jobs:
     env:
       SLUG: ${{ matrix.slug.slug }}
     steps:
+      # ref (2026-12-22, docs/qa/clips-refill-qa.md R6): the branch TIP, not the
+      # commit that started the run. A job that waited in the channel queue
+      # (14 Dec: 17 min) otherwise starts from stale state, its state commit
+      # conflicts and the new clip queue is lost.
       - name: 📥 Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
 
       - name: 💾 Restore Pixabay 4K clip pool
         uses: actions/cache@v4
@@ -356,8 +362,23 @@ jobs:
           git config user.email "bot@quotequarry.local"
           git add yt-mcp/state/ yt-mcp/schedule-state.json yt-mcp/studio-channels.json || true
           git diff --cached --quiet || git commit -m "autopilot ${SLUG} daily state [skip ci]"
-          git pull --rebase --autostash origin main || true
-          git push || echo "::warning::state push failed for ${SLUG} — state stays local to this run"
+          # R7 (2026-12-22, docs/qa/clips-refill-qa.md): two tries of rebase + push.
+          # A rebase that stops on a conflict is aborted, never pushed half done
+          # and never settled with ours/theirs (studio-channels.json is the
+          # registry). A lost push is an ::error:: naming the files, not a quiet
+          # warning (14 Dec: DFD's new clip queue was lost this way).
+          pushed=0; conflicted=""
+          for attempt in 1 2; do
+            if git pull --rebase --autostash origin main; then
+              if git push; then pushed=1; break; fi
+            else
+              conflicted="$(git diff --name-only --diff-filter=U | tr '\n' ' ')"
+              echo "state rebase for ${SLUG} stopped on a conflict (try ${attempt}/2): ${conflicted}"
+              git rebase --abort || true
+            fi
+            [ "$attempt" = 2 ] || sleep "${STATE_PUSH_BACKOFF_S:-5}"
+          done
+          [ "$pushed" = 1 ] || echo "::error::state push failed for ${SLUG} — this run's state stays local to this run and is lost${conflicted:+ (conflict: ${conflicted})}"
 
       # Live fix wave A4 (T2-01): a failed run raises ONE real alert
       # (run_failed, action_required, with the run link) — before this, a job
