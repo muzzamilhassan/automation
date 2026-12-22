@@ -8,6 +8,9 @@
 #
 # Rollout step C: LIVE since 2026-12-19 (owner go) — repo variable
 # SOCIAL_V2=live, Reliq North (quotequarry) switched on in Studio, schedule on.
+# PHASE 3 (spec 2026-12-22): Instagram rows go through the same run. The
+# dispatch input `probe: instagram` (rollout step B) only checks which saved
+# key can create an Instagram container — it never uploads or publishes.
 # To stop: switch the Page off in Studio, or set SOCIAL_V2 to shadow (new
 # posts are then held "paused"), or disable this workflow.
 name: 📣 Social publisher
@@ -21,6 +24,12 @@ on:
         description: "Max publications to process this run"
         required: false
         default: "20"
+      probe:
+        description: "Phase 3 step B: 'instagram' = only check which key can create an Instagram container (never publishes); 'none' = normal run"
+        required: false
+        default: "none"
+        type: choice
+        options: ["none", "instagram"]
 
 permissions:
   contents: read
@@ -63,4 +72,10 @@ jobs:
           # one alert per account when Facebook needs reconnecting (S2-15)
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           LIMIT: ${{ inputs.limit }}
-        run: node social-publisher.mjs --limit "${LIMIT:-20}"
+          PROBE: ${{ inputs.probe }}
+        run: |
+          if [ "$PROBE" = "instagram" ]; then
+            node social-publisher.mjs --probe-instagram
+          else
+            node social-publisher.mjs --limit "${LIMIT:-20}"
+          fi

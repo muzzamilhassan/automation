@@ -19,7 +19,17 @@
 //     'paused' (posts already at Meta still finish) and released again by the
 //     first live run — one switch stops both enqueue and posting (review #2).
 //
-// Run: node social-publisher.mjs [--limit N]
+// Phase 3 (spec D1, D5, D7, D8, D10; EARS S3-5, S3-7, S3-9, S3-11):
+//   - Instagram rows go to the Instagram adapter (live map), same switch,
+//     stale and daily-limit rules (1 per account per UTC day);
+//   - class quota (Instagram's own publishing limit) waits until 00:00 UTC
+//     without using an attempt;
+//   - Facebook rows are processed before Instagram rows in each run, so an
+//     Instagram post never delays or blocks a Facebook one;
+//   - `--probe-instagram` (rollout step B) only creates unpublished
+//     containers to learn which key works — it never publishes.
+//
+// Run: node social-publisher.mjs [--limit N] | --probe-instagram
 // CI:  .github/workflows/social-publish.yml
 import { pathToFileURL } from 'node:url';
 import dryrun from './lib/social/adapters/dryrun.mjs';
@@ -34,7 +44,8 @@ export const MAX_ATTEMPTS = 3;
 export const BACKOFF_MS = Object.freeze([5 * 60_000, 30 * 60_000, 2 * 3_600_000]);
 export const MAX_LIVE_TRIES = BACKOFF_MS.length + 1;
 export const STALE_MS = 3 * 86_400_000;
-export const DAILY_LIMIT = Object.freeze({ facebook: 1 });
+export const DAILY_LIMIT = Object.freeze({ facebook: 1, instagram: 1 });
+const PLATFORM_NAME = { facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' };
 const DAY_MS = 86_400_000;
 
 const isShadow = (pub) => !(pub && pub.options && pub.options.shadow === false);
@@ -60,7 +71,8 @@ async function preflight(pub, { store, now }) {
     if (c.count >= limit) {
       // review #4: wait for the start of the next UTC day, so the backlog
       // (oldest first) takes the next slot instead of being overtaken daily.
-      return { phase: 'prepare', status: 'queued', errorClass: 'daily_limit', detail: `this Page already has ${c.count} Reel(s) today — next try ${dayEnd.toISOString()}`, nextAttemptAt: dayEnd, attemptsDelta: -1 };
+      const who = pub.platform === 'facebook' ? 'this Page' : `this ${PLATFORM_NAME[pub.platform] || pub.platform} account`;
+      return { phase: 'prepare', status: 'queued', errorClass: 'daily_limit', detail: `${who} already has ${c.count} Reel(s) today — next try ${dayEnd.toISOString()}`, nextAttemptAt: dayEnd, attemptsDelta: -1 };
     }
   }
   return null;
@@ -83,6 +95,9 @@ function resolve(outcome, pub, now, shadow) {
       return { ...outcome, status: 'held' };
     case 'rate_limited':
       return { ...outcome, status: 'queued', nextAttemptAt: new Date(now.getTime() + (outcome.retryInMs || 3_600_000)), attemptsDelta: -1 };
+    case 'quota':
+      // Phase 3 (S3-7): the platform's own daily publishing limit — next UTC day, no attempt used
+      return { ...outcome, status: 'queued', nextAttemptAt: utcDay(now)[1], attemptsDelta: -1 };
     case 'auth':
       return { ...outcome, status: 'held' };
     case 'terminal_media':
@@ -103,7 +118,9 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
   if (!claim.ok) { log(`[social-publisher] claim failed (${claim.error}) — will retry next run`); return { ok: false, error: claim.error, ...summary }; }
   summary.claimed = claim.claimed.length;
   const brokenAccounts = new Set();
-  for (const pub of claim.claimed) {
+  // Phase 3 (S3-11): Facebook first, so an Instagram post never delays a Facebook one.
+  const batch = [...claim.claimed.filter((p) => p.platform === 'facebook'), ...claim.claimed.filter((p) => p.platform !== 'facebook')];
+  for (const pub of batch) {
     const at = now();
     const shadow = isShadow(pub);
     const adapter = shadow ? (adapters.dryrun || dryrun) : adapters[pub.platform];
@@ -118,7 +135,9 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
       outcome = await preflight(pub, { store, now: at });
     } else if (!shadow && pub.external_handle && at.getTime() - new Date(pub.scheduled_for || pub.created_at || at).getTime() > STALE_MS) {
       // review #5: never re-check a stuck upload forever
-      outcome = { phase: 'poll', errorClass: 'terminal_media', detail: 'Facebook never confirmed this Reel within 3 days — check the Page before retrying', externalHandle: pub.external_handle };
+      outcome = pub.platform === 'facebook'
+        ? { phase: 'poll', errorClass: 'terminal_media', detail: 'Facebook never confirmed this Reel within 3 days — check the Page before retrying', externalHandle: pub.external_handle }
+        : { phase: 'poll', errorClass: 'terminal_media', detail: `${PLATFORM_NAME[pub.platform] || pub.platform} never confirmed this Reel within 3 days — check the account before retrying`, externalHandle: pub.external_handle };
     }
     if (!outcome) {
       try {
@@ -143,12 +162,15 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
         await store.holdAccountRows(pub.social_account_id, 'auth');
         if (typeof alert === 'function') {
           try {
+            const ig = pub.platform === 'instagram';
             await alert({
               channel_id: pub.channel_slug,
               code: 'social_auth',
               severity: 'action_required',
-              title: `${pub.platform === 'facebook' ? 'Facebook' : pub.platform} needs reconnecting`,
-              explanation: `Posting to this channel's ${pub.platform} Page stopped: Meta no longer accepts the saved key. Queued posts are on hold — nothing is lost.`,
+              title: `${pub.platform === 'facebook' ? 'Facebook' : ig ? 'Instagram' : pub.platform} needs reconnecting`,
+              explanation: ig
+                ? 'Posting to this channel\'s Instagram account stopped: Meta no longer accepts the saved key. Queued posts are on hold — nothing is lost.'
+                : `Posting to this channel's ${pub.platform} Page stopped: Meta no longer accepts the saved key. Queued posts are on hold — nothing is lost.`,
               recommended_action: 'Open the channel in Studio and click Reconnect Facebook on the Distribution card.',
               evidence: redactSecrets(fin.detail || '', 200),
             });
@@ -179,7 +201,21 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
   return { ok: true, ...summary };
 }
 
-/** The live adapter map for production runs (Phase 2: Facebook). */
+/** Owner decision 3: the "Made with AI" label follows the channel's YouTube setting. */
+export function makeAiLabel({ resolveBrand, containsSyntheticMediaFor }) {
+  const cache = new Map();
+  return (pub) => {
+    const slug = pub && pub.channel_slug;
+    if (!cache.has(slug)) {
+      let v = false;
+      try { v = containsSyntheticMediaFor({ kit: resolveBrand(slug) || null }) === true; } catch { v = false; }
+      cache.set(slug, v);
+    }
+    return cache.get(slug);
+  };
+}
+
+/** The live adapter map for production runs (Phase 2: Facebook; Phase 3: Instagram). */
 export async function liveAdapters(store) {
   const { makeFacebookAdapter } = await import('./lib/social/adapters/facebook.mjs');
   const { makeLoadMedia } = await import('./lib/social/media.mjs');
@@ -195,9 +231,20 @@ export async function liveAdapters(store) {
     if (!t || !t.access_token) return { ok: false, errorClass: 'auth', detail: 'the saved key could not be decrypted' };
     return { ok: true, token: t.access_token };
   };
+  const { makeInstagramAdapter, checkInstagramReelSpec } = await import('./lib/social/adapters/instagram.mjs');
+  const { makeInstagramKeyResolver } = await import('./lib/social/instagram-keys.mjs');
+  const { resolveBrand } = await import('./lib/brand-resolve.mjs');
+  const { containsSyntheticMediaFor } = await import('./lib/synthetic-media.mjs');
   return {
     ...ADAPTERS,
     facebook: makeFacebookAdapter({ getPageToken, loadMedia: makeLoadMedia({}), markUploading: (id, h) => store.markUploading(id, h) }),
+    instagram: makeInstagramAdapter({
+      getToken: makeInstagramKeyResolver({ store, decrypt: decryptToken }),
+      loadMedia: makeLoadMedia({ check: checkInstagramReelSpec }),
+      markUploading: (id, h, hash) => store.markUploading(id, h, hash),
+      replaceHandle: (id, o, n, hash) => store.replaceHandle(id, o, n, hash),
+      aiLabel: makeAiLabel({ resolveBrand, containsSyntheticMediaFor }),
+    }),
   };
 }
 
@@ -208,6 +255,15 @@ async function main() {
   const limit = i > -1 ? Number(process.argv[i + 1]) || 20 : 20;
   const { getSocialStore } = await import('./lib/social/social-store.mjs');
   const store = await getSocialStore();
+  if (process.argv.includes('--probe-instagram')) {
+    // rollout step B: creates unpublished containers only — never posts
+    if (!store) { console.log('[probe-instagram] no database configured'); process.exit(1); }
+    const { decryptToken } = await import('./lib/social/social-vault.mjs');
+    const { probeInstagram } = await import('./lib/social/instagram-keys.mjs');
+    const p = await probeInstagram({ store, decrypt: decryptToken });
+    try { const { closeDb } = await import('./studio/lib/db.mjs'); await closeDb(); } catch { }
+    process.exit(p.ok ? 0 : 1);
+  }
   const adapters = store ? await liveAdapters(store) : ADAPTERS;
   const alert = async (fields) => {
     const { emitWarning, getDefaultWarningsStore } = await import('./lib/warnings-store.mjs');
