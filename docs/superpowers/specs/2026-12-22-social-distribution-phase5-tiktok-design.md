@@ -1,6 +1,6 @@
 # Social distribution: Phase 5 design (TikTok)
 
-*2026-12-22 · Design only, no code written yet. Owner approval is required before building starts. Tracked in issue #132.*
+*2026-12-22 · **Approved by the owner on 2026-12-22 with every recommended choice** (the bold option in each decision below). Tracked in issue #132.*
 *Builds on: [Phase 2 spec](2026-12-19-social-distribution-phase2-facebook-design.md) (Facebook, live on 4 Pages) · [Phase 3 spec](2026-12-22-social-distribution-phase3-instagram-design.md) (Instagram, being built) · [research](../../../research/social-distribution-fb-ig-tiktok-2026-12-12.md) §4, §11, §13 · TikTok developer docs re-read 2026-12-22 (links in "Sources").*
 
 ## In plain English
@@ -30,7 +30,7 @@ Only clips and Shorts go to TikTok. Documentaries stay on YouTube. Nothing chang
 | New social code, ready for TikTok | `social_accounts` already allows `platform='tiktok'` and has `token_rev`, `access_expires_at` and `refresh_expires_at` (unused so far). `publications` allows `awaiting_confirm`. `channel_destinations.mode` exists (default `auto`). `social-publisher.mjs` maps `tiktok → dryrun`, so no TikTok row can post today. `enqueue.mjs` already turns a `tiktokHandle` into a TikTok target. |
 | Plan notes | `PLAN.md`: "[~] TikTok 'Quarry Studio' own-app approval" and "B3 — TikTok posting (needs: Google Play 'Quarry Studio' app approval)". The Google Play wording looks stale: TikTok approval happens in TikTok's developer portal. |
 
-## Owner decisions needed (recommendations in bold)
+## Owner decisions recorded (2026-12-22): the recommendation (bold) in each was chosen
 
 1. **Which TikTok accounts:** **5a starts with one account only: quotequarry → @muzzamilhassan16** (the one TikTok account we know, already branded Quote Quarry). Each other channel gets TikTok only after you create a separate TikTok account for it. Don't post several brands to one account. Alternatively, create accounts for all channels now.
 2. **How many drafts:** **at most 1 draft per account per day**, the same as Facebook and Instagram. Studio also never has more than 3 un-posted drafts waiting, which leaves room under TikTok's limit of 5 for anything you upload by hand.

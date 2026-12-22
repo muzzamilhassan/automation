@@ -1,6 +1,6 @@
 # Social distribution: Phase 4 design (views and likes for Facebook and Instagram Reels)
 
-*2026-12-22 · Design only, no code written yet. Owner approval is required before building starts. Tracked in issue #132.*
+*2026-12-22 · **Approved by the owner on 2026-12-22 with every recommended choice** (the bold option in each decision below). Tracked in issue #132.*
 *Builds on: [Phase 2 spec](2026-12-19-social-distribution-phase2-facebook-design.md) (Facebook, live on 4 Pages since 2026-12-19) · [Phase 3 spec](2026-12-22-social-distribution-phase3-instagram-design.md) (Instagram, being built) · [research](../../../research/social-distribution-fb-ig-tiktok-2026-12-12.md) §2, §3.2, §9, §13 · [Meta app runbook](../../runbooks/meta-app-quarry-studio.md) · Meta docs read 2026-12-22 (listed in "Meta facts checked").*
 
 ## In plain English
@@ -15,7 +15,7 @@ Reels are going out on Facebook every day, but Studio can't yet tell you whether
 6. **One-time setup, about 5 minutes.** You tick 2 extra permissions inside the Meta app and click **Reconnect Facebook** once. Until then, Studio says "Stats need a reconnect" and never shows a fake 0.
 7. Reading numbers never posts anything, and never pauses or changes posting. If it breaks, the Reels keep going out.
 
-## Owner decisions needed (recommendations in bold)
+## Owner decisions recorded (2026-12-22): the recommendation (bold) in each was chosen
 
 1. **The main number on each Reel.** **Facebook: "plays" (first plays, not counting replays). Instagram: "views".** Likes, comments and shares show next to it. Watch time and replays are in the detail view. Or: count replays too, which gives a bigger number that is less honest.
 2. **How long each Reel is tracked.** **Every night for its first 28 days, then once a week until day 90, then stop.** After day 90 only 5 readings per Reel are kept (day 2, 7, 28, 90 and the last one). Or: track forever (more calls, little new information, since most Reels stop growing within weeks).
