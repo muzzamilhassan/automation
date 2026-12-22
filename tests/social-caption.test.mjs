@@ -56,3 +56,40 @@ test('S2-16: empty / missing input → title alone or empty string, never throws
 test('S2-16: blank-line runs collapse to one blank line', () => {
   assert.equal(buildCaption({ title: 'T', description: 'a\n\n\n\nb' }), 'T\n\na\n\nb');
 });
+
+// #132 Phase 3 — the Instagram caption (spec owner decision 4; EARS S3-8). QA row 8.
+test('S3-8: Instagram caption — title once, and no web links at all (not only YouTube ones)', () => {
+  const c = buildCaption({
+    title: 'Rule 7',
+    description: 'Rule 7\n\nRead the guide: https://example.com/guide\nMore at www.example.org and http://x.y/z today.\nhttps://youtu.be/abc\nBody line.',
+  }, { platform: 'instagram' });
+  assert.equal(c.split('Rule 7').length - 1, 1);
+  assert.doesNotMatch(c, /https?:\/\/|www\./i);
+  assert.match(c, /More at and today\.|More at today\./);
+  assert.match(c, /Body line\.$/);
+  assert.doesNotMatch(c, /Read the guide:/, 'a label left empty by a removed link goes too');
+});
+
+test('S3-8: Instagram caption keeps at most 30 hashtags (the first 30)', () => {
+  const tags = Array.from({ length: 40 }, (_, i) => `#tag${i + 1}`).join(' ');
+  const c = buildCaption({ title: 'T', description: `Body #inline\n${tags}` }, { platform: 'instagram' });
+  const found = c.match(/#[\p{L}\p{N}_]+/gu) || [];
+  assert.equal(found.length, 30);
+  assert.equal(found[0], '#inline');
+  assert.ok(!c.includes('#tag30'), 'the 31st hashtag onwards is dropped');
+  assert.ok(c.includes('#tag29'));
+});
+
+test('S3-8: Instagram caption is at most 2,200 characters, cut at a line break', () => {
+  const lines = Array.from({ length: 80 }, (_, i) => `Line ${i} ${'x'.repeat(40)}`).join('\n');
+  const c = buildCaption({ title: 'T', description: lines }, { platform: 'instagram' });
+  assert.ok(c.length <= 2200 && c.length > 2000, `length ${c.length}`);
+  assert.match(c, /x$/);
+});
+
+test('S3-8: the Facebook caption is unchanged by the Instagram option (default platform)', () => {
+  const input = { title: 'T', description: 'Visit https://example.com\n#a #b' };
+  assert.equal(buildCaption(input), buildCaption(input, { platform: 'facebook' }));
+  assert.match(buildCaption(input), /https:\/\/example\.com/);
+  assert.equal(CAPTION_MAX, 2000);
+});
