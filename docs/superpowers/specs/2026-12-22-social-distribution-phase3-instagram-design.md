@@ -1,6 +1,6 @@
 # Social distribution: Phase 3 design (Instagram Reels)
 
-*2026-12-22 · Design only, no code written yet. Owner approval is required before building starts. Tracked in issue #132.*
+*2026-12-22 · Approved by the owner on 2026-12-22 (all recommended choices). Tracked in issue #132.*
 *Builds on: [Phase 2 spec](2026-12-19-social-distribution-phase2-facebook-design.md) (Facebook, live on 4 Pages since 2026-12-19) · [research](../../../research/social-distribution-fb-ig-tiktok-2026-12-12.md) §3 · Meta docs read 2026-12-22 (content publishing, resumable uploads, IG User Media reference).*
 
 ## In plain English
@@ -20,12 +20,14 @@ Every clip that goes to a channel's Facebook Page will also go to that channel's
 4. Same safety as Facebook: one clip can never become two Instagram posts, problems show in plain words with Cancel and Retry, and the same switches stop everything.
 5. Studio hands the clip file straight to Instagram. The old Instagram script's free public file site (uguu.se) is not used.
 
-## Owner decisions needed (recommendations in bold)
+## Owner decisions recorded (2026-12-22)
 
-1. **Rollout:** **switch on @quotequarry8 first, check its first Reel logged-out, then switch on the other 3 the same day.** Or: all 4 at once, as you chose for Facebook.
-2. **Daily limit:** **1 Reel per account per day**, the same as Facebook. Instagram itself allows far more (50–100 a day).
-3. **"Made with AI" label:** **copy each channel's YouTube setting.** Where the YouTube upload is marked as altered/synthetic content, the Instagram Reel gets Meta's `is_ai_generated` label too. Or: never / always.
-4. **Captions:** **the Facebook caption** (title once, no YouTube-only lines), plus Instagram's limits. Web links are removed (they aren't clickable on Instagram), at most 30 hashtags, at most 2,200 characters.
+The owner approved the design with every recommended choice:
+
+1. **Rollout:** switch on @quotequarry8 first, check its first Reel logged-out, then switch on the other 3 the same day.
+2. **Daily limit:** 1 Reel per account per UTC day, the same as Facebook.
+3. **"Made with AI" label:** copy each channel's YouTube setting. `is_ai_generated` follows `containsSyntheticMediaFor` (`lib/synthetic-media.mjs`) with the channel's `kit.syntheticMedia`, the same rule the clip lane uses for YouTube.
+4. **Captions:** the Facebook caption plus Instagram's limits: no web links at all, at most 30 hashtags, at most 2,200 characters.
 
 ## Goal
 
