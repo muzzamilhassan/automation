@@ -654,6 +654,69 @@ export function makeSocialStore(deps) {
     });
   }
 
+  // -------------------------------------------------------------------------
+  // #132 Phase 3 — Instagram (spec D1, D2, D7; EARS S3-1, S3-4).
+  // -------------------------------------------------------------------------
+  /**
+   * S3-1 / D2: one `instagram` destination per channel whose linked Facebook
+   * Page has an Instagram row (account_ref = IG user ID, linked to that row).
+   * Born disabled; a re-run never duplicates (PK) and keeps the owner's switch
+   * — unless the Page's Instagram account changed, then it follows the new
+   * account and is switched off (a switch is never carried to another account).
+   */
+  function seedInstagramDestinations() {
+    return guarded(async () => {
+      const rows = await dbClient(
+        `INSERT INTO channel_destinations (channel_slug, platform, account_ref, social_account_id, enabled, config, updated_at)
+         SELECT DISTINCT ON (d.channel_slug) d.channel_slug, 'instagram', ig.external_id, ig.id, false, '{}'::jsonb, $1::timestamptz
+         FROM channel_destinations d
+         JOIN social_accounts p ON p.id = d.social_account_id AND p.platform = 'facebook' AND p.account_type = 'page'
+         JOIN social_accounts ig ON ig.parent_account_id = p.id AND ig.platform = 'instagram'
+         WHERE d.platform = 'facebook'
+         ORDER BY d.channel_slug, ig.connected_at DESC
+         ON CONFLICT (channel_slug, platform) DO UPDATE SET
+           enabled = channel_destinations.enabled AND channel_destinations.account_ref IS NOT DISTINCT FROM EXCLUDED.account_ref,
+           account_ref = EXCLUDED.account_ref, social_account_id = EXCLUDED.social_account_id, updated_at = EXCLUDED.updated_at
+         RETURNING channel_slug, (xmax = 0) AS created`,
+        [now()],
+      );
+      return { ok: true, created: rows.filter((r) => r.created === true).length, channels: rows.map((r) => r.channel_slug) };
+    });
+  }
+
+  /** One account with its parent link and status — never token material. */
+  function getAccount(id) {
+    return guarded(async () => {
+      if (!isStr(id)) return { ok: false, error: 'id_required' };
+      const rows = await dbClient(
+        `SELECT id, platform, external_id, parent_account_id, account_type, handle, status FROM social_accounts WHERE id = $1`,
+        [id],
+      );
+      return rows.length ? { ok: true, account: rows[0] } : { ok: false, error: 'not_found' };
+    });
+  }
+
+  /**
+   * S3-4 / D7: an Instagram container that EXPIRED or ERRORed before it was
+   * published may be replaced by ONE fresh container. Only from the handle the
+   * caller saw (a stale run never overwrites); the old one is kept in
+   * options.replaced_handles so the adapter allows the swap at most once.
+   */
+  function replaceHandle(id, oldHandle, newHandle, contentHash = null) {
+    return guarded(async () => {
+      if (!isStr(id) || !isStr(oldHandle) || !isStr(newHandle)) return { ok: false, error: 'id_and_handles_required' };
+      const rows = await dbClient(
+        `UPDATE publications SET external_handle = $3, status = 'uploading', content_hash = COALESCE($5, content_hash),
+           options = COALESCE(options, '{}'::jsonb) || jsonb_build_object('replaced_handles', COALESCE(options->'replaced_handles', '[]'::jsonb) || to_jsonb($2::text)),
+           updated_at = $4
+         WHERE id = $1 AND external_handle = $2
+         RETURNING id`,
+        [id, oldHandle, newHandle, now(), contentHash],
+      );
+      return rows.length ? { ok: true } : { ok: false, error: 'handle_changed' };
+    });
+  }
+
   function getPublication(id) {
     return guarded(async () => {
       if (!isStr(id)) return { ok: false, error: 'id_required' };
@@ -666,6 +729,7 @@ export function makeSocialStore(deps) {
     ensureSchema, seedDestination, listDestinations, enqueuePublication, claimDue, recordAttempt, finishPublication, listForChannel,
     upsertAccount, listAccounts, getAccountToken, setAccountStatus, revokeMetaAccounts, linkDestinations, destinationsWithAccounts, destinationRefs, pruneUnmappedPages,
     setDestinationEnabled, markUploading, countPostedOnDay, holdAccountRows, releaseAuthHolds, releaseHeld, cancelPublication, retryPublication, getPublication,
+    seedInstagramDestinations, getAccount, replaceHandle,
   };
 }
 

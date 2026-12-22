@@ -33,6 +33,9 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
     if (sql.startsWith('SELECT id, platform, external_id, status, token_enc FROM social_accounts WHERE id = $1')) {
       return tables.social_accounts.filter((a) => a.id === params[0]).map((a) => ({ id: a.id, platform: a.platform, external_id: a.external_id, status: a.status, token_enc: a.token_enc }));
     }
+    if (sql.startsWith('SELECT id, platform, external_id, parent_account_id, account_type, handle, status FROM social_accounts WHERE id = $1')) {
+      return tables.social_accounts.filter((a) => a.id === params[0]).map(({ id, platform, external_id, parent_account_id, account_type, handle, status }) => ({ id, platform, external_id, parent_account_id, account_type, handle, status }));
+    }
     if (sql.startsWith('UPDATE social_accounts SET status = $2')) {
       const a = tables.social_accounts.find((x) => x.id === params[0]);
       if (!a) return [];
@@ -67,6 +70,29 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
     // ------------------------------------------------------------ destinations
     if (sql.startsWith('SELECT DISTINCT account_ref FROM channel_destinations WHERE platform = $1')) {
       return [...new Set(tables.channel_destinations.filter((d) => d.platform === params[0] && d.account_ref != null).map((d) => d.account_ref))].map((account_ref) => ({ account_ref }));
+    }
+    if (sql.startsWith('INSERT INTO channel_destinations (channel_slug, platform, account_ref, social_account_id, enabled, config, updated_at) SELECT DISTINCT ON (d.channel_slug)')) {
+      // Phase 3 (S3-1): mirror of seedInstagramDestinations — Page-linked IG rows → disabled instagram destinations
+      if (!/ON CONFLICT \(channel_slug, platform\) DO UPDATE/.test(sql)) throw new Error('instagram seed must upsert');
+      const [at] = params;
+      const out = [];
+      const fbDests = tables.channel_destinations.filter((d) => d.platform === 'facebook').sort((a, b) => a.channel_slug.localeCompare(b.channel_slug));
+      for (const d of fbDests) {
+        const page = tables.social_accounts.find((a) => a.id === d.social_account_id && a.platform === 'facebook' && a.account_type === 'page');
+        if (!page) continue;
+        const ig = tables.social_accounts.filter((a) => a.platform === 'instagram' && a.parent_account_id === page.id)
+          .sort((a, b) => new Date(b.connected_at) - new Date(a.connected_at))[0];
+        if (!ig) continue;
+        const ex = tables.channel_destinations.find((r) => r.channel_slug === d.channel_slug && r.platform === 'instagram');
+        if (ex) {
+          Object.assign(ex, { enabled: ex.enabled && ex.account_ref === ig.external_id, account_ref: ig.external_id, social_account_id: ig.id, updated_at: at });
+          out.push({ channel_slug: d.channel_slug, created: false });
+        } else {
+          tables.channel_destinations.push({ channel_slug: d.channel_slug, platform: 'instagram', account_ref: ig.external_id, enabled: false, mode: 'auto', config: {}, social_account_id: ig.id, updated_by: null, updated_at: at });
+          out.push({ channel_slug: d.channel_slug, created: true });
+        }
+      }
+      return out;
     }
     if (sql.startsWith('INSERT INTO channel_destinations')) {
       const [channel_slug, platform, account_ref, config] = params;
@@ -153,6 +179,17 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
       if (!r || r.external_handle) return [];
       Object.assign(r, { status: 'uploading', external_handle: params[1], updated_at: params[2] });
       if (params[3]) r.content_hash = params[3];
+      return [{ id: r.id }];
+    }
+    if (sql.startsWith('UPDATE publications SET external_handle = $3, status = \'uploading\'')) {
+      // Phase 3 (S3-4): mirror of replaceHandle — only from the expected handle
+      const [id, oldHandle, newHandle, at, hash] = params;
+      const r = pubById(id);
+      if (!r || r.external_handle !== oldHandle) return [];
+      const opts = { ...(r.options || {}) };
+      opts.replaced_handles = [...(Array.isArray(opts.replaced_handles) ? opts.replaced_handles : []), oldHandle];
+      Object.assign(r, { external_handle: newHandle, status: 'uploading', options: opts, updated_at: at });
+      if (hash) r.content_hash = hash;
       return [{ id: r.id }];
     }
     if (sql.startsWith('SELECT count(*)::int AS n FROM publications')) {
