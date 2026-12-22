@@ -15,5 +15,5 @@ talks. No camera moves.
 | 4 | With the option on, items without a heard cue word are spread to the end of the speech, not bunched at the start (F3) | Unit test: a 5-s sentence with 4 unmatched items | |
 | 5 | The still-stretch check reports per scene and for the episode (F1) | Unit test with known timings; the dry-run log shows it | |
 | 6 | No camera move, headline unchanged (F5) | Code read: no transform added to the headline or the page | |
-| 7 | The CI test renders (before/after) meet the target: static ≤ 30%, longest still ≤ 8 s (F6) | M0 tool on both renders | |
+| 7 | The CI test renders (before/after) meet the target: static ≤ 30%, longest still ≤ 8 s (F6) | M0 tool on both renders | **FAIL (21 Dec)** — IC 20 Dec script, 2 chapters, CI runs 50650351333 / 50650369594: today 53.6% still, longest 12.9 s, 23 shots; sentence pacing 49.7%, longest 14.9 s, 24 shots. Cause seen in the frames: scene types with few reveal events (e.g. `compare` = 2 cards, each card's rows arrive with it) hold still once built; spreading only moves items the voice never names. Next: rows revealed one per beat (CxB CORRECTIONS point 6) |
 | 8 | The owner watched both and said yes before any version bump (F6, F7) | Owner's answer | |
