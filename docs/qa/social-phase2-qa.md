@@ -85,3 +85,10 @@ Rule: a row is PASS only with real evidence, such as quoted test output, a scree
 Notes:
 - This laptop's `.env` `MASTER_KEY` can't decrypt keys Studio wrote, so it differs from Vercel's. Before step C, confirm the GitHub secret `MASTER_KEY` matches Vercel's: the publisher runs on GitHub and must decrypt the Page keys. If they differ, the first run marks the account "needs reconnecting", so it fails visibly and posts nothing.
 - The Vercel MCP was registered at user level in `~/.claude.json` (`https://mcp.vercel.com`); signing in to it needs `/mcp` in an interactive session.
+
+## Live results: first Reels (check run 2026-12-22, owner-requested check for 21 Dec)
+
+| # | Status | Evidence |
+|---|---|---|
+| L3 | ✅ PASS | 5 Reels published 20–22 Dec: Reliq North ×2 (`/reel/1824665548791518/`, `/reel/1959986348715852/`), Silent Wealth ×1 (`/reel/1995014904811853/`), Eon Ventures ×2 (`/reel/3843794842441457/`, `/reel/2283338622231269/`). Each opened in a logged-out browser (fresh context, desktop and iPhone 13): a video element is present, no "content isn't available", and the title matches the clip. Every clip upload since go-live has exactly 1 Facebook row; the 4 documentaries are `held/kind_not_published`; the yt-bot clip has no row (no Facebook Page). 0 duplicate rows, 0 duplicate Meta handles, never more than 1 published per Page per UTC day (a `daily_limit` deferral worked once). All 4 Pages are still `connected`, so GitHub's MASTER_KEY decrypts the Page keys: the step-C risk did not happen |
+| L4 | ⏳ running | Two live problems found and fixed in `b5744612`: (1) GitHub fired `social-publish.yml`'s 20-min schedule only 14 times in 3 days (gaps of 3–9.5 h), so Reels posted 3–17 h after YouTube. Fix: cron-job.org job "Quarry social publisher" at :10/:30/:50 UTC (`node scripts/setup-cronjob.mjs --social`), **not yet created: needs the owner's OK**. (2) Meta answers 100/33 for a just-published video, which was counted as a retryable failure (3 of 5 Reels used a 2nd try). Fix: it now means "not visible yet" and never uses up an attempt |
