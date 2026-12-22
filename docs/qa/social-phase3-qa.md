@@ -52,3 +52,12 @@ Rule: a row is PASS only with real evidence, such as quoted test output, a scree
 | 12 | ✅ PASS | Full `npm test` on the branch: 3,559 tests, 3,538 pass, **18 fail**; on clean `origin/main` (096bfd2b): 3,517 tests, 3,496 pass, 18 fail — the **same 18 by name, 0 new**. `npx next build` exit 0; all 5 `/api/social/*` routes compiled |
 
 **Real Neon:** each new store statement (`seedInstagramDestinations` ×2, `getAccount` ×2, `replaceHandle` ×3, plus `markUploading`) ran inside one transaction that was always rolled back: 11/11 OK, 0 test rows and 0 Instagram destinations left afterwards.
+
+## Live results: rollout step B (2026-12-22, posts nothing)
+
+| # | Status | Evidence |
+|---|---|---|
+| L1 | ✅ PASS | `social-publish.yml` dispatched with `probe: instagram` (run 51128163833, success). For each account it only **created** a REELS/resumable container (no bytes, never `media_publish`; unpublished containers expire after 24 h). Log: `17841467537639505` (@quotequarry8), `17841429324042303` (@silentwealth.hq), `17841438047372186` (@moneyrulebook.hq), `17841431732655592` (@debtfreedoctrine.hq) — each `page key: ok` and `user key: ok`. Meta accepted both keys, so the adapter keeps `IG_KEY_SOURCE = 'page'` (the key Studio stores per channel Page; it doesn't depend on the owner's own login). The log shows only the IG account IDs and ok/err |
+| L2 | ✅ PASS | Backfill: `seedInstagramDestinations()` run once against Neon → `created: 4`. Read-only check afterwards: debt-free-doctrine → @debtfreedoctrine.hq, investors-compass → @silentwealth.hq, money-rulebook → @moneyrulebook.hq, quotequarry → @quotequarry8; each linked to its Instagram row, account `connected`, switch **off**. Real Instagram publications: 0 |
+
+Still waiting for the owner: deploy Studio (the switch shows after the deploy), then step C (switch on @quotequarry8).
