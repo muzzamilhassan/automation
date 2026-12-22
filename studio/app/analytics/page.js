@@ -27,6 +27,7 @@ import { RETENTION_GOAL } from '@/lib/site-data';
 import { useBrands } from '@/components/use-brands'; // #125: live brand marks
 import { fmt } from '@/lib/utils';
 import DataTable from '@/components/DataTable';
+import SocialAnalyticsCard from '@/components/SocialAnalyticsCard'; // #132 Phase 4: Facebook & Instagram Reel numbers
 // live fix wave C2: one total, honest zeros, real names, readable watch time
 import {
   watchMinutes, fmtWatchTime, fmtDelta, countedOnly, lastDataDay, fmtDay,
@@ -329,6 +330,10 @@ export default function Analytics() {
           </div>
         </Card>
       </div>
+
+      {/* #132 Phase 4 (D9): Facebook & Instagram next to the leaderboard — same
+          channel picker and 7/28/90-day choice, Neon only */}
+      <SocialAnalyticsCard days={snapDays} sel={sel} brand={BRAND} brandOf={brandOf} />
 
       {/* owner re-auth checklist (D19): channels whose latest nightly scope
           probe lacked yt-analytics.readonly — the oauth start route is the
