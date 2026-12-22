@@ -12,6 +12,11 @@ on:
     # 05:17 UTC = 10:17 PKT — off-peak; D-1 numbers have had the day to settle
     - cron: '17 5 * * *'
   workflow_dispatch:
+    inputs:
+      social_metrics:
+        description: 'Also run the Facebook & Instagram stats job once, even while SOCIAL_METRICS is off (#132 Phase 4, rollout step B)'
+        type: boolean
+        default: false
 
 concurrency:
   group: analytics-nightly
@@ -58,3 +63,32 @@ jobs:
           # owner 2026-12-17: Behind The AI Bill (yt-bot, a separate Google account). A multi-line secret is fine in env:
           YT_TOKEN_YT_BOT: ${{ secrets.YT_TOKEN_YT_BOT }}
         run: node scripts/analytics-nightly.mjs
+
+  # #132 Phase 4 (spec D4, S4-12): Facebook / Instagram Reel stats. Its own job:
+  # no `needs` either way, so one failing never fails or delays the other.
+  # Runs only while the repo variable SOCIAL_METRICS is 'on' (rollout step D),
+  # or for one manual run with the `social_metrics` input (rollout step B).
+  # Read-only towards posting; the log shows totals only (public repo).
+  social-metrics:
+    name: 📊 Collect Facebook & Instagram Reel stats
+    if: ${{ vars.SOCIAL_METRICS == 'on' || inputs.social_metrics == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: 📦 Install Dependencies
+        run: npm install
+
+      - name: 📊 Read Reel stats (due Reels, one call each, ~1/s)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          SOCIAL_METRICS: ${{ inputs.social_metrics == true && 'on' || vars.SOCIAL_METRICS }}
+        run: node scripts/social-metrics-nightly.mjs
