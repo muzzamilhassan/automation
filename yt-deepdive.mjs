@@ -1195,7 +1195,8 @@ async function resumeApprovedDoc({ slug, jobId, b }) {
   const script = {
     title: stored.hook,
     intro: typeof stored.intro === 'string' ? stored.intro : '',
-    chapters: (Array.isArray(stored.points) ? stored.points : []).map((p) => ({ title: p?.title || '', text: p?.line || p?.text || '' })),
+    // + each chapter's key_line / footage / photos when stored (docs/qa/review-keeps-chapters-qa.md)
+    chapters: seams.docChaptersOf(stored.points),
     outro: stored.closing || '',
     source: 'review-stored',
   };
@@ -1570,7 +1571,8 @@ if (GENERATE_ONLY) {
     script: {
       hook: script.title,
       intro: script.intro,
-      points: (script.chapters || []).map((c) => ({ title: c.title, line: c.text })),
+      // {title, line} + the writer's key_line / footage / photos, so the resume renders them (docs/qa/review-keeps-chapters-qa.md)
+      points: seams.docPointsOf(script.chapters),
       closing: script.outro,
       thumbHeadline: script.title,
     },

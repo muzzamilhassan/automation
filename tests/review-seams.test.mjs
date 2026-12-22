@@ -1416,6 +1416,44 @@ describe('#106 T5c — RESUME renders the doc from the STORED input (real yt-dee
   });
 });
 
+// docs/qa/review-keeps-chapters-qa.md rows 7-8: the writer's per-chapter extras
+// (key_line / footage / photos) ride the review record and come back on resume.
+const CHAPTER_EXTRAS = {
+  key_line: 'exactly the stored words',
+  footage: ['ancient stone gate', 'candle on wooden desk'],
+  photos: [{ for: 'stored words', search: 'old book on table' }],
+};
+
+describe('review keeps chapters — the doc extras survive the review save and the approved resume (real yt-deepdive spawn)', () => {
+  test('row 7: a generate-only run stores each chapter\'s key_line, footage and photos; a chapter without them stays {title, line}', () => {
+    const episode = { ...DOC_EPISODE, chapters: DOC_EPISODE.chapters.map((c, i) => (i === 0 ? { ...c, ...CHAPTER_EXTRAS } : c)) };
+    const r = runYtDeepdive({ env: { ...DOC_GEN_ENV, T5C_EPISODE_JSON: JSON.stringify(episode) }, engine: SPY_DOC_ENGINE_GEN, store: SPY_DOC_STORE_GEN, intents: SPY_DOC_INTENTS_GEN });
+    assert.equal(r.status, 0, 'the generate-only doc run exits 0\n' + r.stdout + r.stderr);
+    const saves = r.spy.filter((c) => c.mod === 'docstore' && c.fn === 'saveScript');
+    assert.equal(saves.length, 1, 'exactly one script persisted');
+    const points = saves[0].args.fullRenderInput.points;
+    assert.deepEqual(points[0], { title: DOC_EPISODE.chapters[0].title, line: DOC_EPISODE.chapters[0].text, ...CHAPTER_EXTRAS });
+    assert.deepEqual(points.slice(1), DOC_EPISODE.chapters.slice(1).map((c) => ({ title: c.title, line: c.text })));
+  });
+
+  test('row 8: a resume whose stored points carry extras renders the approved words byte for byte', () => {
+    const stored = { ...STORED_DOC, points: STORED_DOC.points.map((p, i) => (i === 0 ? { ...p, ...CHAPTER_EXTRAS } : p)) };
+    const r = runYtDeepdive({
+      env: { PIPELINE_RESUME_JOB_ID: 'held-job-doc-1', PIPELINE_JOB_ID: 'spy-job-doc-2', T5C_STORED_DOC_JSON: JSON.stringify(stored) },
+      engine: SPY_DOC_ENGINE_RESUME, store: SPY_DOC_STORE_RESUME, intents: SPY_DOC_INTENTS_RESUME,
+    });
+    assert.equal(r.status, 0, 'the resumed doc run ships and exits 0\n' + r.stdout + r.stderr);
+    const narrated = r.spy.filter((c) => c.mod === 'doccp' && c.fn === 'execFileSync' && c.args.txt != null).map((c) => c.args.txt);
+    assert.deepEqual(narrated, [STORED_DOC.intro, ...STORED_DOC.points.map((p) => p.line), STORED_DOC.closing]);
+  });
+
+  test('both doc sites use the shared review-seams mappings (the save keeps extras, the resume restores them)', () => {
+    const dd = fs.readFileSync(path.join(ROOT, 'yt-deepdive.mjs'), 'utf8');
+    assert.match(dd, /points: seams\.docPointsOf\(script\.chapters\)/, 'the review save stores the chapters through docPointsOf');
+    assert.match(dd, /chapters: seams\.docChaptersOf\(stored\.points\)/, 'the approved resume rebuilds the chapters through docChaptersOf');
+  });
+});
+
 // ---------------------------------------------------------------------------
 // #106 Phase 5 T2c — DETERMINISTIC DISCLAIMERS (D4 / AC-P5-4, Ruling 5). The
 // narration keeps creative freedom; the DESCRIPTION carries compliance
