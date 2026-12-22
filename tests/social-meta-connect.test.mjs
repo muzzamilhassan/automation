@@ -256,3 +256,32 @@ test('connect fix: no channel Page reachable → nothing pruned, missing reporte
   assert.equal(r.redirect, '/channels/money-rulebook?facebook=connected&pages=0&missing=1');
   assert.ok(db.tables.social_accounts.some((a) => a.external_id === '777'), 'an empty result never prunes');
 });
+
+// #132 Phase 3 (spec D2; EARS S3-1) — QA row 1.
+const igConnect = (store) => handleMetaCallback({ user: OWNER, url: cb(`code=abc&state=${STATE}`), cookieHeader: cookie, env: ENV, fetch: fakeGraph().fetch, store, encrypt, audit: async () => {} });
+
+test('S3-1: connect keeps one disabled instagram destination for a channel whose Page has an Instagram account; reconnecting never duplicates it or switches it', async () => {
+  const { db, store } = await storeWithDest();
+  await igConnect(store);
+  let ig = db.tables.channel_destinations.filter((d) => d.platform === 'instagram');
+  assert.equal(ig.length, 1);
+  const igRow = db.tables.social_accounts.find((a) => a.platform === 'instagram');
+  assert.deepEqual({ slug: ig[0].channel_slug, ref: ig[0].account_ref, acc: ig[0].social_account_id, on: ig[0].enabled }, { slug: 'quotequarry', ref: '1784', acc: igRow.id, on: false });
+  await store.setDestinationEnabled({ channelSlug: 'quotequarry', platform: 'instagram', enabled: true });
+  await igConnect(store);
+  ig = db.tables.channel_destinations.filter((d) => d.platform === 'instagram');
+  assert.equal(ig.length, 1);
+  assert.equal(ig[0].enabled, true, 'a reconnect keeps the owner\'s switch');
+});
+
+test('S3-9: a reconnect puts Instagram rows held for auth back in the queue (same as the Page\'s)', async () => {
+  const { db, store } = await storeWithDest();
+  await igConnect(store);
+  const igId = db.tables.social_accounts.find((a) => a.platform === 'instagram').id;
+  await store.enqueuePublication({ channelSlug: 'quotequarry', platform: 'instagram', accountRef: '1784', sourceKind: 'clip', sourceVideoId: 'v', socialAccountId: igId, options: { shadow: false } });
+  await store.setAccountStatus(igId, { status: 'needs_relogin' });
+  await store.holdAccountRows(igId, 'auth');
+  await igConnect(store);
+  assert.equal(db.tables.publications[0].status, 'queued');
+  assert.equal(db.tables.social_accounts.find((a) => a.id === igId).status, 'connected');
+});

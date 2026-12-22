@@ -4,6 +4,9 @@
 // social_accounts row per Page (+ its linked Instagram account, + the
 // long-lived user key needed to revoke on Disconnect).
 //
+// Phase 3 (spec D2; EARS S3-1): the linked Instagram accounts also become
+// disabled `instagram` channel destinations.
+//
 // Pure handlers: the routes inject user, env, fetch, store, vault and audit,
 // so node --test proves every rule. Nothing here returns or logs a token.
 import { GRAPH_BASE, GRAPH_VERSION } from '../graph-version.mjs';
@@ -122,11 +125,16 @@ export async function handleMetaCallback({ user, url, cookieHeader = '', env = {
     const ig = p.instagram_business_account;
     if (ig && ig.id) {
       igCount++;
-      await store.upsertAccount({ platform: 'instagram', externalId: String(ig.id), handle: ig.username || null, displayName: ig.username ? `@${ig.username}` : '', accountType: 'ig_business', parentAccountId: a.account.id, tokenEnc: null, scopes: granted, connectedBy: by });
+      const igRow = await store.upsertAccount({ platform: 'instagram', externalId: String(ig.id), handle: ig.username || null, displayName: ig.username ? `@${ig.username}` : '', accountType: 'ig_business', parentAccountId: a.account.id, tokenEnc: null, scopes: granted, connectedBy: by });
+      // Phase 3 (S3-9): Instagram posts held for a broken key go back too
+      if (igRow.ok) await store.releaseAuthHolds(igRow.account.id);
     }
   }
   // Remove keys saved earlier for Pages no channel uses (never on an empty answer).
   if (pages.length) await store.pruneUnmappedPages(pages.map((p) => String(p.id)));
+  // Phase 3 (spec D2, S3-1): each channel Page's Instagram account becomes a
+  // disabled "Post to Instagram" destination (never duplicated, never switched on).
+  if (igCount && typeof store.seedInstagramDestinations === 'function') await store.seedInstagramDestinations();
   await audit(by, 'social.connect', `facebook: ${pages.length} channel Page(s), ${igCount} Instagram account(s)${missing ? `, ${missing} channel Page(s) not reachable` : ''}`);
   return out(`facebook=connected&pages=${pages.length}${missing ? `&missing=${missing}` : ''}`);
 }
