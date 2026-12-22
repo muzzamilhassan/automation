@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import { fetchBuffer } from "../lib/fetch-safe.mjs";
 import path from "node:path";
+import { queryWords, relevanceFloor, effectiveFloor } from "./relevance-floor.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -19,7 +20,10 @@ async function search(key, query, videoType) {
   }
 }
 
-export async function fetchBroll({ key, query, minDurationSec, outPath }) {
+// M2 step 1: minRelevance >= 1 (STOCK_RELEVANCE_FLOOR) drops clips below the relevance floor and
+// returns the chosen hit's Pixabay `tags` (lib/scene-media.mjs anachronisticClip reads them).
+// 0/absent = the pre-M2 choice and the pre-M2 result fields (tests/m2-relevance-floor.test.mjs).
+export async function fetchBroll({ key, query, minDurationSec, outPath, minRelevance = relevanceFloor(process.env.STOCK_RELEVANCE_FLOOR) }) {
   try {
     if (!key) throw new Error("no PIXABAY_API_KEY");
     const types = ["film", "stock_footage", "all"];
@@ -33,7 +37,7 @@ export async function fetchBroll({ key, query, minDurationSec, outPath }) {
     if (!hits.length) throw new Error("no results");
 
     const minDur = Math.max((minDurationSec || 6) * 0.9, 4);
-    const qWords = query.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
+    const qWords = queryWords(query);
     const usable = hits
       .filter((h) => h.duration >= minDur)
       .map((h) => {
@@ -41,24 +45,28 @@ export async function fetchBroll({ key, query, minDurationSec, outPath }) {
         if (!v) return null;
         const tags = String(h.tags || "").toLowerCase();
         const relevance = qWords.filter((w) => tags.includes(w)).length;
-        return { ...v, duration: h.duration, id: h.id, relevance };
+        return { ...v, duration: h.duration, id: h.id, relevance, hitTags: String(h.tags || "") };
       })
       .filter(Boolean)
       .sort((a, b) => b.relevance - a.relevance || a.size - b.size); // most on-topic, then smallest
 
     if (!usable.length) throw new Error("no clip long enough");
-    const pick = usable[0];
+    const floor = effectiveFloor(minRelevance, query);
+    const onTopic = floor ? usable.filter((c) => c.relevance >= floor) : usable;
+    if (!onTopic.length) throw new Error(`all clips below the relevance floor (${floor})`);
+    const pick = onTopic[0];
+    const extra = relevanceFloor(minRelevance) ? { tags: pick.hitTags } : {};
 
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     if (fs.existsSync(outPath) && fs.statSync(outPath).size > 100 * 1024) {
       console.log(`  [broll] cached ${path.basename(outPath)} (${query})`);
-      return { file: outPath, width: pick.width, height: pick.height, duration: pick.duration };
+      return { file: outPath, width: pick.width, height: pick.height, duration: pick.duration, ...extra };
     }
     // #65: deadline covers the body transfer
     const { buf } = await fetchBuffer(pick.url, { timeoutMs: 120000 });
     fs.writeFileSync(outPath, buf);
     console.log(`  [broll] ${query} -> ${path.basename(outPath)} ${pick.width}x${pick.height} ${pick.duration}s ${(buf.length / 1024 / 1024).toFixed(1)}MB`);
-    return { file: outPath, width: pick.width, height: pick.height, duration: pick.duration };
+    return { file: outPath, width: pick.width, height: pick.height, duration: pick.duration, ...extra };
   } catch (e) {
     console.warn(`  [broll] SKIP (${query}): ${String(e.message).slice(0, 100)}`);
     return null;

@@ -6,12 +6,12 @@ import { fetchBuffer } from "../lib/fetch-safe.mjs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { resolveBinary } from '../lib/ffmpeg.mjs';
+import { queryWords as qWords, relevanceFloor, effectiveFloor } from "./relevance-floor.mjs";
 
 const ROOT_DIR = path.resolve(import.meta.dirname, "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36";
 
-const qWords = (q) => q.toLowerCase().split(/\s+/).filter((w) => w.length > 2);
 const scoreText = (text, words) => words.filter((w) => String(text).toLowerCase().includes(w)).length;
 
 async function jget(url, headers, timeout = 25000) {
@@ -104,26 +104,38 @@ export function avoidHit(text, avoid) {
   return avoid.some((w) => have.has(String(w).toLowerCase()));
 }
 
-export async function fetchBestBroll({ query, minDurationSec = 10, outPath, pixabayKey, pexelsKey, excludeUrls, avoid }) {
+// The one clip to use from the merged candidates (throws when none is left). M2 step 1: with
+// minRelevance >= 1 (STOCK_RELEVANCE_FLOOR) a clip whose relevance is below the floor is dropped
+// first; 0/absent = exactly the pre-M2 choice (tests/m2-relevance-floor.test.mjs R1).
+export function chooseBroll(cands, { query, minDurationSec = 10, excludeUrls, avoid, minRelevance } = {}) {
+  if (!cands.length) throw new Error("no candidates from any provider");
+  if (excludeUrls && excludeUrls.size) cands = cands.filter((c) => !excludeUrls.has(c.url));
+  if (!cands.length) throw new Error("all candidates already used");
+  if (Array.isArray(avoid) && avoid.length) {
+    cands = cands.filter((c) => !avoidHit(c.text, avoid));
+    if (!cands.length) throw new Error("all candidates avoided");
+  }
+  const floor = effectiveFloor(minRelevance, query);
+  if (floor) {
+    cands = cands.filter((c) => c.relevance >= floor);
+    if (!cands.length) throw new Error(`all candidates below the relevance floor (${floor})`);
+  }
+
+  const minDur = Math.max((minDurationSec || 10) * 0.8, 6);
+  const scored = cands
+    .map((c) => ({ ...c, fits: c.duration >= minDur ? 1 : 0 }))
+    .sort((a, b) => (b.relevance - a.relevance) || (b.fits - a.fits) || (a.size - b.size));
+
+  return scored.find((c) => c.fits) || scored.sort((a, b) => b.duration - a.duration)[0];
+}
+
+export async function fetchBestBroll({ query, minDurationSec = 10, outPath, pixabayKey, pexelsKey, excludeUrls, avoid, minRelevance = relevanceFloor(process.env.STOCK_RELEVANCE_FLOOR) }) {
   try {
     const words = qWords(query);
     const results = await Promise.allSettled([pexelsCandidates(pexelsKey, query), pixabayCandidates(pixabayKey, query)]);
     let cands = [];
     for (const r of results) if (r.status === "fulfilled") cands.push(...r.value);
-    if (!cands.length) throw new Error("no candidates from any provider");
-    if (excludeUrls && excludeUrls.size) cands = cands.filter((c) => !excludeUrls.has(c.url));
-    if (!cands.length) throw new Error("all candidates already used");
-    if (Array.isArray(avoid) && avoid.length) {
-      cands = cands.filter((c) => !avoidHit(c.text, avoid));
-      if (!cands.length) throw new Error("all candidates avoided");
-    }
-
-    const minDur = Math.max((minDurationSec || 10) * 0.8, 6);
-    const scored = cands
-      .map((c) => ({ ...c, fits: c.duration >= minDur ? 1 : 0 }))
-      .sort((a, b) => (b.relevance - a.relevance) || (b.fits - a.fits) || (a.size - b.size));
-
-    const best = scored.find((c) => c.fits) || scored.sort((a, b) => b.duration - a.duration)[0];
+    const best = chooseBroll(cands, { query, minDurationSec, excludeUrls, avoid, minRelevance });
     const ok = await download(best.url, outPath);
     if (!ok) throw new Error("download failed");
     // display version: 1080p, pre-extended — the renderer-decodes-cheap version
