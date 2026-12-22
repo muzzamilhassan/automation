@@ -3,6 +3,7 @@ import { onColour } from "./on-colour.mjs";
 import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
 import { cueTimes, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
+import { fitLabel, LABEL_LIMITS } from "./fit-text.mjs";
 
 // ============ CXB DECK — white editorial explainer ============
 // Re-measured from the reference video itself on 2026-12-12
@@ -313,7 +314,7 @@ const STitle: React.FC<{ s: any }> = ({ s }) => {
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
-      {s.phrase ? <Phrase text={s.phrase} words={s.words} accent={s.phraseAccent} /> : null}
+      {s.phrase ? <Phrase text={s.phrase} words={s.words} accent={s.phraseAccent} size={fitLabel(s.phrase, LABEL_LIMITS.phrase, 104)} /> : null}
       {s.sub ? (
         <Fade at={last + 0.5} style={{ position: "absolute", left: M, top: s.phrase ? 680 : 420 }}>
           <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 30, color: MUTED }}>{s.sub}</div>
@@ -432,7 +433,7 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
             return (
               <div key={i} style={{ opacity: o, marginTop: gap, height: rowH, boxSizing: "border-box", border: `2px solid ${LINE}`, borderRadius: 14, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
                 <Tile icon={k.icon} colour={colour} size={kidTile} round />
-                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: kidFont, color: INK, minWidth: 420 }}>{k.text}</span>
+                <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: fitLabel(k.text, LABEL_LIMITS.kid, kidFont), color: INK, minWidth: 420 }}>{k.text}</span>
                 <div style={{ display: "flex", gap: 40, marginLeft: "auto", alignItems: "center" }}>
                   {(k.fields || []).map((f, j) => (
                     <div key={j} style={{ opacity: ramp(t, times[i] + 0.25 + j * 0.15) }}>
@@ -525,11 +526,11 @@ const SCompare: React.FC<{ s: any }> = ({ s }) => {
         <Card tone={colour} style={{ padding: "30px 34px 22px", minHeight: cardH }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 18 }}>
             <Tile icon={side?.icon} colour={colour} size={72} />
-            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 42, color: INK, letterSpacing: "-0.02em" }}>{side?.title || ""}</div>
+            <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fitLabel(side?.title || "", LABEL_LIMITS.label, 42), color: INK, letterSpacing: "-0.02em" }}>{side?.title || ""}</div>
             {side?.tag ? <span style={{ marginLeft: "auto" }}><Pill text={side.tag} colour={colour} /></span> : null}
           </div>
           {(side?.rows || []).map((r: string, i: number) => (
-            <div key={i} style={{ opacity: ramp(t, rowAt[i]), display: "flex", alignItems: "center", gap: 16, padding: `${pad}px 0`, borderTop: `2px solid ${LINE}`, fontFamily: SANS, fontWeight: 600, fontSize: 30, color: INK }}>
+            <div key={i} style={{ opacity: ramp(t, rowAt[i]), display: "flex", alignItems: "center", gap: 16, padding: `${pad}px 0`, borderTop: `2px solid ${LINE}`, fontFamily: SANS, fontWeight: 600, fontSize: fitLabel(r, LABEL_LIMITS.row, 30), color: INK }}>
               <span style={{ width: 12, height: 12, borderRadius: 6, background: colour, flex: "0 0 auto" }} />
               {r}
             </div>
@@ -576,7 +577,7 @@ const SBars: React.FC<{ s: any }> = ({ s }) => {
             const grow = interpolate(t, [times[i], times[i] + 0.9], [0, 1], { ...CLAMP, easing: Easing.out(Easing.cubic) });
             return (
               <div key={i} style={{ opacity: ramp(t, times[i], 0.25), display: "flex", alignItems: "center", gap: 28, marginTop: barGap }}>
-                <div style={{ width: 340, fontFamily: SANS, fontWeight: 700, fontSize: 30, color: INK }}>{b.label}</div>
+                <div style={{ width: 340, fontFamily: SANS, fontWeight: 700, fontSize: fitLabel(b.label, LABEL_LIMITS.label, 30), color: INK }}>{b.label}</div>
                 <div style={{ flex: 1, height: barH, background: SOFT, border: `2px solid ${LINE}`, borderRadius: 12, overflow: "hidden", boxSizing: "border-box" }}>
                   <div style={{ height: "100%", width: `${(b.v / max) * 100 * grow}%`, background: colour, borderRadius: 10 }} />
                 </div>
@@ -618,12 +619,12 @@ const SRecap: React.FC<{ s: any }> = ({ s }) => {
               <Card tone={toneOf(colour)} style={{ width: W, height: H, position: "relative", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 28, padding: "0 30px", textAlign: "center" }}>
                 <div style={{ position: "absolute", right: 26, top: 22, fontFamily: MONO, fontWeight: 700, fontSize: 22, color: MUTED }}>{num}</div>
                 <Tile icon={it.icon} colour={colour} size={112} />
-                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 40, lineHeight: 1.15, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fitLabel(it.text, LABEL_LIMITS.item, 40), lineHeight: 1.15, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
               </Card>
             ) : (
               <Card tone={toneOf(colour)} depth={10} style={{ width: W, height: H, display: "flex", alignItems: "center", gap: 22, padding: "0 28px" }}>
                 <Tile icon={it.icon} colour={colour} size={72} />
-                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 34, lineHeight: 1.15, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
+                <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fitLabel(it.text, LABEL_LIMITS.item, 34), lineHeight: 1.15, color: INK, letterSpacing: "-0.01em" }}>{it.text}</div>
                 <div style={{ marginLeft: "auto", fontFamily: MONO, fontWeight: 700, fontSize: 22, color: MUTED }}>{num}</div>
               </Card>
             )}
@@ -680,8 +681,8 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
           <div key={i} style={{ position: "absolute", left: cx[i] - W / 2, top, opacity: ghost(t, times[i]) }}>
             <Card tone={toneOf(colour)} style={{ width: W, height: H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 22, padding: "0 22px", textAlign: "center" }}>
               <Tile icon={st.icon} colour={colour} size={stepTile} />
-              <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: stepFont, color: INK, lineHeight: 1.15 }}>{st.text}</div>
-              {st.sub ? <div style={{ fontFamily: MONO, fontSize: 22, color: MUTED }}>{st.sub}</div> : null}
+              <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: fitLabel(st.text, LABEL_LIMITS.step, stepFont), color: INK, lineHeight: 1.15 }}>{st.text}</div>
+              {st.sub ? <div style={{ fontFamily: MONO, fontSize: fitLabel(st.sub, LABEL_LIMITS.sub, 22), color: MUTED }}>{st.sub}</div> : null}
             </Card>
             <div style={{ position: "absolute", right: -6, top: -14, opacity: done ? ramp(t, times[i] + 0.15, 0.25) : 0 }}>
               <span style={{ width: 40, height: 40, borderRadius: 20, background: GREEN, display: "flex", alignItems: "center", justifyContent: "center", border: `3px solid ${BG}` }}>
@@ -746,7 +747,7 @@ const SStack: React.FC<{ s: any }> = ({ s }) => {
           <Fade key={i} at={times[i]} style={{ marginBottom: 24 }}>
             <Card tone={toneOf(c(L.colour))} depth={8} style={{ width: 500, height: 100, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
               <Tile icon={L.icon || "layers"} colour={c(L.colour)} size={56} />
-              <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 30, color: INK }}>{L.text}</span>
+              <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: fitLabel(L.text, LABEL_LIMITS.layer, 30), color: INK }}>{L.text}</span>
             </Card>
           </Fade>
         ))}
@@ -990,7 +991,7 @@ const SWeb: React.FC<{ s: any }> = ({ s }) => {
               <Tile icon={nd.icon} colour={colour} size={big ? 80 : 64} round />
               <div>
                 <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: font, lineHeight: 1.1, color: INK }}>{nd.text}</div>
-                {nd.sub ? <div style={{ fontFamily: MONO, fontSize: 20, color: MUTED, marginTop: 6 }}>{nd.sub}</div> : null}
+                {nd.sub ? <div style={{ fontFamily: MONO, fontSize: fitLabel(nd.sub, LABEL_LIMITS.sub, 20), color: MUTED, marginTop: 6 }}>{nd.sub}</div> : null}
               </div>
             </Card>
           </Ghost>
@@ -999,7 +1000,7 @@ const SWeb: React.FC<{ s: any }> = ({ s }) => {
       {/* labels last: a card never covers what moves */}
       {edges.map((e, i) => (
         <div key={`l${i}`} style={{ position: "absolute", left: geo[i].mid[0], top: geo[i].mid[1], transform: "translate(-50%,-50%)", opacity: ramp(t, edgeAt[i] + 0.3, 0.3) }}>
-          <span style={{ display: "inline-block", padding: "8px 18px", borderRadius: 999, background: toneOf(c(nodes[e.from].colour)), color: WHITE, fontFamily: MONO, fontWeight: 700, fontSize: 22, whiteSpace: "nowrap", boxShadow: "0 6px 14px rgba(15,23,42,0.18)" }}>{e.label}</span>
+          <span style={{ display: "inline-block", padding: "8px 18px", borderRadius: 999, background: toneOf(c(nodes[e.from].colour)), color: WHITE, fontFamily: MONO, fontWeight: 700, fontSize: fitLabel(e.label, LABEL_LIMITS.edge, 22), whiteSpace: "nowrap", boxShadow: "0 6px 14px rgba(15,23,42,0.18)" }}>{e.label}</span>
         </div>
       ))}
     </>
