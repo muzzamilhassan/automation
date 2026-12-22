@@ -52,7 +52,7 @@ const EDITORIAL_DECK = {
   template_id: 'editorial-deck',
   // Script Intelligence Phase 3 (owner-approved 2026-12-17): how the narration sounds. lib/script-styles.mjs
   script_style: { preset: 'explainer-tech' }, // the audience lives in each channel's own kit (kit.audience)
-  // reviewer in shadow mode (owner 2026-12-17): scored and stored, the same words publish. lib/script-pipeline.mjs
+  // reviewer ENFORCED (owner 2026-12-17, v1.16.0): the refined words are used; a script scoring below min_overall is held for Review. lib/script-pipeline.mjs
   quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on', clip_titles: 'enforce' },
   display_name: 'Editorial Deck',
   family: 'documentary-frames',

@@ -227,8 +227,8 @@ async function collectChannel({ slug, accessToken, store, fetchImpl, window }) {
 }
 
 // Script Intelligence Phase 6 (spec §11.4, A1–A2): per-video results for the learning loop → Neon
-// video_performance. OFF unless ANALYTICS_PER_VIDEO=1 (the workflow does not set it), so the nightly job is
-// unchanged until the owner turns it on. Uses only metrics the Phase 0 probe saw returned.
+// video_performance. OFF unless ANALYTICS_PER_VIDEO=1; the nightly workflow sets it (owner turned it on
+// 2026-12-17; remove it there to turn off). Uses only metrics the Phase 0 probe saw returned.
 async function collectPerVideoFor({ slug, accessToken, fetchImpl, today }) {
   const { collectPerVideo, savePerformance } = await import('../lib/performance.mjs');
   const { default: postgres } = await import('postgres');

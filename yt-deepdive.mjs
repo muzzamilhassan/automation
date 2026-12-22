@@ -1455,9 +1455,10 @@ if (!GENERATE_ONLY && grounded.factCheck.status !== 'passed') {
 }
 
 // Script Intelligence Phase 2 (spec §7.1 steps 7–8, docs/qa/script-intelligence-qa.md C1–C7): lint +
-// rubric critic + refine of the weak sections only. OFF unless the template sets quality.mode (no template
-// does today). shadow = scored and stored, the same words publish (C5); enforce = the refined words are
-// used and a script still below the bar is held like a fact failure (C6). Any error leaves the script as is.
+// rubric critic + refine of the weak sections only. OFF unless the template sets quality.mode (most templates
+// set 'enforce' since 2026-12-17; older ones with no quality block stay off). shadow = scored and stored, the
+// same words publish (C5); enforce = the refined words are used and a script still below the bar is held like
+// a fact failure (C6). Any error leaves the script as is.
 const docQuality = resolveQuality(docTemplate);
 let qualityReview = null;
 if (docQuality.mode !== 'off') {
