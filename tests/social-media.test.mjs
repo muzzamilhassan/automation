@@ -85,3 +85,18 @@ test('loadMedia: ffprobe unavailable → retryable (a setup problem, not a bad c
   assert.equal(r.ok, false);
   assert.equal(r.errorClass, 'retryable');
 });
+
+// #132 Phase 3 (spec D6.1; EARS S3-6) — QA row 6: the platform's own rule.
+test('S3-6: loadMedia with Instagram\'s rule — a 2-minute vertical MP4 passes, a non-MP4 file fails terminal_media; Facebook\'s rule stays the default', async () => {
+  const { checkInstagramReelSpec } = await import('../lib/social/adapters/instagram.mjs');
+  const MP4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.alloc(32)]);
+  const gh = (bytes) => ({ fetch: async (url) => (String(url).endsWith(`/tags/${ASSET.tag}`) ? Response.json({ assets: [{ name: ASSET.name, url: 'https://api.github.com/a/1' }] }) : new Response(bytes, { status: 200 })) });
+  const probe = async () => ({ width: 1080, height: 1920, duration: 120 });
+  const ig = await makeLoadMedia({ fetch: gh(MP4).fetch, repo: REPO, probe, check: checkInstagramReelSpec })({ source_asset: ASSET });
+  assert.equal(ig.ok, true, ig.detail);
+  const notMp4 = await makeLoadMedia({ fetch: gh(BYTES).fetch, repo: REPO, probe, check: checkInstagramReelSpec })({ source_asset: ASSET });
+  assert.equal(notMp4.errorClass, 'terminal_media');
+  assert.match(notMp4.detail, /not an MP4/);
+  const fb = await makeLoadMedia({ fetch: gh(MP4).fetch, repo: REPO, probe })({ source_asset: ASSET });
+  assert.match(fb.detail, /3–90 s/, 'Facebook rule (90 s) when no check is given');
+});
