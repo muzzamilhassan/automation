@@ -43,6 +43,21 @@ test('ai_tic: softer tics are notes, not blocks', () => {
   assert.ok(!has(r, 'ai_phrase'));
 });
 
+// docs/qa/small-fixes-2026-12-22-qa.md #1–#4: the template (editorial-deck 1.3.0) says never narrate the structure
+test('narrated structure: "the payoff", "here\'s the payoff", "Payoff:" and "the tension builds" are blocked', () => {
+  for (const line of ['And now, the payoff.', 'Here’s The Payoff: banks keep the gap.', 'Payoff: you keep the gap.', 'Then the tension builds as rates climb.']) {
+    const r = lintScript(doc('Why do banks love you?', [`${line} ${CLEAN_CH[0]}`, CLEAN_CH[1]]));
+    assert.ok(has(r, 'ai_phrase', 'block'), line);
+  }
+  const once = lintScript(doc('Why do banks love you?', [`The payoff: banks keep the gap. ${CLEAN_CH[0]}`, CLEAN_CH[1]]));
+  assert.equal(once.issues.filter((i) => i.code === 'ai_phrase').length, 1, JSON.stringify(once.issues));
+});
+
+test('narrated structure: a loan\'s payoff period or amount is not flagged', () => {
+  const r = lintScript(doc('Why do banks love you?', [`Ask for the payoff amount first. The payoff period is five years. It is a big payoff. ${CLEAN_CH[0]}`, CLEAN_CH[1]]));
+  assert.ok(!has(r, 'ai_phrase'), JSON.stringify(r.issues));
+});
+
 test('long_sentence: over max is a note, over max+10 is a block', () => {
   const w = (n) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ') + '.';
   assert.ok(has(lintScript(doc('Short hook here.', [w(33), CLEAN_CH[1]])), 'long_sentence', 'note'));
