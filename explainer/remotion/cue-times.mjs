@@ -75,3 +75,30 @@ function spreadUnheard(times, heard, until) {
   }
   return out;
 }
+
+/**
+ * Rows inside cards (T1a step 2; Cloud X Berry CORRECTIONS point 6: "rows appearing one per beat").
+ * groups = [{ at: card time (s), rows: [text, …] }] in reading order.
+ * Off (words without spreadUntil): today's fixed timer, byte-identical — card time + lead + i × step.
+ * On: every row of every card is cued in reading order on the word that names it; rows the voice never names are
+ * spread across the speech (cueTimes spread mode); a row never shows before its card (card time + lead), and rows of
+ * one card never go out of order.
+ */
+export function rowTimes(words, groups, { lead = 0.4, step = 0.35 } = {}) {
+  const gs = (groups || []).map((g) => ({ at: Number(g?.at) || 0, rows: Array.isArray(g?.rows) ? g.rows : [] }));
+  const until = words?.spreadUntil;
+  if (!(Number.isFinite(until) && until > 0)) return gs.map((g) => g.rows.map((_, i) => g.at + lead + i * step));
+  const flat = gs.flatMap((g) => g.rows);
+  if (!flat.length) return gs.map(() => []);
+  const start = Math.min(...gs.filter((g) => g.rows.length).map((g) => g.at)) + lead;
+  const t = cueTimes(words, flat, start, step);
+  let k = 0;
+  return gs.map((g) => {
+    let prev = g.at + lead;
+    return g.rows.map(() => {
+      const v = Math.max(t[k++], g.at + lead, prev);
+      prev = v;
+      return v;
+    });
+  });
+}

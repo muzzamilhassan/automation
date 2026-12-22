@@ -69,3 +69,32 @@ test('F3 on: times never go backwards', () => {
   const t = cueTimes(withSpread(words, 6), items);
   for (let k = 1; k < t.length; k++) assert.ok(t[k] >= t[k - 1], JSON.stringify(t));
 });
+
+// ---------------------------------------------------------------- T1a step 2: rows inside cards (CxB CORRECTIONS 6)
+import { rowTimes } from '../explainer/remotion/cue-times.mjs';
+
+test('rows off: today\'s fixed timer exactly (card time + lead + i x step)', () => {
+  const r = rowTimes(words, [{ at: 0.5, rows: ['a1', 'a2'] }, { at: 1.7, rows: ['b1', 'b2', 'b3'] }]);
+  assert.ok(close(r[0], [0.9, 1.25]) && close(r[1], [2.1, 2.45, 2.8]), JSON.stringify(r));
+  const t = rowTimes(words, [{ at: 1, rows: ['x', 'y'] }], { lead: 0.25, step: 0.15 });
+  assert.ok(close(t[0], [1.25, 1.4]));
+});
+
+test('rows on: a row lands on the word that names it; unheard rows spread to the end of the speech, in order', () => {
+  const w = withSpread(W([['Rational', 500], ['models', 900], ['fundamentals', 2000], ['crowd', 4000], ['herd', 6000]]), 9.0);
+  const r = rowTimes(w, [{ at: 0.5, rows: ['Fundamentals matter', 'Prices reflect value'] }, { at: 4.0, rows: ['Follow the herd', 'Ignore fundamentals'] }]);
+  assert.ok(close([r[0][0]], [2.0]), 'heard on its word');
+  assert.ok(r[0][1] > 2.0 && r[0][1] < 6.0, 'unheard row sits between its neighbours');
+  assert.ok(close([r[1][0]], [6.0]), 'heard on its word');
+  assert.ok(r[1][1] > 6.0 && r[1][1] <= 9.0, 'last unheard row spreads toward the end of the speech');
+});
+
+test('rows on: a row never appears before its own card (card time + lead)', () => {
+  const w = withSpread(W([['herd', 500]]), 6.0);
+  const r = rowTimes(w, [{ at: 0.5, rows: ['aaa'] }, { at: 3.0, rows: ['Follow the herd', 'bbb'] }]);
+  assert.ok(r[1][0] >= 3.4 && r[1][1] >= r[1][0], JSON.stringify(r));
+});
+
+test('rows on: no rows at all → empty groups, no crash', () => {
+  assert.deepEqual(rowTimes(withSpread(words, 5), [{ at: 1, rows: [] }, { at: 2 }]), [[], []]);
+});
