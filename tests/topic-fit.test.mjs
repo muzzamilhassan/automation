@@ -119,6 +119,8 @@ test('worked examples: real past seeds (docs/qa/seed-topic-fit-qa.md table)', ()
     [QQ, 'Musashi Never Lost a Duel, Then He Wrote Down His Secret', true],
     [QQ, 'Pov:- bro smartwork iQ 999+🤯 #selfimprovement #motivation #success #quotes #advice #shorts', false],
     [MR, '12 frugal rules that actually work (even if you\'re doing OK financially)', true],
+    [MR, 'Why Your First $100K Is the Hardest #Shorts', true], // the kit's own "first $100k blueprint"
+    [MR, 'How I saved $100k on an average salary', true],
   ];
   for (const [kit, title, fit] of cases) assert.equal(topicFit(v(title), kit).fit, fit, title);
 });

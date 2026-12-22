@@ -78,9 +78,13 @@ tags matches one of these patterns (case does not matter):
   "build wealth" and "ai money". A phrase matches when all of its words appear
   next to each other in the title or a tag.
 - **Word matching:** words are lowercased, and a trailing plural "s" is dropped
-  ("debts" matches "debt"). Words of 5 or more letters also match the forms the
-  fact pack already accepts (`inSet` from lib/fact-pack.mjs), so "investors"
-  matches "investing" and "budget" matches "budgeting".
+  ("debts" matches "debt"). Words of 5 or more letters also match when one is
+  the start of the other, the same rule the fact pack already uses (`inSet`
+  from lib/fact-pack.mjs). So "invest" matches "investing", "budget" matches
+  "budgeting" and "financially" matches "financial". "investors" does not match
+  "investing", because neither word starts with the other.
+- **Stopwords** come from the fact pack's `STOP` list (now exported), plus a few
+  title fillers such as "vs", "get", "make" and "yourself".
 
 The candidate **fits** when it contains at least one meaningful word, or at
 least one complete kit phrase.
@@ -112,6 +116,26 @@ the rule leans toward rejecting.
 | Investor's Compass | risk free 👍 #viral #viralreels #trending #Mindset #Discipline | reject | hashtag-only (2 words) |
 | Investor's Compass | Can you last 150 seconds? 📱 #Shorts | reject | no kit word |
 | Quote Quarry | Musashi Never Lost a Duel, Then He Wrote Down His Secret | keep | musashi |
+| Money Rulebook | Why Your First $100K Is the Hardest #Shorts | keep | "100k", from the kit's own "first $100k blueprint" |
+| Money Rulebook | How I saved $100k on an average salary | keep | "100k" ("saved" does not match "saving") |
+
+### Dry run on every real past seed
+
+Every title in `yt-mcp/state/<slug>.json` `usedLongSeeds` (72 titles) was run
+against its own channel kit from `yt-mcp/studio-channels.json`:
+
+| Channel | Kept | Rejected | Notable rejects |
+|---|---|---|---|
+| Money Rulebook | 16 | 13 | the GTA glitch video; Telugu, Russian, Arabic, Indonesian and Spanish titles; "Stop Wasting Vegetables! 8 Freezer Tricks…"; "11 Kitchen Rules…" |
+| Investor's Compass | 5 | 7 | "What Happened to My GTA 6 Investment?"; "risk free 👍 #viral…"; "Can you last 150 seconds? 📱 #Shorts"; also the gold-price videos and "The AI Bubble Is A Massive Lie" (not in this kit's words, accepted) |
+| Debt-Free Doctrine | 9 | 6 | the "OLD MONEY EP" music video; "8 Attractive Habits NOBODY Teaches Girls"; "Sweet Potato Seller with 2X Money" |
+| Quote Quarry | 8 | 6 | a French title; an Indonesian romance story; "The hardships of a girl without sight emotional😭" |
+| Behind The AI Bill | 2 | 0 | (none) |
+
+On the cached Money Rulebook trend list (`yt-mcp/trends-money-rulebook.json`,
+10 videos for "frugal living rules"), 3 fit. The pick moves from "The 3 Japanese
+Money Rules That Make Life Richer" (all generic words) to "The Frugal Rules You
+Need in Hard Times".
 
 ### Known limits (accepted; rejecting more would hurt real seeds)
 
@@ -133,19 +157,19 @@ When nothing is skipped, no line is logged.
 
 | # | What we check | How we know it works | Result |
 |---|---|---|---|
-| 1 | R1: the 20 Dec GTA seed is rejected for The Money Rulebook | `node --test tests/topic-fit.test.mjs`, test "R1: the GTA money-glitch title is rejected for a finance kit" | pending |
-| 2 | R1: each marker family (glitch, game title, prank, giveaway, music video, hashtag-only) rejects, and "cheat sheet" does not | same file, "R1: every off-niche marker family rejects…" | pending |
-| 3 | R1: a marker in the tags alone rejects | same file, "R1: a marker in the tags alone rejects" | pending |
-| 4 | R2: a real finance title is kept for a finance kit | same file, "R2: a real finance title is kept for a finance kit" | pending |
-| 5 | R2: the same finance title is judged by yt-bot's AI kit (rejected), and an AI title is kept there | same file, "R2: the finance title is judged by the AI kit" | pending |
-| 6 | R2: generic words alone ("money", "habits", "old … money") do not count; a kit phrase does | same file, "R2: generic words alone never count; a full kit phrase does" | pending |
-| 7 | R2: tags can supply the niche word | same file, "R2: a niche word in the tags counts" | pending |
-| 8 | R2: worked examples table above (real past seeds) | same file, "worked examples: real past seeds" | pending |
-| 9 | R3: a kit with no meaningful words skips step 2 but still applies step 1 | same file, "R3: an empty kit vocabulary…" | pending |
-| 10 | R4: trend order is kept; used seeds are skipped; all fitting used gives the first fitting one | same file, "R4: …" tests | pending |
-| 11 | R5: everything rejected gives no seed, and yt-deepdive still has its evergreen `if (!theme)` fallback | same file, "R5: …" (pure + source pin) | pending |
-| 12 | R6: log line text (count, first title, reason, none-fit suffix); no line when nothing is skipped | same file, "R6: …" | pending |
-| 13 | R6/R8: yt-deepdive picks through `pickFittingSeed` and logs `fitLogLine`, only on the trend path, after FACTORY_DOC_TOPIC | same file, source pin "yt-deepdive picks the seed through the topic-fit gate" | pending |
-| 14 | R7: `researchTrend` returns tags, with the same 1 search + 1 videos.list call | same file, "R7: researchTrend keeps the tags…" (stubbed `google.youtube`, temp cwd) | pending |
-| 15 | No regressions: related suites (trend, deepdive, research-brief, doc-*, facts-first) and the full root suite; every failure also fails on untouched origin/main | `node --test "tests/**/*.test.mjs"` on both trees | pending |
+| 1 | R1: the 20 Dec GTA seed is rejected for The Money Rulebook | `node --test tests/topic-fit.test.mjs`, test "R1: the GTA money-glitch title is rejected for a finance kit" | pass |
+| 2 | R1: each marker family (glitch, game title, prank, giveaway, music video, hashtag-only) rejects, and "cheat sheet" does not | same file, "R1: every off-niche marker family rejects…" | pass |
+| 3 | R1: a marker in the tags alone rejects | same file, "R1: a marker in the tags alone rejects" | pass |
+| 4 | R2: a real finance title is kept for a finance kit | same file, "R2: a real finance title is kept for a finance kit" | pass |
+| 5 | R2: the same finance title is judged by yt-bot's AI kit (rejected), and an AI title is kept there | same file, "R2: the finance title is judged by the AI kit" | pass |
+| 6 | R2: generic words alone ("money", "habits", "old … money") do not count; a kit phrase does | same file, "R2: generic words alone never count; a full kit phrase does" | pass |
+| 7 | R2: tags can supply the niche word | same file, "R2: a niche word in the tags counts" | pass |
+| 8 | R2: worked examples table above (real past seeds) | same file, "worked examples: real past seeds" | pass (12 titles in that test; the other table rows are checked in the R1/R2 tests) |
+| 9 | R3: a kit with no meaningful words skips step 2 but still applies step 1 | same file, "R3: an empty kit vocabulary…" | pass |
+| 10 | R4: trend order is kept; used seeds are skipped; all fitting used gives the first fitting one | same file, "R4: …" tests | pass |
+| 11 | R5: everything rejected gives no seed, and yt-deepdive still has its evergreen `if (!theme)` fallback | same file, "R5: …" (pure + source pin) | pass |
+| 12 | R6: log line text (count, first title, reason, none-fit suffix); no line when nothing is skipped | same file, "R6: …" | pass |
+| 13 | R6/R8: yt-deepdive picks through `pickFittingSeed` and logs `fitLogLine`, only on the trend path, after FACTORY_DOC_TOPIC | same file, source pin "yt-deepdive picks the seed through the topic-fit gate" | pass |
+| 14 | R7: `researchTrend` returns tags, with the same 1 search + 1 videos.list call | same file, "R7: researchTrend keeps the tags…" (stubbed `google.youtube`, temp cwd) | pass (1 search + 1 videos.list; tags capped at 15) |
+| 15 | No regressions: related suites (trend — no separate trend-research suite exists, R7 covers it — deepdive, research-brief, doc-*, facts-first) and the full root suite; every failure also fails on untouched origin/main | `node --test "tests/**/*.test.mjs"` on both trees | pass. Related suites: topic-fit 15/15, review-seams 54/54, doc-template 25/25, research-brief 13/13, facts-first 19/19, deepdive-exit 4/4, doc-days 9/9, doc-title 6/6, doc-script-due 8/8, doc-packaging 7/7, doc-storybook 71/71, doc-visual-layer 30/30; factory-pipeline 8 pass / 5 fail, the same 5 fail on origin/main (CRLF checkout; the edited pin passes on LF-normalised source). Full suite: branch tests 3448, pass 3423, fail 22, skipped 3; origin/main tests 3433, pass 3408, fail 22, skipped 3. Same 22 failing tests on both trees, none new |
 | 16 | Live: the next Money Rulebook documentary run logs the `[long] topic fit` line when a gaming/off-niche video tops the trend list, and its seed is a finance video | autopilot run log (manual, after merge) | pending (manual) |
