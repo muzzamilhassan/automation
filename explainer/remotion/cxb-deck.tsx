@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { onColour } from "./on-colour.mjs";
 import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
-import { cueTimes, norm, spokenPieces, withSpread } from "./cue-times.mjs";
+import { cueTimes, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
 
 // ============ CXB DECK — white editorial explainer ============
 // Re-measured from the reference video itself on 2026-12-12
@@ -511,12 +511,14 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => {
 const SCompare: React.FC<{ s: any }> = ({ s }) => {
   const t = useT();
   const [tl, tr] = cueTimes(s.words, [s.left, s.right], 0.5, 1.2);
+  // T1a step 2: each row on its own beat (CxB CORRECTIONS 6); without spread mode = the old fixed timer exactly
+  const [rowsL, rowsR] = rowTimes(s.words, [{ at: tl, rows: s.left?.rows || [] }, { at: tr, rows: s.right?.rows || [] }]);
   // E24: two-row sides get more air per row; the pair centres under the headline
   const rows = Math.max(1, (s.left?.rows || []).length, (s.right?.rows || []).length);
   const pad = rows <= 2 ? 30 : 20;
   const cardH = Math.max(400, 150 + rows * (pad * 2 + 38));
   const top = centreTop(cardH, 290);
-  const col = (x: number, side: any, at: number, fallback: string) => {
+  const col = (x: number, side: any, at: number, fallback: string, rowAt: number[]) => {
     const colour = c(side?.colour || fallback);
     return (
       <Ghost at={at} style={{ position: "absolute", left: x, top, width: 760 }}>
@@ -527,7 +529,7 @@ const SCompare: React.FC<{ s: any }> = ({ s }) => {
             {side?.tag ? <span style={{ marginLeft: "auto" }}><Pill text={side.tag} colour={colour} /></span> : null}
           </div>
           {(side?.rows || []).map((r: string, i: number) => (
-            <div key={i} style={{ opacity: ramp(t, at + 0.4 + i * 0.35), display: "flex", alignItems: "center", gap: 16, padding: `${pad}px 0`, borderTop: `2px solid ${LINE}`, fontFamily: SANS, fontWeight: 600, fontSize: 30, color: INK }}>
+            <div key={i} style={{ opacity: ramp(t, rowAt[i]), display: "flex", alignItems: "center", gap: 16, padding: `${pad}px 0`, borderTop: `2px solid ${LINE}`, fontFamily: SANS, fontWeight: 600, fontSize: 30, color: INK }}>
               <span style={{ width: 12, height: 12, borderRadius: 6, background: colour, flex: "0 0 auto" }} />
               {r}
             </div>
@@ -539,8 +541,8 @@ const SCompare: React.FC<{ s: any }> = ({ s }) => {
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
-      {col(150, s.left, tl, "blue")}
-      {col(1010, s.right, tr, "violet")}
+      {col(150, s.left, tl, "blue", rowsL)}
+      {col(1010, s.right, tr, "violet", rowsR)}
     </>
   );
 };

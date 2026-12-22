@@ -7,3 +7,4 @@ export declare function same(k: string, q: string): boolean;
 export declare function spokenPieces(words: Word[] | undefined): { k: string; t: number }[];
 export declare function withSpread(words: Word[] | undefined, untilSec: number | undefined): Word[];
 export declare function cueTimes(words: Word[] | undefined, items: Cueable[], start?: number, step?: number): number[];
+export declare function rowTimes(words: Word[] | undefined, groups: { at: number; rows?: Cueable[] }[], opts?: { lead?: number; step?: number }): number[][];
