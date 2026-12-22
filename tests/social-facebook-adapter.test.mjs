@@ -285,3 +285,33 @@ test('review #14: a repeated finish that Meta refuses falls back to one status c
   }).process({ ...basePub, external_handle: v.id });
   assert.equal(out.status, 'published');
 });
+
+const NOT_VISIBLE = { status: 400, body: { error: { code: 100, error_subcode: 33, message: "Unsupported get request. Object with ID '1' does not exist, cannot be loaded due to missing permissions" } } };
+
+test('live fix (22 Dec): right after finish Meta may answer 100/33 for the new video — keep checking, it is not a failed try', async () => {
+  const s = setup();
+  s.meta.failNext('status', NOT_VISIBLE);
+  const out = await s.adapter.process({ ...basePub });
+  assert.equal(out.status, 'published', JSON.stringify(out));
+  assert.equal(s.meta.counts.start, 1);
+});
+
+test('live fix: 100/33 for the whole check budget → processing (re-check later), never retryable/failed', async () => {
+  const s = setup({ pollTries: 2 });
+  s.meta.failNext('status', NOT_VISIBLE);
+  s.meta.failNext('status', NOT_VISIBLE);
+  const out = await s.adapter.process({ ...basePub });
+  assert.equal(out.status, 'processing');
+  assert.equal(out.errorClass, undefined);
+  assert.equal(out.externalHandle, s.handles.get('pub-1'));
+});
+
+test('live fix: a resume that sees 100/33 waits (processing), it does not burn an attempt', async () => {
+  const s = setup();
+  s.meta.failNext('status', 'network');
+  await s.adapter.process({ ...basePub });
+  s.meta.failNext('status', NOT_VISIBLE);
+  const out = await s.adapter.process({ ...basePub, external_handle: s.handles.get('pub-1') });
+  assert.equal(out.status, 'processing');
+  assert.equal(out.errorClass, undefined);
+});

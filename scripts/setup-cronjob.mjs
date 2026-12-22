@@ -13,12 +13,20 @@
 //   node scripts/setup-cronjob.mjs                 create or update the job (idempotent, matched by title)
 //   node scripts/setup-cronjob.mjs --history       last executions of the job
 // Spec + QA: docs/qa/external-heartbeat-qa.md.
+//
+// #132 (2026-12-22): a second job, "Quarry social publisher", dispatches
+// social-publish.yml at :10/:30/:50 UTC — GitHub fired that workflow's own
+// 20-min schedule only 14 times in 3 days, so Reels posted 3–17 h late.
+//   node scripts/setup-cronjob.mjs --social            create or update it
+//   node scripts/setup-cronjob.mjs --social --history  its last executions
 import { pathToFileURL } from 'node:url';
 import { loadEnv } from '../lib/env.mjs';
 
 export const HEARTBEAT_TITLE = 'Quarry autopilot heartbeat';
 const REPO = 'muzzamilhassan/automation';
 export const DISPATCH_URL = `https://api.github.com/repos/${REPO}/actions/workflows/channel-autopilot.yml/dispatches`;
+export const SOCIAL_PUBLISH_TITLE = 'Quarry social publisher';
+export const SOCIAL_DISPATCH_URL = `https://api.github.com/repos/${REPO}/actions/workflows/social-publish.yml/dispatches`;
 const CRONJOB_API = 'https://api.cron-job.org';
 
 // Pure: the cron-job.org job object (unit-tested). requestMethod 1 = POST.
@@ -42,6 +50,18 @@ export function buildHeartbeatJob(ghToken) {
       body: JSON.stringify({ ref: 'main', inputs: { heartbeat: '1' } }),
     },
     notification: { onFailure: true, onSuccess: false, onDisable: true },
+  };
+}
+
+/** #132: dispatch social-publish.yml every 20 min (same token, same headers). */
+export function buildSocialPublishJob(ghToken) {
+  const base = buildHeartbeatJob(ghToken);
+  return {
+    ...base,
+    url: SOCIAL_DISPATCH_URL,
+    title: SOCIAL_PUBLISH_TITLE,
+    schedule: { ...base.schedule, minutes: [10, 30, 50] },
+    extendedData: { ...base.extendedData, body: JSON.stringify({ ref: 'main', inputs: { limit: '20' } }) },
   };
 }
 
@@ -94,11 +114,12 @@ async function checkToken() {
   return ok;
 }
 
-async function upsertJob() {
-  const job = buildHeartbeatJob(process.env.CRON_GH_DISPATCH_TOKEN);
+async function upsertJob(social = false) {
+  const job = social ? buildSocialPublishJob(process.env.CRON_GH_DISPATCH_TOKEN) : buildHeartbeatJob(process.env.CRON_GH_DISPATCH_TOKEN);
+  const title = job.title;
   const { jobs = [] } = await cronApi('GET', '/jobs');
-  const existing = jobs.filter((j) => j.title === HEARTBEAT_TITLE);
-  if (existing.length > 1) throw new Error(`${existing.length} jobs titled "${HEARTBEAT_TITLE}" — delete the extras in the Console first`);
+  const existing = jobs.filter((j) => j.title === title);
+  if (existing.length > 1) throw new Error(`${existing.length} jobs titled "${title}" — delete the extras in the Console first`);
   let jobId;
   if (existing.length) {
     jobId = existing[0].jobId;
@@ -113,10 +134,11 @@ async function upsertJob() {
   return jobId;
 }
 
-async function history() {
+async function history(social = false) {
+  const title = social ? SOCIAL_PUBLISH_TITLE : HEARTBEAT_TITLE;
   const { jobs = [] } = await cronApi('GET', '/jobs');
-  const j = jobs.find((x) => x.title === HEARTBEAT_TITLE);
-  if (!j) { console.log('no heartbeat job yet'); return; }
+  const j = jobs.find((x) => x.title === title);
+  if (!j) { console.log(`no "${title}" job yet`); return; }
   const { history: h = [], predictions = [] } = await cronApi('GET', `/jobs/${j.jobId}/history`);
   console.log(`job ${j.jobId} enabled=${j.enabled} lastStatus=${j.lastStatus} lastDuration=${j.lastDuration}ms`);
   for (const e of h.slice(0, 10)) console.log(`  ${new Date(e.date * 1000).toISOString()}  http=${e.httpStatus}  status=${e.status}  ${e.duration}ms`);
@@ -130,8 +152,8 @@ if (Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1
   }
   try {
     if (process.argv.includes('--check-token')) process.exit((await checkToken()) ? 0 : 1);
-    else if (process.argv.includes('--history')) await history();
-    else await upsertJob();
+    else if (process.argv.includes('--history')) await history(process.argv.includes('--social'));
+    else await upsertJob(process.argv.includes('--social'));
   } catch (e) {
     console.error(String(e.message || e).replaceAll(process.env.CRON_GH_DISPATCH_TOKEN, '***').replaceAll(process.env.CRONJOB_API_KEY, '***'));
     process.exit(1);
