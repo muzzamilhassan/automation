@@ -18,7 +18,7 @@ Spec: `docs/superpowers/specs/2026-12-23-quarry-studio-public-service-design.md`
 | 6 | A publisher run takes at most 3 posts per creator. | SVC-29 | tenancy test + rehearsal 2f (the claim query runs on live rows) | pass |
 | 7 | Asking for another creator's video, post or account gives "not found" and changes nothing. | SVC-4 | `tests/svc-store-media.test.mjs` + rehearsal 4e | pass |
 | 8 | A video's storage path is always `svc/<creator>/<video>.mp4`. | SVC-18 | media test | pass |
-| 9 | Hobby guards: 100 MB files, 0.8 GB store, 8 GB of reads a month (counted in Neon), never-scheduled videos removed after 3 days. | SVC-17, SVC-19 | media test | pass |
+| 9 | Hobby guards: 100 MB files, 0.3 GB store (the 1 GB Hobby limit is per account), 8 GB of reads a month (counted in Neon), never-scheduled videos removed after 3 days. | SVC-17, SVC-19 | media test | pass |
 | 10 | "Post now" / "Schedule" stores the creator's choices and the moment they agreed. A draft is never posted. | SVC-24 | media test + rehearsal 4e | pass |
 | 11 | Deleting a creator removes their posts, attempts, videos, accounts and creator row in one step. It only runs while they are marked "deleting", and running it twice is harmless. | SVC-36 | media test + rehearsal 4e | pass |
 | 12 | The schema change only adds things. Existing rows count as the owner's (`origin='pipeline'`, no creator). Nothing is dropped or renamed. | data model | rehearsal 1–1f, 5, 6 on live Neon inside a transaction that was rolled back | pass |

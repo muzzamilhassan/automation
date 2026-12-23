@@ -21,12 +21,14 @@ import { makeSocialStore, PUBLICATION_COLS, redactSecrets } from '../social/soci
 
 // N6 — the upload route (S4) enforces these; the store refuses impossible sizes.
 // N2 (owner, 23 Dec): Vercel Hobby, so the "Hobby guards" apply — 100 MB files
-// (was 250), a 0.8 GB store (was 20), 8 GB of Blob reads a month, and
-// never-scheduled uploads kept 3 days (was 14). The budgets' env vars
+// (was 250), a 0.3 GB store (was 20; Hobby's 1 GB Blob limit is per account
+// and the panel's own stores already use ~385 MB), 8 GB of Blob reads a month,
+// and never-scheduled uploads kept 3 days (was 14). The budgets' env vars
 // (SVC_STORE_BUDGET_GB, SVC_TRANSFER_BUDGET_GB) are read by the routes; these
-// are their defaults.
+// are their defaults. The svc store's token is SVC_BLOB_READ_WRITE_TOKEN (the
+// panel's BLOB_READ_WRITE_TOKEN is another store) — read by S4, not here.
 export const MEDIA_MAX_BYTES = 104_857_600;
-export const STORE_BUDGET_GB_DEFAULT = 0.8;
+export const STORE_BUDGET_GB_DEFAULT = 0.3;
 export const TRANSFER_BUDGET_GB_DEFAULT = 8;
 export const UNSCHEDULED_KEEP_DAYS = 3;
 export const MEDIA_MAX_WAITING = 10;

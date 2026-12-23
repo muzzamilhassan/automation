@@ -61,9 +61,9 @@ test('data model: without svc_creators (S1 schema not run yet) the store refuses
 });
 
 // ---------------------------------------------------------------- media
-test('N2 Hobby guards: 100 MB files, 0.8 GB store, 8 GB monthly reads, unscheduled uploads kept 3 days', () => {
+test('N2 Hobby guards: 100 MB files, 0.3 GB store (the 1 GB Hobby Blob limit is per account; the panel uses ~385 MB), 8 GB monthly reads, unscheduled uploads kept 3 days', () => {
   assert.equal(MEDIA_MAX_BYTES, 104_857_600);
-  assert.equal(STORE_BUDGET_GB_DEFAULT, 0.8);
+  assert.equal(STORE_BUDGET_GB_DEFAULT, 0.3);
   assert.equal(TRANSFER_BUDGET_GB_DEFAULT, 8);
   assert.equal(UNSCHEDULED_KEEP_DAYS, 3);
 });
