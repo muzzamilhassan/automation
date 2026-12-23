@@ -38,6 +38,8 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
-    "hyperframes": "^0.10.39"
+    "hyperframes": "^0.10.39",
+    "lucide-react": "^1.48.0",
+    "react": "^19.2.8"
   }
 }
