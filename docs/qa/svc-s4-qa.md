@@ -1,0 +1,56 @@
+# Quarry Studio public service, slice S4: video uploads (#132)
+
+Spec: `docs/superpowers/specs/2026-12-23-quarry-studio-public-service-design.md` (N2 Hobby, D1, D6, D10, D12, Interface contracts `/api/svc/media/**`, EARS SVC-17/18/19).
+
+**What S4 delivers:** a signed-in creator uploads an MP4/MOV video straight from the browser into the private Blob store `quarry-svc-media`, sees their videos, previews one, and deletes one. The server never touches the video bytes on upload. Every Blob call uses the svc store's own token. Every guard that protects the account-wide Hobby limits is counted in Neon and refuses when it can't be read. The publisher can now download an uploaded video (source kind `blob`) and counts what it reads.
+
+**Files:** `studio/lib/svc/svc-media.mjs`, `studio/app/api/svc/media/{route.js, upload-token/route.js, complete/route.js, [id]/preview/route.js}`, `studio/components/svc/UploadBox.js`, `studio/app/app/page.js` (mounts the box), `lib/social/media.mjs` (blob kind), `tests/svc-boundary.test.mjs` (allows `@vercel/blob/client`).
+
+**How the upload works (and why it differs a little from the contract table):**
+1. The browser asks `POST /api/svc/media/upload-token` with `{size, type, durationS}`. The server runs every check, creates the `svc_media` row (`uploading`) and returns `{mediaId, pathname, clientToken}`. The token allows exactly one file at `svc/<creatorId>/<mediaId>.mp4`, at most the declared size (never above 100 MB), video types only, and runs out after 30 minutes.
+2. The browser uploads with one `put` (no multipart: every file is ≤ 100 MB).
+3. The browser calls `POST /api/svc/media/complete {id}`. The server checks the real file with `head` (one simple operation) and marks the row `ready` with the real size.
+
+The contract said "Blob client-upload body" with Vercel's `onUploadCompleted` callback. That callback comes from Vercel's servers without the creator cookie. The proxy (S1) answers 401 to any `/api/svc/*` call without `qs_svc`, so the callback could never arrive. Step 3 replaces it and also works on a laptop.
+
+## Checks
+
+| # | Check (plain English) | EARS | How | Result 2026-12-23 |
+|---|---|---|---|---|
+| 1 | Only MP4 and MOV videos are accepted. Anything else is refused with a plain message before any token is made. | SVC-17 | `tests/svc-media.test.mjs` || PASS: "non-video types … refused (422) before anything is created" ✔ |
+| 2 | A file over 100 MB is refused. The token itself caps the upload at the declared size, so the browser can't send a bigger file than it announced. | SVC-17 | svc-media test (token payload decoded) || PASS: "a token is issued for an MP4 or MOV … capped at the declared size" ✔ (real SDK token, payload decoded: maximumSizeInBytes = declared size) |
+| 3 | A creator with 10 videos waiting, or 30 uploads in the last 30 days, is refused (429). | SVC-17, N6 | svc-media test || PASS: "10 waiting videos, or 30 uploads in 30 days, is a 429" ✔ |
+| 4 | When the stored videos plus the uploads in flight plus this file would pass `SVC_STORE_BUDGET_GB` (0.3 GB), the upload is refused with a plain "storage is full" message. Nothing else breaks. | SVC-17 | svc-media test || PASS: "stored bytes + uploads in flight + this file must stay within SVC_STORE_BUDGET_GB (0.3 GB)" ✔ (answer: "Quarry Studio storage is full right now…") |
+| 5 | When this month's Blob reads reach `SVC_TRANSFER_BUDGET_GB` (8 GB), uploads AND previews are refused. Posts already scheduled still publish (the publisher only counts). | SVC-17 | svc-media test + social-media test || PASS: uploads ✔ and previews ✔ refused at the read budget; publisher only counts (social-media test ✔) |
+| 6 | Uploads this calendar month across all creators are capped (default 500, `SVC_UPLOAD_OPS_BUDGET`) so the shared 2,000 advanced operations a month are never used up. | D6 (Hobby) | svc-media test || PASS: "uploads this calendar month across all creators are capped" ✔ |
+| 7 | If any counter (quota, store total, reads, uploads this month) can't be read, nothing is issued (503). | D6 fail closed | svc-media test || PASS: "D6 fail closed … no token (503) and no row" ✔; preview counter fail closed ✔ |
+| 8 | A creator who is waitlisted, suspended or signed out can't get a token. | D3 | svc-media test + route test || PASS: "only an active creator gets a token" ✔; route files use `requireCreator(req)` with no options ✔ |
+| 9 | Every Blob call (token, head, get, del) passes `SVC_BLOB_READ_WRITE_TOKEN`. With only the panel's `BLOB_READ_WRITE_TOKEN` set, every action refuses and Blob is never called. No creator-zone file reads `BLOB_READ_WRITE_TOKEN`. | D6 | svc-media test (spy) + source scan + SDK read || PASS: spy run ✔, panel-token-only run ✔, source scan ✔. SDK read (2.8.2 `resolveBlobAuth`): an explicit `token` wins before OIDC/BLOB_READ_WRITE_TOKEN |
+| 10 | Blob paths are always `svc/<creatorId>/<mediaId>.mp4`. The id comes from the server, never the browser. | SVC-18 | svc-media test + route test || PASS: "the browser cannot choose the path or the id" ✔; route test: a body creatorId is ignored ✔ |
+| 11 | Preview streams only to the creator who owns the video. Another creator's id answers 404, and nothing is read from Blob. | SVC-18 | svc-media test || PASS: "preview streams only to the owner; another creator gets 404 and nothing is read from Blob" ✔ |
+| 12 | Every preview response is counted with `recordBlobRead` before it is sent. If the count fails, the stream is cancelled and the answer is 503. Previews go in 8 MB pieces, so a video player that stops early is not charged the whole file. | SVC-17, D6 | svc-media test || PASS: 8 MB pieces ✔, counter fail closed + stream cancelled ✔ |
+| 13 | Preview responses say `Cache-Control: private, no-store` and `nosniff`. | D6 | svc-media test + route test || PASS: svc-media ✔ and through the real Response in the route test ✔ |
+| 14 | "Finished" checks the real file in Blob. A missing file is 409. A too-big or non-video file is deleted from Blob and the row is rejected. | D6 | svc-media test || PASS: complete ✔, foreign/junk ids 404 ✔, too big / not a video deleted + rejected ✔ |
+| 15 | An upload left half-done (no "finished" call within 2 hours) is settled the next time anyone asks for a token: a file that exists becomes `ready` with its real size (so it counts against the store), a missing one becomes `rejected`. One creator can have only one upload in flight. | D6 (Hobby) | svc-media test || PASS: "an upload left half-done for 2 hours is settled" ✔; "one upload in flight per creator" ✔ |
+| 16 | Delete removes the blob by its stored path straight away and marks it gone. A video used by a queued post is 409. Another creator's id is 404. | Contract, SVC-19 | svc-media test || PASS: "delete: removes the blob by its stored path …" ✔; Blob failure leaves it for cleanup ✔ |
+| 17 | Deleting a video that is still uploading deletes the path now and leaves the row marked for the daily cleanup, because the browser's upload may land after the delete. The creator can upload again at once. | D6 (Hobby) | svc-media test || PASS: "delete while still uploading …" ✔ |
+| 18 | Preview requests are limited to 60 per 10 minutes per creator, so a looping player can't use up the account's Blob operations. | D6 (Hobby), D10 | svc-media test || PASS: "preview requests are rate limited per creator (svc-preview …)" ✔ |
+| 19 | No `list()` call anywhere in the creator code or the blob download. | D6 | source scan test || PASS: source scan ✔ (zone + lib/social/media.mjs) |
+| 20 | The publisher downloads an uploaded video (source kind `blob`) with the svc token, counts the read before taking the bytes, and refuses (retry later) when the counter or token is missing. A bad path is terminal. The archive path for Facebook/Instagram is unchanged. | D8, SVC-17 | `tests/social-media.test.mjs` + all `social-*` tests || PASS: 6 new blob-kind tests ✔; all `social-*` tests 293/293 ✔ |
+| 21 | Logs name the creator as `svc:<id>` and never contain a token, a Blob URL or a caption. | D12 | svc-media test (captured logs) || PASS: "D12: logs name the creator as svc:<id> and never hold a token, a Blob URL, a path or an email" ✔ |
+| 22 | The routes `POST upload-token`, `POST complete`, `GET`/`DELETE /api/svc/media` and `GET [id]/preview` exist, answer 401 without a creator cookie, refuse bad JSON (422), and every answer is `private, no-store`. | Contract | `tests/svc-media-routes.test.mjs` (real route files imported) || PASS: route tests 5/5 ✔. Real server (`next start`, built tree): every S4 route → 401 `{"error":"sign in at /app/sign-in"}`, also with a forged qs_svc and with only a panel qs_session |
+| 23 | The upload box checks type and size first, makes ONE private put with the server's token and the file's own type (multipart off), deletes the row if the put fails, and loads a preview only when the creator presses Preview. | SVC-17, D6 | routes test (source checks) + `next build` || PASS: UploadBox source checks 3/3 ✔; `next build` compiled it (browser bundle with `@vercel/blob/client`). SDK read: client `put` uses multipart only when `multipart === true`. Not run in a real browser against Blob (no real uploads allowed) |
+| 24 | The import boundary still holds; the only addition is `@vercel/blob/client` (the client entry of the already allowed package). The route isolation test still passes with the new routes. | SVC-3, SVC-1/2 | `tests/svc-boundary.test.mjs`, `tests/svc-route-isolation.test.mjs` || PASS: svc-boundary 2/2 ✔, svc-route-isolation 6/6 ✔ (all svc-* 137/137) |
+| 25 | The creator home shows the upload box for an active creator, not for a waitlisted one. With `SVC_OPEN=off` every new sign-up is waitlisted; only the operator (the owner) is active, so only the owner could upload. | N2 rollout | routes test + real dev server (signed-out page redirects; API 401) || PASS: "the upload box is mounted only for a creator who is not waitlisted" ✔; real server: signed-out `/app` → 307 `/app/sign-in?next=%2Fapp` |
+| 26 | Full `npm test` has no new failures against main, and `next build` succeeds. | SVC-40 | run both || PASS: branch 4058 tests, 9 fail; origin/main fb22be31 4013 tests, 9 fail: the same 9 known (factory/plan-time EARS ×5, storyteller prompt, owner-route re-check, slotPublishISO, bundled ffprobe). `next build` exit 0, 4 new ƒ routes |
+
+## Not tested here (and why)
+
+- A real upload to `quarry-svc-media`: not allowed in this slice (it would spend the shared Hobby budget, and the service is off). First real upload is rollout step B, by the owner.
+- Deleting the blob right after the last post turns terminal (SVC-19, publisher side): S7 wires it (see the report).
+- The upload box in a real browser against the real store: same reason. The build compiles it; the owner's first upload (step B) is its first real run.
+
+## Known limits (accepted for the beta)
+
+- The store and in-flight checks are read-then-write, not one transaction: two token requests at the same instant could both pass. The 60/min rate limit, one-upload-in-flight per creator, and the 100 MB reserve per upload in flight keep the overshoot to at most one file.
+- Blob simple operations (head, preview reads) are not counted globally in Neon; previews are rate limited per creator (60 per 10 minutes) instead.
