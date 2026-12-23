@@ -178,7 +178,7 @@ Exact texts taken from the guidelines and used by the composer:
 | 29 | PASS | `svc-boundary` and `svc-route-isolation` pass with the new files; the real route files answer 401 with no cookie and with only a panel `qs_session`; bad JSON → 422 `private, no-store` without reaching the API |
 | 30 | PASS | `next build` + `next start` (MASTER_KEY throwaway, no database, TikTok keys unset), Playwright 1280 and 375 px: 50 checks pass, no page errors, no horizontal scroll. Real server answers first: signed out `/app/compose/<id>` and `/app/new` → 307 to sign-in; `/api/svc/posts` and `/api/svc/posts/<id>` → 401; signed in with no database → 503 (fails closed). The creator APIs were then answered by Playwright (the server has no database) |
 | 31 | PASS | rolled-back rehearsal below: 24 pass, 0 fail |
-| 32 | PASS | see "Full suite" |
+| 32 | PASS | branch and main both 9 failures, the same 9 names; `next build` exit 0 (see "Full suite") |
 
 ### Neon rehearsal (row 31): one transaction on live Neon, rolled back
 
@@ -217,7 +217,9 @@ Note: on live Neon the svc tables do not exist yet. The publisher never needs th
 
 ### Full suite (row 32)
 
-FULLSUITE
+After rebasing on `origin/main` 290ff657: `npm test` on the branch → tests 4213, pass 4199, **fail 9**, skipped 5. `npm test` on `origin/main` 290ff657 (clean worktree) → tests 4164, pass 4150, **fail 9**, skipped 5. The 9 failing test names are identical (diffed): the factory-documentary / factory-env EARS tests (5), "both routes re-check owner in-route", the plan-time "slotPublishISO" test, "every channel's long-video prompt asks for a storyteller", and "real checkout: bundled ffprobe resolves on this Windows machine". None is in an S7 file. (A first branch run before the rebase showed one extra failure, the kit sentinel in `tests/nav-ia.test.mjs`, for the composer's preview tile; fixed by marking it `data-kit="tile"`, the sentinel's own exemption.)
+
+Smoke: `node social-publisher.mjs --limit 1` with no `DATABASE_URL` → "no database configured — nothing to do", exit 0 (unchanged).
 
 `next build` in `studio/`: exit 0; new routes `ƒ /api/svc/posts`, `ƒ /api/svc/posts/[id]`, `ƒ /app/compose/[id]`, `○ /app/new`. `npx eslint` on every new or changed studio file: clean. `yt-mcp/schedule-state.json` was changed by the suite and restored, never committed.
 
