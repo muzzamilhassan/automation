@@ -576,3 +576,19 @@ test('delete while still uploading: the blob is deleted now AND stays marked for
   // and the creator can upload again straight away (nothing in flight)
   assert.equal((await w.media.issueUploadToken(active(C1), body())).status, 200);
 });
+
+test('SVC-18 across slices: an MP4 and a MOV upload both get exactly svc/<creatorId>/<mediaId>.mp4 (no random suffix), the only shape S8\'s deletion/cleanup and the publisher will touch', async () => {
+  const { isCreatorBlobPath } = await import('../studio/lib/svc/svc-deletion.mjs');
+  const { deleteSvcBlob } = await import('../lib/social/media.mjs');
+  const w = mk();
+  for (const type of ['video/mp4', 'video/quicktime']) {
+    const t = await w.media.issueUploadToken(active(C1), body({ type }));
+    assert.equal(t.status, 200);
+    const { mediaId, pathname, clientToken } = t.body;
+    assert.equal(pathname, `svc/${C1}/${mediaId}.mp4`, type);
+    assert.equal(getPayloadFromClientToken(clientToken).addRandomSuffix, false);
+    assert.equal(isCreatorBlobPath(C1, mediaId, pathname), true, `S8 deletes ${type} uploads`);
+    assert.deepEqual(await deleteSvcBlob(pathname, { token: SVC_TOKEN, del: async () => {} }), { ok: true }, 'the publisher path guard accepts it');
+    await w.media.deleteForCreator(active(C1), mediaId); // free the one-in-flight slot
+  }
+});
