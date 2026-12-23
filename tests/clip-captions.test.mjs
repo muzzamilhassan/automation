@@ -90,7 +90,8 @@ describe('R4: the flag travels from the render to the clipper', () => {
   });
   test('wiring: every doc lane reports captionsBurnt and shipEpisode writes episode-render.json', () => {
     const deep = read('../yt-deepdive.mjs');
-    assert.match(deep, /captionsBurnt: docBurnsCaptions\(\{ lane: 'storybook' \}\)/);
+    // D4 (qq-quote-only Q7): the storybook lane now passes the props' own captions flag; absent = true, as before
+    assert.match(deep, /captionsBurnt: docBurnsCaptions\(\{ lane: 'storybook', captions: doc\.captions \}\)/);
     assert.match(deep, /captionsBurnt: docBurnsCaptions\(\{ lane: null \}\)/);
     assert.match(deep, /episode-render\.json/);
     assert.match(read('../lib/diagram-episode.mjs'), /captionsBurnt: docBurnsCaptions\(\{ lane: 'diagram', style: pres\.style, mixed \}\)/);

@@ -564,6 +564,8 @@ async function renderStorybookVisuals(script, pres) {
     hasChapters,
     // P8 (doc-layouts-qa): one held line per chapter + the chapter's footage searches — template DATA
     heldLine: pres.onScreen === 'held-line',
+    // D4 (spec 2026-12-23-qq-quote-only.md): only the quote / key line on screen, with who said a quote — template DATA
+    quoteOnly: pres.textCards === 'quote_only',
     footageAvoid: pres.footageAvoid,
     // P9: each sentence slide's photo search from the writer's per-chapter searches — template DATA
     photoSearches: pres.photoSearches === true,
@@ -841,7 +843,8 @@ async function renderStorybookVisuals(script, pres) {
   // video once more WITHOUT them; the clips lane cuts from that copy and adds its
   // own big captions. Never fatal: without it the clips lane uses episode.mp4.
   if (b.shortsSource === 'clips') {
-    try {
+    if (doc.captions === false) console.log('[storybook] no captions burnt (quote-only) — Shorts are cut from episode.mp4, no caption-free copy needed');
+    else try {
       const cleanJson = path.join(PUB, `lf-${slug}-clean.json`);
       fs.writeFileSync(cleanJson, JSON.stringify({ ...doc, captions: false }));
       const clean = path.resolve(work, 'episode-clean.mp4');
@@ -884,7 +887,7 @@ async function renderStorybookVisuals(script, pres) {
     const abs = r ? outPath : path.join(photoDir, `p-${best.i}.jpg`);
     if (fs.existsSync(abs)) thumbPhotos.push(abs);
   }
-  return { final, total: totalMs / 1000, chapterLines, music: track, cleanupFiles: [], thumbPhotos, captionsBurnt: docBurnsCaptions({ lane: 'storybook' }) };
+  return { final, total: totalMs / 1000, chapterLines, music: track, cleanupFiles: [], thumbPhotos, captionsBurnt: docBurnsCaptions({ lane: 'storybook', captions: doc.captions }) };
 }
 
 // ---------- SHIP TAIL (SB-11 — shared verbatim by BOTH visual layers) ----------

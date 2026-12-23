@@ -1,0 +1,25 @@
+{
+  "title": "The Evening Verse: Why Old Words Still Steady Us",
+  "intro": "Long before notebooks and apps, people kept a few lines close at night. They read them slowly, and the day grew quiet.",
+  "chapters": [
+    {
+      "title": "The Private Note",
+      "text": "Marcus Aurelius ruled an empire and still wrote notes only to himself. He never meant anyone else to read them. In one note he gave himself a plain order. Marcus Aurelius wrote, \"Waste no more time arguing about what a good man should be.\" Then he added the hard part: be one.",
+      "key_line": "Waste no more time arguing about what a good man should be",
+      "footage": ["old stone desk candle", "roman marble statue"]
+    },
+    {
+      "title": "The Letter at Night",
+      "text": "Seneca wrote long letters to a friend named Lucilius. Many of them talk about fear. Most of what scares us never happens. \"We suffer more often in imagination than in reality,\" Seneca wrote. The line is short, but it is easy to test on any bad night.",
+      "key_line": "We suffer more often in imagination than in reality",
+      "footage": ["handwritten letter ink", "night window rain"]
+    },
+    {
+      "title": "The Last Line",
+      "text": "You do not need a library to begin. Pick one line and read it before you sleep. Read it again in the morning. Small words, read often, become a steady habit.",
+      "key_line": "Small words, read often, become a steady habit",
+      "footage": ["open book lamp", "sunrise over hills"]
+    }
+  ],
+  "outro": "Keep one verse close tonight. Subscribe for the next story."
+}
