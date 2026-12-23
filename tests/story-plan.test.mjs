@@ -353,3 +353,12 @@ test('SP21 budget: a hanging plan call stops at the budget; a hanging judge keep
   assert.equal(none.status, 'timeout');
   assert.equal(none.calls.plan, 0);
 });
+
+test('SP25 the stored record stays under 24 KB: long beat plans are cut, the concepts kept', async () => {
+  const many = Array.from({ length: 36 }, (_, i) => ({ chapter: 1 + (i % 8), purpose: 'explain', question: 'q'.repeat(200), must_show: ['m'.repeat(80), 'n'.repeat(80), 'o'.repeat(80), 'p'.repeat(80)], kind_hint: 'diagram', fact_ids: ['F4', 'F7', 'F9', 'F11', 'F12'] }));
+  const big = await makeStoryPlan({ call: stubCall({ plan: ok(reply([H2, H3, H1, H4], [...BEATS, ...many])), judge: ok('{"ranking":["h1","h2"]}', 'groq') }), inputs: { ...INPUTS, grammar: { ...GRAMMAR, chapters: 12 } } });
+  assert.ok(JSON.stringify(big).length <= 24 * 1024, `${JSON.stringify(big).length} bytes`);
+  assert.equal(big.concepts.length, 4);
+  assert.equal(big.beats_trimmed, true);
+  assert.ok(big.beats.length > 0);
+});
