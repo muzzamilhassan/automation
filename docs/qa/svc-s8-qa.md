@@ -76,7 +76,7 @@ node --test tests/svc-deletion.test.mjs tests/svc-cleanup.test.mjs tests/svc-adm
 
 ### Full suite, branch vs main (row 20)
 
-Before the rebase: branch 3983 tests, 3971 pass, 9 fail; origin/main fb22be31: 4013 tests, 3999 pass, 9 fail. The 9 failing tests have identical names on both (factory documentary EARS ×6, storyteller prompt, owner re-check route, ffprobe on this PC); none is in S8's files. After the rebase: see the commit report.
+Before the rebase: branch 3983 tests, 3971 pass, 9 fail; origin/main fb22be31: 4013 tests, 3999 pass, 9 fail. The 9 failing tests have identical names on both (factory documentary EARS ×6, storyteller prompt, owner re-check route, ffprobe on this PC); none is in S8's files. After the rebase on fb22be31: 4051 tests, 4037 pass, 9 fail — the same 9 names as main (4013 + 38 S8 tests).
 
 ### `next build` (row 20)
 
