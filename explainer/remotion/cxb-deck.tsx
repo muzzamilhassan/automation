@@ -42,6 +42,8 @@ let SOFT = "#F8FAFC";
 let PALE = "#CBD5E1";    // a word before it is spoken
 let LABEL = "#475569";   // map column labels
 let TERM = "#0F172A";    // the usage meter's terminal window (dark in both themes)
+let GHOST = 0.18;        // T1 black-screen fix: waiting cards show as ghosts; brighter on dark so the page never reads as empty (reference ~30%)
+let DARK = false;        // dark theme: a waiting word ghosts in its full colour (pale-on-dark at 30% reads as an empty page)
 const PALETTES = {
   light: { BG: "#FFFFFF", PAPER: "#FFFFFF", INK: "#0F172A", SLATE: "#94A3B8", LINE: "#E2E8F0", MUTED: "#64748B", SOFT: "#F8FAFC", PALE: "#CBD5E1", LABEL: "#475569", TERM: "#0F172A" },
   // E47 (2026-12-16): Debt-Free Doctrine + Investor's Compass keep a dark identity on the editorial deck
@@ -51,6 +53,7 @@ const PALETTES = {
 function applyPalette(mode?: string) {
   const p = PALETTES[mode === "dark" ? "dark" : "light"];
   BG = p.BG; PAPER = p.PAPER; INK = p.INK; SLATE = p.SLATE; LINE = p.LINE; MUTED = p.MUTED; SOFT = p.SOFT; PALE = p.PALE; LABEL = p.LABEL; TERM = p.TERM;
+  DARK = mode === "dark"; GHOST = DARK ? 0.3 : 0.18;
 }
 
 const DISPLAY = "Montserrat, Arial, sans-serif";
@@ -156,7 +159,7 @@ const Icon: React.FC<{ name?: string; size?: number; color?: string; stroke?: nu
 );
 
 /** Opacity of an element that is a faint outline from the cut and goes solid on its word. */
-const ghost = (t: number, at: number) => Math.max(interpolate(t, [0.1, 0.4], [0, 0.18], CLAMP), ramp(t, at));
+const ghost = (t: number, at: number) => Math.max(interpolate(t, [0.1, 0.4], [0, GHOST], CLAMP), ramp(t, at));
 const Ghost: React.FC<{ at: number; children: React.ReactNode; style?: React.CSSProperties }> = ({ at, children, style }) => (
   <div style={{ opacity: ghost(useT(), at), ...style }}>{children}</div>
 );
@@ -230,8 +233,9 @@ const Phrase: React.FC<{ text: string; words?: Word[]; accent?: string; top?: nu
       {parts.map((w, i) => {
         const full = acc.has(norm(w)) ? A : INK;
         const pale = acc.has(norm(w)) ? tint(A, 0.6) : PALE;
-        const o = ramp(t, at[i], 0.18);
-        const col = interpolateColors(t, [at[i], at[i] + 0.45], [pale, full]);
+        // 23 Dec: the whole phrase shows pale from the cut (a ghost), each word goes solid on its spoken word
+        const o = Math.max(interpolate(t, [0.1, 0.4], [0, GHOST], CLAMP), ramp(t, at[i], 0.18));
+        const col = DARK && t < at[i] ? full : interpolateColors(t, [at[i], at[i] + 0.45], [pale, full]);
         return <span key={i} style={{ opacity: o, color: col }}>{w}{i < parts.length - 1 ? " " : ""}</span>;
       })}
     </div>
@@ -715,7 +719,8 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
 /** One plate of the CSS-3D stack. Opacity must live on the SAME element as the transform:
  *  an opacity wrapper flattens `preserve-3d` and collapses the whole stack into one plate. */
 const Plate: React.FC<{ at: number; z: number; colour: string; i: number }> = ({ at, z, colour, i }) => {
-  const p = ramp(useT(), at);
+  // 23 Dec (owner: "black screens"): a ghost from the cut, solid on its word — never an empty page (CxB CORRECTIONS 6)
+  const p = ghost(useT(), at);
   return (
     <div style={{
       position: "absolute", left: 250, top: 150, width: 560, height: 380,
@@ -744,12 +749,12 @@ const SStack: React.FC<{ s: any }> = ({ s }) => {
       </div>
       <div style={{ position: "absolute", left: M, top: centreTop(n * 124 + (s.caption ? 100 : 0)) }}>
         {layers.map((L, i) => (
-          <Fade key={i} at={times[i]} style={{ marginBottom: 24 }}>
+          <Ghost key={i} at={times[i]} style={{ marginBottom: 24 }}>
             <Card tone={toneOf(c(L.colour))} depth={8} style={{ width: 500, height: 100, display: "flex", alignItems: "center", gap: 18, padding: "0 22px" }}>
               <Tile icon={L.icon || "layers"} colour={c(L.colour)} size={56} />
               <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: fitLabel(L.text, LABEL_LIMITS.layer, 30), color: INK }}>{L.text}</span>
             </Card>
-          </Fade>
+          </Ghost>
         ))}
         {s.caption ? (
           <Fade at={Math.max(...times) + 0.5} style={{ marginTop: 18 }}>
