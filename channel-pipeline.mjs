@@ -1174,6 +1174,16 @@ try {
       const sbSrc = path.join('demos', `deepdive-${slug}`, 'storyboard.json');
       if (fs.existsSync(sbSrc)) fs.copyFileSync(sbSrc, path.join('tt-lf', `lf-storyboard-${slug}.json`));
     } catch (e) { log(`storyboard not staged (${String(e.message).slice(0, 80)})`); }
+    // M2 QC19 (docs/superpowers/specs/2026-12-23-m2-visual-qc-shadow.md): the shipped doc's stock pictures join the
+    // channel's 30-day ledger (yt-mcp/state/asset-usage/<slug>.json), committed by "Commit publishing state". Never fatal.
+    try {
+      const sbSrc = path.join('demos', `deepdive-${slug}`, 'storyboard.json');
+      if (fs.existsSync(sbSrc)) {
+        const au = await import('./lib/asset-usage.mjs');
+        const shippedVideo = loadState()[slug]?.deepdiveVideo;
+        au.recordUsage(au.ledgerFile('.', slug), JSON.parse(fs.readFileSync(sbSrc, 'utf8')), { videoId: shippedVideo?.videoId, title, log });
+      }
+    } catch (e) { log(`[visual-qc] ledger not written (${String(e.message).slice(0, 80)})`); }
     log(`✓ staged doc render for TikTok clips: "${title}" (keyword: ${keyword})`);
     await jobCtl?.finishStep('staging', 'succeeded');
   } else {
