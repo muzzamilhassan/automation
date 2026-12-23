@@ -619,6 +619,9 @@ async function renderStorybookVisuals(script, pres) {
   console.log(`[storybook] ${shots.length} shots (${shots.map((s) => Math.round(s.ms / 1000) + 's').join(' ')})`);
   const { fetchBestBroll } = await import('./explainer/broll-fetch.mjs');
   const usedClipUrls = new Set(); // no clip repeats across the episode
+  // M2 QC18 (docs/superpowers/specs/2026-12-23-m2-visual-qc-shadow.md): where every fetched file came from (provider,
+  // id, author, page, licence, words) — read only by the shadow visual QC below; nothing the renderer sees
+  const assetSources = new Map();
 
   // photos (SB-8): portrait stock per split slide — the same lane make-longform
   // proves (Pexels first, Pixabay fallback, niche-word retry, pool reuse), the
@@ -643,7 +646,7 @@ async function renderStorybookVisuals(script, pres) {
     }
     if (!r) r = await fetchPhotoPixabay({ key: process.env.PIXABAY_API_KEY, query: nicheWords[photoIdx % nicheWords.length], outPath, orientation: 'portrait' });
     const rel = r ? path.relative(PUB, r.file).split(path.sep).join('/') : null;
-    if (rel) { pool.push(rel); beat.photo = rel; }
+    if (rel) { pool.push(rel); beat.photo = rel; if (r.source) assetSources.set(rel, r.source); }
     else if (pool.length) { beat.photo = pool[poolIdx++ % pool.length]; console.log(`[storybook] beat ${beat.i}: pool reuse`); }
     else beat.photo = null;
     await sleepMs(350);
@@ -677,6 +680,7 @@ async function renderStorybookVisuals(script, pres) {
       if (r) {
         if (r.url) usedClipUrls.add(r.url);
         heroBeat.broll = path.relative(PUB, r.file).split(path.sep).join('/');
+        if (r.source) assetSources.set(heroBeat.broll, r.source);
         console.log(`[storybook] beat 0 hook broll set: ${heroBeat.broll} (query: "${heroQuery}")`);
       }
     } catch (e) {
@@ -690,6 +694,7 @@ async function renderStorybookVisuals(script, pres) {
         if (!r) r = await fetchPhotoPixabay({ key: process.env.PIXABAY_API_KEY, query: heroQuery, outPath, orientation: 'landscape' });
         if (r) {
           heroBeat.photo = path.relative(PUB, r.file).split(path.sep).join('/');
+          if (r.source) assetSources.set(heroBeat.photo, r.source);
           console.log(`[storybook] beat 0 hook photo fallback set: ${heroBeat.photo}`);
         }
       } catch (e) {
@@ -710,9 +715,11 @@ async function renderStorybookVisuals(script, pres) {
       shots,
       beats,
       used: usedClipUrls,
-      fetchBroll: (o) => {
+      fetchBroll: async (o) => {
         for (const f of [o.outPath, o.outPath.replace(/\.mp4$/, '-display.mp4')]) fs.rmSync(f, { force: true }); // never a stale clip from a past episode
-        return fetchBestBroll({ ...o, pexelsKey: process.env.PEXELS_API_KEY, pixabayKey: process.env.PIXABAY_API_KEY, avoid: pres.footageAvoid });
+        const r = await fetchBestBroll({ ...o, pexelsKey: process.env.PEXELS_API_KEY, pixabayKey: process.env.PIXABAY_API_KEY, avoid: pres.footageAvoid });
+        if (r && r.source) assetSources.set(path.relative(PUB, r.file).split(path.sep).join('/'), r.source);
+        return r;
       },
       outPathFor: (s) => path.join(photoDir, `shot-${s.k}.mp4`),
       relOf: (f) => path.relative(PUB, f).split(path.sep).join('/'),
@@ -821,10 +828,19 @@ async function renderStorybookVisuals(script, pres) {
   console.log(`[storybook] timeline: ${(totalMs / 60000).toFixed(1)} min -> ${path.basename(jsonPath)}`);
   // M1 (docs/superpowers/specs/2026-12-23-m1-storyboard-envelope.md SB7): the storyboard beside the doc, shadow only —
   // one log line + storyboard.json in the work dir. Loaded here, inside a try: it can never stop the render.
+  let sb = null;
   try {
     const sbm = await import('./lib/storyboard.mjs');
-    sbm.shadowStoryboard(() => sbm.storyboardFromStorybook(doc, { pres, slug, hashOf: sbm.assetHasher(PUB) }), { props: doc, toProps: sbm.toStorybookDoc, file: path.join(work, 'storyboard.json'), log: console.log });
+    sb = sbm.shadowStoryboard(() => sbm.storyboardFromStorybook(doc, { pres, slug, hashOf: sbm.assetHasher(PUB) }), { props: doc, toProps: sbm.toStorybookDoc, file: path.join(work, 'storyboard.json'), log: console.log });
   } catch (e) { console.log(`[storyboard] skipped: ${String((e && e.message) || e).slice(0, 200)}`); }
+  // M2 (docs/superpowers/specs/2026-12-23-m2-visual-qc-shadow.md QC14): the visual QC, shadow only — checks every
+  // picture, writes the findings + credits into storyboard.json, logs one line. The doc above is already written and
+  // nothing here touches it; a failure only logs. VISUAL_QC=off turns it off.
+  try {
+    const vq = await import('./lib/visual-qc-shadow.mjs');
+    const au = await import('./lib/asset-usage.mjs');
+    await vq.shadowVisualQc(sb, { file: path.join(work, 'storyboard.json'), publicDir: PUB, sources: assetSources, ledgerFile: au.ledgerFile(HERE, slug), log: console.log });
+  } catch (e) { console.log(`[visual-qc] skipped: ${String((e && e.message) || e).slice(0, 200)}`); }
 
   // render (SB-9): deps on first use, browser ensure, then the make-longform
   // DocV2 invocation (concurrency 2 with a concurrency-1 retry).
