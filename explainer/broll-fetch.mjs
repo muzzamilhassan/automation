@@ -39,7 +39,8 @@ async function pexelsCandidates(key, query) {
       .sort((a, b) => (a.width * (a.height || 1)) - (b.width * (b.height || 1)));
     if (!files.length) continue;
     const f = files[0];
-    out.push({ provider: "pexels", url: f.link, width: f.width, height: f.height, duration: v.duration, relevance, size: (f.width * f.height) / 1e6, text: slug });
+    out.push({ provider: "pexels", url: f.link, width: f.width, height: f.height, duration: v.duration, relevance, size: (f.width * f.height) / 1e6, text: slug,
+      id: v.id ?? null, author: v.user?.name || null, author_url: v.user?.url || null, page_url: v.url || null });
   }
   return out;
 }
@@ -55,7 +56,8 @@ async function pixabayCandidates(key, query) {
       for (const h of hits) {
         const v = h.videos?.large?.width >= 1280 ? h.videos.large : (h.videos?.medium || h.videos?.large || h.videos?.small);
         if (!v) continue;
-        out.push({ provider: "pixabay", url: v.url, width: v.width, height: v.height, duration: h.duration, relevance: scoreText(h.tags, words), size: (v.width * v.height) / 1e6, text: h.tags || "" });
+        out.push({ provider: "pixabay", url: v.url, width: v.width, height: v.height, duration: h.duration, relevance: scoreText(h.tags, words), size: (v.width * v.height) / 1e6, text: h.tags || "",
+          id: h.id ?? null, author: h.user || null, author_url: h.user && h.user_id ? `https://pixabay.com/users/${h.user}-${h.user_id}/` : null, page_url: h.pageURL || null });
       }
       break;
     }
@@ -129,6 +131,17 @@ export function chooseBroll(cands, { query, minDurationSec = 10, excludeUrls, av
   return scored.find((c) => c.fits) || scored.sort((a, b) => b.duration - a.duration)[0];
 }
 
+// M2 QC17 (docs/superpowers/specs/2026-12-23-m2-visual-qc-shadow.md): where the chosen clip came from, for the visual
+// QC and the credits. Read by nobody else; the pick is unchanged.
+export const LICENCE = { pexels: "Pexels License", pixabay: "Pixabay Content License" };
+export function clipSource(best, query) {
+  return {
+    provider: best.provider, id: best.id === undefined || best.id === null ? null : String(best.id), author: best.author || null, author_url: best.author_url || null,
+    page_url: best.page_url || null, download_url: best.url || null, licence: LICENCE[best.provider] || null, text: best.text || "", query: query || "",
+    relevance: best.relevance, duration: best.duration, width: best.width, height: best.height,
+  };
+}
+
 export async function fetchBestBroll({ query, minDurationSec = 10, outPath, pixabayKey, pexelsKey, excludeUrls, avoid, minRelevance = relevanceFloor(process.env.STOCK_RELEVANCE_FLOOR) }) {
   try {
     const words = qWords(query);
@@ -142,9 +155,9 @@ export async function fetchBestBroll({ query, minDurationSec = 10, outPath, pixa
     const displayPath = outPath.replace(/\.mp4$/, "-display.mp4");
     const prepSeconds = Math.min(Math.max((minDurationSec || 10) * 2, 20), 150);
     if (prepForRender(outPath, displayPath, prepSeconds)) {
-      return { file: path.resolve(displayPath), url: best.url, provider: best.provider, width: 1920, height: 1080, duration: Math.min(best.duration, prepSeconds), relevance: best.relevance };
+      return { file: path.resolve(displayPath), url: best.url, provider: best.provider, width: 1920, height: 1080, duration: Math.min(best.duration, prepSeconds), relevance: best.relevance, source: clipSource(best, query) };
     }
-    return { file: path.resolve(outPath), url: best.url, provider: best.provider, width: best.width, height: best.height, duration: best.duration, relevance: best.relevance };
+    return { file: path.resolve(outPath), url: best.url, provider: best.provider, width: best.width, height: best.height, duration: best.duration, relevance: best.relevance, source: clipSource(best, query) };
   } catch (e) {
     console.warn(`  [broll] SKIP (${query}): ${String(e.message).slice(0, 90)}`);
     return null;

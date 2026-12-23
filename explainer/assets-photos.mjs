@@ -41,6 +41,18 @@ export function rankPhotos(items, query, { textOf, idOf, used, avoid } = {}) {
     .map((x) => x.p);
 }
 
+// M2 QC17 (docs/superpowers/specs/2026-12-23-m2-visual-qc-shadow.md): where the chosen photo came from, for the visual
+// QC and the credits. Read by nobody else; the pick is unchanged.
+export function photoSource(provider, pick, query, src) {
+  if (provider === "pexels") {
+    return { provider, id: pick.id === undefined || pick.id === null ? null : String(pick.id), author: pick.photographer || null, author_url: pick.photographer_url || null,
+      page_url: pick.url || null, download_url: src || null, licence: "Pexels License", text: pick.alt || "", query: query || "", width: pick.width, height: pick.height };
+  }
+  return { provider, id: pick.id === undefined || pick.id === null ? null : String(pick.id), author: pick.user || null,
+    author_url: pick.user && pick.user_id ? `https://pixabay.com/users/${pick.user}-${pick.user_id}/` : null,
+    page_url: pick.pageURL || null, download_url: src || null, licence: "Pixabay Content License", text: pick.tags || "", query: query || "", width: pick.imageWidth, height: pick.imageHeight };
+}
+
 export async function fetchPhoto({ key, query, outPath, orientation = "landscape", match }) {
   try {
     if (!key) throw new Error("no PEXELS_API_KEY");
@@ -60,14 +72,14 @@ export async function fetchPhoto({ key, query, outPath, orientation = "landscape
     if (match && match.used) match.used.add(`pexels:${pick.id}`);
 
     if (fs.existsSync(outPath) && fs.statSync(outPath).size > 30 * 1024) {
-      return { file: path.resolve(outPath), width: pick.width, height: pick.height };
+      return { file: path.resolve(outPath), width: pick.width, height: pick.height, source: photoSource("pexels", pick, query, src) };
     }
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     const c2 = new AbortController();
     // #65: deadline covers the body transfer
     const { buf } = await fetchBuffer(src, { timeoutMs: 60000, headers: { "User-Agent": UA } });
     fs.writeFileSync(outPath, buf);
-    return { file: path.resolve(outPath), width: pick.width, height: pick.height };
+    return { file: path.resolve(outPath), width: pick.width, height: pick.height, source: photoSource("pexels", pick, query, src) };
   } catch (e) {
     console.warn(`  [photo] SKIP (${query}): ${String(e.message).slice(0, 80)}`);
     return null;
@@ -93,14 +105,14 @@ export async function fetchPhotoPixabay({ key, query, outPath, orientation = "la
     if (!src) throw new Error("no src");
     if (match && match.used) match.used.add(`pixabay:${pick.id}`);
     if (fs.existsSync(outPath) && fs.statSync(outPath).size > 30 * 1024) {
-      return { file: path.resolve(outPath), width: pick.imageWidth, height: pick.imageHeight };
+      return { file: path.resolve(outPath), width: pick.imageWidth, height: pick.imageHeight, source: photoSource("pixabay", pick, query, src) };
     }
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
     const c2 = new AbortController();
     // #65: deadline covers the body transfer
     const { buf } = await fetchBuffer(src, { timeoutMs: 60000, headers: { "User-Agent": UA } });
     fs.writeFileSync(outPath, buf);
-    return { file: path.resolve(outPath), width: pick.imageWidth, height: pick.imageHeight };
+    return { file: path.resolve(outPath), width: pick.imageWidth, height: pick.imageHeight, source: photoSource("pixabay", pick, query, src) };
   } catch (e) {
     console.warn(`  [photo-pix] SKIP (${query}): ${String(e.message).slice(0, 80)}`);
     return null;
