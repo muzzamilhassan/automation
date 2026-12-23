@@ -1,6 +1,6 @@
 # Quarry Studio as a public service (multi-creator TikTok posting)
 
-*2026-12-23 · Design only, no code yet. Owner approval is required before building. Tracked in issue #132 (follow-up).*
+*2026-12-23 · **Approved by the owner on 2026-12-23 with every recommended choice (N1–N7, bold).** Tracked in issue #132 (follow-up).*
 *Builds on: [Phase 2 (Facebook)](2026-12-19-social-distribution-phase2-facebook-design.md) · [Phase 3 (Instagram)](2026-12-22-social-distribution-phase3-instagram-design.md) · [Phase 4 (analytics)](2026-12-22-social-distribution-phase4-analytics-design.md) · [Phase 5 (TikTok) incl. "Step 0 result"](2026-12-22-social-distribution-phase5-tiktok-design.md) · [Meta app runbook](../../runbooks/meta-app-quarry-studio.md).*
 
 ## In plain English
@@ -43,7 +43,7 @@ Strangers can never see or reach your panel, your channels, your YouTube keys or
 4. (2026-12-23) Launch scope asked for: TikTok + Facebook + Instagram for clients. **Changed by decision 5.**
 5. (2026-12-23) **The owner has no registered business: plan without Meta Business Verification** or anything that needs company documents.
 
-## New open decisions (recommended choice in bold)
+## Decisions N1–N7, approved 2026-12-23: the recommended choice (bold) in each
 
 - **N1. Client Facebook/Instagram.** **Launch TikTok-for-clients only.** The owner's own channels keep Facebook/Instagram through the existing Standard-Access app. Add client Facebook/Instagram later through one of:
   - (a) registering a business, then Business Verification and App Review;
