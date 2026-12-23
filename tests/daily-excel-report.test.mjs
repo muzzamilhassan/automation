@@ -26,11 +26,17 @@ function tmpDir(t, name) {
 test('T4b reportChannels: the legacy 4 keep byte-identical labels/handles/fbPageIds (same report rows as the hardcoded array)', () => {
   const chans = reportChannels();
   const bySlug = Object.fromEntries(chans.map((c) => [c.slug, c]));
+  // 2026-12-23: the feed is slug-sorted since the 15 Nov sync guard and yt-bot
+  // joined — the pin is "every active registry channel, in feed order, the
+  // legacy 4 among them", not the old hardcoded 4-slug order.
   assert.deepEqual(
     chans.map((c) => c.slug),
-    ['quotequarry', 'investors-compass', 'money-rulebook', 'debt-free-doctrine'],
-    'all 4 live fleet channels report in registry order',
+    activeRegistryChannels(loadRegistryChannels()).map((c) => c.slug),
+    'every active registry channel reports, in registry order',
   );
+  for (const slug of ['quotequarry', 'investors-compass', 'money-rulebook', 'debt-free-doctrine']) {
+    assert.ok(bySlug[slug], `${slug} (live fleet) still reports`);
+  }
   assert.deepEqual([bySlug['quotequarry'].label, bySlug['quotequarry'].handle, bySlug['quotequarry'].fbPageId], ['Quote Quarry', '@quotequarry302', '114550268199751']);
   assert.deepEqual([bySlug['investors-compass'].label, bySlug['investors-compass'].handle, bySlug['investors-compass'].fbPageId], ["Investor's Compass", '@investorscompasshq', '116157974886564']);
   assert.deepEqual([bySlug['money-rulebook'].label, bySlug['money-rulebook'].handle, bySlug['money-rulebook'].fbPageId], ['The Money Rulebook', '@themoneyrulebook-p4y', '1077306835630491']);
