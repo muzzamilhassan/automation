@@ -179,7 +179,7 @@ jobs:
       group: channel-${{ matrix.slug.slug }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    # 120 (was 90): the documentary lane alone may now take up to 75 min
+    # 120 (was 90): the documentary lane alone may now take up to 100 min
     # (channel-pipeline DOC_TIMEOUT_MS) after setup + the Shorts lane.
     timeout-minutes: 120
     env:

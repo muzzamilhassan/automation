@@ -54,7 +54,8 @@ test('pipeline: a failed doc render raises a real warning and stops saying "not 
   assert.match(src, /code: 'doc_render_failed'/);
   assert.match(src, /severity: 'action_required',\s*\n\s*code: 'doc_render_failed'/);
   assert.match(src, /results\.episodeFailed \? 'doc render FAILED this run/);
-  assert.match(src, /const DOC_TIMEOUT_MS = 4500000;/);
+  // 100 min (was 75): QQ renders the doc twice (caption-free copy + captioned), ~32 min each; 19 Dec timed out at 75
+  assert.match(src, /const DOC_TIMEOUT_MS = 6000000;/);
   assert.match(fs.readFileSync('.github/workflows/channel-autopilot.yml', 'utf8'), /timeout-minutes: 120/);
 });
 

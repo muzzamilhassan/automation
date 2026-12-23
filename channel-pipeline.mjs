@@ -1044,7 +1044,11 @@ if (jobCtl?.isSkipped('episode')) {
   // exactly 2700s mid-render — the 10-chapter doc class with human-voice TTS
   // can exceed 45 min on a slow runner. The produce job's timeout-minutes
   // must stay above this (see channel-autopilot.yml).
-  const DOC_TIMEOUT_MS = 4500000;
+  // 100 min (was 75), 23 Dec: Quote Quarry renders the storybook doc TWICE (a caption-free copy for Shorts, then the
+  // captioned episode), ~32 min each for 12–13k frames. 19 Dec (job 155619218317) was SIGTERM'd at exactly 4500 s in
+  // the second pass; 20 Dec finished at 71.5 min. Setup + upload + state commit take ~5 min, so the 120-min job
+  // limit still leaves ~15 min to record a failure.
+  const DOC_TIMEOUT_MS = 6000000;
   const ep = runChild('yt-deepdive.mjs', [slug, ...(FORCE ? ['--force'] : [])], { timeoutMs: DOC_TIMEOUT_MS });
   // Creator City Phase 1: yt-deepdive marks its own stations; a killed or
   // crashed child cannot close the one it was on — close it failed here.
