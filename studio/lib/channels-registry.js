@@ -417,13 +417,29 @@ export function keptDestinations(stored, fromDb) {
   return d && typeof d === 'object' && !Array.isArray(d) ? d : undefined;
 }
 
+// 2026-12-23 kit merge on save (docs/qa/kit-merge-on-save-qa.md): the sync
+// used to REPLACE the engine feed's kit with the Neon kit, so a key only the
+// feed holds was lost — the 23 Nov profile saves deleted kit.gateCron of
+// quotequarry, investors-compass and debt-free-doctrine (65eea1d1, 58881c30,
+// 85f4aaeb). Now: the stored kit's keys stay; every key the DB side carries
+// wins, an explicit clear too ('' / [] / {} / null — the panel always sends a
+// clear as a present key). `undefined` means "not sent" (it never survives
+// the Neon JSON round-trip; the DB-down fallback can carry it). Shallow, like
+// Neon's own `kit || EXCLUDED.kit`: nested objects are replaced whole.
+export function mergeKit(stored, fromDb) {
+  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  const out = { ...obj(stored) };
+  for (const [k, v] of Object.entries(obj(fromDb))) if (v !== undefined) out[k] = v;
+  return out;
+}
+
 export function mergeRegistrySync(repoChannels, dbEntry) {
   const channels = Array.isArray(repoChannels) ? repoChannels : [];
   if (!dbEntry?.slug) return channels;
   const { tokenEnc: _dropped, overlayDegraded: _readOnly, ...fromDb } = dbEntry;
   const existing = channels.find((c) => c.slug === dbEntry.slug);
   const merged = existing
-    ? { ...existing, ...fromDb, ...engineFlags(existing, fromDb) }
+    ? { ...existing, ...fromDb, kit: mergeKit(existing.kit, fromDb.kit), ...engineFlags(existing, fromDb) }
     : { ...fromDb, ...engineFlags(null, fromDb) };
   const out = channels.filter((c) => c.slug !== dbEntry.slug);
   out.push(merged);
@@ -516,9 +532,11 @@ export async function upsertChannel(entry, message) {
   // live fix wave A2 (T4-01): an entry read from Neon (possibly with a
   // degraded overlay) can't switch the engine's copy off or drop its cron
   delete repoEntry.overlayDegraded;
-  Object.assign(repoEntry, engineFlags((reg.channels || []).find((c) => c.slug === entry.slug), repoEntry));
+  const stored = (reg.channels || []).find((c) => c.slug === entry.slug);
+  Object.assign(repoEntry, engineFlags(stored, repoEntry));
   const channels = (reg.channels || []).filter((c) => c.slug !== entry.slug);
-  channels.push({ ...repoEntry, kit });
+  // kit merge on save (K5): the stored kit's keys stay, the save's keys win
+  channels.push({ ...repoEntry, kit: mergeKit(stored?.kit, kit) });
   channels.sort((a, b) => a.slug.localeCompare(b.slug));
   return writeRegistry({ channels }, message || `studio: connect channel ${entry.slug}`);
 }
