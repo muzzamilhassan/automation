@@ -137,8 +137,10 @@ test('Q7: yt-deepdive passes quoteOnly, reports captionsBurnt from the props and
 // same computation as below: every template, text_cards removed, run through the storybook path.
 test('Q8: with text_cards absent every template is byte-identical to before (presentation, prompt, beats, timing, props, SRT, captions flag)', () => {
   const snap = JSON.parse(read('./fixtures/qq-quote-only-off-snapshot.json'));
-  const ids = Object.keys(REGISTRY_META).sort();
-  assert.deepEqual(ids, Object.keys(snap).filter((k) => !k.startsWith('__')).sort(), 'same template list as the snapshot');
+  // every template that existed when the snapshot was made is still here and unchanged; templates added later
+  // (e.g. editorial-deck-ledger / -archive, 23 Dec) are covered by their own tests
+  const ids = Object.keys(snap).filter((k) => !k.startsWith('__')).sort();
+  for (const id of ids) assert.ok(REGISTRY_META[id], `${id} still in the registry`);
   for (const id of ids) {
     const meta = JSON.parse(JSON.stringify(REGISTRY_META[id]));
     if (meta.doc_presentation) delete meta.doc_presentation.text_cards;
