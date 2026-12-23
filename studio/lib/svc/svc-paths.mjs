@@ -1,0 +1,64 @@
+// Public service (spec 2026-12-23, D2) — which paths belong to the creator
+// zone, which are public, and the sign-up switch. Pure and dependency-free:
+// the proxy, safe-next (panel AppShell, browser bundle) and creator pages all
+// import it. Tested by tests/svc-proxy.test.mjs.
+//
+// Creator zone = /app, /app/* (pages) and /api/svc/* (APIs). The proxy gives
+// that zone its own front door, which honours ONLY the qs_svc cookie.
+
+const PUBLIC_PAGES = new Set(['/welcome', '/privacy', '/terms', '/data-deletion']);
+const DELETION_STATUS = /^\/data-deletion\/status\/[A-Za-z0-9]{1,64}$/;
+
+const PUBLIC_EXACT = new Set([
+  ...PUBLIC_PAGES,
+  '/app/sign-in',
+  '/api/svc/auth/google/start',
+  '/api/svc/auth/google/callback',
+  '/api/svc/tiktok/webhook',
+  '/api/svc/meta/data-deletion',
+]);
+
+// TikTok URL-property signature files sit at the site root (studio/public/).
+// Only a single top-level file name is accepted, so a mis-set env value can
+// never open a panel route or the creator zone.
+const VERIFY_FILE = /^\/[A-Za-z0-9_-]+\.txt$/;
+
+const str = (p) => typeof p === 'string' && p.length > 0;
+
+export function isSvcZone(p) {
+  return str(p) && (p === '/app' || p.startsWith('/app/') || p.startsWith('/api/svc/'));
+}
+
+// The public product pages (rendered without the panel frame).
+export function isSvcPublicPage(p) {
+  return str(p) && (PUBLIC_PAGES.has(p) || DELETION_STATUS.test(p));
+}
+
+export function verifyFiles(env = process.env) {
+  return String(env?.SVC_VERIFY_FILES || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => VERIFY_FILE.test(s));
+}
+
+export function isSvcPublicPath(p, env = process.env) {
+  if (!str(p)) return false;
+  return PUBLIC_EXACT.has(p) || DELETION_STATUS.test(p) || (VERIFY_FILE.test(p) && verifyFiles(env).includes(p));
+}
+
+// N7/D10 kill switch: sign-up is open only when SVC_OPEN is exactly "on".
+// Unset (the default after deploy) = closed: new creators are waitlisted and
+// the signed-out home stays the panel login.
+export function isSvcOpen(env = process.env) {
+  return String(env?.SVC_OPEN ?? '').trim().toLowerCase() === 'on';
+}
+
+// Where a creator may be sent after sign-in: a creator page only, written in
+// plain path characters (no query, no encoding, no dot segments, no '//').
+// Stricter than the panel's safeNextPath on purpose; anything else → /app.
+const SVC_NEXT = /^\/app(\/[A-Za-z0-9_-]+)*$/;
+export function safeSvcNext(next) {
+  if (typeof next !== 'string' || next.length > 200 || !SVC_NEXT.test(next)) return '/app';
+  if (next === '/app/sign-in') return '/app';
+  return next;
+}

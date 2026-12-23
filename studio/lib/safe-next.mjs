@@ -7,6 +7,7 @@
 // parser strips tab/newline, which could join two slashes). Encoded forms
 // (%2F%2F, %5C, double-encoding) are decoded before checking. Anything else,
 // including empty or malformed input, becomes '/'.
+import { isSvcZone, isSvcPublicPage } from './svc/svc-paths.mjs';
 
 const ORIGIN = 'https://studio.invalid';
 const MAX_LEN = 2048;
@@ -44,10 +45,14 @@ export function safeNextPath(next) {
 
 // Pages that render WITHOUT the app frame (no shell data, no session guard):
 // the login screen, the public /proof page and the DFY /client workspace.
+// Public service (spec 2026-12-23, D2): also the creator zone (/app, /app/*)
+// and the public product pages — the panel AppShell (which fetches /api/me,
+// /api/brands, /api/review) must never mount for creators or visitors.
 const BARE_PATHS = new Set(['/login', '/proof', '/client']);
 
 export function isBarePath(pathname) {
-  return typeof pathname === 'string' && BARE_PATHS.has(pathname);
+  if (typeof pathname !== 'string') return false;
+  return BARE_PATHS.has(pathname) || isSvcZone(pathname) || isSvcPublicPage(pathname);
 }
 
 // T1-10: where a device with a revoked/expired session goes — back to the
