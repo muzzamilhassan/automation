@@ -703,9 +703,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "7X150aCdFUE",
-        "publishAt": "2026-12-13T21:20:00Z",
-        "title": "Daily Finance Pulse Boosts Savings Rate 9%"
+        "videoId": "iYT-b6Y6XT0",
+        "publishAt": "2026-12-23T21:20:00Z",
+        "title": "Real Transfer of Authority"
       }
     ],
     "imageDate": "2026-10-20",
@@ -933,6 +933,11 @@
         "t": "Daily Finance Pulse Boosts Savings Rate 9%",
         "at": "2026-12-13T21:20:00Z",
         "v": "7X150aCdFUE"
+      },
+      {
+        "t": "Real Transfer of Authority",
+        "at": "2026-12-23T21:20:00Z",
+        "v": "iYT-b6Y6XT0"
       }
     ],
     "usedLongSeeds": [
@@ -958,9 +963,8 @@
     },
     "cooldownSeeds": [],
     "clipQueue": {
-      "lastRunId": "48247621279",
+      "lastRunId": "50729154081",
       "doneRuns": [
-        "39921986638",
         "local-1793356970446",
         "local-1793466980351",
         "local-1794534763992",
@@ -971,63 +975,48 @@
         "46109646127",
         "47290444547",
         "48003486566",
-        "48247621279"
+        "48247621279",
+        "50729154081"
       ],
-      "docTitle": "Quiet Wealth: 10 Hidden Household Rules That Build Millions | Old Money Philosophy",
-      "createdAt": "2026-12-09T07:17:59.150Z",
-      "local": true,
+      "docTitle": "How Silent Authority Beats Loud Aggression",
+      "createdAt": "2026-12-23T00:40:03.871Z",
       "clips": [
         {
           "part": 1,
-          "title": "Avoid $3,200 Pipe Burst, Fix Leak for $150",
+          "title": "Real Transfer of Authority",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229873",
-          "startSec": 239.4,
-          "durSec": 23.6,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-01.mp4",
-          "postedAt": "2026-12-10T04:07:35.900Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924827208",
+          "startSec": 229.4,
+          "durSec": 21.3,
+          "postedAt": "2026-12-23T00:40:09.157Z"
         },
         {
           "part": 2,
-          "title": "48‑Hour Grocery Reset Cuts Spend 22% ($1,200/yr)",
+          "title": "When You Adopt Physical Stillness",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229910",
-          "startSec": 23.7,
-          "durSec": 23.9,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-02.mp4",
-          "postedAt": "2026-12-11T04:07:47.940Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924827350",
+          "startSec": 109.8,
+          "durSec": 21.9
         },
         {
           "part": 3,
-          "title": "Sell Unworn Clothes, Cut $1,300 Expenses in 12 Months",
+          "title": "Silence Holds You Directly Accountable",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229949",
-          "startSec": 86.7,
-          "durSec": 20.6,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-03.mp4",
-          "postedAt": "2026-12-12T04:07:15.997Z"
-        },
-        {
-          "part": 4,
-          "title": "Daily Finance Pulse Boosts Savings Rate 9%",
-          "asset": "clip-04.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/854229999",
-          "startSec": 477.3,
-          "durSec": 21,
-          "file": "tt-lf/clipfeed-debt-free-doctrine/clips/clip-04.mp4",
-          "postedAt": "2026-12-13T04:07:27.602Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924827436",
+          "startSec": 814.6,
+          "durSec": 21.9
         }
       ]
     },
-    "clipLastPostDate": "2026-12-13",
+    "clipLastPostDate": "2026-12-23",
     "uploadsToday": {
-      "date": "2026-12-20",
+      "date": "2026-12-22",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-22T07:37:35.978Z"
+      "checkedAt": "2026-12-23T00:32:48.510Z"
     }
   },
   "quotequarry": {
