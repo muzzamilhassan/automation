@@ -230,6 +230,7 @@ const REASON_LABEL = Object.freeze({
   daily_limit: 'This TikTok account reached today\'s limit. It goes out after midnight (UTC).',
   quota: 'TikTok\'s daily limit for this account was reached. It is tried again tomorrow.',
   too_late: 'Not posted within 24 hours of the chosen time.',
+  not_confirmed: 'Not confirmed within 7 days, so it was cancelled.',
   settings_changed: 'TikTok settings changed — open and confirm again.',
   consent_required: 'Open the post and confirm it.',
   cancelled_by_user: 'You cancelled it.',

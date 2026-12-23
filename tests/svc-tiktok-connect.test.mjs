@@ -309,3 +309,27 @@ test('mutating routes are rate limited (svc-api, 60/min per creator)', async () 
   assert.deepEqual(dd.body, { ok: true, revokedAtTikTok: false, cancelledPosts: 0 });
   assert.equal(v1.tt.st.calls.filter((c) => c.path === '/v2/oauth/revoke/').length, 0);
 });
+
+// S9 fix (QA docs/qa/svc-s9-qa.md row 12): a reconnect never released the
+// posts the publisher held for 'auth', so they stayed held (and My posts can't
+// cancel a held post). A successful reconnect now puts them back in the queue.
+test('S9 fix: a TikTok reconnect puts the account\'s posts held for auth back in the queue; a refused connect releases nothing', async () => {
+  const r = rig();
+  r.tt.addUser('open-c1', { displayName: 'Ana TT' });
+  await connect(r, C1, 'open-c1');
+  const acc = r.db.tables.social_accounts[0];
+  const mk = (vid, status, cls) => r.db.tables.publications.push({ id: crypto.randomUUID(), platform: 'tiktok', social_account_id: acc.id, source_video_id: vid, status, last_error_class: cls, creator_id: C1.id, origin: 'svc', options: {} });
+  mk('a', 'held', 'auth');
+  mk('b', 'held', 'account_disconnected');
+  mk('c', 'held', 'paused');
+  mk('d', 'published', null);
+  await r.store.setAccountStatus(acc.id, { status: 'needs_relogin' });
+  // C2 trying to take C1's account is refused → nothing released
+  const refused = await connect(r, C2, 'open-c1');
+  assert.equal(reasonOf(refused.out.location).reason, 'owned_by_other');
+  assert.deepEqual(r.db.tables.publications.map((p) => p.status), ['held', 'held', 'held', 'published']);
+  const again = await connect(r, C1, 'open-c1');
+  assert.equal(reasonOf(again.out.location).tiktok, 'connected');
+  assert.deepEqual(r.db.tables.publications.map((p) => [p.source_video_id, p.status]), [['a', 'queued'], ['b', 'queued'], ['c', 'held'], ['d', 'published']]);
+  assert.equal(r.db.tables.social_accounts[0].status, 'connected');
+});

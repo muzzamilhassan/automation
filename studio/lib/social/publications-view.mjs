@@ -56,8 +56,21 @@ const INSTAGRAM_REASONS = Object.freeze({
   quota: 'Instagram\'s daily posting limit was reached — it waits until tomorrow',
 });
 
+// Public service S9 (D9): the owner's TikTok rows in TikTok words.
+const TIKTOK_REASONS = Object.freeze({
+  switched_off: 'Posting to TikTok was switched off for this channel',
+  auth: 'TikTok needs reconnecting — connect it again at quarry-studio.vercel.app/app/accounts',
+  account_disconnected: 'The TikTok account was disconnected',
+  not_confirmed: 'Not confirmed within 7 days — cancelled',
+  consent_required: 'Waiting for you to confirm it in the TikTok composer',
+  settings_changed: 'TikTok settings changed — open it in the composer and confirm again',
+  terminal_media: 'TikTok refused this video',
+  rate_limited: 'TikTok asked us to slow down — it will try again',
+});
+
 export function reasonFor(cls, platform = 'facebook') {
   if (platform === 'instagram' && INSTAGRAM_REASONS[cls]) return INSTAGRAM_REASONS[cls];
+  if (platform === 'tiktok' && TIKTOK_REASONS[cls]) return TIKTOK_REASONS[cls];
   return REASONS[cls] || (cls ? `Stopped (${cls})` : '');
 }
 
@@ -95,6 +108,8 @@ export function shapePublications(rows = []) {
       canRetry: real && r?.status === 'failed',
       createdAt: iso(r?.created_at),
       updatedAt: iso(r?.updated_at),
+      // S9 (D9): the owner's TikTok row waits for the composer at /app
+      ...(r?.platform === 'tiktok' && r?.status === 'awaiting_confirm' && /^[0-9a-f-]{36}$/i.test(String(r?.id || '')) ? { composeUrl: `/app/compose/${r.id}` } : {}),
     };
   });
 }

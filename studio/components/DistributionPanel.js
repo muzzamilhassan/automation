@@ -14,7 +14,12 @@
 // "Stats need a reconnect" next to the Reconnect button. Numbers come from
 // /api/social/metrics (Neon, filled nightly); a failed read adds nothing,
 // never zeros.
-import { useCallback, useEffect, useState } from 'react';
+// Public service S9 (spec D9; EARS SVC-33): owner only, the TikTok account
+// picker — the TikTok accounts the owner connected at /app. Choosing one
+// links this channel's TikTok (each new Short/clip then waits in the composer
+// for the owner's OK); "Not posting to TikTok" clears it. A TikTok row
+// waiting for the owner gets a "Confirm on TikTok" link to /app/compose/<id>.
+import { useCallback, useEffect, useId, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Chip, Switch } from '@/components/ui';
 import { MiniBars } from '@/components/charts';
@@ -44,6 +49,8 @@ export default function DistributionPanel({ slug }) {
   const [msg, setMsg] = useState('');
   const [metrics, setMetrics] = useState(null);
   const [open, setOpen] = useState({});
+  const [tiktok, setTiktok] = useState(null);
+  const pickerId = useId();
 
   // Phase 4: the Reel numbers are a separate read — if it fails the card simply shows no numbers
   const loadMetrics = useCallback(async () => {
@@ -75,7 +82,20 @@ export default function DistributionPanel({ slug }) {
     }
   }, [slug]);
 
+  // S9: the TikTok picker (owner only; the route answers 403 to anyone else)
+  const loadTikTok = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/social/destinations?slug=${encodeURIComponent(slug)}`);
+      const d = await r.json().catch(() => ({}));
+      setTiktok(r.ok && d && d.ok ? d : { error: d.error || "Couldn't load the TikTok accounts right now." });
+    } catch {
+      setTiktok({ error: "Couldn't load the TikTok accounts right now." });
+    }
+  }, [slug]);
+
   useEffect(() => { load(); }, [load]);
+  const ownerView = Boolean(state.permissions && state.permissions.canManage);
+  useEffect(() => { if (ownerView) loadTikTok(); }, [ownerView, loadTikTok]);
   useEffect(() => { loadMetrics(); }, [loadMetrics]);
 
   // the Meta callback lands back here with ?facebook=connected|error&reason=
@@ -101,6 +121,7 @@ export default function DistributionPanel({ slug }) {
       if (!r.ok) setMsg(d.error || `That didn't work (HTTP ${r.status}).`);
       else if (d.note) setMsg(d.note);
       await load();
+      if (body && body.platform === 'tiktok') await loadTikTok();
     } finally {
       setBusy('');
     }
@@ -156,9 +177,37 @@ export default function DistributionPanel({ slug }) {
         </div>
       ) : null}
 
-      {state.destinations.length ? (
+      {canManage && tiktok ? (
+        <div className="space-y-1" data-testid="tiktok-picker">
+          <label htmlFor={pickerId} className="block t-13 text-ink">Post to TikTok</label>
+          {tiktok.error ? <p className="t-12 text-muted">{tiktok.error}</p> : (
+            <>
+              <select
+                id={pickerId}
+                className="input w-full max-w-sm"
+                value={tiktok.selectedId && tiktok.enabled ? tiktok.selectedId : ''}
+                disabled={!!busy || !tiktok.operator}
+                aria-describedby={`${pickerId}-help`}
+                onChange={(e) => { if (!busy) post('/api/social/destinations', { slug, platform: 'tiktok', accountId: e.target.value || null }, 'tiktok'); }}
+              >
+                <option value="">Not posting to TikTok</option>
+                {(tiktok.accounts || []).map((a) => (
+                  <option key={a.id} value={a.id} disabled={a.status !== 'connected' && a.id !== tiktok.selectedId}>
+                    {a.name}{a.status === 'connected' ? '' : ' (needs reconnecting)'}
+                  </option>
+                ))}
+              </select>
+              <p id={`${pickerId}-help`} className="t-11 text-muted">
+                {tiktok.note || 'Each new Short or clip waits for you: you get a phone notice, open it, choose who can see it and tap Post. Nothing posts by itself, and a post you don\'t confirm within 7 days is cancelled.'}
+              </p>
+            </>
+          )}
+        </div>
+      ) : null}
+
+      {state.destinations.filter((d) => !(canManage && d.platform === 'tiktok')).length ? (
         <ul className="space-y-1">
-          {state.destinations.map((d) => (
+          {state.destinations.filter((d) => !(canManage && d.platform === 'tiktok')).map((d) => (
             <li key={d.platform} className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {canManage && SWITCHABLE.includes(d.platform) ? (
                 <Switch
@@ -170,7 +219,7 @@ export default function DistributionPanel({ slug }) {
               <span className="t-13 text-ink">Post to {d.platformLabel}</span>
               <span className="t-12 text-muted">
                 {d.enabled ? 'On' : 'Off'}
-                {d.accountName ? ` · ${d.accountName}` : d.linked ? '' : d.platform === 'instagram' ? ' · account not connected' : ' · Page not connected'}
+                {d.accountName ? ` · ${d.accountName}` : d.linked ? '' : d.platform === 'instagram' ? ' · account not connected' : d.platform === 'tiktok' ? ' · no account chosen' : ' · Page not connected'}
                 {d.accountStatus === 'needs_relogin' ? ' · needs reconnecting' : ''}
               </span>
             </li>
@@ -201,6 +250,9 @@ export default function DistributionPanel({ slug }) {
                 <span className="t-11 text-faint tnum shrink-0">{fmtWhen(p.publishedAt || p.createdAt)}</span>
                 {canAct && p.canCancel ? (
                   <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => post('/api/social/publications', { id: p.id, action: 'cancel' }, `cancel-${p.id}`)}>Cancel</button>
+                ) : null}
+                {canManage && p.composeUrl ? (
+                  <a href={p.composeUrl} className="btn btn-outline btn-sm">Confirm on TikTok</a>
                 ) : null}
                 {canAct && p.canRetry ? (
                   <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => post('/api/social/publications', { id: p.id, action: 'retry' }, `retry-${p.id}`)}>Retry</button>

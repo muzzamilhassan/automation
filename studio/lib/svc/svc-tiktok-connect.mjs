@@ -212,6 +212,8 @@ export async function completeTikTokConnect({ url, cookieHeader = '', creator } 
         refreshExpiresAt: expiry(t.refreshExpiresIn),
       });
       if (up.ok) {
+        // S9 fix: posts the publisher held for 'auth' go back in the queue after a reconnect
+        if (typeof store.releaseAuthHolds === 'function') await store.releaseAuthHolds(up.account.id);
         log(`[svc] tiktok connected svc:${creatorId} account ${short(up.account.id)}`);
         return back(null);
       }

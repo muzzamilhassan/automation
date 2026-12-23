@@ -9,6 +9,12 @@
 //      (no list() calls: Hobby allows 2k advanced operations a month), and
 //      marks their rows deleted;
 //   3. removes creator sessions that can never be used again.
+//   0. (S9, SVC-34) first, with only DATABASE_URL: the OWNER's pipeline
+//      TikTok posts still waiting for confirmation after 7 days are
+//      cancelled (not_confirmed). Only platform='tiktok', origin='pipeline',
+//      status='awaiting_confirm' rows not yet at TikTok — never a Facebook,
+//      Instagram or creator row. It runs before the Blob/MASTER_KEY checks
+//      because the owner's TikTok needs neither.
 //
 //   node --env-file=.env scripts/svc-cleanup.mjs            # DRY RUN (default)
 //   node --env-file=.env scripts/svc-cleanup.mjs --apply    # really delete
@@ -33,6 +39,7 @@ import { makeSocialStore } from '../studio/lib/social/social-store.mjs';
 import { decryptToken, tokenAad } from '../studio/lib/social/social-vault.mjs';
 import { makeSvcOps, makeDeletionFlow, runSvcCleanup } from '../studio/lib/svc/svc-deletion.mjs';
 import { revokeTikTokAccess } from '../studio/lib/svc/tiktok-api.mjs';
+import { cancelUnconfirmedTikTok } from '../studio/lib/social/tiktok-destination.mjs';
 
 const APPLY = process.argv.includes('--apply');
 const limitArg = process.argv.indexOf('--limit');
@@ -44,6 +51,23 @@ const url = process.env.DATABASE_URL || '';
 if (!url.startsWith('postgres://') && !url.startsWith('postgresql://')) {
   log('::notice::svc cleanup skipped: DATABASE_URL is not set');
   process.exit(0);
+}
+
+// 0) S9 / SVC-34: the owner's TikTok posts not confirmed within 7 days (database only)
+let s9Failed = false;
+{
+  let s9;
+  try {
+    s9 = postgres(url, { ssl: 'require', max: 1, prepare: false, idle_timeout: 20, connect_timeout: 15 });
+    const r = await cancelUnconfirmedTikTok({ dbClient: adaptPostgres(s9), apply: APPLY, now: new Date() });
+    if (r.ok) log(`[svc-cleanup] ${APPLY ? 'cancelled' : 'would cancel'} ${r.count} owner TikTok post(s) not confirmed within 7 days`);
+    else { s9Failed = true; log('[svc-cleanup] not-confirmed check failed (database unavailable)'); }
+  } catch {
+    s9Failed = true;
+    log('[svc-cleanup] not-confirmed check failed (database unavailable)');
+  } finally {
+    if (s9) await s9.end({ timeout: 5 }).catch(() => {});
+  }
 }
 const blobToken = process.env.SVC_BLOB_READ_WRITE_TOKEN || '';
 if (!blobToken) {
@@ -77,7 +101,7 @@ try {
     decrypt: decryptToken, tokenAad, blobDel, blobToken, log,
   });
   const r = await runSvcCleanup({ ops, mediaStore, flow, blobDel, blobToken, apply: APPLY, limit: LIMIT, log });
-  if (!r.ok) code = 1;
+  if (!r.ok || s9Failed) code = 1;
 } catch {
   log('[svc-cleanup] failed (database or Blob unavailable)');
   code = 1;

@@ -50,7 +50,7 @@ import { pathToFileURL } from 'node:url';
 import dryrun from './lib/social/adapters/dryrun.mjs';
 import { redactSecrets } from './lib/social/social-store.mjs';
 import { LIVE_KINDS, socialMode } from './lib/social/enqueue.mjs';
-import { isSvcRow, svcGate, svcOutcome, svcLogLine, svcConfig, makeSvcPublishDb, makeTikTokLoadMedia } from './lib/social/svc-publish.mjs';
+import { isSvcRow, svcGate, svcOutcome, svcLogLine, svcConfig, makeSvcPublishDb, makeTikTokLoadMedia, pipelineTikTokCheck } from './lib/social/svc-publish.mjs';
 
 // Default map: nothing real. main() wires the live Facebook adapter.
 export const ADAPTERS = Object.freeze({ facebook: dryrun, instagram: dryrun, tiktok: dryrun });
@@ -79,6 +79,11 @@ async function preflight(pub, { store, now }) {
   if (!dest || dest.enabled !== true) return { phase: 'prepare', status: 'held', errorClass: 'switched_off', detail: `posting to ${pub.platform} is switched off for this channel` };
   const base = new Date(pub.scheduled_for || pub.created_at || now);
   if (now.getTime() - base.getTime() > STALE_MS) return { phase: 'prepare', status: 'cancelled', errorClass: 'stale_backlog', detail: 'not posted within 3 days of its time — skipped so a backlog never floods the Page' };
+  // S9: the owner's TikTok row needs the composer's consent and the operator's own account
+  if (pub.platform === 'tiktok') {
+    const t = await pipelineTikTokCheck(pub, { store });
+    if (t) return t;
+  }
   const limit = DAILY_LIMIT[pub.platform];
   if (limit) {
     const [dayStart, dayEnd] = utcDay(now);
@@ -193,7 +198,16 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
         if (typeof alert === 'function' && !svcRow) {
           try {
             const ig = pub.platform === 'instagram';
-            await alert({
+            // S9: the owner's pipeline TikTok row is reconnected in the /app zone, not with Meta
+            await alert(pub.platform === 'tiktok' ? {
+              channel_id: pub.channel_slug,
+              code: 'social_auth',
+              severity: 'action_required',
+              title: 'TikTok needs reconnecting',
+              explanation: 'Posting to this channel\'s TikTok account stopped: TikTok no longer accepts the saved sign-in. Waiting posts are on hold — nothing is lost.',
+              recommended_action: 'Open https://quarry-studio.vercel.app/app/accounts and connect TikTok again. Held posts go back in the queue by themselves.',
+              evidence: redactSecrets(fin.detail || '', 200),
+            } : {
               channel_id: pub.channel_slug,
               code: 'social_auth',
               severity: 'action_required',
