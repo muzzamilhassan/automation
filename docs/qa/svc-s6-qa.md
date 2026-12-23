@@ -67,6 +67,67 @@ The full service QA file (`docs/qa/svc-public-service-qa.md`) belongs to slice S
 | 21 | SVC-40 | Full `npm test`: no new failures against `origin/main`. `npx next build` passes | automated | Evidence below |
 | 22 | T1 | Real connect against the TikTok sandbox | manual, owner | **pending**: needs T0/T1 (portal, sandbox keys). Not done by this slice |
 
-## Evidence
+## Evidence (2026-12-23, branch `svc-s6` rebased on `origin/main` fb22be31)
 
-(filled in after the build)
+**S6 test files** (`node --test <file>`, each on its own):
+
+| File | Result |
+|---|---|
+| `tests/tiktok-api.test.mjs` | pass 8, fail 0 |
+| `tests/tiktok-token.test.mjs` | pass 10, fail 0 |
+| `tests/tiktok-adapter.test.mjs` | pass 17, fail 0 |
+| `tests/svc-tiktok-connect.test.mjs` | pass 12, fail 0 |
+| `tests/svc-tiktok-webhook.test.mjs` | pass 9, fail 0 |
+| `tests/svc-tiktok-routes.test.mjs` | pass 5, fail 0 |
+| the six above + `svc-boundary`, `svc-proxy`, `svc-route-isolation` | tests 86, pass 86, fail 0 |
+
+**Rows:**
+
+| # | Result | Evidence |
+|---|---|---|
+| 1 | pass | connect test "row 1 (SVC-11)": exact scope string, `disable_auto_auth=1`, 32-hex state that differs between calls, 64-hex S256 challenge, fixed redirect, cookie matches `^qs_svc_tt=…; Path=/api/svc/tiktok; HttpOnly; Secure; SameSite=Lax; Max-Age=600$`. `SVC_TIKTOK_PKCE=off` drops the challenge |
+| 2 | pass | connect test "row 2": four bad cases (wrong state, empty cookie, non-hex state, C2 finishing C1's flow) all give `reason=state`, token calls 0, rows 0. Webhook file "state cookie" test: a cookie edited to name C2, and one 11 min old, also give `state` with 0 calls |
+| 3 | pass | connect test "row 3": declined (0 token calls), scopes (0 rows), exchange (token 400, user/info 500), database (store down; MASTER_KEY missing). Route test "row 3" pins the `reason=account` gate before the connect runs |
+| 4 | pass | connect test "row 4": C2 → `owned_by_other` and C1's row is deep-equal to before. A panel row (creator_id NULL) is refused and stays NULL |
+| 5 | pass | connect test "rows 1, 5": `token_enc` starts with `v2.`, decrypts with its own id's aad, and returns null with another uuid's aad. The accounts JSON has no `act.`/`rft.`/`token`/open_id |
+| 6 | pass | token test "row 6": valid token used with 0 refresh calls; near expiry → refresh, and the saved v2 pair matches what was returned |
+| 7 | pass | token test "row 7": two racers → 1 refresh at the fake (which kills the old refresh token), 1 stored token, both get the same token, status `connected`. "row 7/8": the expired-lease case uses the stored token |
+| 8 | pass | token test "row 8" (three tests): unchanged rev → `needs_relogin`; network/5xx → retryable, row untouched; `invalid_client` → config, row untouched |
+| 9 | pass | connect test "row 9" (two tests): `{ok:true, revokedAtTikTok:true, cancelledPosts:2}`, statuses `[cancelled, cancelled, uploading, published]`, C2 → 404, refresh then revoke for an expired token, keys unset → row deleted, `revokedAtTikTok:false`, 0 fetches |
+| 10 | pass | api test "row 10 (S8 contract)": 200, 4xx, 5xx, network, garbage and missing keys each return `{ok}` or `{ok:false, reason}` with no throw |
+| 11 | pass | webhook tests: signed and dead → `disconnected` (queued post cancelled, published kept). Repeat → `unknown_account` with 0 extra TikTok calls. Forged, unsigned, stale, edited body, other app, other event, bad JSON and >64 KB → nothing changed, all 200. Token alive, or expired but refreshable → `token_alive`. TikTok unreachable, or refresh 503 → `held` (`needs_relogin`). Panel row → untouched |
+| 12 | pass | connect test "row 12": exact 9 keys, `privacyOptions ['SELF_ONLY']` before the audit and all three with `SVC_TIKTOK_AUDITED=on`, limiter call `{svc-tiktok-info, 20, 60}`, 429, C2 → 404, HTTP-200 `spam_risk_too_many_posts` → `canPost:false` "try again later", dead token → 409 `needs_relogin` and the row marked |
+| 13 | pass | adapter tests "row 13" + api test "init → chunks → status" against the fake (strict Content-Range, `floor(size/chunk)`, 206 then 201) |
+| 14 | pass | adapter tests "row 14" (five): the fake's `posts` count is 1 in every kill-and-rerun case; a second re-init is refused |
+| 15 | pass | adapter tests "row 15" (four): `awaiting_confirm` and init calls 0 |
+| 16 | pass | api test "row 16" + adapter tests "row 16" (three): every class, the unaudited text, one forced refresh |
+| 17 | pass | log-spy tests in connect, webhook, token, adapter and api files: no token, secret, open_id, code, upload_url or caption in logs, details or redirects |
+| 18 | pass | connect "row 18" (503, `TIKTOK_CLIENT_KEY` ignored, env typo → not configured), webhook "row 18" (`not_configured`, 0 calls; DB down → still 200), route test (real webhook route answers 200 `{ok:true}` with keys unset) |
+| 19 | pass | `svc-proxy` (webhook public with no cookie, the other TikTok paths need `qs_svc`), `svc-tiktok-routes` (real route files: 401 with no cookie or a panel `qs_session`, callback → `/app/sign-in?next=/app/accounts`), `svc-boundary` (every new creator-zone file passes), `svc-route-isolation` (new routes enumerated, no change for panel) |
+| 20 | pass | real `next build` + `next start` (MASTER_KEY set, no database, keys unset), Playwright at 1280 and 375 px with a signed `qs_svc` cookie. Page 200, nav `Home / Accounts / Settings` with Accounts current, the real API answers 503 "cannot reach its database" and the page shows that card (no page errors). With the body `listTikTokAccounts` gives for keys unset (served to the browser): "TikTok isn't set up yet. Connecting will be possible soon.", Connect disabled, callback reason shown in plain English and the query cleaned. With one account: "TikTok is connected.", "Reconnect before …" shown. Real `/api/svc/tiktok/start` with no database → 503 (auth fails closed before anything else) |
+| 21 | pass | see below |
+| 22 | pending | owner steps T0/T1 |
+
+**Full suite (row 21).** `npm test` on the rebased branch: tests 4074, pass 4060, **fail 9**, skipped 5. `npm test` on `origin/main` fb22be31 (clean worktree): tests 4013, pass 3999, **fail 9**, skipped 5. The 9 failing test names are identical (diffed): the factory-documentary EARS tests (5), "both routes re-check owner in-route", the plan-time "slotPublishISO" test, "every channel's long-video prompt asks for a storyteller", and "real checkout: bundled ffprobe resolves". None is in an S6 file; S6 adds no failure. `yt-mcp/schedule-state.json` was changed by the suite and restored, never committed.
+
+**Build.** `npx next build` in `studio/`: exit 0. It lists `ƒ /api/svc/tiktok/{accounts,callback,creator-info,disconnect,start,webhook}` and `○ /app/accounts`. `npx eslint` on the new studio files: clean.
+
+## For T0/T1 (TikTok portal, app "Quarry Studio" 7681985430409742356)
+
+- Products: **Login Kit** (Web) and **Content Posting API** with **Direct Post** on. Webhooks are configured in the portal.
+- Scopes: exactly `user.info.basic` and `video.publish`.
+- Login Kit redirect URI: `https://quarry-studio.vercel.app/api/svc/tiktok/callback`.
+- Webhook callback URL: `https://quarry-studio.vercel.app/api/svc/tiktok/webhook` (event used: `authorization.removed`).
+- Web platform website `https://quarry-studio.vercel.app/`, Terms `/terms`, Privacy `/privacy`. URL-prefix verification goes through `SVC_VERIFY_FILES` (S1/S2).
+- Env after T1: `SVC_TIKTOK_CLIENT_KEY`, `SVC_TIKTOK_CLIENT_SECRET`, `SVC_TIKTOK_ENV=sandbox`. Leave `SVC_TIKTOK_AUDITED` unset until the content audit passes. `SVC_TIKTOK_PKCE=off` only if the sandbox connect fails at the code exchange.
+- First real check (row 22): connect, then disconnect, then remove the app in TikTok and watch the webhook log line `[svc] tiktok webhook → …`.
+
+## For S7 (publisher wiring)
+
+- `import { makeTiktokAdapter } from 'lib/social/adapters/tiktok.mjs'`. deps:
+  - `getToken(pub, {force})` = `makeTikTokTokens({store, clientKey, clientSecret}).getAccessToken(pub.social_account_id, {force})` from `lib/social/tiktok-token.mjs`;
+  - `loadMedia` (blob kind, S4) returning `{ok, bytes, sha256, duration, contentType}`;
+  - `markUploading` and `replaceHandle` from social-store;
+  - `audited: () => SVC_TIKTOK_AUDITED === 'on'`.
+- Outcomes S7 must map: `status:'awaiting_confirm'` (settings changed / no consent), `status:'processing'` + `retryInMs`, `published`, `cancelled`, `status:'failed'` (unaudited), `skip:true` (another run owns the row), and error classes `retryable`, `rate_limited`, `quota`, `auth`, `account_blocked`, `terminal_media`, `terminal_content`, `terminal_config`, `settings_changed`, `adapter_error`.
+- The adapter does NOT do the svc preflight (creator active, tenant match, daily limit, 24 h lateness). S7 does those before calling it.
