@@ -11,13 +11,20 @@
 // English (B1)" switch and a "Key terms" box for this channel, saved with the audience through the same one-key
 // kit save (kit.plainEnglish, kit.glossary). A channel switch, not a template one — templates are shared.
 //
+// 2026-12-23 (docs/superpowers/specs/2026-12-23-ic-panel-controls.md): "Rewrite hard sentences" (kit.plainEnglishRewrite,
+// shown only while plain English is ticked) and "Topic words" (kit.topicWords, extra on-topic words for the trend
+// topic check). Both go out in the same one-key kit save, and only when they changed (audienceExtras).
+//
 // Drawer contract (same as VoicePanel): `frame(body, footer, { dirty })` lets the drawer own the layout
 // with Save in its sticky footer (and warn on close while `dirty`); without a frame: an inline tile.
 import { useCallback, useEffect, useState } from 'react';
 import { Users, CheckCircle2, XCircle, Info, Loader2, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/untitledui/base/buttons/button';
 import { useMe } from '@/components/use-me';
-import { AUDIENCE_MAX, GLOSSARY_MAX, glossaryFromText, glossaryToText } from '@/lib/channel-kit-fields.mjs';
+import {
+  AUDIENCE_MAX, GLOSSARY_MAX, glossaryFromText, glossaryToText,
+  PLAIN_ENGLISH_REWRITE_CHOICES, rewriteModeOf, TOPIC_WORDS_MAX, topicWordsFromText, topicWordsToText, audienceExtras,
+} from '@/lib/channel-kit-fields.mjs';
 
 const tidy = (v) => String(v || '').replace(/\s+/g, ' ').trim();
 
@@ -30,6 +37,10 @@ export default function AudiencePanel({ slug, frame }) {
   const [draftPe, setDraftPe] = useState(false);
   const [savedTerms, setSavedTerms] = useState(''); // key terms, one per line, as saved
   const [draftTerms, setDraftTerms] = useState('');
+  const [savedRw, setSavedRw] = useState('off');   // rewrite hard sentences: off | shadow | on, as saved
+  const [draftRw, setDraftRw] = useState('off');
+  const [savedWords, setSavedWords] = useState(''); // topic words, one per line, as saved
+  const [draftWords, setDraftWords] = useState('');
   const [loaded, setLoaded] = useState(false);
   const [loadErr, setLoadErr] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -53,6 +64,12 @@ export default function AudiencePanel({ slug, frame }) {
         const terms = glossaryToText(d.channel.kit?.glossary);
         setSavedTerms(terms);
         setDraftTerms(terms);
+        const rw = rewriteModeOf(d.channel.kit?.plainEnglishRewrite);
+        setSavedRw(rw);
+        setDraftRw(rw);
+        const topics = topicWordsToText(d.channel.kit?.topicWords);
+        setSavedWords(topics);
+        setDraftWords(topics);
         setLoadErr(null);
         setLoaded(true);
       })
@@ -76,11 +93,14 @@ export default function AudiencePanel({ slug, frame }) {
     const value = tidy(draft);
     const terms = glossaryFromText(draftTerms);
     if (!terms.ok) { setMsg({ ok: false, text: terms.error }); setSaving(false); return; }
+    const topics = topicWordsFromText(draftWords);
+    if (!topics.ok) { setMsg({ ok: false, text: topics.error }); setSaving(false); return; }
+    const extras = audienceExtras({ pe: draftPe, rewrite: draftRw, savedRewrite: savedRw, words: topics.value, savedWords: topicWordsFromText(savedWords).value });
     try {
       const r = await fetch('/api/channels/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, kit: { audience: value || null, plainEnglish: draftPe ? 'B1' : null, glossary: terms.value } }),
+        body: JSON.stringify({ slug, kit: { audience: value || null, plainEnglish: draftPe ? 'B1' : null, glossary: terms.value, ...extras } }),
       });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || `Save failed (HTTP ${r.status})`);
@@ -90,8 +110,14 @@ export default function AudiencePanel({ slug, frame }) {
       setSavedPe(draftPe);
       setSavedTerms(shown);
       setDraftTerms(shown);
+      if ('plainEnglishRewrite' in extras) setSavedRw(extras.plainEnglishRewrite);
+      else setDraftRw(savedRw); // a hidden (plain English off) choice is not saved — show the saved one again
+      const shownWords = topicWordsToText(topics.value);
+      setSavedWords(shownWords);
+      setDraftWords(shownWords);
+      const rwNote = { shadow: ' Hard sentences: a simpler version is stored for checking; the original words publish.', on: ' Hard sentences: the simpler version publishes.' }[draftPe ? rewriteModeOf(draftRw) : 'off'] || '';
       const who = value ? 'Saved — the next scripts are written for this audience' : 'Saved — the next scripts use the template’s audience, if it has one';
-      setMsg({ ok: true, text: `${who}${draftPe ? ', in plain English (B1). Each new script gets an English report (warnings only — nothing is ever stopped).' : '.'}` });
+      setMsg({ ok: true, text: `${who}${draftPe ? ', in plain English (B1). Each new script gets an English report (warnings only — nothing is ever stopped).' : '.'}${rwNote}${topics.value ? ` Topic words: ${topics.value.length}.` : ''}` });
     } catch (e) {
       setMsg({ ok: false, text: String(e.message || e) });
     } finally {
@@ -133,7 +159,10 @@ export default function AudiencePanel({ slug, frame }) {
   const value = tidy(draft);
   const termsCheck = glossaryFromText(draftTerms);
   const termCount = termsCheck.ok && termsCheck.value ? termsCheck.value.length : 0;
-  const dirty = loaded && (value !== saved || draftPe !== savedPe || draftTerms.trim() !== savedTerms.trim());
+  const wordsCheck = topicWordsFromText(draftWords);
+  const wordCount = wordsCheck.ok && wordsCheck.value ? wordsCheck.value.length : 0;
+  const dirty = loaded && (value !== saved || draftPe !== savedPe || draftTerms.trim() !== savedTerms.trim()
+    || (draftPe && draftRw !== savedRw) || draftWords.trim() !== savedWords.trim());
   const tooShort = value.length > 0 && value.length < 3;
   const id = `audience-${slug}`;
 
@@ -184,6 +213,24 @@ export default function AudiencePanel({ slug, frame }) {
             <span className="block t-12 text-faint">Everyday words, one idea per sentence, each key term explained once. Each new script gets an English report — warnings only, nothing is ever stopped.</span>
           </span>
         </label>
+        {draftPe ? (
+          <div>
+            <label htmlFor={`${id}-rewrite`} className="block t-13 font-semibold text-ink mb-2">Rewrite hard sentences</label>
+            <select
+              id={`${id}-rewrite`}
+              value={draftRw}
+              disabled={!isOwner}
+              onChange={(e) => { setDraftRw(e.target.value); setMsg(null); }}
+              aria-describedby={`${id}-rewrite-help`}
+              className="input w-full"
+            >
+              {PLAIN_ENGLISH_REWRITE_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            </select>
+            <p id={`${id}-rewrite-help`} className="mt-1.5 t-12 text-faint">
+              One checked rewrite of the hardest sentences in simpler words. Shadow keeps it for checking only — the original words publish. On publishes the simpler words.
+            </p>
+          </div>
+        ) : null}
         <div>
           <label htmlFor={`${id}-terms`} className="block t-13 font-semibold text-ink mb-2">Key terms (explained once in each video)</label>
           <textarea
@@ -199,6 +246,26 @@ export default function AudiencePanel({ slug, frame }) {
           />
           <p id={`${id}-terms-help`} className="mt-1.5 t-12" style={{ color: termsCheck.ok ? 'var(--faint)' : 'var(--bad-ink)' }}>
             {termsCheck.ok ? `One per line: term — simple meaning. ${termCount}/${GLOSSARY_MAX}. Words that are not here should be replaced by simpler ones.` : termsCheck.error}
+          </p>
+        </div>
+      </fieldset>
+      <fieldset className="space-y-3 border-t pt-4" style={{ borderColor: 'var(--line)' }}>
+        <legend className="t-13 font-semibold text-ink">Topic</legend>
+        <div>
+          <label htmlFor={`${id}-topics`} className="block t-13 font-semibold text-ink mb-2">Topic words (extra words that count as on topic)</label>
+          <textarea
+            id={`${id}-topics`}
+            rows={4}
+            value={draftWords}
+            readOnly={!isOwner}
+            onChange={(e) => { setDraftWords(e.target.value); setMsg(null); }}
+            placeholder={'gold\nAI bubble'}
+            aria-invalid={!wordsCheck.ok}
+            aria-describedby={`${id}-topics-help`}
+            className="input w-full"
+          />
+          <p id={`${id}-topics-help`} className="mt-1.5 t-12" style={{ color: wordsCheck.ok ? 'var(--faint)' : 'var(--bad-ink)' }}>
+            {wordsCheck.ok ? `One per line. A trending video whose title has one of these words (or the whole phrase) counts as on topic. They do not change research or video tags. ${wordCount}/${TOPIC_WORDS_MAX}.` : wordsCheck.error}
           </p>
         </div>
       </fieldset>
@@ -223,11 +290,11 @@ export default function AudiencePanel({ slug, frame }) {
   const footer = isOwner ? (
     <>
       {dirty ? (
-        <button type="button" className="btn btn-outline" onClick={() => { setDraft(saved); setDraftPe(savedPe); setDraftTerms(savedTerms); setMsg(null); }}>
+        <button type="button" className="btn btn-outline" onClick={() => { setDraft(saved); setDraftPe(savedPe); setDraftTerms(savedTerms); setDraftRw(savedRw); setDraftWords(savedWords); setMsg(null); }}>
           Undo changes
         </button>
       ) : null}
-      <Button color="primary" onClick={save} isDisabled={!dirty || saving || !loaded || tooShort || !termsCheck.ok}>
+      <Button color="primary" onClick={save} isDisabled={!dirty || saving || !loaded || tooShort || !termsCheck.ok || !wordsCheck.ok}>
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           {saving ? <Loader2 size={14} className="animate-spin" /> : <CheckCircle2 size={14} />} Save audience
         </span>

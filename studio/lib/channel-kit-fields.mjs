@@ -72,6 +72,49 @@ export function parsePlainEnglishRewrite(value) {
   if (typeof value === 'string' && PLAIN_ENGLISH_REWRITE_MODES.includes(value)) return { ok: true, value };
   return { ok: false, error: `plainEnglishRewrite must be ${PLAIN_ENGLISH_REWRITE_MODES.join(', ')}, or empty for off` };
 }
+// The Audience drawer's "Rewrite hard sentences" select (docs/superpowers/specs/2026-12-23-ic-panel-controls.md P1).
+export const PLAIN_ENGLISH_REWRITE_CHOICES = Object.freeze([
+  Object.freeze({ value: 'off', label: 'Off' }),
+  Object.freeze({ value: 'shadow', label: 'Shadow (store only)' }),
+  Object.freeze({ value: 'on', label: 'On' }),
+]);
+export const rewriteModeOf = (v) => (PLAIN_ENGLISH_REWRITE_MODES.includes(v) ? v : 'off');
+
+// Topic words (2026-12-23-ic-panel-controls.md T1): extra words or short phrases that count as "on topic" in
+// lib/topic-fit.mjs, and nothing else (not research queries, not YouTube tags).
+export const TOPIC_WORDS_MAX = 20;
+export const TOPIC_WORD_MAX_LEN = 40;
+const TOPIC_WORD_MAX_WORDS = 4;
+// { ok, value } — value is the tidied list, or null to clear it.
+export function parseTopicWords(value) {
+  if (value === null || (Array.isArray(value) && value.length === 0)) return { ok: true, value: null };
+  if (!Array.isArray(value)) return { ok: false, error: 'topicWords must be a list of words or short phrases' };
+  if (value.some((x) => typeof x !== 'string')) return { ok: false, error: 'topicWords: every item must be text' };
+  if (value.some((x) => /[\u0000-\u001f\u007f]/.test(x))) return { ok: false, error: 'topicWords: one line each, no tabs or line breaks' };
+  const out = [];
+  for (const raw of value) {
+    const w = raw.replace(/\s+/g, ' ').trim();
+    if (!w) continue;
+    if (w.length < 2 || w.length > TOPIC_WORD_MAX_LEN) return { ok: false, error: `topicWords: "${w.slice(0, 40)}" must be 2–${TOPIC_WORD_MAX_LEN} characters` };
+    if (words(w) > TOPIC_WORD_MAX_WORDS) return { ok: false, error: `topicWords: "${w}" must be at most ${TOPIC_WORD_MAX_WORDS} words` };
+    if (out.some((o) => o.toLowerCase() === w.toLowerCase())) return { ok: false, error: `topicWords: "${w}" is listed twice` };
+    out.push(w);
+  }
+  if (out.length > TOPIC_WORDS_MAX) return { ok: false, error: `topicWords: at most ${TOPIC_WORDS_MAX} words or phrases` };
+  return { ok: true, value: out.length ? out : null };
+}
+// T3: the Audience drawer's "Topic words" box — one per line; commas also split.
+export const topicWordsFromText = (text) => parseTopicWords(String(text ?? '').split(/\r?\n|,/));
+export const topicWordsToText = (list) => (Array.isArray(list) ? list.join('\n') : '');
+
+// P2 + T3: the extra kit keys an Audience save sends — only what changed, so a save never writes them by accident.
+// words / savedWords are tidied lists or null.
+export function audienceExtras({ pe, rewrite, savedRewrite, words: list, savedWords }) {
+  const out = {};
+  if (pe && rewriteModeOf(rewrite) !== rewriteModeOf(savedRewrite)) out.plainEnglishRewrite = rewriteModeOf(rewrite);
+  if (JSON.stringify(list || null) !== JSON.stringify(savedWords || null)) out.topicWords = list || null;
+  return out;
+}
 
 export const GLOSSARY_MAX = 8;
 const words = (s) => s.split(' ').filter(Boolean).length;
@@ -160,6 +203,11 @@ export function kitFieldPatch(k) {
     if (!r.ok) return { patch: {}, error: r.error };
     patch.plainEnglishRewrite = r.value;
   }
+  if (Object.prototype.hasOwnProperty.call(k, 'topicWords')) {
+    const r = parseTopicWords(k.topicWords);
+    if (!r.ok) return { patch: {}, error: r.error };
+    patch.topicWords = r.value;
+  }
   if (Object.prototype.hasOwnProperty.call(k, 'glossary')) {
     const r = parseGlossary(k.glossary);
     if (!r.ok) return { patch: {}, error: r.error };
@@ -176,8 +224,8 @@ export function kitFieldPatch(k) {
 // Kit keys a panel saves ON THEIR OWN through setChannelKitFields (patch the
 // Neon kit + only that key in the engine file) instead of the full-entry
 // upsert: the Voice drawer and the Audience drawer; other panels keep their save path.
-// plainEnglishRewrite (L3) has no drawer yet: it is saved on its own, e.g. { slug, kit: { plainEnglishRewrite: 'shadow' } }.
-export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile', 'audience', 'plainEnglish', 'glossary', 'plainEnglishRewrite']);
+// plainEnglishRewrite (L3) and topicWords are saved by the Audience drawer too (2026-12-23-ic-panel-controls.md P2, T2).
+export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile', 'audience', 'plainEnglish', 'glossary', 'plainEnglishRewrite', 'topicWords']);
 
 // true = the body is { slug, kit: { <only KIT_ONLY_KEYS> } } and nothing else
 export function kitOnlySave(body) {
