@@ -21,8 +21,9 @@
 // exist yet). Logs are public (public repo): counts and 8-character id
 // prefixes only.
 //
-// S7 WIRING: pass S6's revokeTikTokAccess as `revoke` (see makeDeletionFlow
-// below) once lib/social/tiktok-api.mjs is on main.
+// S7 wiring (2026-12-23): S6's revokeTikTokAccess is passed as `revoke` while
+// SVC_TIKTOK_CLIENT_KEY/SECRET are set; without them a revoke is
+// 'revoke_unavailable' (no TikTok call) and the final pass still finishes.
 import postgres from 'postgres';
 import { del } from '@vercel/blob';
 import { adaptPostgres } from '../studio/lib/provider-routing.js';
@@ -31,6 +32,7 @@ import { makeSvcMediaStore } from '../studio/lib/svc/svc-store-media.mjs';
 import { makeSocialStore } from '../studio/lib/social/social-store.mjs';
 import { decryptToken, tokenAad } from '../studio/lib/social/social-vault.mjs';
 import { makeSvcOps, makeDeletionFlow, runSvcCleanup } from '../studio/lib/svc/svc-deletion.mjs';
+import { revokeTikTokAccess } from '../studio/lib/svc/tiktok-api.mjs';
 
 const APPLY = process.argv.includes('--apply');
 const limitArg = process.argv.indexOf('--limit');
@@ -70,7 +72,8 @@ try {
   const blobDel = (pathnames, { token }) => del(pathnames, { token });
   const flow = makeDeletionFlow({
     ops, mediaStore, socialStore, svcStore: makeSvcStore({ dbClient, warn: quietWarn }), env: process.env,
-    revoke: undefined, // S7 WIRING: revokeTikTokAccess from S6
+    // S6's revoke while our TikTok keys exist (S7 wiring); otherwise revoke_unavailable
+    revoke: process.env.SVC_TIKTOK_CLIENT_KEY && process.env.SVC_TIKTOK_CLIENT_SECRET ? revokeTikTokAccess : undefined,
     decrypt: decryptToken, tokenAad, blobDel, blobToken, log,
   });
   const r = await runSvcCleanup({ ops, mediaStore, flow, blobDel, blobToken, apply: APPLY, limit: LIMIT, log });

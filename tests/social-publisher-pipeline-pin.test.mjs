@@ -184,3 +184,30 @@ const PIN_SQL_LIVE = [
   DEST, COUNT, ATTEMPT, FINISH, // ig1
   ATTEMPT, FINISH,             // tt1: no TikTok adapter
 ];
+
+// Row 3 (written with S7): the svc wiring changes nothing for pipeline rows.
+test('SVC-35: with the svc wiring present (SVC_PUBLISH off) and no creator rows, a live run sends exactly the pinned SQL and never touches the svc helpers', async () => {
+  const w = await world();
+  await seedMixed(w);
+  const used = [];
+  const spy = new Proxy({}, { get: (_, k) => async () => { used.push(String(k)); return { ok: true, released: 0 }; } });
+  const lines = [];
+  const before = w.db.calls.length;
+  await runPublisher({ store: w.store, adapters: w.adapters, log: (m) => lines.push(m), now: () => T0, mode: 'live', svc: { live: false, keys: false, dailyLimit: 5, db: spy } });
+  assert.deepEqual(w.db.calls.slice(before).map((c) => c.sql.slice(0, 48)), PIN_SQL_LIVE);
+  assert.deepEqual(lines, EXPECTED_LIVE_LOG);
+  assert.deepEqual(snapshot(w.db), EXPECTED_LIVE_ROWS);
+  assert.deepEqual(used, []);
+});
+
+test('SVC-35: with SVC_PUBLISH on and no creator rows, the only addition is the one release statement for creator rows', async () => {
+  const w = await world();
+  await seedMixed(w);
+  const used = [];
+  const spy = new Proxy({}, { get: (_, k) => async () => { used.push(String(k)); return { ok: true, released: 0 }; } });
+  const lines = [];
+  await runPublisher({ store: w.store, adapters: w.adapters, log: (m) => lines.push(m), now: () => T0, mode: 'live', svc: { live: true, keys: true, dailyLimit: 5, db: spy } });
+  assert.deepEqual(used, ['releasePaused']);
+  assert.deepEqual(lines, EXPECTED_LIVE_LOG);
+  assert.deepEqual(snapshot(w.db), EXPECTED_LIVE_ROWS);
+});

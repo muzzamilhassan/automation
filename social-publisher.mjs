@@ -29,12 +29,28 @@
 //   - `--probe-instagram` (rollout step B) only creates unpublished
 //     containers to learn which key works — it never publishes.
 //
+// Public service S7 (spec D7, D8, D12; EARS SVC-19, SVC-24..SVC-32, SVC-35,
+// SVC-39): CREATOR rows (origin 'svc', TikTok only) take their own path —
+//   - never the dry run (they carry no shadow flag) and never the channel
+//     switch / 3-day stale rules: lib/social/svc-publish.mjs svcGate runs
+//     instead (SVC_PUBLISH + keys, creator active, account theirs and
+//     connected, consent, 24 h lateness, SVC_DAILY_LIMIT_TIKTOK), then S6's
+//     Direct Post adapter (creator_info re-check, publish_id before bytes);
+//   - while SVC_PUBLISH is off (or the TikTok keys / svc Blob token are
+//     missing) new creator posts are held 'paused' and released by the first
+//     run with it on — the owner's SOCIAL_V2 switch never touches them;
+//   - after a creator post ends, its video's blob is deleted (Hobby guard);
+//   - public logs name a creator row only as "svc <8 chars> → <status>".
+// Pipeline rows (origin 'pipeline': every Facebook/Instagram row) run exactly
+// the code above, unchanged (tests/social-publisher-pipeline-pin.test.mjs).
+//
 // Run: node social-publisher.mjs [--limit N] | --probe-instagram
 // CI:  .github/workflows/social-publish.yml
 import { pathToFileURL } from 'node:url';
 import dryrun from './lib/social/adapters/dryrun.mjs';
 import { redactSecrets } from './lib/social/social-store.mjs';
 import { LIVE_KINDS, socialMode } from './lib/social/enqueue.mjs';
+import { isSvcRow, svcGate, svcOutcome, svcLogLine, svcConfig, makeSvcPublishDb, makeTikTokLoadMedia } from './lib/social/svc-publish.mjs';
 
 // Default map: nothing real. main() wires the live Facebook adapter.
 export const ADAPTERS = Object.freeze({ facebook: dryrun, instagram: dryrun, tiktok: dryrun });
@@ -106,13 +122,21 @@ function resolve(outcome, pub, now, shadow) {
   }
 }
 
-export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log = console.log, now = () => new Date(), alert = null, mode = 'off' } = {}) {
+/**
+ * svc (public service S7): null = no creator wiring (creator rows are held
+ * paused); otherwise { live, keys, dailyLimit, db: makeSvcPublishDb(...) }.
+ */
+export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log = console.log, now = () => new Date(), alert = null, mode = 'off', svc = null } = {}) {
   const summary = { claimed: 0, processed: 0, failed: 0, byStatus: {} };
   if (!store) { log('[social-publisher] no database configured — nothing to do'); return { ok: false, error: 'db_unavailable', ...summary }; }
   const live = mode === 'live';
   if (live && typeof store.releaseHeld === 'function') {
     const rel = await store.releaseHeld({ classes: ['paused'] });
     if (rel.ok && rel.released) log(`[social-publisher] posting is live again: ${rel.released} paused post(s) back in the queue`);
+  }
+  if (svc && svc.live && svc.db) {
+    const rel = await svc.db.releasePaused();
+    if (rel.ok && rel.released) log(`[social-publisher] creator posting is on: ${rel.released} paused creator post(s) back in the queue`);
   }
   const claim = await store.claimDue({ limit });
   if (!claim.ok) { log(`[social-publisher] claim failed (${claim.error}) — will retry next run`); return { ok: false, error: claim.error, ...summary }; }
@@ -122,10 +146,13 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
   const batch = [...claim.claimed.filter((p) => p.platform === 'facebook'), ...claim.claimed.filter((p) => p.platform !== 'facebook')];
   for (const pub of batch) {
     const at = now();
-    const shadow = isShadow(pub);
+    const svcRow = isSvcRow(pub);
+    const shadow = !svcRow && isShadow(pub);
     const adapter = shadow ? (adapters.dryrun || dryrun) : adapters[pub.platform];
     let outcome = null;
-    if (!shadow && (!adapter || adapter === dryrun)) {
+    if (svcRow) {
+      outcome = await svcGate(pub, { store, svc, adapter, dryrun, now: at, brokenAccounts });
+    } else if (!shadow && (!adapter || adapter === dryrun)) {
       outcome = { phase: 'prepare', status: 'held', errorClass: 'no_adapter', detail: `posting to ${pub.platform} is not built yet` };
     } else if (!shadow && pub.social_account_id && brokenAccounts.has(pub.social_account_id)) {
       outcome = { phase: 'prepare', errorClass: 'auth', detail: 'account needs reconnecting (found earlier in this run)' };
@@ -150,9 +177,11 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
     }
     if (outcome && outcome.skip) {
       // review #10: another run owns this row (its upload handle is already saved) — leave it alone
-      log(`[social-publisher] ${pub.platform} ${pub.source_video_id} → skipped (${outcome.detail || 'owned by another run'})`);
+      log(svcRow ? svcLogLine(pub, 'skipped') : `[social-publisher] ${pub.platform} ${pub.source_video_id} → skipped (${outcome.detail || 'owned by another run'})`);
       continue;
     }
+    // TikTok-only classes (S6 adapter) — a Facebook/Instagram outcome never has them
+    if (svcRow || pub.platform === 'tiktok') outcome = svcOutcome(outcome);
     const fin = resolve(outcome, pub, at, shadow);
 
     if (fin.errorClass === 'auth' && !shadow && pub.social_account_id) {
@@ -160,7 +189,8 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
         brokenAccounts.add(pub.social_account_id);
         await store.setAccountStatus(pub.social_account_id, { status: 'needs_relogin', lastError: fin.detail || 'auth' });
         await store.holdAccountRows(pub.social_account_id, 'auth');
-        if (typeof alert === 'function') {
+        // a creator's TikTok is the creator's to reconnect (the /app banner), not an owner alert
+        if (typeof alert === 'function' && !svcRow) {
           try {
             const ig = pub.platform === 'instagram';
             await alert({
@@ -195,6 +225,16 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
     });
     if (done.ok) summary.processed++; else summary.failed++;
     summary.byStatus[fin.status] = (summary.byStatus[fin.status] || 0) + 1;
+    if (svcRow) {
+      if (svc && svc.db) {
+        // S4: a video ffprobe / TikTok's local rule refuses can never post
+        if (fin.status === 'failed' && fin.errorClass === 'terminal_media' && fin.phase === 'prepare' && !pub.external_handle && !fin.externalHandle) await svc.db.rejectMedia(pub, fin.detail);
+        // SVC-19: the post ended — free the video's blob unless another post still needs it
+        if (done.ok && ['published', 'failed', 'cancelled'].includes(fin.status)) await svc.db.freeMedia(pub);
+      }
+      log(svcLogLine(pub, fin.status));
+      continue;
+    }
     log(`[social-publisher] ${pub.platform} ${pub.source_video_id} → ${fin.status}${fin.errorClass ? ` (${fin.errorClass})` : ''}`);
   }
   log(`[social-publisher] done: claimed ${summary.claimed}, processed ${summary.processed}${summary.failed ? `, ${summary.failed} not recorded` : ''}`);
@@ -215,8 +255,13 @@ export function makeAiLabel({ resolveBrand, containsSyntheticMediaFor }) {
   };
 }
 
-/** The live adapter map for production runs (Phase 2: Facebook; Phase 3: Instagram). */
-export async function liveAdapters(store) {
+/**
+ * The live adapter map for production runs (Phase 2: Facebook; Phase 3:
+ * Instagram; S7: TikTok Direct Post, only when SVC_TIKTOK_CLIENT_KEY/SECRET
+ * are set — otherwise TikTok stays the dry run and creator rows are held).
+ * svcMedia: the svc media store (S4 recordBlobRead; null → blob loads wait).
+ */
+export async function liveAdapters(store, { env = process.env, svcMedia = null } = {}) {
   const { makeFacebookAdapter } = await import('./lib/social/adapters/facebook.mjs');
   const { makeLoadMedia } = await import('./lib/social/media.mjs');
   const { decryptToken } = await import('./lib/social/social-vault.mjs');
@@ -235,8 +280,23 @@ export async function liveAdapters(store) {
   const { makeInstagramKeyResolver } = await import('./lib/social/instagram-keys.mjs');
   const { resolveBrand } = await import('./lib/brand-resolve.mjs');
   const { containsSyntheticMediaFor } = await import('./lib/synthetic-media.mjs');
+  const cfg = svcConfig(env);
+  let tiktok = ADAPTERS.tiktok;
+  if (cfg.keys) {
+    const { makeTiktokAdapter, checkTikTokSpec } = await import('./lib/social/adapters/tiktok.mjs');
+    const { makeTikTokTokens } = await import('./lib/social/tiktok-token.mjs');
+    const tokens = makeTikTokTokens({ store, clientKey: cfg.clientKey, clientSecret: cfg.clientSecret, warn: () => {} });
+    tiktok = makeTiktokAdapter({
+      getToken: (pub, { force = false } = {}) => tokens.getAccessToken(pub.social_account_id, { force }),
+      loadMedia: makeTikTokLoadMedia({ check: checkTikTokSpec, recordRead: svcMedia ? (n) => svcMedia.recordBlobRead(n) : null }),
+      markUploading: (id, h, hash) => store.markUploading(id, h, hash),
+      replaceHandle: (id, o, n, hash) => store.replaceHandle(id, o, n, hash),
+      audited: () => cfg.audited,
+    });
+  }
   return {
     ...ADAPTERS,
+    tiktok,
     facebook: makeFacebookAdapter({ getPageToken, loadMedia: makeLoadMedia({}), markUploading: (id, h) => store.markUploading(id, h) }),
     instagram: makeInstagramAdapter({
       getToken: makeInstagramKeyResolver({ store, decrypt: decryptToken }),
@@ -264,13 +324,30 @@ async function main() {
     try { const { closeDb } = await import('./studio/lib/db.mjs'); await closeDb(); } catch { }
     process.exit(p.ok ? 0 : 1);
   }
-  const adapters = store ? await liveAdapters(store) : ADAPTERS;
+  // S7: creator rows. The svc stores only run SQL when a creator row exists
+  // (or SVC_PUBLISH is on); their warnings name the class only (public logs).
+  let svc = null;
+  let svcMedia = null;
+  if (store) {
+    try {
+      const { db, dbReady } = await import('./studio/lib/db.mjs');
+      if (dbReady && db) {
+        const { adaptPostgres } = await import('./studio/lib/provider-routing.js');
+        const { makeSvcMediaStore } = await import('./studio/lib/svc/svc-store-media.mjs');
+        const dbClient = adaptPostgres(db);
+        svcMedia = makeSvcMediaStore({ dbClient, warn: () => console.warn('[social-publisher] svc store degraded') });
+        const cfg = svcConfig(process.env);
+        svc = { live: cfg.live, keys: cfg.keys, dailyLimit: cfg.dailyLimit, db: makeSvcPublishDb({ dbClient, mediaStore: svcMedia }) };
+      }
+    } catch { svc = null; }
+  }
+  const adapters = store ? await liveAdapters(store, { env: process.env, svcMedia }) : ADAPTERS;
   const alert = async (fields) => {
     const { emitWarning, getDefaultWarningsStore } = await import('./lib/warnings-store.mjs');
     const ws = await getDefaultWarningsStore();
     await emitWarning(ws || { openWarning: async () => ({ ok: false, error: 'warnings store unavailable' }) }, fields);
   };
-  const r = await runPublisher({ store, adapters, limit, alert, mode: socialMode(process.env) });
+  const r = await runPublisher({ store, adapters, limit, alert, mode: socialMode(process.env), svc });
   try { const { closeDb } = await import('./studio/lib/db.mjs'); await closeDb(); } catch { }
   process.exit(r.ok || r.error === 'db_unavailable' ? 0 : 1);
 }

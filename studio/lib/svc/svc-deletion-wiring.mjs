@@ -8,10 +8,11 @@
 //
 // TikTok revoke: slice S6 exports revokeTikTokAccess({ accessToken,
 // clientKey, clientSecret, fetchImpl }) → { ok } | { ok:false, reason }.
-// S7 WIRING: when S6's module is on main, import it here and pass it as
-// `revoke` below. Until then every revoke is recorded as
-// 'revoke_unavailable' and the cleanup job's final pass finishes the
-// deletion (the creator can remove the app in TikTok's settings).
+// S7 wired it (2026-12-23): passed as `revoke` only while
+// SVC_TIKTOK_CLIENT_KEY and SVC_TIKTOK_CLIENT_SECRET are both set. Without
+// them every revoke is recorded as 'revoke_unavailable' (no TikTok call) and
+// the cleanup job's final pass finishes the deletion (the creator can remove
+// the app in TikTok's settings).
 import { del } from '@vercel/blob';
 import { db, dbReady } from '../db.mjs';
 import { adaptPostgres } from '../provider-routing.js';
@@ -20,6 +21,10 @@ import { decryptToken, tokenAad } from '../social/social-vault.mjs';
 import { getSvcMediaStore } from './svc-store-media.mjs';
 import { svcStore } from './svc-auth.mjs';
 import { makeSvcOps, makeDeletionFlow } from './svc-deletion.mjs';
+import { revokeTikTokAccess } from './tiktok-api.mjs';
+
+/** S6's revoke while our TikTok keys exist; undefined (→ revoke_unavailable) otherwise. */
+export const tiktokRevokeFor = (env = process.env) => (String(env.SVC_TIKTOK_CLIENT_KEY || '').trim() && String(env.SVC_TIKTOK_CLIENT_SECRET || '').trim() ? revokeTikTokAccess : undefined);
 
 export const svcBlobDel = (pathnames, { token }) => del(pathnames, { token });
 
@@ -31,7 +36,7 @@ export async function deletionDeps(env = process.env) {
   const ops = makeSvcOps({ dbClient: adaptPostgres(db) });
   const flow = makeDeletionFlow({
     ops, svcStore: svcStore(), mediaStore, socialStore, env,
-    revoke: undefined, // S7 WIRING: revokeTikTokAccess from S6
+    revoke: tiktokRevokeFor(env), // S6's revokeTikTokAccess (S7 wiring)
     decrypt: decryptToken, tokenAad,
     blobDel: svcBlobDel, blobToken: env.SVC_BLOB_READ_WRITE_TOKEN || '',
   });

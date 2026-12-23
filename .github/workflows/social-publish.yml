@@ -13,6 +13,11 @@
 # key can create an Instagram container — it never uploads or publishes.
 # To stop: switch the Page off in Studio, or set SOCIAL_V2 to shadow (new
 # posts are then held "paused"), or disable this workflow.
+# PUBLIC SERVICE (spec 2026-12-23, slice S7): creators' TikTok posts go
+# through the same run. They post only while repo variable SVC_PUBLISH=on AND
+# the svc secrets below exist; otherwise they are held "paused" and the
+# owner's Facebook/Instagram posting carries on exactly as before. To stop
+# creator posting only: set SVC_PUBLISH to off.
 name: 📣 Social publisher
 
 on:
@@ -71,6 +76,15 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           # one alert per account when Facebook needs reconnecting (S2-15)
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # public service (S7): creators' TikTok posts. Missing → creator posts
+          # are held "paused"; Facebook/Instagram are not affected.
+          SVC_PUBLISH: ${{ vars.SVC_PUBLISH || 'off' }}
+          SVC_TIKTOK_AUDITED: ${{ vars.SVC_TIKTOK_AUDITED || 'off' }}
+          SVC_DAILY_LIMIT_TIKTOK: ${{ vars.SVC_DAILY_LIMIT_TIKTOK || '5' }}
+          SVC_TIKTOK_CLIENT_KEY: ${{ secrets.SVC_TIKTOK_CLIENT_KEY }}
+          SVC_TIKTOK_CLIENT_SECRET: ${{ secrets.SVC_TIKTOK_CLIENT_SECRET }}
+          # the private svc Blob store (uploaded videos) — never the panel's store
+          SVC_BLOB_READ_WRITE_TOKEN: ${{ secrets.SVC_BLOB_READ_WRITE_TOKEN }}
           LIMIT: ${{ inputs.limit }}
           PROBE: ${{ inputs.probe }}
         run: |
