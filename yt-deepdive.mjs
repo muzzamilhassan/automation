@@ -819,6 +819,12 @@ async function renderStorybookVisuals(script, pres) {
   const jsonPath = path.join(PUB, `lf-${slug}.json`);
   fs.writeFileSync(jsonPath, JSON.stringify(doc, null, 2));
   console.log(`[storybook] timeline: ${(totalMs / 60000).toFixed(1)} min -> ${path.basename(jsonPath)}`);
+  // M1 (docs/superpowers/specs/2026-12-23-m1-storyboard-envelope.md SB7): the storyboard beside the doc, shadow only —
+  // one log line + storyboard.json in the work dir. Loaded here, inside a try: it can never stop the render.
+  try {
+    const sbm = await import('./lib/storyboard.mjs');
+    sbm.shadowStoryboard(() => sbm.storyboardFromStorybook(doc, { pres, slug, hashOf: sbm.assetHasher(PUB) }), { props: doc, toProps: sbm.toStorybookDoc, file: path.join(work, 'storyboard.json'), log: console.log });
+  } catch (e) { console.log(`[storyboard] skipped: ${String((e && e.message) || e).slice(0, 200)}`); }
 
   // render (SB-9): deps on first use, browser ensure, then the make-longform
   // DocV2 invocation (concurrency 2 with a concurrency-1 retry).
