@@ -86,6 +86,13 @@ test('SP22 pressure: busy → skipped (left for the writers); tight / unreadable
   const r2 = await shadowStoryPlan(base({ query: tightQ, call: async (p, o) => { purposes.push(o.purpose); return { ok: true, content: bad, provider: 'gemini' }; } }));
   assert.deepEqual(purposes, ['plan']);
   assert.equal(r2.pressure.tight, true);
+  // and the calls of a tight day ask to leave Groq out
+  const ex = [];
+  await shadowStoryPlan(base({ query: tightQ, call: async (p, o) => { ex.push(o.exclude); return { ok: true, content: REPLY, provider: 'gemini' }; } }));
+  assert.deepEqual(ex, [['groq']]);
+  const calmEx = [];
+  await shadowStoryPlan(base({ call: async (p, o) => { calmEx.push(o.exclude); return { ok: true, content: REPLY, provider: 'gemini' }; } }));
+  assert.deepEqual(calmEx, [[]]);
 });
 
 test('history: techniques, hooks, titles newest first; unreadable → empty; fed to the gates', async () => {
@@ -116,6 +123,11 @@ test('SP18 the real call path: routeAndCall script-gen with the time left; the j
   assert.deepEqual(a, { ok: true, content: '{}', provider: 'groq', model: 'm', attempts: [{ provider: 'groq', ok: true }], error: undefined });
   assert.deepEqual(calls[0], { cap: 'script-gen', jobId: 'story-plan:yt-bot:2026-12-23:plan', timeoutMs: 4000, routes: null });
   assert.deepEqual(calls[1].routes, ['groq', 'mistral', 'gemini']);
+  // a tight day: Groq is left out entirely (the plan and the judge)
+  await call('P', { purpose: 'plan', exclude: ['groq'], timeoutMs: 3000 });
+  assert.deepEqual(calls.at(-1).routes, ['gemini', 'mistral']);
+  await call('J', { purpose: 'judge', avoidProvider: 'gemini', exclude: ['groq'], timeoutMs: 3000 });
+  assert.deepEqual(calls.at(-1).routes, ['mistral', 'gemini']);
 });
 
 test('SP23 never throws: throwing call, query, log, rubbish inputs — one line or a skipped record', async () => {

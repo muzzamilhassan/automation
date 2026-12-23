@@ -62,7 +62,9 @@ const SPIES = {
     "  if (/:judge$/.test(o.jobId)) return { ok: true, content: process.env.E2E_JUDGE_REPLY, usage: { provider: routes ? routes[0] : 'gemini', model: 'j' }, attempts: [] };",
     "  return { ok: false, error: 'unexpected call ' + o.jobId, attempts: [] };",
     '}', 'export default routeAndCall;'].join('\n'),
-  'spy-db.mjs': 'export const db = null; export const dbReady = false; export async function closeDb() { return false; } export function dbUnavailable() { return null; }',
+  // a calm, readable usage ledger (E2E_LEDGER=tight → Groq's day is used up); the scripts history is empty
+  'spy-db.mjs': [REC, 'export const db = { async unsafe(text, params) { rec("db", "unsafe", { text: String(text).slice(0, 40), params }); if (/usage_events/.test(text)) return [{ recent_fails: 0, groq_today: process.env.E2E_LEDGER === "tight" ? 95 : 5 }]; return []; } };',
+    'export const dbReady = true; export async function closeDb() { return false; } export function dbUnavailable() { return null; }'].join('\n'),
   'spy-factpack.mjs': `export * from ${href(path.join(ROOT, 'lib', 'fact-pack.mjs'))};\nexport async function buildFactPack() { return JSON.parse(process.env.E2E_PACK_JSON); }`,
   'spy-store-gen.mjs': [REC, `import { makeScriptStore } from ${href(path.join(ROOT, 'studio', 'lib', 'script-store.mjs'))};`,
     'const client = async (sql, params) => { const s = String(sql).replace(/\\s+/g, " ").trim(); if (/^(CREATE|ALTER) /.test(s)) return []; if (s.startsWith("INSERT INTO scripts ")) return [{ id: params[0] }]; if (s.startsWith("INSERT INTO script_")) return [{ id: 1 }]; return []; };',
@@ -111,7 +113,7 @@ function loaderSource(sandboxHref, store) {
 
 const readJsonl = (p) => { try { return fs.readFileSync(p, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; } };
 
-function runLane({ hookConcepts, resume = false, stored = null } = {}) {
+function runLane({ hookConcepts, resume = false, stored = null, env = {} } = {}) {
   const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'm3-e2e-'));
   const spyLog = path.join(sandbox, 'spy.jsonl');
   try {
@@ -134,6 +136,7 @@ function runLane({ hookConcepts, resume = false, stored = null } = {}) {
         NODE_OPTIONS: `--import ${pathToFileURL(loader).href}`,
         YOUTUBE_CLIENT_ID: 'dummy', YOUTUBE_CLIENT_SECRET: 'dummy', YT_TOKEN_QUOTEQUARRY: JSON.stringify({ refresh_token: 'dummy' }),
         E2E_EPISODE_JSON: JSON.stringify(EPISODE), E2E_PACK_JSON: JSON.stringify(PACK), E2E_PLAN_REPLY: PLAN_REPLY, E2E_JUDGE_REPLY: JUDGE_REPLY,
+        ...env,
         ...(resume ? { PIPELINE_RESUME_JOB_ID: 'held-1', E2E_RESUME: '1', E2E_STORED_JSON: JSON.stringify(stored) } : { REVIEW_GENERATE_ONLY: '1', REVIEW_SCRIPT_SLOT_DATE: TODAY, PIPELINE_JOB_ID: 'job-1' }),
       },
       encoding: 'utf8', timeout: 180000,
@@ -195,7 +198,20 @@ test('SP5/SP18/SP23/SP24 shadow run: one summary line, plan + judge (another pro
   assert.match(sp.concepts[2].reasons.join(';'), /payoff: fact F9 is not in the fact pack/);
   assert.match(sp.concepts[3].reasons.join(';'), /generated imagery is not allowed/);
   assert.equal(sp.inputs.facts, 3);
-  assert.equal(sp.pressure.readable, false, 'no database in the test: unreadable ledger = tight, never busy');
+  assert.deepEqual(sp.pressure, { readable: true, recent_fails: 0, groq_today: 5, tight: false });
+  const reads = SHADOW.spy.filter((c) => c.mod === 'db');
+  assert.equal(reads.length, 2, 'two read-only reads: the ledger and the channel history');
+  assert.deepEqual(reads[1].args.params, [SLUG]);
+});
+
+test('SP22 a tight day (Groq\'s calls used up): the plan and the judge leave Groq out, no repair', () => {
+  const r = runLane({ hookConcepts: 'shadow', env: { E2E_LEDGER: 'tight' } });
+  assert.equal(r.status, 0, r.out);
+  const ai = r.spy.filter((c) => c.mod === 'ai');
+  assert.deepEqual(ai.map((c) => c.args.routes), [['gemini'], ['gemini']]);
+  const sp = r.spy.find((c) => c.fn === 'saveScript').args.fullRenderInput.story_plan;
+  assert.equal(sp.pressure.tight, true);
+  assert.equal(sp.calls.repair, 0);
 });
 
 test('SP24 resume of the stored record: story-plan.json beside the storyboard, the approved words rendered, zero generation calls', () => {
