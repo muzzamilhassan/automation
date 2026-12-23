@@ -8,9 +8,16 @@
 // plain-words reason under every held, failed or cancelled row.
 // Phase 3 (spec D3; EARS S3-10): the same owner switch for "Post to Instagram"
 // (Instagram posts through the Facebook login — no separate connect).
+// Phase 4 (spec D8; EARS S4-13, S4-14): each Published Reel's numbers line
+// (plays/views, likes, comments, shares, "as of"), "early numbers", removed
+// Reels, a Show more detail with a plays-per-day line, and — owner only —
+// "Stats need a reconnect" next to the Reconnect button. Numbers come from
+// /api/social/metrics (Neon, filled nightly); a failed read adds nothing,
+// never zeros.
 import { useCallback, useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { Chip, Switch } from '@/components/ui';
+import { MiniBars } from '@/components/charts';
 
 const YT_ID = /^[A-Za-z0-9_-]{6,20}$/;
 // platforms that can post — each gets the owner's on/off switch
@@ -35,6 +42,19 @@ export default function DistributionPanel({ slug }) {
   const [state, setState] = useState({ phase: 'loading', rows: [], note: '', destinations: [], connection: null, permissions: {} });
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState('');
+  const [metrics, setMetrics] = useState(null);
+  const [open, setOpen] = useState({});
+
+  // Phase 4: the Reel numbers are a separate read — if it fails the card simply shows no numbers
+  const loadMetrics = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/social/metrics?slug=${encodeURIComponent(slug)}`);
+      const d = await r.json().catch(() => ({}));
+      setMetrics(r.ok && d && d.available ? d : null);
+    } catch {
+      setMetrics(null);
+    }
+  }, [slug]);
 
   const load = useCallback(async () => {
     try {
@@ -56,6 +76,7 @@ export default function DistributionPanel({ slug }) {
   }, [slug]);
 
   useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadMetrics(); }, [loadMetrics]);
 
   // the Meta callback lands back here with ?facebook=connected|error&reason=
   useEffect(() => {
@@ -106,6 +127,7 @@ export default function DistributionPanel({ slug }) {
   if (state.phase === 'loading') return <p className="t-12 text-muted">Loading distribution…</p>;
   const { canAct, canManage } = state.permissions;
   const fb = state.connection && state.connection.facebook;
+  const statsMsgs = ((metrics && metrics.stats) || []).filter((x) => x.message);
 
   return (
     <div className="space-y-3">
@@ -122,6 +144,9 @@ export default function DistributionPanel({ slug }) {
           </button>
           {fb.status !== 'none' ? (
             <button type="button" className="btn btn-outline btn-sm" onClick={disconnect} disabled={!!busy}>Disconnect</button>
+          ) : null}
+          {statsMsgs.length ? (
+            <Chip tone="warn">{statsMsgs[0].message}{statsMsgs.length < 2 ? ` (${statsMsgs[0].platformLabel})` : ''}</Chip>
           ) : null}
           {Array.isArray(fb.pageList) && fb.pageList.length ? (
             <span className="t-11 text-muted basis-full">
@@ -181,6 +206,39 @@ export default function DistributionPanel({ slug }) {
                   <button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={() => post('/api/social/publications', { id: p.id, action: 'retry' }, `retry-${p.id}`)}>Retry</button>
                 ) : null}
               </div>
+              {metrics && p.status === 'published' && !p.shadow && metrics.byPublication ? (() => {
+                const m = metrics.byPublication[p.id];
+                if (!m) return <p className="t-11 text-muted">{metrics.waitingLine}</p>;
+                const isOpen = Boolean(open[p.id]);
+                return (
+                  <div className="space-y-1">
+                    <p className="t-12 text-ink tnum flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span>{m.line}</span>
+                      {m.early ? <Chip>early numbers</Chip> : null}
+                      {m.note ? <span className="t-11 text-faint">{m.note}</span> : null}
+                      {!m.gone ? (
+                        <button type="button" className="t-11 text-muted underline" aria-expanded={isOpen} onClick={() => setOpen((o) => ({ ...o, [p.id]: !o[p.id] }))}>
+                          {isOpen ? 'Show less' : 'Show more'}
+                        </button>
+                      ) : null}
+                    </p>
+                    {isOpen && !m.gone ? (
+                      <div className="space-y-2">
+                        <p className="t-11 text-muted">{(m.detail || []).map((x) => `${x.label}: ${x.value}`).join(' · ')}</p>
+                        {Array.isArray(m.series) && m.series.length > 1 ? (
+                          <MiniBars
+                            data={m.series.map((x) => x.gained)}
+                            labels={m.series.map((x) => x.day.slice(5))}
+                            unit={p.platform === 'instagram' ? 'views' : 'plays'}
+                            height={72}
+                            ariaLabel={`${p.platform === 'instagram' ? 'Views' : 'Plays'} per reading`}
+                          />
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })() : null}
               {p.reason || (!p.shadow && p.status === 'queued' && (p.nextAttemptAt || p.scheduledFor)) ? (
                 <p className="t-11 text-muted break-words">
                   {p.reason}
