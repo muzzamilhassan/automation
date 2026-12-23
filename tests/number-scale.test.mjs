@@ -119,6 +119,34 @@ test('N3: "$1.2B" counts as said for "one point two billion dollars" (sentence m
   assert.ok(sceneProblems(rc('1.2B raised'), line, { spelled: true }).length === 0, 'a plain count of the same value also reads as said');
 });
 
+test('N2: a number the scene\'s own sentence never says is looked up in its chapter (the facts check\'s scope)', () => {
+  // CI dry run 51353019377 (yt-bot): "shows 100" in "Now look at the biggest ones being built today." — the sentence
+  // before it says "one hundred thousand households"
+  const line = 'Now look at the biggest ones being built today.';
+  const spoken = `A building that eats a city A typical AI data center uses as much electricity as one hundred thousand households. ${line} They will use twenty times as much.`;
+  const sc = { t: 'compare', headline: 'Today versus tomorrow', accent: 'tomorrow', left: { title: 'Typical', colour: 'blue', icon: 'zap', rows: ['100 homes', 'One building'] }, right: { title: 'Biggest', colour: 'red', icon: 'zap', rows: ['20 times as much', 'Being built today'] }, line };
+  assert.ok(sceneProblems(sc, spoken, { spelled: true }).some((e) => /shows 100/.test(e)), 'today: rejected');
+  const r = rescaleScene(sc, line, spoken);
+  assert.equal(r.sc.left.rows[0], '100K homes');
+  assert.equal(r.sc.right.rows[0], '20 times as much', '"twenty" is said bare: unchanged');
+  assert.deepEqual(sceneProblems(r.sc, spoken, { spelled: true }), []);
+  assert.equal(rescaleScene(sc, line).sc, sc, 'without the chapter: unchanged');
+  const two = `${spoken} One hundred million more by twenty thirty.`;
+  assert.equal(rescaleScene(sc, line, two).sc.left.rows[0], '100 homes', 'the chapter says it at two scales: unchanged');
+  const own = 'They will use one hundred times as much.';
+  assert.equal(rescaleScene({ ...sc, line: own }, own, spoken).sc.left.rows[0], '100 homes', 'its own sentence says it bare: that wins');
+});
+
+// ---------------------------------------------------------------- the plan-only dry run plans like the doc lane
+
+import fs from 'node:fs';
+test('the plan-only dry run passes the look\'s scene pacing and bias to the planner, as the doc lane does', () => {
+  const src = fs.readFileSync(new URL('../longvideo/diagram-episode-dryrun.mjs', import.meta.url), 'utf8');
+  const block = src.slice(src.indexOf("if (process.argv.includes('--plan-only'))"), src.indexOf('plan-only OK'));
+  assert.match(block, /\.\.\.\(pres\.scenePacing \? \{ scenePacing: pres\.scenePacing \} : \{\}\)/);
+  assert.match(block, /\.\.\.\(pres\.sceneBias \? \{ sceneBias: pres\.sceneBias \} : \{\}\)/);
+});
+
 // ---------------------------------------------------------------- N1: the prompt
 
 const pinned = (o) => createHash('sha256').update(editorialChapterPrompt({ key: 'ch1', title: 'The bill', sentences: [] }, [['Every phone sends a question.'], ['Every chip needs power.']], { brand: 'B', niche: 'n', ...o })).digest('hex');
