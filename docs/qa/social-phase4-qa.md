@@ -36,16 +36,44 @@ Rule: a row is PASS only with real evidence, such as quoted test output, a scree
 | L5 | Step E: Distribution card and Analytics card at desktop and phone width | Playwright screenshots |
 | L6 | Step F: the first Sunday report has the section and the reach check line | Report file |
 
-## Remaining slice: the Distribution card (after Phase 3 is on main)
+## The Distribution card slice (built after Phase 3 reached main)
 
-`studio/components/DistributionPanel.js` is being edited by Phase 3, so its part of S4-13/S4-14 waits. Everything it needs is already built and tested; the card change is UI only:
+Phase 3 edited `studio/components/DistributionPanel.js`, so this part of S4-13/S4-14 was built last, on top of Phase 3 (its Instagram switch untouched). The card now:
 
-1. Fetch `GET /api/social/metrics?slug=<slug>` next to the existing `/api/social/publications` call (same access rules; a failed read shows nothing extra, never zeros).
-2. For each Published row, look up `metrics.byPublication[row.id]` and show its `line` (already worded, e.g. "1,240 plays · 56 likes · 3 comments · 2 shares · as of 23 Dec"; or "Removed from Facebook", or "Numbers arrive after tonight's update"). Add `early` → a small "early numbers" chip. Add `note` (e.g. "views need a reconnect") in faint text.
-3. A **Show more** toggle per row renders `detail` (an array of `{ label, value }`, values already formatted, "—" when unknown) and `series` (plays/views per day, `[{ day, value }]`) as a small `MiniBars` line.
-4. In the connection block, for each entry in `metrics.stats` with `needsReconnect: true`: the owner (`metrics.permissions.canReconnect`) sees "Stats need a reconnect" next to the existing **Reconnect Facebook** button; anyone else sees nothing extra (their numbers already read "—").
-5. Screenshot at desktop and phone width (step E).
+1. Reads `GET /api/social/metrics?slug=<slug>` next to `/api/social/publications` (same access rules; a failed read adds nothing, never zeros).
+2. Under each Published (real) row shows `byPublication[row.id].line` ("1,240 plays · 56 likes · 3 comments · 2 shares · as of 23 Dec", "Removed from Facebook", or "Numbers arrive after tonight's update"), an "early numbers" chip under 2 days, and the owner-only `note` ("views need a reconnect").
+3. **Show more** lists `detail` (replays, average watch time, people reached, saves / new followers; "—" when unknown) and a `MiniBars` line of plays/views gained per reading.
+4. In the owner's connection block, "Stats need a reconnect" sits next to the existing **Reconnect Facebook** button. Staff and clients see no message and no button.
+5. Still to do at step E: screenshots at desktop and phone width.
 
-## Results
+## Results (2026-12-23, branch rebased on origin/main be78c23d)
 
-_Filled in as the build goes._
+| # | Result | Evidence |
+|---|---|---|
+| 1 | PASS | `tests/social-metrics.test.mjs` "S4-1: age in UTC days, daily to day 28, Mondays to day 90, never after"; `tests/social-metrics-nightly.test.mjs` "S4-1: the switch …" and "S4-1: only Reels due by age are read …"; store test "S4-1: due Reels come only from published, real (not shadow) rows …" |
+| 2 | PASS | "S4-2: only the D1 metrics are requested; the retired ones never are", "S4-2: one insights call per Reel with only the D1 metrics, paced one at a time" |
+| 3 | PASS | "S4-3: a rejected metric is retried one by one, listed as unavailable, others saved (partial), skipped for the rest of the run" |
+| 4 | PASS | "S4-4: an empty answer is missing, never 0 …", "S4-4: display never turns unknown into 0", view "S4-13 / S4-4 …", report "S4-4 / S4-16: unknown numbers read "—" …" |
+| 5 | PASS | store "S4-5: a second reading on the same UTC day updates that row …"; Neon (rolled back): "S4-5: one row per day, updated in place — rows=1" |
+| 6 | PASS | nightly "S4-6: a removed Reel gets one gone row …"; view "S4-6 / S4-13: a gone Reel says it was removed"; Neon: prune keeps the gone row as the last |
+| 7 | PASS | "S4-7: a missing saved scope means no insights call and needs_permission", "S4-7 / D6: Instagram without the insights scope still reads likes and comments …", "S4-7: Meta permission errors record needs_permission; 190 records token_invalid …" |
+| 8 | PASS | "S4-8: whatever happens, accounts and posts are never written and no alert is sent" (6 outcomes, read-only store spy); Neon: "publications and social_accounts byte-identical" (md5 before/after) |
+| 9 | PASS | "S4-9: a key that cannot be decrypted records token_unreadable and the next account carries on" |
+| 10 | PASS | "S4-10: a throttle code or HTTP 429 stops that account …", "S4-10: usage above 75% saves this Reel, then stops the account", pure "S4-10: the usage header …" |
+| 11 | PASS | "S4-11: logs show totals only — never a key, a raw Meta answer or any Reel number"; view "D8: the route returns numbers per publication and never Meta-internal fields" |
+| 12 | PASS | "S4-12: the stats job is its own job, gated by SOCIAL_METRICS; the YouTube job is unchanged" (js-yaml); `git diff` of the workflow is add-only (34 insertions, 0 deletions) |
+| 13 | PASS (data) · visual at step E | view tests "S4-13: …"; card built (T9), `next build` ✓ |
+| 14 | PASS (data) · visual at step E | view "S4-14: reconnect state …", "S4-14: the owner sees "Stats need a reconnect" …", analytics "client scoping" |
+| 15 | PASS (data) · visual at step E | pure "S4-15: gained in window …", "… since tracking began …"; view "S4-15: per channel …" (stores are the only source — no fetch); Neon: "gains maths on real rows — fb gained=40" |
+| 16 | PASS | report "S4-16: Facebook & Instagram section …", pure "S4-16: reach check …", "S4-16: the report reads the stats in a savepoint, read-only, only when the table exists" |
+| 17 | PASS | Branch `npm test`: tests 3643, pass 3622, fail 18. Clean origin/main: tests 3593, pass 3572, fail 18. Failing test names identical (0 new, 0 fixed). `npx next build` ✓ (routes /api/social/metrics, /api/analytics/social). Phase 2/3 `tests/social-*.test.mjs` unchanged and green (269/269 with Phase 4's). |
+
+### Real-database check (Neon, one transaction, always rolled back)
+
+Every new statement ran once: DDL, upsertReading ×3, the 93-reading prune case, recordProbe ×2, dueReels, prune, readingsForChannel, insightsStates, windowData, reelsSince, dayTwoReadings and the report's `to_regclass` check in a savepoint. 23/23 PASS, including "prune: past day 90 keeps day 2, 7, 28, 90 and the last — pruned=89, kept ages=2,7,28,90,93", "dueReels — 6 published real Reels with a Meta ID in 91 days", and "rolled back: no Phase 4 table exists afterwards".
+
+### Notes for steps B–D
+
+- Facebook likes/comments **before** the reconnect (D6) are not read: step B checks `GET /{video-id}?fields=likes.summary(true),comments.summary(true)` with the Page key. If it works, it is a small follow-up; until then Facebook shows "—".
+- "Removed" needs proof the key works: a Reel answered "does not exist" is written `gone` only if another Reel on the same account was read in the same run (Meta's 100/33 also means "missing permissions"). Otherwise it is skipped and tried tomorrow.
+- Instagram keys: the job tries the parent Page key, then the user key, and records `key=page`/`key=user` in `social_insights_probe.detail`.
