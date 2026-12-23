@@ -154,6 +154,7 @@ export async function pickMusicTrack(pageIndex = 0, opts = {}) {
     }
     let pool = await getCatalog();
     if (!pool.length) return null;
+    pool = shortEnough(pool);
     const feels = (opts.feels || []).map((f) => f.toLowerCase());
     if (feels.length) {
       const matched = pool.filter((t) => feels.some((f) => (t.feel || '').toLowerCase().includes(f)));
@@ -219,6 +220,35 @@ export function preferMood(pool, mood) {
   return hits.length ? hits : pool;
 }
 
+// 23 Dec 2026: the download cap is 60 MB and the catalog has hour-long tracks (Elf Meditation
+// 59 min = 134 MB). A random pick landing on one lost the episode its music, and the retries
+// re-tried the SAME track. Pick tracks a video can use (≤ 20 min) and, on a failed download,
+// try a different track. tests/music-pick.test.mjs
+export const MAX_TRACK_MIN = 20;
+
+/** Catalog length 'HH:MM:SS' or 'MM:SS' → minutes; NaN when unknown. */
+export function trackMinutes(t) {
+  const parts = String((t && t.length) || '').trim().split(':');
+  if (parts.length < 2 || parts.length > 3 || parts.some((x) => !/^\d+$/.test(x))) return NaN;
+  const n = parts.map(Number);
+  const [h, m, sec] = n.length === 3 ? n : [0, n[0], n[1]];
+  return h * 60 + m + sec / 60;
+}
+
+/** Tracks no longer than the cap (unknown length kept); never empties the pool. */
+export function shortEnough(pool, maxMin = MAX_TRACK_MIN) {
+  if (!Array.isArray(pool) || !pool.length) return pool;
+  const ok = pool.filter((t) => { const m = trackMinutes(t); return Number.isNaN(m) || m <= maxMin; });
+  return ok.length ? ok : pool;
+}
+
+/** The random pick first, then the next tracks in the pool — at most 3, no repeats. */
+export function tryOrder(pool, rnd = Math.random()) {
+  if (!Array.isArray(pool) || !pool.length) return [];
+  const start = Math.floor(rnd * pool.length) % pool.length;
+  return Array.from({ length: Math.min(3, pool.length) }, (_, i) => pool[(start + i) % pool.length]);
+}
+
 export async function pickApprovedTrack(titles, mood = null) {
   try {
     const own = await pickOwnTrack([]).catch(() => null);
@@ -230,25 +260,29 @@ export async function pickApprovedTrack(titles, mood = null) {
     // RAW catalog — the approved pool bypasses the shorts feel-whitelist
     // (documentary picks are intentionally dark/tense, which GOOD_FEELS would exclude)
     const raw = await fetchCatalog();
-    const pool = preferMood(raw.filter((t) => want.has(String(t.title || '').trim().toLowerCase()) && t.filename && t.filename.endsWith('.mp3')), mood);
+    const pool = shortEnough(preferMood(raw.filter((t) => want.has(String(t.title || '').trim().toLowerCase()) && t.filename && t.filename.endsWith('.mp3')), mood));
     if (!pool.length) return null;
-    const track = pool[Math.floor(Math.random() * pool.length)];
-    const slug = slugify(track.title) || `track-${track.uuid}`;
-    const file = `${CACHE_DIR}/inc-${slug}.mp3`;
-    if (!fs.existsSync(file) || fs.statSync(file).size < 300000) {
-      const url = MP3_BASE + encodeURIComponent(track.filename);
+    let track = null;
+    let file = null;
+    let slug = '';
+    for (const cand of tryOrder(pool)) {
+      slug = slugify(cand.title) || `track-${cand.uuid}`;
+      file = `${CACHE_DIR}/inc-${slug}.mp3`;
+      if (fs.existsSync(file) && fs.statSync(file).size >= 300000) { track = cand; break; }
+      const url = MP3_BASE + encodeURIComponent(cand.filename);
       let buf = null;
-      for (let attempt = 1; attempt <= 3 && !buf; attempt++) {
+      for (let attempt = 1; attempt <= 2 && !buf; attempt++) {
         try {
           buf = await httpsGet(url);
         } catch (e) {
-          console.warn(`      [music] download attempt ${attempt} failed: ${e.message}`);
+          console.warn(`      [music] download attempt ${attempt} failed (${String(cand.title).trim()}): ${e.message}`);
+          if (/too large/.test(e.message)) break; // the same file will not shrink: try another track
           await new Promise((r) => setTimeout(r, 2500 * attempt));
         }
       }
-      if (!buf) return null;
-      fs.writeFileSync(file, buf);
+      if (buf) { fs.writeFileSync(file, buf); track = cand; break; }
     }
+    if (!track) return null;
     return {
       file,
       title: String(track.title || slug).trim(),
