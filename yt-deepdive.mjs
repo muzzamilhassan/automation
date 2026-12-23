@@ -1261,6 +1261,13 @@ async function resumeApprovedDoc({ slug, jobId, b }) {
     await station('render', 'skipped', 'duplicate title — refused before render; script stays approved');
     return false;
   }
+  // M3 (SP24): the stored shadow story plan beside the storyboard in the work dir — read by nothing, a copy for checks
+  if (stored.story_plan && typeof stored.story_plan === 'object') {
+    try {
+      fs.mkdirSync(`demos/deepdive-${slug}`, { recursive: true });
+      fs.writeFileSync(path.join(`demos/deepdive-${slug}`, 'story-plan.json'), JSON.stringify(stored.story_plan, null, 2));
+    } catch (e) { log(`resume: story-plan.json not written (${String(e?.message || e).slice(0, 80)}) — nothing else changes`); }
+  }
   const intents = await getUploadIntentStore();
   const ship = await renderAndShipEpisode(script, {
     yt, auth, intents, longSeed: null,
@@ -1593,6 +1600,24 @@ if (DOC_STYLE?.plain_english?.rewrite && !plainEnglishRecord.error) {
   } catch (e) { console.log(`[plain-english] rewrite failed (${String(e.message).slice(0, 80)}) — the script is unchanged`); }
 }
 
+// M3 Story Plan + Hook Intelligence, SHADOW (spec 2026-12-23-m3-story-plan-shadow.md SP5): 4 hook concepts + a beat
+// plan from the same topic, brief and facts the writer had, code gates, a judge from another provider, a code choice —
+// STORED with the script for review, never used: the words, title, thumbnail and render are exactly as without it.
+// Off unless the channel kit sets hookConcepts (shadow | on); only the review (generate-only) run, which stores it.
+// Its own time budget (≤ 90 s, never past this child's 15-minute limit); any failure = one log line, nothing else.
+let storyPlanRecord = null;
+if (GENERATE_ONLY) {
+  try {
+    const { shadowStoryPlan } = await import('./lib/story-plan-shadow.mjs');
+    storyPlanRecord = await shadowStoryPlan({
+      slug, kit: b, template: docTemplate, pres: docPresentation(docTemplate, b), plan: docPlan,
+      topic: theme, brief: researchRecord ? researchRecord.brief : null, pack: grounded.pack,
+      recentTitles: (state[slug]?.titleHistory || []).map((h) => h?.t || h?.title).filter(Boolean).slice(-10).reverse(),
+      log: (m) => console.log(m),
+    });
+  } catch (e) { console.log(`[story-plan] skipped: ${String((e && e.message) || e).slice(0, 160)}`); storyPlanRecord = null; }
+}
+
 // #106 T5c SEAM 1 (generate-only): the pipeline's gate held this run with no
 // approved script — the doc generation ran EXACTLY as today (the brain's
 // dedupe walk inside llmScript; an exhausted/blocked walk THREW above and
@@ -1655,6 +1680,8 @@ if (GENERATE_ONLY) {
     research: researchRecord ? { brief: researchRecord.brief, quota: researchRecord.evidence.quota, videos: researchRecord.evidence.videos.length, questions: researchRecord.evidence.comments.length, version: researchRecord.version } : null,
     // stored only for channels that switched plain English on — every other channel's record is byte-for-byte as before
     plainEnglish: DOC_STYLE?.plain_english ? plainEnglishStored : null,
+    // M3: stored only for channels whose kit switched the story plan on — every other record is byte-for-byte as before
+    storyPlan: storyPlanRecord,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,
