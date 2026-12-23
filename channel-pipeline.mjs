@@ -1169,6 +1169,11 @@ try {
     // #96: SRT alongside the render — word-accurate cues for the clips lane (#97)
     const srtSrc = path.join('demos', `deepdive-${slug}`, 'episode.srt');
     if (fs.existsSync(srtSrc)) fs.copyFileSync(srtSrc, path.join('tt-lf', `lf-srt-${slug}.srt`));
+    // M1 SB8 (docs/superpowers/specs/2026-12-23-m1-storyboard-envelope.md): the shadow storyboard rides as a run artifact
+    try {
+      const sbSrc = path.join('demos', `deepdive-${slug}`, 'storyboard.json');
+      if (fs.existsSync(sbSrc)) fs.copyFileSync(sbSrc, path.join('tt-lf', `lf-storyboard-${slug}.json`));
+    } catch (e) { log(`storyboard not staged (${String(e.message).slice(0, 80)})`); }
     log(`✓ staged doc render for TikTok clips: "${title}" (keyword: ${keyword})`);
     await jobCtl?.finishStep('staging', 'succeeded');
   } else {

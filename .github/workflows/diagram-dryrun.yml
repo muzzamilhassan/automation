@@ -117,6 +117,7 @@ jobs:
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode.srt
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode-nospread.mp4
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/props.json
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/storyboard.json
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/dryrun.log
           retention-days: 7
           if-no-files-found: error

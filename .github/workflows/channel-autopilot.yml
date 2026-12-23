@@ -356,6 +356,16 @@ jobs:
           path: tt-lf/lf-srt-${{ matrix.slug.slug }}.srt
           retention-days: 30
 
+      # M1 (docs/superpowers/specs/2026-12-23-m1-storyboard-envelope.md SB8): the shadow storyboard of the shipped doc —
+      # scenes, timing, assets. Only when the file exists; it never fails the job.
+      - name: ⬆️ Upload doc storyboard artifact (M1 shadow)
+        if: ${{ hashFiles(format('tt-lf/lf-storyboard-{0}.json', matrix.slug.slug)) != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lf-storyboard-${{ matrix.slug.slug }}
+          path: tt-lf/lf-storyboard-${{ matrix.slug.slug }}.json
+          retention-days: 30
+
       - name: 💾 Commit publishing state
         run: |
           git config user.name "quarry-bot"
