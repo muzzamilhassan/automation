@@ -1,0 +1,3336 @@
+{
+ "off: nothing at all": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [],
+  "publications": [],
+  "results": [
+   {
+    "created": 0,
+    "existing": 0,
+    "ok": true,
+    "skipped": "off"
+   }
+  ],
+  "sql": []
+ },
+ "shadow: Facebook from the channel list": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] shadow: 1 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 1,
+    "errors": [],
+    "existing": 0,
+    "live": 0,
+    "mode": "shadow",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     null,
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: clip → Facebook + Instagram real rows": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: short → real rows": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 2 new, 0 already queued for s1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:s1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "s1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "short",
+    "source_video_id": "s1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:s1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "s1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "short",
+    "source_video_id": "s1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:s1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "short",
+     "s1",
+     "job-1",
+     {
+      "name": "s1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:s1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:s1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "short",
+     "s1",
+     "job-1",
+     {
+      "name": "s1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:s1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: documentary → held": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (0 to post): 2 new, 0 already queued for d1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:d1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": "kind_not_published",
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": null,
+    "source_kind": "doc",
+    "source_video_id": "d1",
+    "status": "held",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:d1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": "kind_not_published",
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": null,
+    "source_kind": "doc",
+    "source_video_id": "d1",
+    "status": "held",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 0,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:d1:default",
+     "quotequarry",
+     "facebook",
+     null,
+     "114550268199751",
+     "doc",
+     "d1",
+     "job-1",
+     null,
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "held",
+     null,
+     "kind_not_published",
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:d1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:d1:default",
+     "quotequarry",
+     "instagram",
+     null,
+     "17841400000000001",
+     "doc",
+     "d1",
+     "job-1",
+     null,
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "held",
+     null,
+     "kind_not_published",
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:d1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: Facebook switch off → shadow": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": false,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (1 to post): 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 1,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     null,
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: Facebook needs relogin → shadow": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (1 to post): 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 1,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     null,
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: re-enqueue the same clip → existing": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 2 new, 0 already queued for c1",
+   "log   [social] live (0 to post): 0 new, 2 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   },
+   {
+    "created": 0,
+    "errors": [],
+    "existing": 2,
+    "live": 0,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid5>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid6>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: TikTok destination row, unlinked and off": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": null,
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": false,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": null,
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: TikTok destination switched on but no account": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "-000OPENIDpinnedTikTok",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": null,
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: TikTok account linked but switched off": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "-000OPENIDpinnedTikTok",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": false,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": "<uuid3>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid5>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid5>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: TikTok linked + on but the account needs reconnecting": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "-000OPENIDpinnedTikTok",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": "<uuid3>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid5>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid5>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "shadow: TikTok linked + on (shadow never posts)": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "-000OPENIDpinnedTikTok",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": "<uuid3>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] shadow: 1 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 1,
+    "errors": [],
+    "existing": 0,
+    "live": 0,
+    "mode": "shadow",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     null,
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: TikTok handle in the channel list, nothing linked": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "quotequarry",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": false,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": null,
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (2 to post): 3 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid1>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "quotequarry",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "tiktok:quotequarry:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "tiktok",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid5>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": "2026-12-23T22:35:00.000Z",
+    "social_account_id": "<uuid2>",
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 3,
+    "errors": [],
+    "existing": 0,
+    "live": 2,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     "<uuid1>",
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "tiktok",
+     "quotequarry",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "tiktok:quotequarry:c1:default",
+     "quotequarry",
+     "tiktok",
+     null,
+     "quotequarry",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "tiktok:quotequarry:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "<uuid5>",
+     "instagram:17841400000000001:c1:default",
+     "quotequarry",
+     "instagram",
+     "<uuid2>",
+     "17841400000000001",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "queued",
+     "2026-12-23T22:35:00.000Z",
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "shadow: TikTok handle in the channel list": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "quotequarry",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": false,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": null,
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] shadow: 2 new, 0 already queued for c1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "quotequarry",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "tiktok:quotequarry:c1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "tiktok",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": {
+     "name": "c1.mp4",
+     "tag": "archive-2026-12"
+    },
+    "source_kind": "clip",
+    "source_video_id": "c1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 2,
+    "errors": [],
+    "existing": 0,
+    "live": 0,
+    "mode": "shadow",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:c1:default",
+     "quotequarry",
+     "facebook",
+     null,
+     "114550268199751",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "tiktok",
+     "quotequarry",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "tiktok:quotequarry:c1:default",
+     "quotequarry",
+     "tiktok",
+     null,
+     "quotequarry",
+     "clip",
+     "c1",
+     "job-1",
+     {
+      "name": "c1.mp4",
+      "tag": "archive-2026-12"
+     },
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "tiktok:quotequarry:c1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ },
+ "live: TikTok handle in the list + a documentary": {
+  "destinations": [
+   {
+    "account_ref": "114550268199751",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "facebook",
+    "social_account_id": "<uuid1>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "17841400000000001",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": true,
+    "mode": "auto",
+    "platform": "instagram",
+    "social_account_id": "<uuid2>",
+    "updated_at": "<clock>",
+    "updated_by": null
+   },
+   {
+    "account_ref": "quotequarry",
+    "channel_slug": "quotequarry",
+    "config": {},
+    "enabled": false,
+    "mode": "auto",
+    "platform": "tiktok",
+    "social_account_id": null,
+    "updated_at": "<clock>",
+    "updated_by": null
+   }
+  ],
+  "lines": [
+   "log   [social] live (0 to post): 3 new, 0 already queued for d1"
+  ],
+  "publications": [
+   {
+    "account_ref": "114550268199751",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "facebook:114550268199751:d1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid3>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": "kind_not_published",
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "facebook",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": null,
+    "source_kind": "doc",
+    "source_video_id": "d1",
+    "status": "held",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "quotequarry",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "tiktok:quotequarry:d1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid4>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": null,
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": true
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "tiktok",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": null,
+    "source_kind": "doc",
+    "source_video_id": "d1",
+    "status": "queued",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   },
+   {
+    "account_ref": "17841400000000001",
+    "attempts": 0,
+    "caption": "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+    "channel_slug": "quotequarry",
+    "consented_at": null,
+    "content_hash": null,
+    "created_at": "<clock>",
+    "creator_id": null,
+    "dedupe_key": "instagram:17841400000000001:d1:default",
+    "external_handle": null,
+    "external_post_id": null,
+    "id": "<uuid5>",
+    "job_id": "job-1",
+    "last_error": null,
+    "last_error_class": "kind_not_published",
+    "media_id": null,
+    "next_attempt_at": null,
+    "options": {
+     "shadow": false
+    },
+    "origin": "pipeline",
+    "permalink": null,
+    "platform": "instagram",
+    "published_at": null,
+    "scheduled_for": null,
+    "social_account_id": null,
+    "source_asset": null,
+    "source_kind": "doc",
+    "source_video_id": "d1",
+    "status": "held",
+    "title": "Why stoics wake early",
+    "updated_at": "<clock>"
+   }
+  ],
+  "results": [
+   {
+    "created": 3,
+    "errors": [],
+    "existing": 0,
+    "live": 0,
+    "mode": "live",
+    "ok": true
+   }
+  ],
+  "sql": [
+   {
+    "params": [
+     "quotequarry"
+    ],
+    "sql": "SELECT d.channel_slug, d.platform, d.social_account_id, d.account_ref, d.enabled, d.mode, d.config, d.updated_by, d.updated_at, a.status AS account_status, a.display_name AS account_name FROM channel_destinations d LEFT JOIN social_accounts a ON a.id = d.social_account_id WHERE d.channel_slug = $1 ORDER BY d.platform"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "facebook",
+     "114550268199751",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "<uuid3>",
+     "facebook:114550268199751:d1:default",
+     "quotequarry",
+     "facebook",
+     null,
+     "114550268199751",
+     "doc",
+     "d1",
+     "job-1",
+     null,
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "held",
+     null,
+     "kind_not_published",
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "facebook:114550268199751:d1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "quotequarry",
+     "tiktok",
+     "quotequarry",
+     {}
+    ],
+    "sql": "INSERT INTO channel_destinations (channel_slug, platform, account_ref, enabled, config) VALUES ($1, $2, $3, false, $4) ON CONFLICT (channel_slug, platform) DO NOTHING RETURNING channel_slug"
+   },
+   {
+    "params": [
+     "<uuid4>",
+     "tiktok:quotequarry:d1:default",
+     "quotequarry",
+     "tiktok",
+     null,
+     "quotequarry",
+     "doc",
+     "d1",
+     "job-1",
+     null,
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": true
+     },
+     "queued",
+     null,
+     null,
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "tiktok:quotequarry:d1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   },
+   {
+    "params": [
+     "<uuid5>",
+     "instagram:17841400000000001:d1:default",
+     "quotequarry",
+     "instagram",
+     null,
+     "17841400000000001",
+     "doc",
+     "d1",
+     "job-1",
+     null,
+     null,
+     "Why stoics wake early\n\nA short on discipline.\nhttps://youtu.be/x\n#shorts #stoic",
+     "Why stoics wake early",
+     {
+      "shadow": false
+     },
+     "held",
+     null,
+     "kind_not_published",
+     null
+    ],
+    "sql": "INSERT INTO publications (id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, last_error_class, creator_id) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) ON CONFLICT (dedupe_key) DO NOTHING RETURNING id"
+   },
+   {
+    "params": [
+     "instagram:17841400000000001:d1:default"
+    ],
+    "sql": "SELECT id, dedupe_key, channel_slug, platform, social_account_id, account_ref, source_kind, source_video_id, job_id, source_asset, content_hash, caption, title, options, status, scheduled_for, external_handle, external_post_id, permalink, attempts, next_attempt_at, last_error_class, last_error, created_at, updated_at, published_at, creator_id, origin, media_id, consented_at FROM publications WHERE dedupe_key = $1"
+   }
+  ]
+ }
+}
