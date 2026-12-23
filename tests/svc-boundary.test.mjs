@@ -36,7 +36,10 @@ export function boundaryProblems(file, src) {
   const fromRe = /\b(import|export)\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g;
   for (const m of code.matchAll(fromRe)) found.push({ spec: m[3], clause: m[2] });
   for (const m of code.matchAll(/\bimport\s+['"]([^'"]+)['"]/g)) found.push({ spec: m[1], clause: '' });
-  for (const m of code.matchAll(/\b(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)/g)) found.push({ spec: m[1], clause: '*dynamic*' });
+  // a lazy import counts by what it destructures (`const { a } = await import('x')`);
+  // any other dynamic import has no named clause and is judged strictly
+  const dynRe = /(?:\b(?:const|let|var)\s+(\{[^}]*\})\s*=\s*await\s+)?\b(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
+  for (const m of code.matchAll(dynRe)) found.push({ spec: m[2], clause: m[1] ? m[1].trim() : '*dynamic*' });
   if (/\b(?:import|require)\s*\(\s*[^'"\s]/.test(code)) problems.push({ spec: '(non-literal)', problem: 'dynamic import with a computed path' });
   for (const { spec, clause } of found) {
     if (spec.startsWith('.') || spec.startsWith('@/')) {
@@ -91,6 +94,15 @@ test('SVC-3: the checker really catches violations', () => {
     "export { z } from '@/components/shell/AppShell';",
   ].join('\n');
   const specs = boundaryProblems(f, src).map((p) => p.spec);
+  // a lazy import of provider-routing is judged by what it destructures
+  for (const bad of [
+    "const pr = await import('@/lib/provider-routing');",
+    "const { getProviderRouting } = await import('@/lib/provider-routing');",
+    "const { adaptPostgres, makeProviderRouting } = await import('../../../../lib/provider-routing.js');",
+    "await import('@/lib/provider-routing');",
+  ]) {
+    assert.equal(boundaryProblems(f, bad).length, 1, bad);
+  }
   for (const s of ['@/lib/route-auth', '../../../../lib/data.mjs', '@/lib/provider-routing', 'node:fs', 'googleapis', '(non-literal)', '@/lib/session', '@/components/shell/AppShell']) {
     assert.ok(specs.includes(s), `${s} must be reported (got ${specs.join(', ')})`);
   }
@@ -105,6 +117,8 @@ test('SVC-3: the checker really catches violations', () => {
     "import { useState } from 'react';",
     "import { LogOut } from 'lucide-react';",
     "import { randomUUID } from 'node:crypto';",
+    "const { adaptPostgres } = await import('../../../../lib/provider-routing.js');",
+    "const { db, dbReady } = await import('@/lib/db.mjs');",
     "// import { getUser } from '@/lib/route-auth';",
   ].join('\n');
   assert.deepEqual(boundaryProblems(f, ok), []);
