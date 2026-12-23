@@ -81,7 +81,9 @@ test('every legacy route is still findable (palette entry) or redirects somewher
 test('every real app page (outside bare/dynamic/api routes) is in ALL_NAV_ITEMS or redirected', () => {
   // bare chrome-less pages, and detail pages that need an id in the query
   // (reached from their parent list, which IS listed)
-  const BARE = new Set(['/login', '/proof', '/client', '/templates/registry/detail']);
+  // #132 S2: the public site (/welcome + legal pages) is not part of the panel menu.
+  const BARE = new Set(['/login', '/proof', '/client', '/templates/registry/detail',
+    '/welcome', '/privacy', '/terms', '/data-deletion']);
   const pages = [];
   const walk = (dir, rel) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
