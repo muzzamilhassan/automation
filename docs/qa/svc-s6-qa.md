@@ -108,7 +108,7 @@ The full service QA file (`docs/qa/svc-public-service-qa.md`) belongs to slice S
 | 21 | pass | see below |
 | 22 | pending | owner steps T0/T1 |
 
-**Full suite (row 21).** `npm test` on the rebased branch: tests 4074, pass 4060, **fail 9**, skipped 5. `npm test` on `origin/main` fb22be31 (clean worktree): tests 4013, pass 3999, **fail 9**, skipped 5. The 9 failing test names are identical (diffed): the factory-documentary EARS tests (5), "both routes re-check owner in-route", the plan-time "slotPublishISO" test, "every channel's long-video prompt asks for a storyteller", and "real checkout: bundled ffprobe resolves". None is in an S6 file; S6 adds no failure. `yt-mcp/schedule-state.json` was changed by the suite and restored, never committed.
+**Full suite (row 21).** `npm test` on the rebased branch: tests 4074, pass 4060, **fail 9**, skipped 5. `npm test` on `origin/main` fb22be31 (clean worktree): tests 4013, pass 3999, **fail 9**, skipped 5. The 9 failing test names are identical (diffed): the factory-documentary EARS tests (5), "both routes re-check owner in-route", the plan-time "slotPublishISO" test, "every channel's long-video prompt asks for a storyteller", and "real checkout: bundled ffprobe resolves". None is in an S6 file; S6 adds no failure. After S8 landed (main 6c387c77) the branch was rebased and re-run: tests 4112, pass 4098, fail 9, skipped 5 — the same 9 names; `next build` exit 0 again (now also `/app/settings`, `/svc-admin`). `yt-mcp/schedule-state.json` was changed by the suite and restored, never committed.
 
 **Build.** `npx next build` in `studio/`: exit 0. It lists `ƒ /api/svc/tiktok/{accounts,callback,creator-info,disconnect,start,webhook}` and `○ /app/accounts`. `npx eslint` on the new studio files: clean.
 
