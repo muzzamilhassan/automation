@@ -27,8 +27,44 @@ export async function loadReportData(sql, today) {
       full_render_input->'packaging'->'chosen'->>'type' AS title_type, full_render_input->'packaging'->>'original_title' AS original_title,
       (full_render_input ? 'research') AS research FROM scripts WHERE video_id IS NOT NULL`;
     const social = await loadSocialData(tx, today);
-    return { latest, prev, census, scripts, social };
+    const storyPlans = await loadStoryPlans(tx);
+    return { latest, prev, census, scripts, social, storyPlans };
   });
+}
+
+/**
+ * M3 (spec 2026-12-23-m3-story-plan-shadow.md SP26): the shadow story plans stored with the scripts — a compact
+ * projection, read-only, inside a savepoint so a failed read only leaves the section out. null = unavailable.
+ */
+async function loadStoryPlans(tx) {
+  try {
+    return await tx.savepoint(async (sp) => sp`SELECT channel_id, title, created_at::text AS created_at,
+        full_render_input->'story_plan'->>'status' AS status, full_render_input->'story_plan'->>'chosen' AS chosen,
+        full_render_input->'story_plan'->>'chosen_technique' AS technique,
+        full_render_input->'story_plan'->'judge'->>'status' AS judge_status, full_render_input->'story_plan'->'judge'->'ranking' AS ranking,
+        CASE WHEN jsonb_typeof(full_render_input->'story_plan'->'concepts') = 'array'
+          THEN (SELECT jsonb_agg(jsonb_build_object('id', c->'id', 'pass', c->'pass', 'reasons', c->'reasons')) FROM jsonb_array_elements(full_render_input->'story_plan'->'concepts') c)
+          ELSE NULL END AS concepts
+      FROM scripts WHERE full_render_input ? 'story_plan' ORDER BY created_at DESC LIMIT 1000`);
+  } catch {
+    console.log('[weekly] story plans unavailable — section left out');
+    return null;
+  }
+}
+
+const jsonOf = (v, d) => { if (typeof v !== 'string') return v ?? d; try { return JSON.parse(v); } catch { return d; } };
+/** Rows → the builder's story plans (pure; tested). Rubbish rows are dropped. */
+export function toStoryPlans(rows) {
+  return (Array.isArray(rows) ? rows : []).filter((r) => r && r.channel_id).map((r) => {
+    const concepts = jsonOf(r.concepts, []);
+    const ranking = jsonOf(r.ranking, null);
+    return {
+      slug: r.channel_id, title: r.title || null, day: String(r.created_at || '').slice(0, 10) || null,
+      status: r.status || null, chosen: r.chosen || null, technique: r.technique || null, judgeStatus: r.judge_status || null,
+      ranking: Array.isArray(ranking) ? ranking.map(String) : null,
+      concepts: (Array.isArray(concepts) ? concepts : []).filter((c) => c && typeof c === 'object').map((c) => ({ id: String(c.id || ''), pass: c.pass === true, reasons: Array.isArray(c.reasons) ? c.reasons.map(String) : [] })),
+    };
+  }).filter((p) => Array.isArray(p.concepts));
 }
 
 /**
@@ -140,7 +176,7 @@ async function main() {
     } catch (e) { console.log(`[weekly] title lookup skipped (${String(e.message).slice(0, 60)}) — unknown titles stay links`); }
   }
   const social = data.social ? toSocial({ today, ...data.social }, labelOf) : null;
-  const { markdown, summary } = buildWeeklyReport({ today, channels, social });
+  const { markdown, summary } = buildWeeklyReport({ today, channels, social, storyPlans: data.storyPlans ? toStoryPlans(data.storyPlans) : null, labelOf });
   const out = argv('out', path.join(ROOT, 'reports', `weekly-performance-${today}.md`));
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, markdown);
