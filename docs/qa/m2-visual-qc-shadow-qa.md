@@ -27,7 +27,7 @@ it found into the run's storyboard — and the video is made exactly as before.
 | 16 | A shipped doc's pictures go into the 30-day ledger file the workflow already commits (QC19) | Unit test on the ledger + source checks of the pipeline and the workflow's `git add` | PASS — `tests/asset-usage.test.mjs`: one row per placement, rows older than 30 days dropped, never doubled, file written / appended / rewritten when broken, a folder in its place → `ledger not written`, no throw; source checks: the write sits in the "shipped this run" staging branch inside a `try`, the workflow's `git add yt-mcp/state/`, and both channel loaders read only top-level `*.json` |
 | 17 | The report script prints the exit numbers for 1–3 storyboards (QC20) | Run on a fixture; quoted output | PASS — run on the offline fixture (below); `tests/visual-qc-report.test.mjs`: per-video and total lines, "NOT YET — 2 of 3 videos", PASS/FAIL on 3, an M1 storyboard re-checked and labelled, exit codes 0/1/2 |
 | 18 | Nothing else broke (QC21) | Related suites + full suite: same failures as `origin/main` | PASS — related suites (visual-qc, visual-qc-shadow, visual-qc-report, asset-usage, m2-fetcher-source, m2-relevance-floor, storyboard, storybook-photo-match, template-preview-honesty): all green. Full suite on the branch: 3807 tests, 3796 pass, 11 fail → 6 after giving the worktree `studio/node_modules` (4 studio files could not load `lucide-react`) and re-running the flaky `publish-embed` deadline test (21/21). The 6 left (factory-api 1, factory-pipeline 4, factory-plan 1) are all in the 9-failure set of `main`; `ffmpeg-resolve` and `storybook-flow` pass here |
-| 19 | A real run | Dry run of the editorial deck on the branch (drawn scenes: only planner fallbacks) — the storybook check waits for the next MR/QQ doc after merge | |
+| 19 | A real run | Dry run of the editorial deck on the branch (drawn scenes: only planner fallbacks) — the storybook check waits for the next MR/QQ doc after merge || PASS (wiring) — dry run [51354754895](https://github.com/muzzamilhassan/automation/actions/runs/51354754895) on `m2-visual-qc` (debt-free-doctrine, editorial-deck-dark, MR script, 2 chapters; success). Log: `[storyboard] v1: 15 scenes, 0 problems` then `[visual-qc] shadow: 15 scenes, 0 stock, 7 fallbacks would apply (47%), 0 duplicates, … — exit FAIL`. The artifact's storyboard.json carries the `qc` block. The 7 are real: chapter 3 got "no answer from the brain — 7 safe scene(s)" (no script provider answered), so all its scenes are title fallbacks. The deck draws every scene, so 0 stock. The storybook lane (photos/clips) is proven offline only (row 15): its real check waits for the next MR/QQ doc after merge |
 
 ## Fixture report (row 17)
 ```
@@ -38,3 +38,11 @@ M2 exit (fallbacks ≤ 10%, 0 duplicates, on 3 videos): NOT YET — 1 of 3 video
 ```
 The fixture is built to fail (a pool reuse, a twin photo, a Nike tag, a missing author, an off-topic opening clip with
 a cut), so FAIL is the expected answer.
+
+## Real run (row 19)
+```
+$ node scripts/visual-qc-report.mjs diagram-dryrun-debt-free-doctrine-51354754895/storyboard.json
+diagram-dryrun-debt-free-doctrine-51354754895/storyboard.json (debt-free-doctrine, editorial-deck): 15 scenes, 0 stock · fallbacks 7 applied + 0 would apply = 7 (47%) · duplicates 0 · 30-day repeats 0 (0% of pictures) · off-topic 0, no licence record 0, brand 0, anachronism 0, multi-shot clips 0 · exit FAIL
+TOTAL 1 video: 15 scenes, 0 stock · fallbacks 7 applied + 0 would apply = 7 (47%, limit 10%) · duplicates 0 · 30-day repeats 0 (0%) · 0/1 videos pass
+M2 exit (fallbacks ≤ 10%, 0 duplicates, on 3 videos): NOT YET — 1 of 3 videos
+```
