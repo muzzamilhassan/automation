@@ -158,3 +158,21 @@ test('Q8: quoteOnly without the held line changes nothing; the held-line beats a
   const heldPres = docPresentation(HELD_META, { label: 'x' });
   assert.deepEqual(beatsFor(heldPres), buildStorybookBeats(SCRIPT, { followLine: 'Follow x for more.', hasChapters: true, heldLine: true }));
 });
+
+// ---------------------------------------------------------------- Q9
+test('Q9: old-verses-storybook turns quote-only on in a minor bump with a changelog row that names no channel', () => {
+  const t = REGISTRY_META['old-verses-storybook'];
+  assert.equal(t.version, '1.10.0');
+  assert.equal(t.doc_presentation.text_cards, 'quote_only');
+  assert.equal(t.doc_presentation.on_screen, 'held-line', 'the held line stays declared');
+  const row = t.changelog[t.changelog.length - 1];
+  assert.equal(row.version, '1.10.0');
+  assert.match(row.note, /text_cards = quote_only/);
+  assert.doesNotMatch(row.note, /quote quarry|quotequarry|\bQQ\b|old verses/i);
+  assert.equal(templateBurnsCaptions(t), false, 'its Shorts get the clip lane\'s own captions');
+  // every other template keeps its captions and has no quote-only key
+  for (const [id, m] of Object.entries(REGISTRY_META)) {
+    if (id === 'old-verses-storybook') continue;
+    assert.equal('textCards' in docPresentation(m, {}), false, id);
+  }
+});

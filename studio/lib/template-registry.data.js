@@ -823,7 +823,7 @@ export const REGISTRY_META = {
   },
 
   'old-verses-storybook': {
-    "version": "1.9.0",
+    "version": "1.10.0",
     "template_id": "old-verses-storybook",
     // Script Intelligence Phase 3 (owner-approved 2026-12-17): keeps the storyteller voice, bans Imagine/mood openings
     "script_style": { "preset": "documentary", "allow_imagine": false },
@@ -861,6 +861,7 @@ export const REGISTRY_META = {
       "eyebrow": "TIMELESS VERSES // OV",
       "background": "broll",
       "on_screen": "held-line",
+      "text_cards": "quote_only",
       "footage_avoid": ["laptop", "computer", "phone", "smartphone", "iphone", "tablet", "screen", "monitor", "keyboard", "router", "wifi", "internet", "technology", "office", "sneakers", "sneaker", "shoes", "logo", "brand", "neon", "selfie", "headphones", "gaming", "coding", "data"]
     },
     "story_structure": {
@@ -965,6 +966,11 @@ export const REGISTRY_META = {
         "version": "1.9.0",
         "date": "2026-12-19",
         "note": "Clip titles ENFORCED (owner request 2026-12-19: \"turn on enforce mode for clip titles too\"): quality.clip_titles enforce. A Short cut from this template's videos only goes out with a title that passed the packaging checks against the clip's own words (no bait or caps, no unsaid numbers or number words, no advice, mostly the clip's words); the clip's original titles count only if they pass too. A clip with no passing title is skipped, never published with an unchecked title."
+      },
+      {
+        "version": "1.10.0",
+        "date": "2026-12-23",
+        "note": "Only the quote or one key line on screen (owner decision D4, 2026-12-23): doc_presentation.text_cards = quote_only. The word-by-word captions are no longer burned into the video, so the picture is the footage, the title at the start, one held line per chapter and the follow line at the end. When a chapter quotes a person, the writer is asked to use the quoted words as the held line, and the card shows who said it (only when the sentence names the speaker). The YouTube subtitle track is unchanged. Shorts cut from these videos get the clip lane's own captions; the caption-free second render is skipped."
       }
     ]
   },
