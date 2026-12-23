@@ -104,3 +104,179 @@ test('the renderer\'s label limits equal the planner\'s, for every shrinkable la
   assert.deepEqual(Object.keys(LABEL_LIMITS).sort(), [...SHRINKABLE].sort());
   for (const k of SHRINKABLE) assert.equal(LABEL_LIMITS[k], CAP[k], k);
 });
+
+// ---------------------------------------------------------------- F13–F17, F19: fewer rejected scenes, no title pile-up
+// CI dry run 51239915882 (yt-bot, 2 chapters): chapter 2 attempt 1 lost 6/11 scenes, chapter 3 attempt 2 lost 7/9 — the
+// first reason both times an accent word not in the headline; "shows 0.24" although the voice says "zero point two
+// four"; chapter 2 ended "flow, map, title × 8, tree". All of it only with scene_pacing 'sentence'.
+import { createHash } from 'node:crypto';
+import { repairScene, editorialChapterPrompt, editorialPacing, EDITORIAL_PACING, longestTitleRun, fallbackScene } from '../lib/editorial-plan.mjs';
+
+const say = 'Google published its own number for a single question.';
+const titleSc = (extra = {}) => ({ t: 'title', headline: 'Google counted it', accent: 'published', phrase: 'its own number', line: say, ...extra });
+
+test('F13 repair: an accent word not in the headline is dropped; the words that are in it stay', () => {
+  const a = repairScene(titleSc(), say);
+  assert.ok(!('accent' in a.sc), 'no accent word left: the renderer accents the last word');
+  assert.deepEqual(a.fixed, ['accent']);
+  assert.equal(repairScene(titleSc({ accent: 'Google published' }), say).sc.accent, 'Google');
+  assert.deepEqual(sceneProblems(a.sc, say), [], 'the repaired scene passes');
+  const fine = titleSc({ accent: 'Google' });
+  assert.deepEqual(repairScene(fine, say), { sc: fine, fixed: [] }, 'nothing to repair: same scene, nothing fixed');
+});
+
+test('F13 repair: a title phrase that is missing or never spoken is copied from the narration', () => {
+  for (const sc of [titleSc({ accent: 'Google', phrase: 'Google admits the cost' }), titleSc({ accent: 'Google', phrase: undefined })]) {
+    const r = repairScene(sc, say);
+    assert.deepEqual(r.fixed, ['phrase']);
+    assert.equal(r.sc.phrase, fallbackScene('x', say).phrase, 'the same words the safe scene would show');
+    assert.deepEqual(sceneProblems(r.sc, say), []);
+  }
+});
+
+test('F13 repair: quote highlights not in the quote are dropped (at most 3 kept); unknown colours are dropped', () => {
+  const q = { t: 'quote', headline: 'What Altman said', accent: 'Altman', quote: 'about the same as an oven', who: 'Sam Altman', accentWords: ['oven', 'kettle', 'same', 'about', 'as'], line: 'He said it is about the same as an oven.' };
+  const r = repairScene(q, q.line);
+  assert.deepEqual(r.sc.accentWords, ['oven', 'same', 'about']);
+  assert.deepEqual(sceneProblems(r.sc, q.line), []);
+  const rc = { t: 'recap', headline: 'What it needs', accent: 'needs', items: [{ text: 'Chips', colour: 'teal', icon: 'zap' }, { text: 'Power', colour: 'blue', icon: 'zap' }, { text: 'Water', colour: 'blue', icon: 'drop' }], line: 'Chips, power and water.' };
+  const rr = repairScene(rc, rc.line);
+  assert.ok(sceneProblems(rc, rc.line).some((e) => /colour/.test(e)), 'today: rejected');
+  assert.deepEqual(rr.sc.items[0], { text: 'Chips', icon: 'zap' });
+  assert.equal(rr.sc.items[1].colour, 'blue');
+  assert.equal(rc.items[0].colour, 'teal', 'the original scene is not changed');
+  assert.deepEqual(sceneProblems(rr.sc, rc.line), []);
+});
+
+test('F13 repair never touches facts: an unsaid number, an invented quote or a missing field still rejects', () => {
+  const bars = { t: 'bars', headline: 'Power per question', accent: 'TV', panel: 'Watt hours', bars: [{ label: 'Gemini', v: 0.5, colour: 'blue' }, { label: 'ChatGPT', v: 0.34, colour: 'violet' }], line: 'It uses about 0.34 watt hours.' };
+  const r = repairScene(bars, bars.line);
+  assert.equal(r.sc.bars[0].v, 0.5, 'numbers are never changed');
+  assert.ok(sceneProblems(r.sc, bars.line).some((e) => /shows 0\.5/.test(e)));
+  const q = { t: 'quote', headline: 'What he said', quote: 'power is cheap forever', who: 'Sam Altman', line: 'He said power is cheap.' };
+  assert.ok(sceneProblems(repairScene(q, q.line).sc, q.line).some((e) => /exact words/.test(e)));
+  const flowBad = { t: 'flow', headline: 'Two steps', steps: [{ text: 'Phone' }, { text: 'Cloud' }], line: 'Phone to cloud.' };
+  assert.ok(sceneProblems(repairScene(flowBad, flowBad.line).sc, flowBad.line).some((e) => /3–5 steps/.test(e)));
+});
+
+const ch = (sentences) => [{ key: 'ch1', title: 'One tiny question', sentences }];
+const S2 = ['Every phone in every pocket sends a question to a data center far away.', 'Google published its own number for a single question in a report last year.'];
+const flowOk = { n: 1, t: 'flow', headline: 'A question travels', accent: 'travels', steps: [{ text: 'Phone', colour: 'blue', icon: 'user' }, { text: 'Question', colour: 'violet', icon: 'mail' }, { text: 'Data center', colour: 'green', icon: 'database' }] };
+const titleBadAccent = { n: 2, t: 'title', headline: 'Google counted it', accent: 'published', phrase: 'its own number' };
+
+test('F13 planner: off = the cosmetic scene is rejected as today; on = it is repaired and kept', async () => {
+  const call = async () => ({ scenes: [flowOk, titleBadAccent] });
+  const off = await planEditorial(ch(S2), { call, attempts: 1 });
+  assert.ok(!off.scenes.some((s) => s.deck.headline === 'Google counted it'), 'today: rejected');
+  const logs = [];
+  const on = await planEditorial(ch(S2), { call, attempts: 1, scenePacing: 'sentence', log: (m) => logs.push(m) });
+  assert.equal(on.scenes.length, 2);
+  assert.equal(on.scenes[1].deck.headline, 'Google counted it');
+  assert.ok(!('accent' in on.scenes[1].deck));
+  assert.equal(on.fallbacks, 0);
+  assert.ok(logs.some((m) => /1 scene\(s\) repaired \(accent\)/.test(m)), logs.join('\n'));
+});
+
+test('F14 on: a number the voice says in words counts as said; an unsaid one is still rejected; off = today', () => {
+  const spoken = 'The median prompt uses about zero point two four watt hours. OpenAI counted seven hundred million people. It costs twenty dollars.';
+  const shows = (v) => ({ t: 'bars', headline: 'Per question', accent: 'question', panel: 'Use', bars: [{ label: 'Gemini', v, colour: 'blue' }, { label: 'Other', v: 1, colour: 'blue' }] });
+  const spokenOne = `${spoken} Only one.`;
+  assert.ok(sceneProblems(shows(0.24), spokenOne).some((e) => /shows 0\.24/.test(e)), 'off: today');
+  assert.ok(!sceneProblems(shows(0.24), spokenOne, { spelled: true }).some((e) => /shows/.test(e)), 'on: said in words');
+  assert.ok(sceneProblems(shows(700), spokenOne, { spelled: true }).some((e) => /shows 700/.test(e)), '700 is not seven hundred million');
+  const money = { t: 'receipt', headline: 'One month', accent: 'month', title: 'Subscription', lines: [{ label: 'Plan', value: '$20' }, { label: 'Users', value: '700M' }], line: 'x' };
+  assert.deepEqual(sceneProblems(money, spoken, { spelled: true }).filter((e) => /shows/.test(e)), []);
+  const dots = { t: 'dots', headline: 'Who pays', accent: 'pays', count: 7, of: 10, value: '7 in 10', label: 'people pay', line: 'Seven in ten people pay.' };
+  assert.ok(sceneProblems(dots, dots.line).some((e) => /never says 7/.test(e)), 'off: today');
+  assert.deepEqual(sceneProblems(dots, dots.line, { spelled: true }), []);
+});
+
+test('F15 on: a scene that passed in attempt 1 is kept when attempt 2 gets it wrong; no extra call', async () => {
+  let calls = 0;
+  const bad1 = { ...flowOk, steps: flowOk.steps.slice(0, 2) }; // 2 steps: shape problem
+  const recapOk = { n: 2, t: 'recap', headline: 'One number', accent: 'number', items: [{ text: 'Google', colour: 'blue', icon: 'cloud' }, { text: 'Single question', colour: 'violet', icon: 'mail' }, { text: 'Own number', colour: 'green', icon: 'coin' }] };
+  const recapBad = { ...recapOk, items: recapOk.items.slice(0, 2).concat([{ text: 'Costs 5', colour: 'red', icon: 'coin' }]) }; // 5 never said
+  const answers = [{ scenes: [flowOk, recapBad] }, { scenes: [bad1, recapOk] }];
+  const call = async () => answers[calls++];
+  const on = await planEditorial(ch(S2), { call, attempts: 2, scenePacing: 'sentence' });
+  assert.equal(calls, 2);
+  assert.deepEqual(on.scenes.map((s) => s.deck.t), ['flow', 'recap']);
+  assert.equal(on.fallbacks, 0);
+  calls = 0;
+  const off = await planEditorial(ch(S2), { call, attempts: 2 });
+  assert.equal(calls, 2);
+  assert.equal(off.scenes.length, 1, 'today: the best whole attempt, its bad scene joins the diagram');
+});
+
+const pinned = (o, sk = { key: 'ch1', title: 'The bill', sentences: [] }) => createHash('sha256').update(editorialChapterPrompt(sk, [['Every phone sends a question.'], ['Every chip needs power.']], { brand: 'B', niche: 'n', ...o })).digest('hex');
+
+test('F16/F17 off: the planner prompt is byte-identical to today\'s', () => {
+  assert.equal(pinned({}), '2732884c5bbcc876ccc0e7589967dc0cbb13162e2d2a86ce4535002ea30090bc');
+  assert.equal(pinned({ index: 0, total: 3 }), 'e8b33046aa02f4feb019d5a59551002697379e5f1cbf2183ce271a0adf0aad34');
+  assert.equal(pinned({ errors: ['S1: x'] }), '11688c4ddb5327832d7fc6a1bcd3a2d320c3c9ab9fed422604c411c964ddd0c9');
+});
+
+test('F16/F17 on: the prompt limits titles and asks for an early first item', () => {
+  const p = editorialChapterPrompt({ key: 'ch1', title: 'The bill', sentences: [] }, [['a.'], ['b.']], { scenePacing: 'sentence' });
+  assert.match(p, /At most about 1 scene in 4/);
+  assert.match(p, /never two "title" scenes in a row/);
+  assert.match(p, /names things, steps or numbers/);
+  assert.match(p, /first item .* said early/);
+});
+
+test('F16 longestTitleRun: the longest run of title scenes and where it starts', () => {
+  assert.deepEqual(longestTitleRun(['flow', 'title', 'title', 'map', 'title', 'title', 'title', 'tree']), { len: 3, from: 4 });
+  assert.deepEqual(longestTitleRun(['flow', 'map']), { len: 0, from: -1 });
+});
+
+const S5 = ['Every phone in every pocket sends a question to a data center far away.', 'Every question that arrives there needs a chip to work out the answer.', 'Every chip in that room needs power from the grid all day long.', 'And cooling for the chip, because a hot chip slows down and breaks.', 'And a building for it all, with walls, a roof and guards outside.'];
+const t = (n, phrase) => ({ n, t: 'title', headline: 'The chain', accent: 'chain', phrase });
+const allTitles = { scenes: [{ ...flowOk, n: 1, steps: [{ text: 'Phone', colour: 'blue', icon: 'user' }, { text: 'Question', colour: 'violet', icon: 'mail' }, { text: 'Chip', colour: 'green', icon: 'zap' }] }, t(2, 'needs a chip'), t(3, 'needs power'), t(4, 'And cooling'), t(5, 'a building')] };
+
+test('F16 on: more than 2 titles in a row asks the existing retry (named in its problems); off: no retry', async () => {
+  const prompts = [];
+  const call = async (p) => { prompts.push(p); return allTitles; };
+  const off = await planEditorial(ch(S5), { call, attempts: 2 });
+  assert.equal(prompts.length, 1, 'off: every scene passed, no retry');
+  assert.equal(off.scenes.length, 5);
+  prompts.length = 0;
+  const logs = [];
+  await planEditorial(ch(S5), { call, attempts: 2, scenePacing: 'sentence', log: (m) => logs.push(m) });
+  assert.equal(prompts.length, 2, 'on: the retry is asked — within the 2 attempts');
+  assert.match(prompts[1], /S2–S5: 4 "title" scenes in a row/);
+  assert.ok(logs.some((m) => /chapter 1: 4 "title" scenes in a row \(S2–S5\) — no attempts left/.test(m)), logs.join('\n'));
+});
+
+test('F16 on: with no attempt left the run is logged and kept — no extra call, nothing invented', async () => {
+  let calls = 0;
+  const logs = [];
+  const r = await planEditorial(ch(S5), { call: async () => { calls++; return allTitles; }, attempts: 1, scenePacing: 'sentence', log: (m) => logs.push(m) });
+  assert.equal(calls, 1);
+  assert.deepEqual(r.scenes.map((s) => s.deck.t), ['flow', 'title', 'title', 'title', 'title']);
+  assert.ok(logs.some((m) => /4 "title" scenes in a row/.test(m)));
+});
+
+test('F16 on: 2 titles in a row is fine — no retry', async () => {
+  let calls = 0;
+  const two = { scenes: [allTitles.scenes[0], t(2, 'needs a chip'), t(3, 'needs power'), { ...allTitles.scenes[0], n: 4, headline: 'Cooling the chip', accent: 'chip' }, t(5, 'a building')] };
+  await planEditorial(ch(S5), { call: async () => { calls++; return two; }, attempts: 2, scenePacing: 'sentence' });
+  assert.equal(calls, 1);
+});
+
+test('F19 on: the deck ends 0.6 s after the last clip (was 2.2 s); off = today\'s pacing object', async () => {
+  assert.equal(editorialPacing(undefined), EDITORIAL_PACING);
+  assert.equal(EDITORIAL_PACING.endMs, 2200);
+  assert.deepEqual(editorialPacing('sentence'), { ...EDITORIAL_PACING, endMs: 600 });
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../lib/diagram-episode.mjs', import.meta.url), 'utf8');
+  assert.match(src, /editorial \? editorialPacing\(pres\.scenePacing\) : DIAGRAM_PACING/);
+});
+
+test('F16/F17 with a look\'s scene_bias: the sentence rules and the bias rule are both in the prompt', () => {
+  const g = [['In 2020 we paid 20 dollars.'], ['b.']];
+  const both = editorialChapterPrompt({ key: 'ch1', title: 'The bill', sentences: [] }, g, { scenePacing: 'sentence', bias: 'charts' });
+  assert.match(both, /never two "title" scenes in a row/);
+  assert.match(both, /first item .* said early/);
+  assert.match(both, /THIS LOOK IS CHART-FIRST/);
+  assert.doesNotMatch(editorialChapterPrompt({ key: 'ch1', title: 'The bill', sentences: [] }, g, { bias: 'charts' }), /never two "title" scenes in a row/);
+});
