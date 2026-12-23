@@ -36,7 +36,7 @@ export function boundaryProblems(file, src) {
   const fromRe = /\b(import|export)\s+([\s\S]*?)\s+from\s+['"]([^'"]+)['"]/g;
   for (const m of code.matchAll(fromRe)) found.push({ spec: m[3], clause: m[2] });
   for (const m of code.matchAll(/\bimport\s+['"]([^'"]+)['"]/g)) found.push({ spec: m[1], clause: '' });
-  // a lazy import counts by what it destructures (`const { a } = await import('x')`);
+  // a lazy import counts by what it destructures (const { a } = await import of a path);
   // any other dynamic import has no named clause and is judged strictly
   const dynRe = /(?:\b(?:const|let|var)\s+(\{[^}]*\})\s*=\s*await\s+)?\b(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
   for (const m of code.matchAll(dynRe)) found.push({ spec: m[2], clause: m[1] ? m[1].trim() : '*dynamic*' });
