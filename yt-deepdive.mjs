@@ -1416,7 +1416,7 @@ await station('topic', 'succeeded');
 await station('script', 'running');
 // 2026-11-25 FACTS FIRST (docs/qa/facts-first-qa.md): the script may use only numbers,
 // names and quotes found in fetched sources; lib/claim-check.mjs checks every sentence.
-DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases, plainEnglish: b.plainEnglish, glossary: b.glossary });
+DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases, plainEnglish: b.plainEnglish, glossary: b.glossary, plainEnglishRewrite: b.plainEnglishRewrite });
 // Script Intelligence Phase 5 (spec §11, R1–R5): an evidence-based audience brief (official YouTube Data API:
 // 2 searches, video details, question comments) steers the ANGLE, never the facts. OFF unless the template sets
 // quality.research. Any failure = no brief, the lane runs exactly as before (R4).
@@ -1538,6 +1538,35 @@ DOC_PACKAGING = packagingRecord;
 const plainEnglishRecord = plainEnglishReport(script, { level: DOC_STYLE?.plain_english?.level || null, glossary: DOC_STYLE?.plain_english?.glossary || [] });
 if (plainEnglishRecord.error) console.log(`[plain-english] report failed (${plainEnglishRecord.error}) — the script is unchanged`);
 else console.log(`[plain-english] ${plainEnglishRecord.level || 'off'}: known ${(100 * plainEnglishRecord.metrics.coverage).toFixed(1)}%, above B1 ${(100 * plainEnglishRecord.metrics.aboveB1Share).toFixed(1)}%, mean sentence ${plainEnglishRecord.metrics.meanSentence}; ${plainEnglishRecord.warnings.length ? `warnings: ${plainEnglishRecord.warnings.map((w) => w.code).join(', ')}` : 'no warnings'} (warn only)`);
+// Plain English L3 (spec 2026-12-23-plain-english-l3.md): ONE checked rewrite of the sentences that still hold hard
+// words — only when the channel kit sets plainEnglishRewrite (shadow | on) and the report above warns about words.
+// shadow = stored, the original words publish; on = the rewritten words publish when the rewrite is kept. ONE call,
+// no retry: any failure (Groq 429, Gemini 503, a bad reply) keeps the script exactly as it is. Absent = nothing runs.
+let plainEnglishStored = plainEnglishRecord;
+if (DOC_STYLE?.plain_english?.rewrite && !plainEnglishRecord.error) {
+  try {
+    const { rewritePlainEnglish } = await import('./lib/plain-english-rewrite.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    const plainRewrite = await rewritePlainEnglish({
+      script, mode: DOC_STYLE.plain_english.rewrite, level: DOC_STYLE.plain_english.level, glossary: DOC_STYLE.plain_english.glossary || [],
+      report: plainEnglishRecord,
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `plain-english:${slug}:${today()}`, prompt: p, temperature: 0.2 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+      log: (m) => console.log(m),
+    });
+    // same per-minute token guard as the review and packaging steps
+    if (plainRewrite.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));
+    if (plainRewrite.mode === 'on' && plainRewrite.status === 'kept') {
+      script.intro = plainRewrite.script.intro; script.chapters = plainRewrite.script.chapters; script.outro = plainRewrite.script.outro;
+    }
+    const n = plainRewrite.record;
+    if (n?.after) console.log(`[plain-english] rewrite ${n.mode}: known ${(100 * n.before.coverage).toFixed(1)}% → ${(100 * n.after.coverage).toFixed(1)}%, above B1 ${(100 * n.before.aboveB1Share).toFixed(1)}% → ${(100 * n.after.aboveB1Share).toFixed(1)}% — ${n.status === 'kept' ? (n.mode === 'on' ? 'rewritten words used' : 'stored only, original words used') : 'original words used'}`);
+    plainEnglishStored = { ...plainRewrite.report, rewrite: n };
+  } catch (e) { console.log(`[plain-english] rewrite failed (${String(e.message).slice(0, 80)}) — the script is unchanged`); }
+}
 
 // #106 T5c SEAM 1 (generate-only): the pipeline's gate held this run with no
 // approved script — the doc generation ran EXACTLY as today (the brain's
@@ -1600,7 +1629,7 @@ if (GENERATE_ONLY) {
     packaging: packagingRecord,
     research: researchRecord ? { brief: researchRecord.brief, quota: researchRecord.evidence.quota, videos: researchRecord.evidence.videos.length, questions: researchRecord.evidence.comments.length, version: researchRecord.version } : null,
     // stored only for channels that switched plain English on — every other channel's record is byte-for-byte as before
-    plainEnglish: DOC_STYLE?.plain_english ? plainEnglishRecord : null,
+    plainEnglish: DOC_STYLE?.plain_english ? plainEnglishStored : null,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,

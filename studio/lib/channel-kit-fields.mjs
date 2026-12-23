@@ -64,6 +64,15 @@ export function parsePlainEnglish(value) {
   return { ok: false, error: `plainEnglish must be ${PLAIN_ENGLISH_LEVELS.join(' or ')}, or empty for off` };
 }
 
+// Plain English L3 (docs/superpowers/specs/2026-12-23-plain-english-l3.md K1): one checked rewrite of the hard
+// sentences. off (the default) | shadow (stored, the original words publish) | on (the rewritten words publish).
+export const PLAIN_ENGLISH_REWRITE_MODES = Object.freeze(['off', 'shadow', 'on']);
+export function parsePlainEnglishRewrite(value) {
+  if (value === null || value === '') return { ok: true, value: null };
+  if (typeof value === 'string' && PLAIN_ENGLISH_REWRITE_MODES.includes(value)) return { ok: true, value };
+  return { ok: false, error: `plainEnglishRewrite must be ${PLAIN_ENGLISH_REWRITE_MODES.join(', ')}, or empty for off` };
+}
+
 export const GLOSSARY_MAX = 8;
 const words = (s) => s.split(' ').filter(Boolean).length;
 // { ok, value } — value is the tidied list, or null to clear it. Each item: { term (1–3 words, ≤ 30 chars),
@@ -146,6 +155,11 @@ export function kitFieldPatch(k) {
     if (!r.ok) return { patch: {}, error: r.error };
     patch.plainEnglish = r.value;
   }
+  if (Object.prototype.hasOwnProperty.call(k, 'plainEnglishRewrite')) {
+    const r = parsePlainEnglishRewrite(k.plainEnglishRewrite);
+    if (!r.ok) return { patch: {}, error: r.error };
+    patch.plainEnglishRewrite = r.value;
+  }
   if (Object.prototype.hasOwnProperty.call(k, 'glossary')) {
     const r = parseGlossary(k.glossary);
     if (!r.ok) return { patch: {}, error: r.error };
@@ -162,7 +176,8 @@ export function kitFieldPatch(k) {
 // Kit keys a panel saves ON THEIR OWN through setChannelKitFields (patch the
 // Neon kit + only that key in the engine file) instead of the full-entry
 // upsert: the Voice drawer and the Audience drawer; other panels keep their save path.
-export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile', 'audience', 'plainEnglish', 'glossary']);
+// plainEnglishRewrite (L3) has no drawer yet: it is saved on its own, e.g. { slug, kit: { plainEnglishRewrite: 'shadow' } }.
+export const KIT_ONLY_KEYS = Object.freeze(['voiceProfile', 'audience', 'plainEnglish', 'glossary', 'plainEnglishRewrite']);
 
 // true = the body is { slug, kit: { <only KIT_ONLY_KEYS> } } and nothing else
 export function kitOnlySave(body) {

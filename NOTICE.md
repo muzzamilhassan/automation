@@ -11,3 +11,7 @@ The copyright of the wordlist belongs to Tono Laboratory at TUFS. Per the downlo
 both research and commercial purposes with a proper acknowledgement of the source", and derived word lists are
 allowed when the original is cited. Our file keeps only the lowest CEFR level (A1–B2) for each lower-cased headword.
 It is rebuilt with `scripts/build-cefrj-data.mjs`.
+
+A few everyday words the list does not have (`app`, `smartphone`, `subscribe`) are added by us in
+`lib/plain-english.mjs` (`EVERYDAY_EXTRAS`), each with its reason. They are not part of CEFR-J, and they never change
+the level of a word that is on it.
