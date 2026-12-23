@@ -338,9 +338,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "3rhLItxx9q8",
-        "publishAt": "2026-12-22T00:05:00Z",
-        "title": "Why Your Early Savings Curve Looks Flat"
+        "videoId": "E9T-0IhLNlE",
+        "publishAt": "2026-12-24T00:05:00Z",
+        "title": "Personal Temperament Drives Your Financial Choices"
       }
     ],
     "imageDate": "2026-10-18",
@@ -589,6 +589,11 @@
         "t": "Why Your Early Savings Curve Looks Flat",
         "at": "2026-12-22T00:05:00Z",
         "v": "3rhLItxx9q8"
+      },
+      {
+        "t": "Personal Temperament Drives Your Financial Choices",
+        "at": "2026-12-24T00:05:00Z",
+        "v": "E9T-0IhLNlE"
       }
     ],
     "cooldownSeeds": [
@@ -596,9 +601,8 @@
       "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed"
     ],
     "clipQueue": {
-      "lastRunId": "49972913296",
+      "lastRunId": "50725614741",
       "doneRuns": [
-        "42397134726",
         "43365094869",
         "43910110356",
         "44577056736",
@@ -609,63 +613,48 @@
         "47616172806",
         "48247544326",
         "49074899413",
-        "49972913296"
+        "49972913296",
+        "50725614741"
       ],
-      "docTitle": "The First Balance Sheet: Building Real Net Worth | Money Rules",
-      "createdAt": "2026-12-17T05:12:35.376Z",
-      "local": true,
+      "docTitle": "How silent habits grow real wealth | Money Rules",
+      "createdAt": "2026-12-23T00:35:03.576Z",
       "clips": [
         {
           "part": 1,
-          "title": "The First Real Dividend Your Money Pays You",
+          "title": "Personal Temperament Drives Your Financial Choices",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/894125337",
-          "startSec": 481.4,
-          "durSec": 20.4,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4",
-          "postedAt": "2026-12-18T03:38:33.675Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807650",
+          "startSec": 26.4,
+          "durSec": 21.8,
+          "postedAt": "2026-12-23T00:35:07.822Z"
         },
         {
           "part": 2,
-          "title": "Why Saving Feels Like Heavy Manual Labor",
+          "title": "Managing a Household Budget Like an Investment Fund",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/894125390",
-          "startSec": 55.2,
-          "durSec": 21.7,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4",
-          "postedAt": "2026-12-19T03:38:11.514Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807745",
+          "startSec": 240.6,
+          "durSec": 23.8
         },
         {
           "part": 3,
-          "title": "Why Schools Never Taught Net Worth Before 2006",
+          "title": "How Age Can Affect Our Happiness From Money",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/894125425",
-          "startSec": 506.2,
-          "durSec": 22.5,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4",
-          "postedAt": "2026-12-20T03:37:27.677Z"
-        },
-        {
-          "part": 4,
-          "title": "Why Your Early Savings Curve Looks Flat",
-          "asset": "clip-04.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/894125477",
-          "startSec": 153.6,
-          "durSec": 22.4,
-          "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4",
-          "postedAt": "2026-12-21T03:37:27.475Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807836",
+          "startSec": 552.1,
+          "durSec": 20.5
         }
       ]
     },
-    "clipLastPostDate": "2026-12-21",
+    "clipLastPostDate": "2026-12-23",
     "uploadsToday": {
-      "date": "2026-12-20",
-      "count": 2
+      "date": "2026-12-22",
+      "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-22T07:07:37.192Z"
+      "checkedAt": "2026-12-23T00:32:18.842Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
