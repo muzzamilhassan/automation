@@ -152,7 +152,8 @@ Rules:
 
 ### D6: Uploads and storage
 
-- Private Vercel Blob store `quarry-svc-media` (N2), created by the owner in the Vercel dashboard. `BLOB_READ_WRITE_TOKEN` is added by Vercel; the same value goes to GitHub secret `SVC_BLOB_READ_WRITE_TOKEN`.
+- Private Vercel Blob store `quarry-svc-media` (N2), created by the owner in the Vercel dashboard. **CREATED 2026-12-23** (private, region iad1) and connected to `quarry-studio` (Production + Preview, not sensitive) with prefix `SVC_BLOB`, so Vercel holds `SVC_BLOB_READ_WRITE_TOKEN`, `SVC_BLOB_STORE_ID`, `SVC_BLOB_WEBHOOK_PUBLIC_KEY`. The panel's own store `quarry-blob` keeps `BLOB_READ_WRITE_TOKEN`: creator code SHALL read only `SVC_BLOB_READ_WRITE_TOKEN` (pass it as `token` to every `@vercel/blob` call; never rely on the default env name). The same value goes to GitHub secret `SVC_BLOB_READ_WRITE_TOKEN`.
+- **Hobby limits are per ACCOUNT, shared by all 6 Blob stores** (1 GB stored, 10 GB transfer, 10k simple and 2k advanced operations a month). On 2026-12-23 the other stores (mainly the panel's `quarry-blob`) already used 385 MB, so the svc budget is 0.3 GB, not 0.8. Uploads (`put`, multipart parts) and `list` are advanced operations: S4 keeps them few (one `put` per video, no multipart under 100 MB if the SDK allows, no listing; cleanup deletes by stored pathname).
 - Browser → Blob **client upload**: `POST /api/svc/media/upload-token` issues the upload token via the `@vercel/blob` client-upload handler. The implementer confirms the private-store options in `node_modules/@vercel/blob` docs.
   - Pathname `svc/<creatorId>/<mediaId>.mp4`.
   - Content types `video/mp4`, `video/quicktime`.
@@ -160,7 +161,7 @@ Rules:
 - Before issuing a token, three checks, all counted in Neon (**fail closed**):
   - the creator is `active`;
   - the creator has < 10 `ready`/`uploading` media and < 30 uploads in 30 days;
-  - total non-deleted bytes across all creators < `SVC_STORE_BUDGET_GB` (default 20; **0.8 on Hobby**);
+  - total non-deleted bytes across all creators < `SVC_STORE_BUDGET_GB` (default 20; **0.3 on Hobby**, because the 1 GB is shared with the panel's store);
   - **Hobby guard:** Blob bytes read this calendar month (publisher downloads + previews, counted in Neon) < `SVC_TRANSFER_BUDGET_GB` (default 8). At the limit, new uploads and previews are refused with a plain message; posts already scheduled still publish.
 - **Hobby guard:** `maximumSizeInBytes = 104_857_600` (100 MB) instead of 250 MB.
 - `svc_media` row: `uploading` → `ready` on completion. The browser first checks duration and size with an HTML video element, for instant feedback. The authoritative ffprobe check runs in the publisher (`terminal_media`).
@@ -372,7 +373,7 @@ In `social-store.mjs`:
 |---|---|---|---|
 | G0 | Owner answers N1–N7 | owner | no |
 | G1 | Google Cloud: add redirect URI `/api/svc/auth/google/callback`; check the OAuth consent screen is **In production**; add privacy/terms URLs | owner (Claude drives the browser) | no |
-| G2 | Vercel: **stay on Hobby (owner, 23 Dec)**; create private Blob store `quarry-svc-media`; set env `SVC_OPEN=off`, `SVC_PUBLISH=off`, `SVC_MAX_CREATORS=50`, `SVC_STORE_BUDGET_GB=0.8`, `SVC_TRANSFER_BUDGET_GB=8`, `SVC_OPERATOR_EMAIL`, `SVC_IP_SALT`, `SVC_DAILY_LIMIT_TIKTOK=5`; GitHub secrets `SVC_BLOB_READ_WRITE_TOKEN`, `SVC_TIKTOK_CLIENT_KEY`, `SVC_TIKTOK_CLIENT_SECRET` | owner | no |
+| G2 | Vercel: **stay on Hobby (owner, 23 Dec)**; create private Blob store `quarry-svc-media`; set env `SVC_OPEN=off`, `SVC_PUBLISH=off`, `SVC_MAX_CREATORS=50`, `SVC_STORE_BUDGET_GB=0.3`, `SVC_TRANSFER_BUDGET_GB=8`, `SVC_OPERATOR_EMAIL`, `SVC_IP_SALT`, `SVC_DAILY_LIMIT_TIKTOK=5`; GitHub secrets `SVC_BLOB_READ_WRITE_TOKEN`, `SVC_TIKTOK_CLIENT_KEY`, `SVC_TIKTOK_CLIENT_SECRET` | owner | no |
 | A | Build slices S1–S9 test-first, deploy (manual `vercel --prod`), push to main. All switches off | agents | no |
 | T0 | TikTok portal, app **Quarry Studio**: name, icon, category, description (text below), Web platform with website `https://quarry-studio.vercel.app/`, Terms `…/terms`, Privacy `…/privacy`; products Login Kit + Content Posting API (Direct Post on); scopes `user.info.basic`, `video.publish`; redirect URI `…/api/svc/tiktok/callback`; webhook URL `…/api/svc/tiktok/webhook`. **Verify URL properties by URL prefix** `https://quarry-studio.vercel.app/` (signature file → `studio/public/<file>`, path added to `SVC_VERIFY_FILES`, deploy, then Verify). **If the vercel.app prefix is refused, stop and report: an own domain would be needed (reopens decision 1).** | owner logs in, Claude drives | no |
 | T1 | Create a sandbox; add the owner's own TikTok account(s) as target users (owned accounts only, ≤10); sandbox keys into Vercel; `SVC_TIKTOK_ENV=sandbox` | owner | no |
@@ -479,7 +480,7 @@ Waves: {S1, S2, S3} → {S4, S6, S8} → S7 → {S9, S10}. About 16–18 agent-d
 - **The vercel.app URL verification is unconfirmed.** If TikTok rejects a vercel.app prefix, an own domain (~$10–15/year) becomes necessary. That reopens owner decision 1.
 - **Until the audit, the beta is private-only for TikTok**, with 5 users per 24 h and private accounts only. Strangers can try it but can't publish publicly. How to request the audit and how long it takes are not documented on the pages read.
 - **Posting time accuracy is ±20 minutes** (GitHub Actions cron), and the publisher runs in a **public repo**: code and logs are public (D12 keeps PII out). Secrets in Actions see every creator's tokens; a compromised CI dependency would expose them. This is the same trust level as today, now covering strangers' tokens too.
-- **Vercel Hobby is "personal or non-commercial use"**. The owner chose Hobby (23 Dec), so the service must stay free, with no ads and no payments; charging needs Pro first. The 1 GB Blob cliff (30-day lockout) is the first thing to break. The Hobby guards (0.8 GB store, 8 GB monthly reads, 100 MB files, delete right after posting) keep it far below the cliff, and in exchange the beta holds only about 8 waiting 100 MB videos across all creators at once.
+- **Vercel Hobby is "personal or non-commercial use"**. The owner chose Hobby (23 Dec), so the service must stay free, with no ads and no payments; charging needs Pro first. The 1 GB Blob cliff (30-day lockout) is the first thing to break. The Hobby guards (0.3 GB store, 8 GB monthly reads, 100 MB files, delete right after posting) keep it far below the cliff, and in exchange the beta holds only about 3 waiting 100 MB videos across all creators at once.
 - **Google:** if the shared Google Cloud project is in "Testing", strangers can't sign in (test users only). G1 checks this. Brand verification for a vercel.app domain is unconfirmed; sign-in still works with only non-sensitive scopes.
 - **Content responsibility:** we don't scan uploads. Terms and Suspend are the beta's only controls.
 - **TikTok webhook signature scheme wasn't readable;** the handler re-checks with TikTok before acting.
@@ -496,7 +497,7 @@ Waves: {S1, S2, S3} → {S4, S6, S8} → S7 → {S9, S10}. About 16–18 agent-d
   | Item | Cost |
   |---|---|
   | Vercel Hobby (owner's choice, 23 Dec) | $0 |
-  | Hobby Blob within the guards (≤0.8 GB stored, ≤8 GB read a month) | $0 |
+  | Hobby Blob within the guards (≤0.3 GB stored, ≤8 GB read a month; the account-wide 1 GB is shared with the panel) | $0 |
   | Neon Free | $0, Launch about $19 if outgrown |
   | GitHub Actions (public repo) | $0 |
   | TikTok and Meta | $0 |
@@ -518,7 +519,7 @@ Waves: {S1, S2, S3} → {S4, S6, S8} → S7 → {S9, S10}. About 16–18 agent-d
   - Meta Advanced Access needs Business Verification; testers are employees only.
   - Revisit when a business is registered or a vendor is approved.
 - **ADR-D: Videos live in a private Vercel Blob store with fixed retention, on Vercel Hobby with guards (owner changed from Pro, 23 Dec).**
-  - Guards: 0.8 GB store, 8 GB monthly reads, 100 MB files, delete right after posting, 3-day unscheduled expiry.
+  - Guards: 0.3 GB store, 8 GB monthly reads, 100 MB files, delete right after posting, 3-day unscheduled expiry.
   - Alternatives: Vercel Pro ($20/month, declined); GitHub Releases (public, rejected); Cloudflare R2 (10 GB free, new vendor; fallback if the beta outgrows the guards).
 - **ADR-E: Scheduled TikTok posts store the creator's full composer choices and consent, and are re-validated against creator_info at post time.** Nothing posts without a fresh match.
 
