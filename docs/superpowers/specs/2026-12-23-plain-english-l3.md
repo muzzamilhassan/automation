@@ -22,6 +22,7 @@ is not a hard word at all: it is missing from the CEFR-J list.
 |---|---|
 | A1 | The checker SHALL treat a short, fixed list of everyday words that CEFR-J v1.6 lacks as known, each with a level and a written reason: `app` (A2), `smartphone` (A2), `subscribe` (B1). Word forms follow the normal rules ("apps", "subscribers"). |
 | A2 | An allow-list word SHALL be added only when it is NOT on CEFR-J: the level of every CEFR-J word SHALL be exactly what it was before (pinned by a test). |
+| A3 | WHEN a word ends in "-ers" AND no CEFR-J headword or allow-list word matches it, the checker SHALL try its "-er" form's base word ("subscribers" → "subscriber" → "subscribe"). Tried last, so A2 still holds for every CEFR-J word and its -s/-ed/-ing/-ly/-er/-ers forms (follow-up 23 Dec). |
 | K1 | The channel kit SHALL accept `plainEnglishRewrite`: `'off'`, `'shadow'` or `'on'`, or empty to clear. Anything else SHALL be refused with a clear message. It SHALL be saveable through the existing one-key kit save (it joins `KIT_ONLY_KEYS`); the panel UI is not changed. |
 | K2 | `registryToKit` SHALL carry `plainEnglishRewrite` only when the kit declares `'shadow'` or `'on'`. `resolveStyle` SHALL set `style.plain_english.rewrite` only when the kit has `plainEnglish: 'B1'` AND `plainEnglishRewrite` is `'shadow'` or `'on'`. Absent, empty or `'off'` = the style is exactly as before (deep-equal). |
 | R1 | WHEN `style.plain_english.rewrite` is set AND the L2 report has no error AND it warns `known_words_low` or `hard_words_high`, the lane SHALL run one rewrite pass. Otherwise it SHALL make no model call. (Sentence-length warnings alone do not start it: swapping words does not fix them.) |
@@ -34,7 +35,7 @@ is not a hard word at all: it is missing from the CEFR-J list.
 | M2 | For a channel with the rewrite mode set, `full_render_input.plain_english.rewrite` SHALL be stored: `{ version, mode, status: 'kept' \| 'reverted' \| 'failed' \| 'skipped', reason, calls, targets, changed, reverted: [{ id, reason }], before, after, changes: [{ at, before, after }] }`, where `before`/`after` = `{ coverage, aboveB1Share, sentences, warnings }`. |
 | M3 | WHEN the pass made a call, the lane SHALL pause `QUALITY_COOLDOWN_MS` (default 60 s) like the review and packaging steps, so Groq's per-minute token window resets before the next call. |
 | D1 | With `plainEnglishRewrite` absent (every channel today), the lane SHALL make no extra call and no pause, and the stored record SHALL be byte-for-byte as before (no `rewrite` key). No channel is switched on in L3. |
-| T1 | Unit tests SHALL cover A1–A2, K1–K2, R1–R3, G1–G3, M1–M2 and D1 with a stubbed model call — no real model call in tests. |
+| T1 | Unit tests SHALL cover A1–A3, K1–K2, R1–R3, G1–G3, M1–M2 and D1 with a stubbed model call — no real model call in tests. |
 
 ## Cost of switching a channel to shadow
 

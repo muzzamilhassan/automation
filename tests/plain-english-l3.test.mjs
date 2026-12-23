@@ -34,12 +34,24 @@ test('A2 the allow-list never changes the level of a word that is on CEFR-J', ()
   for (const w of Object.keys(EVERYDAY_EXTRAS)) assert.equal(cefrj.has(w), false, `${w} is already on CEFR-J`);
   // the oracle: the lowest CEFR-J level among a form's headwords — exactly the L1 rule, without the extras
   const oracle = (f) => lemmaCandidates(f).map((c) => cefrj.get(c)).filter(Boolean).sort((a, b) => RANK[a] - RANK[b])[0] || null;
-  const forms = [...cefrj.keys()].flatMap((w) => [w, `${w}s`, `${w}ed`, `${w}ing`, `${w}ly`]);
+  const forms = [...cefrj.keys()].flatMap((w) => [w, `${w}s`, `${w}ed`, `${w}ing`, `${w}ly`, `${w}er`, `${w}ers`]);
   for (const f of forms) {
     const want = oracle(f);
     if (want) assert.equal(levelOf(f), want, f);
   }
   assert.equal(levelOf('apply'), oracle('apply'), '"apply" does not borrow the level of "app"');
+});
+
+test('A3 an -ers word counts as known when its base word is: subscribers, savers, borrowers', () => {
+  assert.equal(levelOf('subscribers'), 'B1', 'subscribers → subscriber → subscribe (allow-list)');
+  assert.equal(levelOf("subscribers'"), 'B1');
+  assert.equal(levelOf('smartphones'), 'A2');
+  for (const w of ['savers', 'borrowers', 'earners', 'renters']) assert.ok(levelOf(w), `${w} → its base word is on CEFR-J`);
+  assert.equal(levelOf('savers'), levelOf('save'));
+  // a form with its own CEFR-J headword keeps that level, never its base word's ("investors" stays B2, not "invest")
+  assert.equal(levelOf('investors'), levelOf('investor'));
+  assert.equal(levelOf('teachers'), levelOf('teacher'));
+  assert.equal(measureEnglish('Thank you to all our subscribers.').coverage, 1);
 });
 
 // ---------------------------------------------------------------- K1/K2 the kit switch
