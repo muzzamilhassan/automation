@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import SvcShell from '@/components/svc/SvcShell';
 import UploadBox from '@/components/svc/UploadBox'; // S4: shown to active creators only
+import PostList from '@/components/svc/PostList'; // S7: My posts
 import { SVC_BETA_BANNER } from '@/lib/svc/svc-legal.mjs';
 
 export default function CreatorHome() {
@@ -77,10 +78,7 @@ export default function CreatorHome() {
       ) : (
         <>
         <UploadBox />
-        <div className="card p-5">
-          <p className="t-14 text-ink mb-1">No posts yet.</p>
-          <p className="t-13 text-faint">Your scheduled and published posts will show here.</p>
-        </div>
+        <PostList />
         </>
       )}
     </SvcShell>
