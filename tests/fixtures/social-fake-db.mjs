@@ -1,8 +1,12 @@
 // #132 — in-memory stand-in for Neon, driven by the exact SQL shapes
 // studio/lib/social/social-store.mjs emits (house pattern: the upload-intents
 // test db). Unknown statements throw, so a passing test cannot be trivially green.
-export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
-  const tables = { publications: [], publication_attempts: [], channel_destinations: [], social_accounts: [] };
+// svcCreators: the svc_creators table (slice S1) exists — the svc media store needs it.
+import { svcMediaSql } from './svc-media-fake-sql.mjs';
+
+export function makeSocialFakeDb({ fail = false, hang = false, svcCreators = false } = {}) {
+  const tables = { publications: [], publication_attempts: [], channel_destinations: [], social_accounts: [], svc_media: [], svc_deletion_requests: [], svc_blob_reads: [] };
+  if (svcCreators) tables.svc_creators = [];
   const calls = [];
   let attemptId = 0;
   const norm = (s) => s.replace(/\s+/g, ' ').trim();
@@ -16,6 +20,9 @@ export function makeSocialFakeDb({ fail = false, hang = false } = {}) {
     // Public-service S3: the fake applies a tenant filter only when the SQL really carries it,
     // so a test proves the statement is scoped (not merely that the fake is).
     const panelOnly = /\bcreator_id IS NULL\b/.test(sql);
+    // svc media / posts / deletion (S3) — matched first: some share a prefix with panel statements
+    const svcRows = svcMediaSql(sql, params, tables);
+    if (svcRows !== undefined) return svcRows;
 
     // ---------------------------------------------------------------- accounts
     if (sql.startsWith('INSERT INTO social_accounts')) {
