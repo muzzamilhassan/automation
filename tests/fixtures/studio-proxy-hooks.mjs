@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const STUDIO = path.join(ROOT, 'studio');
 const STUDIO_URL = pathToFileURL(STUDIO).href + '/';
-const STUB =pathToFileURL(path.join(ROOT, 'tests', 'fixtures', 'next-server-stub.mjs')).href;
+const STUB = pathToFileURL(path.join(ROOT, 'tests', 'fixtures', 'next-server-stub.mjs')).href;
 
 function aliasTarget(rest) {
   const base = path.join(STUDIO, rest);
@@ -23,13 +23,17 @@ function aliasTarget(rest) {
   return null;
 }
 
+// Specifiers resolved to a local stub instead of a package (CI installs no
+// studio deps); tests/root-manifest-imports.test.mjs reads this list.
+export const STUBBED_SPECIFIERS = new Set(['next/server']);
+
 let registered = false;
 export function registerStudioProxyHooks() {
   if (registered) return;
   registered = true;
   registerHooks({
     resolve(specifier, context, nextResolve) {
-      if (specifier === 'next/server') return { url: STUB, shortCircuit: true };
+      if (STUBBED_SPECIFIERS.has(specifier)) return { url: STUB, shortCircuit: true };
       if (specifier.startsWith('@/')) {
         const url = aliasTarget(specifier.slice(2));
         if (url) return { url, format: 'module', shortCircuit: true };

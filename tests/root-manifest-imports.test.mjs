@@ -10,6 +10,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { builtinModules } from 'node:module';
+// #132 S1: specifiers the proxy test hooks resolve to a local stub (no package
+// is loaded, so CI needs none). Anything else under the same package still counts.
+import { STUBBED_SPECIFIERS } from './fixtures/studio-proxy-hooks.mjs';
 
 const ROOT = process.cwd();
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
@@ -42,6 +45,8 @@ export function collectBareImports(entryFiles) {
       if (spec.startsWith('.')) {
         const r = resolveRelative(file, spec);
         if (r && !r.includes(`${path.sep}node_modules${path.sep}`)) queue.push(r);
+      } else if (STUBBED_SPECIFIERS.has(spec)) {
+        continue;
       } else if (!spec.startsWith('node:') && !spec.startsWith('@/') && !builtins.has(spec.split('/')[0])) {
         const name = packageName(spec);
         if (!found.has(name)) found.set(name, path.relative(ROOT, file));
@@ -64,4 +69,20 @@ test('every package reachable from the test suite is declared in the root packag
 test('the walker sees a studio-only dependency through a relative import (self-check)', () => {
   const { found } = collectBareImports([path.join(ROOT, 'studio', 'lib', 'thumb-templates.js')]);
   assert.ok(found.has('opentype.js'), 'thumb-templates.js imports opentype.js');
+});
+
+test('a specifier the proxy test hooks stub is not a CI dependency; the rest of its package still is (self-check)', () => {
+  const dir = fs.mkdtempSync(path.join(ROOT, 'tests', 'fixtures', '.tmp-manifest-'));
+  try {
+    const f = path.join(dir, 'probe.mjs');
+    fs.writeFileSync(f, "import { NextResponse } from 'next/server';\nimport Link from 'next/link';\n");
+    const { found } = collectBareImports([f]);
+    assert.equal(STUBBED_SPECIFIERS.has('next/server'), true);
+    assert.ok(found.has('next'), 'next/link is still a real package import');
+    const only = path.join(dir, 'only-stub.mjs');
+    fs.writeFileSync(only, "import { NextResponse } from 'next/server';\n");
+    assert.equal(collectBareImports([only]).found.has('next'), false, 'next/server alone is stubbed');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
