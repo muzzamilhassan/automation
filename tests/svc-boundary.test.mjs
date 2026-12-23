@@ -18,7 +18,8 @@ const ALLOWED_DIRS = ['lib/svc', 'components/svc'].map((d) => path.join(STUDIO, 
 const ALLOWED_FILES = new Set(['lib/social/social-store.mjs', 'lib/social/social-vault.mjs', 'lib/db.mjs',
   'lib/rate-limit.mjs', 'lib/ntfy-alert.mjs', 'lib/provider-routing.js'].map((f) => path.join(STUDIO, f)));
 const PROVIDER_ROUTING = path.join(STUDIO, 'lib/provider-routing.js');
-const PACKAGES = new Set(['react', 'lucide-react', '@vercel/blob', 'node:crypto']);
+// '@vercel/blob/client' is the same allowed package's client entry (S4: upload token + browser put)
+const PACKAGES = new Set(['react', 'lucide-react', '@vercel/blob', '@vercel/blob/client', 'node:crypto']);
 
 function resolveLocal(fromFile, spec) {
   const base = spec.startsWith('@/') ? path.join(STUDIO, spec.slice(2)) : path.resolve(path.dirname(fromFile), spec);
