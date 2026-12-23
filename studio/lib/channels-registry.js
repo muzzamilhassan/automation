@@ -282,9 +282,13 @@ export function overlayRepoFlags(dbEntries = [], repoChannels = []) {
     // A schedule save writes kit.gateCron to the DB first (freshest); else the
     // repo feed's cron is what the engine actually runs on.
     const cron = e.kit?.gateCron || r.cron || e.cron;
+    // destinations wipe fix: a row with none shows the feed's (what the engine
+    // posts to) — the edit form, accounts and overview read this
+    const destinations = keptDestinations(r, e);
     return {
       ...e,
       ...(cron ? { cron } : {}),
+      ...(destinations ? { destinations } : {}),
       active: parkedInDb ? false : r.active !== false,
       tokenSecretSaved: e.tokenSecretSaved || r.tokenSecretSaved === true,
       tokenSecret: e.tokenSecret || r.tokenSecret || '',
@@ -391,12 +395,26 @@ export function engineFlags(existing, fromDb) {
   if (!existing) return cron ? { cron } : {};
   const parkedInDb = fromDb?.status === 'parked' || fromDb?.status === 'paused';
   const tokenSecret = fromDb?.tokenSecret || existing.tokenSecret;
+  const destinations = keptDestinations(existing, fromDb);
   return {
     ...(cron ? { cron } : {}),
     active: parkedInDb ? false : existing.active !== false,
     tokenSecretSaved: Boolean(existing.tokenSecretSaved || fromDb?.tokenSecretSaved),
     ...(tokenSecret ? { tokenSecret } : {}),
+    ...(destinations ? { destinations } : {}),
   };
+}
+
+// 2026-12-23 destinations wipe fix (docs/qa/destinations-wipe-fix-qa.md): the
+// legacy Neon rows carry no kit.destinations, so rowToEntry projects
+// `destinations: null` — and the 23 Nov profile saves spread that null over
+// the engine feed's stored block (quotequarry's Threads handle + 3 FB page
+// ids). A DB side with NO destinations (null/absent) keeps the stored block;
+// an object from the DB (an edit, or {} = an explicit clear) still wins.
+export function keptDestinations(stored, fromDb) {
+  if (fromDb?.destinations != null) return undefined;
+  const d = stored?.destinations;
+  return d && typeof d === 'object' && !Array.isArray(d) ? d : undefined;
 }
 
 export function mergeRegistrySync(repoChannels, dbEntry) {
