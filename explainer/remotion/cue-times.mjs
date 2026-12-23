@@ -27,26 +27,56 @@ export function withSpread(words, untilSec) {
   return copy;
 }
 
-export function cueTimes(words, items, start = 0.6, step = 0.4) {
-  // the voice sometimes reports two words as one ("1 second"): every piece keeps that word's time
-  const ws = spokenPieces(words);
+const keysFor = (it) => (typeof it === "object" && it?.cue ? [norm(it.cue)] : keysOf(typeof it === "string" ? it : it?.text || it?.title || it?.label || ""));
+
+// The reading-order pass (today's rule): each item searches forward from the previous item's word.
+function inOrder(ws, items, start, step) {
   let ptr = 0;
   let prev = start - step;
   const heard = [];
+  const taken = new Set();
   const times = items.map((it) => {
-    const text = typeof it === "string" ? it : it?.text || it?.title || it?.label || "";
-    const keys = typeof it === "object" && it?.cue ? [norm(it.cue)] : keysOf(text);
+    const keys = keysFor(it);
     let t = null;
     for (let j = ptr; j < ws.length && keys.length; j++) {
-      if (keys.some((q) => same(ws[j].k, q))) { t = ws[j].t; ptr = j + 1; break; }
+      if (keys.some((q) => same(ws[j].k, q))) { t = ws[j].t; ptr = j + 1; taken.add(j); break; }
     }
     heard.push(t !== null);
     if (t === null || t < prev + 0.15) t = Math.max(t ?? 0, prev + step, start);
     prev = t;
     return t;
   });
-  const until = words?.spreadUntil;
-  return Number.isFinite(until) && until > 0 ? spreadUnheard(times, heard, until) : times;
+  return { times, heard, taken };
+}
+
+const spreadOn = (words) => Number.isFinite(words?.spreadUntil) && words.spreadUntil > 0;
+
+export function cueTimes(words, items, start = 0.6, step = 0.4) {
+  // the voice sometimes reports two words as one ("1 second"): every piece keeps that word's time
+  const { times, heard } = inOrder(spokenPieces(words), items, start, step);
+  return spreadOn(words) ? spreadUnheard(times, heard, words.spreadUntil) : times;
+}
+
+/**
+ * F11 — for scene types whose items are a SET (stack layers, compare cards, web and map nodes, tree rows, recap
+ * items). Spread mode only: an item the reading-order pass could not find (its word was said BEFORE the previous
+ * item's word) goes solid on that earlier word — the first one no other item has taken, never before `start`.
+ * Items found in reading order keep cueTimes' times exactly; without spread mode this IS cueTimes.
+ */
+export function cueTimesAnyOrder(words, items, start = 0.6, step = 0.4) {
+  if (!spreadOn(words)) return cueTimes(words, items, start, step);
+  const ws = spokenPieces(words);
+  const { times, heard, taken } = inOrder(ws, items, start, step);
+  items.forEach((it, i) => {
+    if (heard[i]) return;
+    const keys = keysFor(it);
+    const j = keys.length ? ws.findIndex((w, k) => !taken.has(k) && keys.some((q) => same(w.k, q))) : -1;
+    if (j < 0) return;
+    taken.add(j);
+    heard[i] = true;
+    times[i] = Math.max(ws[j].t, start);
+  });
+  return spreadUnheard(times, heard, words.spreadUntil);
 }
 
 // F3: a run of elements the voice never names is spread evenly between the element before the run and the next
@@ -67,7 +97,8 @@ function spreadUnheard(times, heard, until) {
       const gap = (right - out[0]) / n;
       if (n > 1 && gap >= 0.15) for (let k = 1; k < n; k++) out[k] = out[0] + gap * k;
     } else {
-      const left = out[i - 1];
+      // the latest time so far (= out[i - 1] whenever times run in order, i.e. always for cueTimes)
+      const left = Math.max(...out.slice(0, i));
       const gap = (right - left) / (n + 1);
       if (gap >= 0.15) for (let k = 0; k < n; k++) out[i + k] = left + gap * (k + 1);
     }

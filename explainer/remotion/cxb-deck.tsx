@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { onColour } from "./on-colour.mjs";
 import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
-import { cueTimes, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
+import { cueTimes, cueTimesAnyOrder, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
 import { fitLabel, LABEL_LIMITS } from "./fit-text.mjs";
 
 // ============ CXB DECK — white editorial explainer ============
@@ -349,7 +349,7 @@ const SMap: React.FC<{ s: any }> = ({ s }) => {
   const labelY = midY - ((maxRows - 1) / 2) * rowGap - H / 2 - 62;
   const pos = cols.map((col, ci) => col.map((_, ri) => ({ x: colX[ci], y: midY + (ri - (col.length - 1) / 2) * rowGap })));
   const flat = cols.flatMap((col) => col);
-  const times = cueTimes(s.words, flat, 0.5, 0.3);
+  const times = cueTimesAnyOrder(s.words, flat, 0.5, 0.3); // F11: a set — a node said out of order lands on its word
   const at: number[][] = [];
   let k = 0;
   cols.forEach((col, ci) => { at[ci] = col.map(() => times[k++]); });
@@ -403,7 +403,7 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
   const t = useT();
   const A = useA();
   const kids: Array<{ text: string; colour: string; icon?: string; cue?: string; fields?: Array<{ k: string; v: string }>; status?: string }> = s.kids || [];
-  const times = cueTimes(s.words, kids, 1.0, 1.1);
+  const times = cueTimesAnyOrder(s.words, kids, 1.0, 1.1); // F11
   const n = kids.length;
   const rootW = Math.max(270, Math.round(String(s.root || "").length * 19 + 120));
   // E24: fewer rows get taller rows, and the panel centres under the headline
@@ -515,7 +515,7 @@ const SMockup: React.FC<{ s: any }> = ({ s }) => {
 
 const SCompare: React.FC<{ s: any }> = ({ s }) => {
   const t = useT();
-  const [tl, tr] = cueTimes(s.words, [s.left, s.right], 0.5, 1.2);
+  const [tl, tr] = cueTimesAnyOrder(s.words, [s.left, s.right], 0.5, 1.2); // F11: either card may be named first
   // T1a step 2: each row on its own beat (CxB CORRECTIONS 6); without spread mode = the old fixed timer exactly
   const [rowsL, rowsR] = rowTimes(s.words, [{ at: tl, rows: s.left?.rows || [] }, { at: tr, rows: s.right?.rows || [] }]);
   // E24: two-row sides get more air per row; the pair centres under the headline
@@ -599,7 +599,7 @@ const SBars: React.FC<{ s: any }> = ({ s }) => {
 
 const SRecap: React.FC<{ s: any }> = ({ s }) => {
   const items: Array<{ text: string; colour: string; icon?: string; cue?: string }> = s.items || [];
-  const times = cueTimes(s.words, items, 0.5, 0.3);
+  const times = cueTimesAnyOrder(s.words, items, 0.5, 0.3); // F11
   // E24: up to 3 points = one row of tall cards; 4 = a 2×2 grid; 5–6 = rows of 3, last row centred
   const n = Math.max(1, items.length);
   const cols = n <= 3 ? n : n === 4 ? 2 : 3;
@@ -736,7 +736,7 @@ const Plate: React.FC<{ at: number; z: number; colour: string; i: number }> = ({
 const SStack: React.FC<{ s: any }> = ({ s }) => {
   const layers: Array<{ text: string; colour: string; icon?: string; cue?: string }> = s.layers || [];
   const n = layers.length;
-  const times = cueTimes(s.words, layers, 0.5, 0.35);
+  const times = cueTimesAnyOrder(s.words, layers, 0.5, 0.35); // F11: layers are often said bottom-up
   return (
     <>
       <Headline text={s.headline} accent={s.accent} />
@@ -938,7 +938,7 @@ const SWeb: React.FC<{ s: any }> = ({ s }) => {
     pos[ni] = [CX + rx * Math.cos(th), CY + ry * Math.sin(th)];
   });
   const size = (i: number) => (i === hub ? { w: 400, h: 150 } : { w: 330, h: 124 });
-  const nodeT = cueTimes(s.words, nodes, 0.5, 0.35);
+  const nodeT = cueTimesAnyOrder(s.words, nodes, 0.5, 0.35); // F11
   const edgeCue = cueTimes(s.words, edges.map((e) => ({ text: e.label, cue: e.cue })), 0.8, 0.3);
   const edgeAt = edges.map((e, i) => Math.max(nodeT[e.from], nodeT[e.to], edgeCue[i]) + 0.2);
   const geo = edges.map((e) => {

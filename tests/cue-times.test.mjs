@@ -98,3 +98,47 @@ test('rows on: a row never appears before its own card (card time + lead)', () =
 test('rows on: no rows at all → empty groups, no crash', () => {
   assert.deepEqual(rowTimes(withSpread(words, 5), [{ at: 1, rows: [] }, { at: 2 }]), [[], []]);
 });
+
+// ---------------------------------------------------------------- F11: set-like scenes take a word said out of list order
+import { cueTimesAnyOrder } from '../explainer/remotion/cue-times.mjs';
+
+// IC 20 Dec, scene 3 (stack): the voice says the layers bottom-up — valuation, groupthink, then market noise
+const said = W([['This', 300], ['breakdown', 800], ['reveals', 1300], ['valuation', 2300], ['groupthink', 4300], ['market', 6300], ['noise', 6500], ['ordinary', 7700], ['accounts', 8200]]);
+const layers = ['Market noise', 'Groupthink contagion', 'Valuation breakdown', 'Ordinary accounts'];
+
+test('F11 on: an item said before the previous item\'s word goes solid on that earlier word', () => {
+  const t = cueTimesAnyOrder(withSpread(said, 8.7), layers, 0.5, 0.35);
+  assert.ok(close(t, [6.3, 4.3, 0.8, 7.7]), JSON.stringify(t));
+});
+
+test('F11 on: items found in reading order keep exactly cueTimes\' spread-mode times', () => {
+  const w = withSpread(words, 5.0);
+  for (const items of [['prices', 'aaa', 'bbb', 'ccc'], ['prices', 'aaa', 'fast'], ['xxa', 'yyb', 'zzc'], ['prices', 'rise', 'fast', 'today']]) {
+    assert.deepEqual(cueTimesAnyOrder(w, items), cueTimes(w, items), JSON.stringify(items));
+  }
+});
+
+test('F11 on: a word already taken by another item is not taken twice; never before the first beat time', () => {
+  const w = withSpread(W([['Pricing', 200], ['system', 3000]]), 6);
+  // both items name "pricing": the first takes it in order, the second has no free earlier word -> spread as today
+  const t = cueTimesAnyOrder(w, [{ text: 'A', cue: 'system' }, { text: 'B', cue: 'pricing' }, { text: 'C', cue: 'pricing' }], 0.5, 1.2);
+  assert.equal(t[0], 3.0);
+  assert.equal(t[1], 0.5, 'earlier word at 0.2 s, held to the first beat time 0.5 s');
+  assert.ok(t[2] > 3.0 && t[2] <= 6, 'no free word left: spread toward the end as before');
+});
+
+test('F11 off: without spread mode the times are byte-identical to cueTimes', () => {
+  for (const ws of [said, withSpread(said, 0), withSpread(said, undefined)]) {
+    assert.deepEqual(cueTimesAnyOrder(ws, layers, 0.5, 0.35), cueTimes(ws, layers, 0.5, 0.35));
+  }
+  assert.deepEqual(cueTimesAnyOrder(words, ['prices', 'unknown thing', 'fast']), cueTimes(words, ['prices', 'unknown thing', 'fast']));
+});
+
+test('F11 renderer: set-like scenes use the any-order cue; sequences keep reading order', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../explainer/remotion/cxb-deck.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const body = (name) => { const i = src.indexOf(`const ${name}: React.FC`); return src.slice(i, src.indexOf('\n};\n', i)); };
+  for (const name of ['SStack', 'SCompare', 'SWeb', 'SMap', 'STree', 'SRecap']) assert.match(body(name), /cueTimesAnyOrder\(/, name);
+  for (const name of ['SFlow', 'STitle', 'STimeline', 'SQuote']) assert.doesNotMatch(body(name), /cueTimesAnyOrder\(/, name);
+  assert.match(body('SCompare'), /rowTimes\(s\.words/, 'compare rows keep their in-order cue');
+});
