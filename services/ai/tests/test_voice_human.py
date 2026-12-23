@@ -140,10 +140,12 @@ def test_voice_profile_reads_kit_data(tmp_path):
         "quotequarry": {"voice": "am_michael"},
         "broken": {"voiceProfile": {"engine": "kokoro"}},
     }))
-    assert narrate.voice_profile("money-rulebook", str(p))["voice"] == "bm_daniel"
-    assert narrate.voice_profile("quotequarry", str(p)) is None  # V4: no profile = legacy chain
-    assert narrate.voice_profile("broken", str(p)) is None
-    assert narrate.voice_profile("missing", str(p)) is None
+    # no panel registry here: the live yt-mcp/studio-channels.json (owner-edited) must not leak into this test
+    reg = str(tmp_path / "no-registry.json")
+    assert narrate.voice_profile("money-rulebook", str(p), reg)["voice"] == "bm_daniel"
+    assert narrate.voice_profile("quotequarry", str(p), reg) is None  # V4: no profile = legacy chain
+    assert narrate.voice_profile("broken", str(p), reg) is None
+    assert narrate.voice_profile("missing", str(p), reg) is None
 
 
 def test_try_human_falls_back_on_failure(tmp_path, capsys):
