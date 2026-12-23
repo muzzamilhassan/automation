@@ -181,3 +181,34 @@ test('F12 renderer: flow\'s first step and tree\'s panel use leadAt; off = today
   assert.match(tree, /panelAt === null \? Fade : Ghost/, 'off: the panel keeps its Fade at 0.3 s');
   assert.match(tree, /panelAt === null \? x : Math\.max\(x, panelAt\)/, 'no row goes solid before its panel');
 });
+
+// ---------------------------------------------------------------- F18: a web arrow draws on its own word once its source box is up
+import { edgeTimes } from '../explainer/remotion/cue-times.mjs';
+
+// "You pay twenty dollars a month to OpenAI, which pays Nvidia for chips": the arrow "$20 a month" is said at 1.2 s,
+// its target box (OpenAI) only at 2.4 s
+const money = W([['You', 200], ['pay', 500], ['twenty', 900], ['month', 1200], ['OpenAI', 2400], ['Nvidia', 3600], ['chips', 4200]]);
+const nodeT = [0.5, 2.4, 3.6]; // You, OpenAI, Nvidia
+const edgesW = [{ from: 0, to: 1, label: '$20 a month' }, { from: 1, to: 2, label: 'GPU orders', cue: 'chips' }, { from: 2, to: 0, label: 'Nothing back' }];
+const edgeCueOf = (ws) => cueTimes(ws, edgesW.map((e) => ({ text: e.label, cue: e.cue })), 0.8, 0.3);
+
+test('F18 off: every arrow waits for both its boxes and its own word (today, byte-identical)', () => {
+  const ec = edgeCueOf(money);
+  assert.deepEqual(edgeTimes(money, nodeT, edgesW, ec), edgesW.map((e, i) => Math.max(nodeT[e.from], nodeT[e.to], ec[i]) + 0.2));
+});
+
+test('F18 on: a heard arrow draws on its word once its source is solid; an unheard one still waits for both', () => {
+  const ws = withSpread(money, 4.5);
+  const ec = edgeCueOf(ws);
+  const at = edgeTimes(ws, nodeT, edgesW, ec);
+  assert.ok(Math.abs(at[0] - (1.2 + 0.2)) < 1e-9, `"month" at 1.2 s, not OpenAI at 2.4 s: ${at[0]}`);
+  assert.ok(Math.abs(at[1] - (Math.max(2.4, 4.2) + 0.2)) < 1e-9, 'never before its source box');
+  assert.ok(Math.abs(at[2] - (Math.max(3.6, 0.5, ec[2]) + 0.2)) < 1e-9, 'not heard: waits for both boxes');
+});
+
+test('F18 renderer: SWeb times its arrows with edgeTimes', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../explainer/remotion/cxb-deck.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const i = src.indexOf('const SWeb: React.FC');
+  assert.match(src.slice(i, src.indexOf('\n};\n', i)), /const edgeAt = edgeTimes\(s\.words, nodeT, edges, edgeCue\);/);
+});

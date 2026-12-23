@@ -96,6 +96,19 @@ export function leadAt(words, chapterNo, cued) {
   return spreadOn(words) && chapterNo >= 1 && Number.isFinite(cued) ? cued : null;
 }
 
+/**
+ * F18 — when each `web` arrow draws (+0.2 s). Today: after both its boxes and its own word. Spread mode: an arrow whose
+ * own word (its `cue`, else its label) is heard draws on that word once its SOURCE box is solid — it no longer waits
+ * for the target box, which ghosts until its own word. An arrow whose word is not heard waits for both, as today.
+ */
+export function edgeTimes(words, nodeT, edges, edgeCue) {
+  const spread = spreadOn(words);
+  return edges.map((e, i) => {
+    const own = spread && heardAt(words, { text: e.label, cue: e.cue }) !== null;
+    return (own ? Math.max(nodeT[e.from], edgeCue[i]) : Math.max(nodeT[e.from], nodeT[e.to], edgeCue[i])) + 0.2;
+  });
+}
+
 // F3: a run of elements the voice never names is spread evenly between the element before the run and the next
 // heard element (or `until`, the end of the scene's speech). A run that opens the scene keeps its first element at
 // today's start time. Heard elements keep their times. If the spacing would be under 0.15 s, today's placement is

@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { onColour } from "./on-colour.mjs";
 import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
-import { cueTimes, cueTimesAnyOrder, heardAt, leadAt, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
+import { cueTimes, cueTimesAnyOrder, heardAt, leadAt, norm, spokenPieces, withSpread, rowTimes, edgeTimes } from "./cue-times.mjs";
 import { fitLabel, LABEL_LIMITS } from "./fit-text.mjs";
 import { paletteFor } from "./deck-palettes.mjs";
 
@@ -950,7 +950,7 @@ const SWeb: React.FC<{ s: any }> = ({ s }) => {
   const size = (i: number) => (i === hub ? { w: 400, h: 150 } : { w: 330, h: 124 });
   const nodeT = cueTimesAnyOrder(s.words, nodes, 0.5, 0.35); // F11
   const edgeCue = cueTimes(s.words, edges.map((e) => ({ text: e.label, cue: e.cue })), 0.8, 0.3);
-  const edgeAt = edges.map((e, i) => Math.max(nodeT[e.from], nodeT[e.to], edgeCue[i]) + 0.2);
+  const edgeAt = edgeTimes(s.words, nodeT, edges, edgeCue); // F18: spread mode draws an arrow on its own word
   const geo = edges.map((e) => {
     const c0 = pos[e.from], c1 = pos[e.to];
     const dx = c1[0] - c0[0], dy = c1[1] - c0[1], len = Math.hypot(dx, dy) || 1;
