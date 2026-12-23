@@ -37,6 +37,7 @@ function fakeDb({ fail = false } = {}) {
     if (sql.startsWith('SELECT d.channel_slug, d.platform')) return [];
     if (sql.startsWith('SELECT DISTINCT ON (publication_id)')) return [];
     if (sql.startsWith('SELECT id, channel_slug, platform, title, permalink, published_at FROM publications')) return [];
+    if (sql.startsWith('SELECT publication_id, channel_slug, platform, captured_on::text AS captured_on, age_days, metrics FROM social_metrics WHERE age_days = 2')) return [];
     throw new Error(`fake db: unexpected SQL: ${sql.slice(0, 120)}`);
   };
   return { client, calls, tables };
@@ -137,6 +138,10 @@ test('reads: channel readings, insights state, window data and recent Reels retu
   const d2 = db.calls.filter((x) => x.sql.startsWith('SELECT DISTINCT ON (publication_id)'));
   assert.equal(d2.length, 3, 'latest, window-start and earliest readings');
   assert.ok(d2.every((x) => /outcome <> 'gone'/.test(x.sql)));
+  const two = await store.dayTwoReadings({ since: '2026-12-09' });
+  assert.deepEqual(two, { ok: true, readings: [] });
+  assert.match(db.calls.at(-1).sql, /WHERE age_days = 2 AND outcome <> 'gone' AND captured_on >= \$1::date/);
+  assert.equal((await store.dayTwoReadings({ since: 'soon' })).ok, false);
 });
 
 test('house pattern: a dead database degrades to { ok:false } with one warning, never a throw', async () => {

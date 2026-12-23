@@ -94,3 +94,55 @@ test('wiring: the reports workflow builds and sends it on Sundays (PKT) and keep
   assert.match(wf, /DATABASE_URL: \$\{\{ secrets\.DATABASE_URL \}\}/);
   assert.match(wf, /reports\/\*\.md/);
 });
+
+// #132 Phase 4 (spec D10, EARS S4-16; QA row 16): the Facebook & Instagram section and the reach check.
+const reading = (id, slug, platform, day, age, v) => ({ publication_id: id, channel_slug: slug, platform, captured_on: day, age_days: age, metrics: v == null ? {} : { [platform === 'facebook' ? 'blue_reels_play_count' : 'views']: v } });
+const pub = (id, slug, platform, published, title = `Reel ${id}`) => ({ id, channel_slug: slug, platform, title, permalink: `https://www.facebook.com/reel/${id}/`, published_at: new Date(`${published}T12:00:00Z`) });
+
+test('S4-16: Facebook & Instagram section — Reels posted, plays/views gained this week, best Reel (linked), reach check per Page', async () => {
+  const { toSocial } = await import('../scripts/performance-report.mjs');
+  const today = '2026-12-27'; // a Sunday
+  const social = toSocial({
+    today,
+    window: {
+      latest: [reading('a', 'reliq', 'facebook', '2026-12-27', 7, 1300), reading('b', 'reliq', 'facebook', '2026-12-27', 3, 40), reading('i', 'reliq', 'instagram', '2026-12-27', 4, 800)],
+      baseline: [reading('a', 'reliq', 'facebook', '2026-12-20', 0, 100)],
+      earliest: [reading('a', 'reliq', 'facebook', '2026-12-20', 0, 100), reading('b', 'reliq', 'facebook', '2026-12-24', 0, 0), reading('i', 'reliq', 'instagram', '2026-12-23', 0, 0)],
+    },
+    reels: [pub('a', 'reliq', 'facebook', '2026-12-20', 'Big | win'), pub('b', 'reliq', 'facebook', '2026-12-24'), pub('c', 'reliq', 'facebook', '2026-12-22'), pub('i', 'reliq', 'instagram', '2026-12-23')],
+    dayTwo: [reading('a', 'reliq', 'facebook', '2026-12-22', 2, 6), reading('c', 'reliq', 'facebook', '2026-12-24', 2, 3), reading('b', 'reliq', 'facebook', '2026-12-26', 2, 10)],
+  }, (s) => (s === 'reliq' ? 'Reliq North' : s));
+  const { markdown, summary } = buildWeeklyReport({ today, channels: [{ slug: 'reliq', label: 'Reliq North', videos: [vid('v', 100)] }], social });
+  assert.match(markdown, /## Facebook & Instagram/);
+  assert.match(markdown, /\| Reliq North \| 2 \/ 1 \| 1,240 \| 800 \| \[Big \\\| win\]\(https:\/\/www\.facebook\.com\/reel\/a\/\) \(Facebook, \+1,200\) \|/);
+  assert.match(markdown, /Reach check — Reliq North: Reels sit near zero \(median 6 plays at 2 days, 3 Reels\)\. They're posted public\. Consider switching on the Facebook edit \(fb-variant\)/);
+  assert.match(markdown, /Reach check — Reliq North on Instagram: not enough Reels yet/);
+  assert.match(summary[0], /^Reliq North: 100 views .*; FB 1\.2k plays, IG 800 views$/);
+});
+
+test('S4-4 / S4-16: unknown numbers read "—" in the section; a missing stats table leaves the report exactly as before', async () => {
+  const { toSocial } = await import('../scripts/performance-report.mjs');
+  const social = toSocial({
+    today: '2026-12-27',
+    window: { latest: [reading('x', 'quotes', 'facebook', '2026-12-27', 3, null)], baseline: [], earliest: [] },
+    reels: [pub('x', 'quotes', 'facebook', '2026-12-24')],
+    dayTwo: [],
+  }, (s) => s);
+  const { markdown, summary } = buildWeeklyReport({ today: '2026-12-27', channels: [], social });
+  assert.match(markdown, /\| quotes \| 1 \/ 0 \| — \| — \| — \|/);
+  assert.doesNotMatch(markdown, /\| quotes \| 1 \/ 0 \| 0 /);
+  assert.deepEqual(summary, []);
+  const before = buildWeeklyReport({ today: '2026-12-27', channels: [{ slug: 'd', label: 'D', videos: [vid('a', 5)] }] });
+  const nullSocial = buildWeeklyReport({ today: '2026-12-27', channels: [{ slug: 'd', label: 'D', videos: [vid('a', 5)] }], social: null });
+  assert.equal(nullSocial.markdown, before.markdown);
+  assert.doesNotMatch(before.markdown, /Facebook & Instagram/);
+});
+
+test('S4-16: the report reads the stats in a savepoint, read-only, only when the table exists', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../scripts/performance-report.mjs', import.meta.url), 'utf8');
+  assert.match(src, /sql\.begin\('READ ONLY'/);
+  assert.match(src, /tx\.savepoint\(/);
+  assert.match(src, /to_regclass\('public\.social_metrics'\)/);
+  assert.match(src, /ensure: false/);
+});

@@ -249,7 +249,8 @@ export function median(list) {
  * A Reel posted inside the window counts from 0. One posted before it counts
  * from its window-start reading, or — when tracking began later — from its
  * first reading (the window is then "since tracking began").
- * → { byChannel: { slug: { facebook|instagram: { gained|null, reels } } }, trackingBegan, covered }
+ * → { byChannel: { slug: { facebook|instagram: { gained|null, reels } } }, reels: [{ publication_id,
+ *     channel_slug, platform, gained }], trackingBegan, covered }
  */
 export function windowGains({ latest = [], baseline = [], earliest = [], windowStart }) {
   const by = (rows) => new Map((rows || []).map((r) => [String(r.publication_id), r]));
@@ -257,6 +258,7 @@ export function windowGains({ latest = [], baseline = [], earliest = [], windowS
   const first = by(earliest);
   const startDay = dayOf(windowStart);
   const byChannel = {};
+  const reels = [];
   let began = null;
   for (const r of earliest || []) {
     const d = isoDay(r.captured_on);
@@ -277,9 +279,11 @@ export function windowGains({ latest = [], baseline = [], earliest = [], windowS
       const e = first.get(String(r.publication_id));
       from = mainOf(p, b?.metrics) ?? mainOf(p, e?.metrics) ?? v;
     }
-    slot.gained = (slot.gained ?? 0) + Math.max(0, v - from);
+    const gained = Math.max(0, v - from);
+    slot.gained = (slot.gained ?? 0) + gained;
+    reels.push({ publication_id: String(r.publication_id), channel_slug: slug, platform: p, gained });
   }
-  return { byChannel, trackingBegan: began, covered: Boolean(began && began <= isoDay(windowStart)) };
+  return { byChannel, reels, trackingBegan: began, covered: Boolean(began && began <= isoDay(windowStart)) };
 }
 
 // ---------------------------------------------------------------------------

@@ -269,7 +269,20 @@ export function makeSocialMetricsStore(deps) {
     });
   }
 
-  return { ensureSchema, upsertReading, recordProbe, dueReels, prune, readingsForChannel, insightsStates, windowData, reelsSince };
+  /** D10: the day-2 readings (the reach check's settled number) captured since a day. */
+  function dayTwoReadings({ since } = {}) {
+    return guarded(async () => {
+      if (!DAY_RE.test(String(since || ''))) return { ok: false, error: 'invalid_day' };
+      const rows = await dbClient(
+        `SELECT ${READING_COLS} FROM social_metrics
+         WHERE age_days = 2 AND outcome <> 'gone' AND captured_on >= $1::date`,
+        [since],
+      );
+      return { ok: true, readings: rows };
+    });
+  }
+
+  return { ensureSchema, upsertReading, recordProbe, dueReels, prune, readingsForChannel, insightsStates, windowData, reelsSince, dayTwoReadings };
 }
 
 /** Production entry: lazy DB import; null when Neon is not configured. */

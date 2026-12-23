@@ -9,6 +9,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from '../lib/env.mjs';
 import { buildWeeklyReport } from '../lib/performance-report.mjs';
+import { makeSocialMetricsStore } from '../lib/social/social-metrics-store.mjs';
+import { windowGains, reachCheck, mainOf, isoDay, addDays, REACH_RULE, WEEKLY_UNTIL_DAY } from '../lib/social/metrics.mjs';
+
+const WEEK_DAYS = 6; // "this week" = today and the 6 days before it (the same week as the YouTube gain above)
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const argv = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i > 0 && process.argv[i + 1] && !process.argv[i + 1].startsWith('--') ? process.argv[i + 1] : d; };
@@ -22,8 +26,59 @@ export async function loadReportData(sql, today) {
     const scripts = await tx`SELECT video_id, kind, title, full_render_input->'quality'->>'decision' AS decision, full_render_input->'quality'->'final'->>'overall' AS score,
       full_render_input->'packaging'->'chosen'->>'type' AS title_type, full_render_input->'packaging'->>'original_title' AS original_title,
       (full_render_input ? 'research') AS research FROM scripts WHERE video_id IS NOT NULL`;
-    return { latest, prev, census, scripts };
+    const social = await loadSocialData(tx, today);
+    return { latest, prev, census, scripts, social };
   });
+}
+
+/**
+ * #132 Phase 4 (spec D10): Reel stats for the Facebook & Instagram section — read-only, inside a savepoint so a
+ * missing table or a failed read never breaks the YouTube report (it just leaves the section out). null = no data.
+ */
+async function loadSocialData(tx, today) {
+  try {
+    return await tx.savepoint(async (sp) => {
+      const [t] = await sp`SELECT to_regclass('public.social_metrics') IS NOT NULL AND to_regclass('public.publications') IS NOT NULL AS ready`;
+      if (!t || !t.ready) return null;
+      const store = makeSocialMetricsStore({ dbClient: (text, params) => sp.unsafe(text, params), ensure: false, warn: () => {} });
+      const window = await store.windowData({ windowStart: addDays(today, -WEEK_DAYS) });
+      const reels = await store.reelsSince({ since: new Date(`${addDays(today, -(WEEKLY_UNTIL_DAY + 1))}T00:00:00Z`) });
+      const dayTwo = await store.dayTwoReadings({ since: addDays(today, -REACH_RULE.lookbackDays) });
+      if (!window.ok || !reels.ok || !dayTwo.ok) throw new Error('social stats unreadable');
+      return { window, reels: reels.reels, dayTwo: dayTwo.readings };
+    });
+  } catch {
+    console.log('[weekly] Facebook & Instagram numbers unavailable — section left out');
+    return null;
+  }
+}
+
+/** Rows → the builder's `social` input (pure; tested through buildWeeklyReport). */
+export function toSocial({ today, window, reels = [], dayTwo = [] }, labelOf = (s) => s) {
+  const weekStart = addDays(today, -WEEK_DAYS);
+  const g = windowGains({ latest: window.latest, baseline: window.baseline, earliest: window.earliest, windowStart: weekStart });
+  const pubs = new Map(reels.map((r) => [String(r.id), r]));
+  const day2 = new Map(dayTwo.map((r) => [String(r.publication_id), mainOf(r.platform, r.metrics)]));
+  const slugs = [...new Set([...reels.map((r) => r.channel_slug), ...Object.keys(g.byChannel)])].filter(Boolean).sort();
+  const channels = slugs.map((slug) => {
+    const label = labelOf(slug);
+    const mine = reels.filter((r) => r.channel_slug === slug);
+    const posted = { facebook: 0, instagram: 0 };
+    for (const r of mine) if (isoDay(r.published_at) >= weekStart && r.platform in posted) posted[r.platform]++;
+    const bestGain = g.reels.filter((r) => r.channel_slug === slug && r.gained > 0).sort((a, b) => b.gained - a.gained)[0];
+    const bp = bestGain ? pubs.get(bestGain.publication_id) : null;
+    const best = bestGain ? { platform: bestGain.platform, gained: bestGain.gained, title: bp?.title || null, permalink: bp && /^https:\/\//.test(String(bp.permalink || '')) ? bp.permalink : null } : null;
+    const reach = ['facebook', 'instagram'].filter((p) => mine.some((r) => r.platform === p)).map((platform) => ({
+      platform,
+      label: platform === 'facebook' ? label : `${label} on Instagram`,
+      result: reachCheck(mine.filter((r) => r.platform === platform).map((r) => ({ day2: day2.has(String(r.id)) ? day2.get(String(r.id)) : null, publishedAt: r.published_at })), today),
+    }));
+    return {
+      slug, label, posted, best, reach,
+      gained: { facebook: g.byChannel[slug]?.facebook?.gained ?? null, instagram: g.byChannel[slug]?.instagram?.gained ?? null },
+    };
+  });
+  return { channels };
 }
 
 /** Rows from the database → the builder's channel list. Pure (tested through buildWeeklyReport). */
@@ -84,7 +139,8 @@ async function main() {
       channels = toChannels(data, labelOf, historyTitles);
     } catch (e) { console.log(`[weekly] title lookup skipped (${String(e.message).slice(0, 60)}) — unknown titles stay links`); }
   }
-  const { markdown, summary } = buildWeeklyReport({ today, channels });
+  const social = data.social ? toSocial({ today, ...data.social }, labelOf) : null;
+  const { markdown, summary } = buildWeeklyReport({ today, channels, social });
   const out = argv('out', path.join(ROOT, 'reports', `weekly-performance-${today}.md`));
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, markdown);
