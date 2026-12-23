@@ -33,6 +33,7 @@ const { archiveUpload } = await import('./yt-archive.mjs');
 const { recentUploadTitles, findDup } = await import('./lib/dup-gate.mjs');
 const { shouldSuppressNext } = await import('./lib/schedule.mjs');
 import { nextCounter } from './lib/quota-ledger.mjs';
+import { pickShortSlotSeed } from './lib/shorts-seed.mjs';
 // #106 T5b: the review-seam helpers (pure module — no store/DB at import).
 // #106 P5 T2c (D4): the deterministic-disclaimer helpers ride the same module —
 // the upload DESCRIPTION's machine append (appendDisclaimers) and the
@@ -469,24 +470,19 @@ if (RUN_SHORTS) {
   }
   if (waves.length) {
     const subNicheList = Array.isArray(b.niches) && b.niches.length ? b.niches : [b.niche];
+    // 2026-12-23 SHORTS TOPIC FIT (docs/superpowers/specs/2026-12-23-shorts-topic-fit.md):
+    // kit switch shortsTopicFit === true skips trend waves that do not fit the channel
+    // (the documentary lane's rule); none fit = today's pick. Off = no import, fits null =
+    // the pick below is the old inline rotation, unchanged (#91 cool-down included).
+    let fits = null;
+    if (b.shortsTopicFit === true) {
+      const { topicFit, pickFittingSeed, fitLogLine } = await import('./lib/topic-fit.mjs');
+      fits = (v) => topicFit(v, b).fit;
+      const fitLine = fitLogLine(pickFittingSeed(waves, usedSeeds, b), waves.length, { lane: 'shorts', noneFit: 'keeping the usual trend pick' });
+      if (fitLine) console.log(fitLine);
+    }
     for (let k = themesToday.length; k < b.slots.length; k++) {
-      let seed = null;
-      for (let off = 0; off < waves.length; off++) {
-        const cand = waves[(dayIdx * b.slots.length + k + off) % waves.length];
-        if (!usedSeeds.includes(cand.title) && !themesToday.some((t) => t.seed === cand.title)) { seed = cand; break; }
-      }
-      if (!seed) {
-        // all waves already used — rotate by day-index, but skip seeds whose
-        // last generation was dup-gate rejected (#91: IC looped one Buffett
-        // theme for 5 days because this fallback re-picked the cooled seed)
-        let idx = (dayIdx * b.slots.length + k) % waves.length;
-        const cooled = state[slug]?.cooldownSeeds || [];
-        for (let off = 0; off < waves.length; off++) {
-          const cand = waves[(idx + off) % waves.length];
-          if (!cooled.includes(cand.title)) { idx = (idx + off) % waves.length; break; }
-        }
-        seed = waves[idx];
-      }
+      const seed = pickShortSlotSeed(waves, dayIdx * b.slots.length + k, { used: usedSeeds, taken: themesToday.map((t) => t.seed), cooled: state[slug]?.cooldownSeeds || [], fits });
       const slotSubNiche = subNicheList[(dayIdx * b.slots.length + k) % subNicheList.length];
       themesToday.push({
         seed: seed.title,
