@@ -4,11 +4,20 @@
 // nothing here fetches a panel API: only /api/svc/*. Import boundary D1.3
 // (tests/svc-boundary.test.mjs): react, next/*, lucide-react, lib/svc only.
 //
-//   SvcShell         header (brand, My posts, sign out) + legal footer
+//   SvcShell         header (brand, creator nav Home / Accounts / Settings,
+//                    sign out) + legal footer
 //   SvcGoogleSignIn  the creator sign-in card body (accept Terms → Google)
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Pickaxe, LogOut, Loader2 } from 'lucide-react';
+
+// The creator nav (slice S6 owns it; S8 builds /app/settings).
+export const CREATOR_NAV = Object.freeze([
+  { href: '/app', label: 'Home' },
+  { href: '/app/accounts', label: 'Accounts' },
+  { href: '/app/settings', label: 'Settings' },
+]);
 
 const FOOTER_LINKS = [
   { href: '/privacy', label: 'Privacy' },
@@ -44,6 +53,7 @@ export function SvcFooter() {
 
 export default function SvcShell({ children, signedIn = true }) {
   const [leaving, setLeaving] = useState(false);
+  const pathname = usePathname() || '';
   const signOut = async () => {
     setLeaving(true);
     try {
@@ -54,11 +64,23 @@ export default function SvcShell({ children, signedIn = true }) {
   return (
     <div className="min-h-screen bg-bg flex flex-col">
       <header className="border-b border-line">
-        <div className="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-          <Link href="/app" aria-label="Quarry Studio, my posts"><SvcBrand /></Link>
+        <div className="max-w-3xl mx-auto px-4 min-h-16 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <Link href="/app" aria-label="Quarry Studio, home"><SvcBrand /></Link>
           {signedIn ? (
-            <nav className="flex items-center gap-4 t-13">
-              <Link href="/app" className="text-ink hover:underline underline-offset-2">My posts</Link>
+            <nav className="flex flex-wrap items-center gap-x-4 gap-y-2 t-13" aria-label="Creator">
+              {CREATOR_NAV.map((l) => {
+                const here = l.href === '/app' ? pathname === '/app' : pathname === l.href || pathname.startsWith(l.href + '/');
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={here ? 'page' : undefined}
+                    className={`hover:underline underline-offset-2 ${here ? 'text-ink font-semibold' : 'text-faint'}`}
+                  >
+                    {l.label}
+                  </Link>
+                );
+              })}
               <button type="button" onClick={signOut} disabled={leaving} className="btn h-9 px-3 flex items-center gap-2">
                 {leaving ? <Loader2 size={14} className="animate-spin" /> : <LogOut size={14} />}
                 Sign out
