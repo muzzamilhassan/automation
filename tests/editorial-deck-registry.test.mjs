@@ -38,6 +38,21 @@ test('E2: the template names no channel — no slug, label, handle or accent of 
   }
 });
 
+// owner rule: template text never names a channel — the dark deck's changelog too (follow-up 23 Dec)
+test('E2: the dark deck names no channel either — no slug, label (with or without its apostrophe), handle or accent', () => {
+  const kits = {
+    ...JSON.parse(fs.readFileSync(new URL('../lib/brands.json', import.meta.url), 'utf8')),
+    ...Object.fromEntries(JSON.parse(fs.readFileSync(new URL('../yt-mcp/studio-channels.json', import.meta.url), 'utf8')).channels.map((c) => [c.slug, c])),
+  };
+  const text = JSON.stringify(REGISTRY_META['editorial-deck-dark']).toLowerCase();
+  for (const [slug, k] of Object.entries(kits)) {
+    for (const v of [slug, k && k.label, k && k.handle, k && k.accent, k && k.label && k.label.replace(/'/g, '')]) {
+      if (!v || String(v).length < 4) continue;
+      assert.ok(!text.includes(String(v).toLowerCase()), `editorial-deck-dark mentions "${v}"`);
+    }
+  }
+});
+
 test('E9: the brand comes from the kit — two channels on the same template get their own names', () => {
   assert.equal(docPresentation(meta, { label: 'Channel One' }).brand, 'Channel One');
   assert.equal(docPresentation(meta, { label: 'Second Show' }).badge, 'SS');
