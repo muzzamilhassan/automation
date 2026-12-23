@@ -56,6 +56,8 @@ function applyPalette(mode?: string) {
   BG = p.BG; PAPER = p.PAPER; INK = p.INK; SLATE = p.SLATE; LINE = p.LINE; MUTED = p.MUTED; SOFT = p.SOFT; PALE = p.PALE; LABEL = p.LABEL; TERM = p.TERM;
   DARK = p.dark; GHOST = DARK ? 0.3 : 0.18;
   DISPLAY = p.serif ? SERIF : MONTSERRAT; RADIUS = p.radius;
+  // V10: the named entity colours "ink"/"muted" follow the page too (white deck: the same values as at load)
+  COLOURS.ink = INK; COLOURS.muted = MUTED;
 }
 
 const SANS = "Montserrat, Arial, sans-serif";          // the reference uses one family for prose (T2: stays sans on every palette)

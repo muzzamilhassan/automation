@@ -243,3 +243,19 @@ test('V8: no channel is assigned to the new looks, and the dark deck is unchange
   assert.equal(dark.version, '1.8.0');
   assert.deepEqual(dark.doc_presentation, { style: 'editorial', music_mood: 'calming', scene_pacing: 'sentence', theme: 'dark' });
 });
+
+// ---------------------------------------------------------------- V10: "ink" and "muted" follow the page
+// Follow-up 23 Dec: COLOURS.ink/muted were fixed at load to the white deck's values, so an "ink" tile was navy
+// #0F172A on every dark page (invisible) and toneOf never matched on dark. The white deck's values are unchanged.
+test('V10: the named colours "ink" and "muted" are set by applyPalette, from the same palette as INK and MUTED', () => {
+  const body = deckSrc.slice(deckSrc.indexOf('function applyPalette('), deckSrc.indexOf('\n}\n', deckSrc.indexOf('function applyPalette(')));
+  assert.match(body, /COLOURS\.ink = INK;/);
+  assert.match(body, /COLOURS\.muted = MUTED;/);
+  assert.ok(body.indexOf('COLOURS.ink = INK;') > body.indexOf('INK = p.INK;'), 'after INK is set');
+  // toneOf compares with the live palette, so an ink entity gets the page's slate shadow on every palette
+  assert.match(deckSrc, /const toneOf = \(colour: string\) => \(colour === INK \|\| colour === MUTED \? SLATE : colour\);/);
+  // the white deck: the load-time values are the light palette's, so a white render is unchanged
+  assert.match(deckSrc, /let INK = "#0F172A";/);
+  assert.match(deckSrc, /let MUTED = "#64748B";/);
+  assert.deepEqual([DECK_PALETTES.light.INK, DECK_PALETTES.light.MUTED], ['#0F172A', '#64748B']);
+});

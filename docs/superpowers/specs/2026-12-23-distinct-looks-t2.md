@@ -36,6 +36,7 @@ assigns them after seeing the samples.
 | V7 | The looks SHALL stay inside the Cloud X Berry grammar: no new scene type, no camera movement, no animated headline, no imagery; cue timings and scene timings SHALL be the same as the dark deck's for the same props. |
 | V8 | `editorial-deck-ledger` and `editorial-deck-archive` SHALL be registry templates at 1.0.0, each with one changelog row, spreading `editorial-deck-dark` (same script style, quality, structure and niches). Their text SHALL name no channel and no audience. No channel SHALL be assigned to them by this change. `editorial-deck-dark` SHALL be unchanged. |
 | V9 | Before any channel uses them, a 90-second sample of the same saved plan SHALL be rendered in each look and checked with blackdetect; the owner watches them and assigns. |
+| V10 | *(Follow-up 23 Dec: an `ink` tile was navy #0F172A on every dark page — invisible — because the named colours were fixed at load.)* The named entity colours `ink` and `muted` SHALL follow the active palette (`applyPalette` sets them with `INK`/`MUTED`), so an ink entity is light on a dark page and gets the page's slate shadow. The white deck SHALL render byte-identically. |
 
 ## Out of scope (later steps)
 - Archival imagery and period photographs (T3, after the M2 asset checks).
