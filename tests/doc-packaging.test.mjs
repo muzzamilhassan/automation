@@ -36,7 +36,7 @@ test('E41: the title shapes reach the doc prompt only for a template that asks f
 
 test('E41: editorial-deck (and its dark twin) declares packaging and the proven title shapes; no other template does', () => {
   const declaring = Object.entries(REGISTRY_META).filter(([, m]) => m && m.story_structure && m.story_structure.packaging).map(([k]) => k);
-  assert.deepEqual(declaring.sort(), ['editorial-deck', 'editorial-deck-dark']);
+  assert.deepEqual(declaring.sort(), ['editorial-deck', 'editorial-deck-archive', 'editorial-deck-dark', 'editorial-deck-ledger']); // + the two T2 looks of the dark deck (2026-12-23)
   const pats = REGISTRY_META['editorial-deck'].story_structure.title_patterns.join(' ');
   for (const shape of ['Nobody Has Explained', 'Who Really Pays', 'The Entire', 'Most Confused', 'Finally Make Sense']) assert.match(pats, new RegExp(shape));
   assert.doesNotMatch(pats, /Cloud X Berry|CxB/i, 'shapes, never another channel');

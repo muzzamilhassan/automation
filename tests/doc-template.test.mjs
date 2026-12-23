@@ -128,7 +128,7 @@ describe('E25 — story_structure.opening = concrete (chapters open on what a di
   test('editorial-deck (and its dark twin, which shares its data) declares it; no other registry template does', async () => {
     const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
     const declaring = Object.entries(REGISTRY_META).filter(([, m]) => m && m.story_structure && m.story_structure.opening === 'concrete').map(([k]) => k);
-    assert.deepEqual(declaring.sort(), ['editorial-deck', 'editorial-deck-dark']);
+    assert.deepEqual(declaring.sort(), ['editorial-deck', 'editorial-deck-archive', 'editorial-deck-dark', 'editorial-deck-ledger']); // + the two T2 looks of the dark deck (2026-12-23)
   });
 });
 

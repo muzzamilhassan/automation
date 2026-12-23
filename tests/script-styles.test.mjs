@@ -36,7 +36,9 @@ test('schema: closed vocabularies, ranges and English-only are enforced (T2)', (
 // the 4 templates live channels use: style + enforcing reviewer (owner 2026-12-17)
 const LIVE = { 'editorial-deck': 'explainer-tech', 'editorial-deck-dark': 'finance-explainer', 'red-flags-explained': 'finance-explainer', 'old-verses-storybook': 'documentary' };
 // owner 2026-12-17 "turn on styles for all templates": every assignable template has a style; deprecated ones none
-const STYLED = { ...LIVE, 'cashflow-challenge-storybook': 'finance-explainer', 'money-flow-diagram': 'finance-explainer', 'mr-case-files-storybook': 'finance-explainer', 'paper-trail-storybook': 'finance-explainer', 'silicon-pulse-storybook': 'explainer-tech', 'switchboard-storybook': 'educational', 'systems-diagram': 'explainer-tech', 'iron-five-storybook': 'motivational', 'night-signal-storybook': 'educational', 'lecture-notes-paper': 'educational', 'living-map-atlas': 'documentary', 'living-images': 'documentary' };
+const STYLED = { ...LIVE, 'cashflow-challenge-storybook': 'finance-explainer', 'money-flow-diagram': 'finance-explainer', 'mr-case-files-storybook': 'finance-explainer', 'paper-trail-storybook': 'finance-explainer', 'silicon-pulse-storybook': 'explainer-tech', 'switchboard-storybook': 'educational', 'systems-diagram': 'explainer-tech', 'iron-five-storybook': 'motivational', 'night-signal-storybook': 'educational', 'lecture-notes-paper': 'educational', 'living-map-atlas': 'documentary', 'living-images': 'documentary',
+  // T2 (2026-12-23): the two looks of the dark deck share its style; not assigned to any channel yet
+  'editorial-deck-ledger': 'finance-explainer', 'editorial-deck-archive': 'finance-explainer' };
 
 test('K5: every registry entry still validates; every assignable template has its style and the low-bar enforcing reviewer', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {

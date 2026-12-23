@@ -4,6 +4,7 @@ import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFi
 import * as THREE from "three";
 import { cueTimes, cueTimesAnyOrder, heardAt, leadAt, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
 import { fitLabel, LABEL_LIMITS } from "./fit-text.mjs";
+import { paletteFor } from "./deck-palettes.mjs";
 
 // ============ CXB DECK — white editorial explainer ============
 // Re-measured from the reference video itself on 2026-12-12
@@ -44,20 +45,20 @@ let LABEL = "#475569";   // map column labels
 let TERM = "#0F172A";    // the usage meter's terminal window (dark in both themes)
 let GHOST = 0.18;        // T1 black-screen fix: waiting cards show as ghosts; brighter on dark so the page never reads as empty (reference ~30%)
 let DARK = false;        // dark theme: a waiting word ghosts in its full colour (pale-on-dark at 30% reads as an empty page)
-const PALETTES = {
-  light: { BG: "#FFFFFF", PAPER: "#FFFFFF", INK: "#0F172A", SLATE: "#94A3B8", LINE: "#E2E8F0", MUTED: "#64748B", SOFT: "#F8FAFC", PALE: "#CBD5E1", LABEL: "#475569", TERM: "#0F172A" },
-  // E47 (2026-12-16): Debt-Free Doctrine + Investor's Compass keep a dark identity on the editorial deck
-  dark: { BG: "#0F1216", PAPER: "#181D24", INK: "#E8ECF1", SLATE: "#3A4453", LINE: "#262D37", MUTED: "#94A0B2", SOFT: "#141920", PALE: "#3A4453", LABEL: "#9AA6B8", TERM: "#07090C" },
-};
-/** E47: set the surface/ink palette for this render (each Remotion tab renders one composition). */
+const MONTSERRAT = "Montserrat, Arial, sans-serif";
+const SERIF = "'Playfair Display', Georgia, serif";     // T2 V3: the archive look's display face (already bundled)
+let DISPLAY = MONTSERRAT; // headlines, spoken phrases, card titles, big numbers — set by the palette
+let RADIUS = 16;          // card corners — set by the palette (T2 V3: the archive look's printed cards are squarer)
+/** E47 + T2: set the surface/ink palette for this render (each Remotion tab renders one composition).
+ *  The palettes live in ./deck-palettes.mjs (light, dark, ledger, archive); an unknown mode is the white deck. */
 function applyPalette(mode?: string) {
-  const p = PALETTES[mode === "dark" ? "dark" : "light"];
+  const p = paletteFor(mode);
   BG = p.BG; PAPER = p.PAPER; INK = p.INK; SLATE = p.SLATE; LINE = p.LINE; MUTED = p.MUTED; SOFT = p.SOFT; PALE = p.PALE; LABEL = p.LABEL; TERM = p.TERM;
-  DARK = mode === "dark"; GHOST = DARK ? 0.3 : 0.18;
+  DARK = p.dark; GHOST = DARK ? 0.3 : 0.18;
+  DISPLAY = p.serif ? SERIF : MONTSERRAT; RADIUS = p.radius;
 }
 
-const DISPLAY = "Montserrat, Arial, sans-serif";
-const SANS = DISPLAY;                                  // the reference uses one family for prose
+const SANS = "Montserrat, Arial, sans-serif";          // the reference uses one family for prose (T2: stays sans on every palette)
 const MONO = "'JetBrains Mono', Consolas, monospace";  // data, keys, code
 const M = 112;           // left margin, measured 113 px
 const HEAD = 64;         // headline size, measured from a 45 px cap height
@@ -96,7 +97,7 @@ const tint = (hex: string, k: number) => {
 /** The offset-shadow colour for an entity: ink entities (actors) get slate, like "A client". */
 const toneOf = (colour: string) => (colour === INK || colour === MUTED ? SLATE : colour);
 
-const loadFonts = () => {
+const loadFonts = (serif = false) => {
   useEffect(() => {
     const h = delayRender("cxb fonts");
     const load = (family: string, file: string, weight: string) =>
@@ -104,10 +105,13 @@ const loadFonts = () => {
         const f = new FontFace(family, `url(${staticFile(file)})`, { weight });
         f.load().then((l) => { document.fonts.add(l); res(); }).catch(() => res());
       });
-    Promise.all([
+    const fonts = [
       load("Montserrat", "fonts/montserrat-var.ttf", "100 900"),
       load("JetBrains Mono", "fonts/jetbrains-mono.ttf", "100 800"),
-    ]).then(() => continueRender(h)).catch(() => continueRender(h));
+    ];
+    // T2 V3: only a palette that asks for the serif loads it
+    if (serif) fonts.push(load("Playfair Display", "fonts/playfair-display.ttf", "400 900"));
+    Promise.all(fonts).then(() => continueRender(h)).catch(() => continueRender(h));
   }, []);
 };
 
@@ -245,7 +249,7 @@ const Phrase: React.FC<{ text: string; words?: Word[]; accent?: string; top?: nu
 /** White card, 3 px slate border, SOLID offset shadow in the tone colour. The reference's card. */
 const Card: React.FC<{ tone?: string; depth?: number; style?: React.CSSProperties; children?: React.ReactNode }> = ({ tone, depth = SHADOW, style, children }) => {
   const A = useA();
-  return <div style={{ background: PAPER, border: `3px solid ${SLATE}`, borderRadius: 16, boxShadow: `${depth}px ${depth}px 0 0 ${tone || A}`, boxSizing: "border-box", ...style }}>{children}</div>;
+  return <div style={{ background: PAPER, border: `3px solid ${SLATE}`, borderRadius: RADIUS, boxShadow: `${depth}px ${depth}px 0 0 ${tone || A}`, boxSizing: "border-box", ...style }}>{children}</div>;
 };
 
 /** Solid rounded-square icon tile with a white glyph. */
@@ -1465,7 +1469,7 @@ const Mark: React.FC = () => {
 };
 
 export const CxbDeck: React.FC<any> = (props) => {
-  loadFonts();
+  loadFonts(paletteFor(props?.theme?.mode).serif);
   const { fps } = useVideoConfig();
   const u = (s: number) => Math.round(s * fps);
   const scenes: any[] = props?.scenes || [];
