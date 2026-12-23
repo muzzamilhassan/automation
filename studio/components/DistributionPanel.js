@@ -188,15 +188,15 @@ export default function DistributionPanel({ slug }) {
                 <span className="t-12 text-ink shrink-0">{p.platformLabel}</span>
                 <span className="t-11 text-faint shrink-0">{KIND[p.sourceKind] || 'Video'}</span>
                 {p.permalink ? (
-                  <a href={p.permalink} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-0 flex-1 hover:underline">
+                  <a href={p.permalink} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-[12rem] flex-1 hover:underline">
                     {p.title || p.sourceVideoId} <ExternalLink size={11} className="inline text-faint" aria-hidden />
                   </a>
                 ) : YT_ID.test(p.sourceVideoId) ? (
-                  <a href={`https://www.youtube.com/watch?v=${p.sourceVideoId}`} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-0 flex-1 hover:underline" title="The YouTube video this came from">
+                  <a href={`https://www.youtube.com/watch?v=${p.sourceVideoId}`} target="_blank" rel="noreferrer" className="t-13 text-ink break-words min-w-[12rem] flex-1 hover:underline" title="The YouTube video this came from">
                     {p.title || p.sourceVideoId} <ExternalLink size={11} className="inline text-faint" aria-hidden />
                   </a>
                 ) : (
-                  <span className="t-13 text-ink break-words min-w-0 flex-1">{p.title || p.sourceVideoId}</span>
+                  <span className="t-13 text-ink break-words min-w-[12rem] flex-1">{p.title || p.sourceVideoId}</span>
                 )}
                 <span className="t-11 text-faint tnum shrink-0">{fmtWhen(p.publishedAt || p.createdAt)}</span>
                 {canAct && p.canCancel ? (
