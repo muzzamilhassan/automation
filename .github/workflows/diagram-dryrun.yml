@@ -107,6 +107,29 @@ jobs:
         if: ${{ inputs.plan_only != '1' && inputs.ab_spread == '1' }}
         run: node longvideo/render-deck-ab.mjs "${{ inputs.slug }}" "longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/episode-nospread.mp4" 2>&1 | grep -v -E "Rendered [0-9]+/|Encoded [0-9]+/"
 
+      # docs/superpowers/specs/2026-12-23-dryrun-motion-measure.md: still/black numbers measured HERE, attached as a
+      # few-KB artifact — the 30–50 MB episode often fails to download to the owner's laptop. Never fails the run.
+      - name: 📏 Motion measure (stills, black)
+        if: ${{ inputs.plan_only != '1' }}
+        continue-on-error: true
+        run: |
+          D="longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun"
+          if node scripts/motion-measure.mjs "$D/episode.mp4" "$D/props.json" --out "$D/motion"; then
+            echo "::notice::motion: $(head -1 "$D/motion/motion.txt")"
+          else
+            echo "::warning::motion measure failed — the episode artifact is still attached"
+          fi
+
+      - name: 📏 Attach the motion numbers
+        if: ${{ inputs.plan_only != '1' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: motion-${{ inputs.slug }}-${{ github.run_id }}
+          path: longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/motion/
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: ⬆️ Attach the rendered episode
         if: ${{ inputs.plan_only != '1' }}
         uses: actions/upload-artifact@v4
