@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "j6EaoL7aKaQ",
-        "publishAt": "2026-12-20T23:35:00Z",
-        "title": "Low turnover = deep institutional knowledge"
+        "videoId": "TKBfiRpxNIQ",
+        "publishAt": "2026-12-23T23:35:00Z",
+        "title": "Benchmark Pressure Forces Managers into Inflated Equities"
       }
     ],
     "imageDate": "2026-10-17",
@@ -233,6 +233,11 @@
         "t": "Low turnover = deep institutional knowledge",
         "at": "2026-12-20T23:35:00Z",
         "v": "j6EaoL7aKaQ"
+      },
+      {
+        "t": "Benchmark Pressure Forces Managers into Inflated Equities",
+        "at": "2026-12-23T23:35:00Z",
+        "v": "TKBfiRpxNIQ"
       }
     ],
     "cooldownSeeds": [
@@ -240,8 +245,8 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-19",
-      "count": 2
+      "date": "2026-12-22",
+      "count": 1
     },
     "usedLongSeeds": [
       "The 3 Secrets to Building Wealth",
@@ -255,14 +260,15 @@
       "7 Asset that can make u wealthy over time #motivation #psychology #HumanImprovement",
       "Remembering the life and legacy of billionaire investor Warren Buffett",
       "Can you last 150 seconds? 📱 #Shorts",
-      "Market Talk - SNL"
+      "Market Talk - SNL",
+      "Quotex | Quotex Compounding Secret Strategy | Quotex Trading Strategy"
     ],
     "todayTopic": {
       "at": "2026-11-18",
       "topic": "What Happened to My GTA 6 Investment?"
     },
     "clipQueue": {
-      "lastRunId": "49711341387",
+      "lastRunId": "50576416837",
       "doneRuns": [
         "local-1793178354288",
         "local-1794755374545",
@@ -274,59 +280,44 @@
         "46818266876",
         "47999349956",
         "49072375179",
-        "49711341387"
+        "49711341387",
+        "50576416837"
       ],
-      "docTitle": "The Hidden Clock Behind Quality Investing | Market Wisdom",
-      "createdAt": "2026-12-16T04:00:14.925Z",
-      "local": true,
+      "docTitle": "Why Investor Herding Breaks Valuation Models",
+      "createdAt": "2026-12-23T00:37:46.227Z",
       "clips": [
         {
           "part": 1,
-          "title": "The hidden clock ticking behind great investors",
+          "title": "Benchmark Pressure Forces Managers into Inflated Equities",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553510",
-          "startSec": 407.8,
-          "durSec": 21.1,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-01.mp4",
-          "postedAt": "2026-12-17T03:07:25.579Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924817934",
+          "startSec": 428.2,
+          "durSec": 22,
+          "postedAt": "2026-12-23T00:37:52.081Z"
         },
         {
           "part": 2,
-          "title": "Quality: the steady compass when markets swing",
+          "title": "Why Rational Valuation Models Break Down",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553578",
-          "startSec": 172.5,
-          "durSec": 22.4,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-02.mp4",
-          "postedAt": "2026-12-18T03:09:13.315Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924817995",
+          "startSec": 143,
+          "durSec": 21
         },
         {
           "part": 3,
-          "title": "Benjamin Graham spots overpriced stocks",
+          "title": "Tracking Investor Focus and Retail Transaction Volume",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553650",
-          "startSec": 52.2,
-          "durSec": 23.7,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-03.mp4",
-          "postedAt": "2026-12-19T03:07:55.633Z"
-        },
-        {
-          "part": 4,
-          "title": "Low turnover = deep institutional knowledge",
-          "asset": "clip-04.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/888553723",
-          "startSec": 41.7,
-          "durSec": 20.2,
-          "file": "tt-lf/clipfeed-investors-compass/clips/clip-04.mp4",
-          "postedAt": "2026-12-20T03:07:13.012Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924818048",
+          "startSec": 560.1,
+          "durSec": 23.7
         }
       ]
     },
-    "clipLastPostDate": "2026-12-20",
+    "clipLastPostDate": "2026-12-23",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-22T06:37:09.572Z"
+      "checkedAt": "2026-12-23T00:32:38.089Z"
     }
   },
   "money-rulebook": {
