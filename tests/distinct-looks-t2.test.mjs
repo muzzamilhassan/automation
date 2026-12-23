@@ -148,9 +148,10 @@ const sha = (ps) => crypto.createHash('sha256').update(ps.join('\n=====\n')).dig
 test('V6: with no bias every planner prompt is byte-identical to today\'s (fixture hashes, both pacings)', async () => {
   // hashes taken from the planner BEFORE T2 (origin/main 4424ac17), 14 chapters × 3 calls each
   assert.equal(sha(await promptsFor({})), 'de5a45aea889da4779cf22aab664674ef326ebe52501a00a4ba3a139680d06db');
-  // sentence pacing re-pinned 23 Dec: T1a F16/F17 (spec 2026-12-20-motion-floor-t1a-editorial.md) add two sentence-mode rules
-  assert.equal(sha(await promptsFor({ scenePacing: 'sentence' })), 'f3bba2f9dba32f97f7fbeb44108be231d944175fab0711e66e6aa17ae9aa3b72');
-  assert.equal(sha(await promptsFor({ scenePacing: 'sentence', sceneBias: 'maps' })), 'f3bba2f9dba32f97f7fbeb44108be231d944175fab0711e66e6aa17ae9aa3b72', 'an unknown bias is ignored');
+  // sentence pacing re-pinned 23 Dec: T1a F16/F17 (spec 2026-12-20-motion-floor-t1a-editorial.md) add two sentence-mode rules;
+  // re-pinned again 23 Dec: number scale N1 (spec 2026-12-23-number-scale-hint.md) adds one sentence-mode rule
+  assert.equal(sha(await promptsFor({ scenePacing: 'sentence' })), '4a8b2b893f854a77efeaac5ce090356760115dc5418c601301f301f13ae2bf1a');
+  assert.equal(sha(await promptsFor({ scenePacing: 'sentence', sceneBias: 'maps' })), '4a8b2b893f854a77efeaac5ce090356760115dc5418c601301f301f13ae2bf1a', 'an unknown bias is ignored');
 });
 
 test('V6 charts: each chapter prompt gets one chart-first rule naming the scenes that say a number', () => {
