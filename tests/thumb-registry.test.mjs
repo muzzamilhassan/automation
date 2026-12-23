@@ -283,13 +283,15 @@ describe('P5-T4 — the launch thumb-set assignments (kit JSONB, D13)', () => {
   const LAUNCH_SLUGS = ['money-rulebook', 'investors-compass', 'debt-free-doctrine', 'quotequarry'];
   const catalogOrder = (ids) => [...ids].sort((a, b) => QA_POOL.indexOf(a) - QA_POOL.indexOf(b));
 
-  test('each of the four launch channels declares kit.thumbTemplates with 2-3 ids (D13 storage)', () => {
+  // feedback r1 A2 (2026-11-20): the panel's picker lets the owner tick 2-5 designs that rotate on uploads (the launch
+  // sets had 2-3; quotequarry was re-picked in the panel on 2026-11-23 with 4).
+  test('each of the four launch channels declares kit.thumbTemplates with 2-5 ids (D13 storage, feedback r1 A2)', () => {
     for (const slug of LAUNCH_SLUGS) {
       const ch = CHANNELS.find((c) => c.slug === slug);
       assert.ok(ch, `${slug} is a launch channel in yt-mcp/studio-channels.json`);
       const set = ch.kit?.thumbTemplates;
       assert.ok(Array.isArray(set), `${slug}.kit.thumbTemplates is declared (the D13 JSONB key)`);
-      assert.ok(set.length >= 2 && set.length <= 3, `${slug} carries 2-3 designs, got ${set?.length}`);
+      assert.ok(set.length >= 2 && set.length <= 5, `${slug} carries 2-5 designs, got ${set?.length}`);
     }
   });
 
@@ -301,7 +303,9 @@ describe('P5-T4 — the launch thumb-set assignments (kit JSONB, D13)', () => {
     );
   });
 
-  test('every assigned id on every active channel is an eligible launch design, niche-matched to the channel\'s EXACT niche string', () => {
+  // feedback r1 A1/A4 (2026-11-20): the panel shows EVERY registry design, not only the niche's, and saves any known id —
+  // so the bar is "a known design the engine can draw", no longer "bound to the channel's exact niche string".
+  test('every assigned id on every active channel is a known registry design (feedback r1 A4) — none silently drops', () => {
     const { designs } = loadThumbRegistry();
     const byId = new Map(designs.map((d) => [d.id, d]));
     for (const ch of CHANNELS.filter((c) => c.active)) {
@@ -310,11 +314,7 @@ describe('P5-T4 — the launch thumb-set assignments (kit JSONB, D13)', () => {
       assert.ok(CANONICAL_NICHES.includes(ch.niche), `${ch.slug} niche string is in the closed D17 vocabulary`);
       for (const id of set) {
         const d = byId.get(id);
-        assert.ok(d, `${ch.slug} assigned "${id}" — a needsPhoto:false launch design (unknown/photo ids would silently drop at the seam)`);
-        assert.ok(
-          d.niches.includes(ch.niche),
-          `${ch.slug} (${ch.niche}): assigned "${id}" binds that exact niche string — got [${d.niches.join(', ')}]`,
-        );
+        assert.ok(d, `${ch.slug} assigned "${id}" — a registry design (unknown ids would silently drop at the seam)`);
       }
     }
   });
@@ -322,7 +322,8 @@ describe('P5-T4 — the launch thumb-set assignments (kit JSONB, D13)', () => {
   test('the T2d loader resolves each launch channel\'s FULL assigned set (assigned ∩ eligible, catalog order)', () => {
     for (const slug of LAUNCH_SLUGS) {
       const ch = CHANNELS.find((c) => c.slug === slug);
-      const picks = pickCandidates(ch.niche, 3, { assignedIds: ch.kit.thumbTemplates });
+      // as many slots as designs: the engine rotates through the whole set across uploads (lastPickedId)
+      const picks = pickCandidates(ch.niche, ch.kit.thumbTemplates.length, { assignedIds: ch.kit.thumbTemplates });
       assert.deepEqual(
         idsOf(picks),
         catalogOrder(ch.kit.thumbTemplates),
@@ -332,8 +333,8 @@ describe('P5-T4 — the launch thumb-set assignments (kit JSONB, D13)', () => {
   });
 
   test('P5-T6 D2: the de-overlapped assignment sets — gold-standard no longer blankets 3 of 4 channels', () => {
+    // quotequarry is not pinned: the owner re-picked its designs in the panel on 2026-11-23 (2471c275)
     const EXPECTED = {
-      quotequarry: ['slab-quote', 'serif-frame', 'plinth'],
       'investors-compass': ['gold-standard', 'coinflip', 'price-fight'],
       'money-rulebook': ['price-fight', 'ledger', 'coinflip'],
       'debt-free-doctrine': ['gold-standard', 'pillar'],
