@@ -12,13 +12,13 @@ Criteria that are PASS in code still get one live check on the deployed site; th
 
 `tests/svc-public-service-qa.test.mjs` keeps this file honest: it checks every SVC-1..40 has exactly one row with a valid status, and that every test file and quoted test name below really exists in that file.
 
-## Summary (2026-12-23, `main` at the S10 commit)
+## Summary (2026-12-23, updated after S9 landed at `6de1898a`)
 
 | Status | Count | Criteria |
 |---|---|---|
-| PASS | 37 | SVC-1 to SVC-32, SVC-35 to SVC-37, SVC-39, SVC-40 |
+| PASS | 39 | SVC-1 to SVC-37, SVC-39, SVC-40 |
 | PENDING-OWNER | 1 | SVC-38 (signed-out `/` → `/welcome` needs `SVC_OPEN=on` and a deploy) |
-| GAP | 2 | SVC-33, SVC-34 (slice S9, pipeline confirm, still in progress in its own worktree; not on `origin/main` at the S10 rebase) |
+| GAP | 0 | none (SVC-33 and SVC-34 were GAP at the S10 commit; S9 built them, see `docs/qa/svc-s9-qa.md`) |
 
 Test run for this file: `node --test tests/svc-*.test.mjs tests/social-*.test.mjs tests/tiktok-*.test.mjs` (47 files) → **tests 579, pass 579, fail 0**, before S10's own test was added (see "Evidence").
 
@@ -58,8 +58,8 @@ Test run for this file: `node --test tests/svc-*.test.mjs tests/social-*.test.mj
 | SVC-30 | TikTok's "unaudited client" answer fails the post with "TikTok only allows private accounts until our app's audit is done" | S6, S7 | `tests/svc-publisher.test.mjs` "row 13: adapter outcomes"; `tests/tiktok-adapter.test.mjs` "row 16: init errors"; `tests/tiktok-api.test.mjs` "row 16: every TikTok answer maps to the D7 error classes" | S7 row 13; S6 row 16 | PASS |
 | SVC-31 | While `SVC_PUBLISH` is off, creator posts are held and go out when it's on again | S7 | `tests/svc-publisher.test.mjs` "row 5 (SVC-31): SVC_PUBLISH off" | S7 row 5 | PASS |
 | SVC-32 | Public publisher logs show only an 8-character id and the status; no token, upload URL, blob URL, caption, email or open_id anywhere | S6, S7 | `tests/svc-publisher.test.mjs` "row 16 (SVC-32): log spy"; `tests/tiktok-adapter.test.mjs` "row 17 (SVC-32): no outcome carries a token"; `tests/svc-tiktok-connect.test.mjs` "row 17 (D12): no token, secret, open_id or code" | S7 row 16 (+ Neon: 6 real log lines); S6 row 17 | PASS |
-| SVC-33 | A pipeline short/clip for a channel with TikTok linked to the operator's account writes one "awaiting confirm" row and sends one phone push with the composer link | S9 | none on `main` yet (S9 owns `lib/social/enqueue.mjs`, `DistributionPanel.js`, `/api/social/destinations`) | S9 in progress | GAP |
-| SVC-34 | A pipeline TikTok row posts only after the owner confirms in the composer; unconfirmed after 7 days → cancelled | S9 (S3 store part) | partial building block only: `tests/svc-store-media.test.mjs` "D9: confirmPost also confirms the operator"; the 7-day cancel and the enqueue side are S9 | S9 in progress | GAP |
+| SVC-33 | A pipeline short/clip for a channel with TikTok linked to the operator's account writes one "awaiting confirm" row and sends one phone push with the composer link | S9 | `tests/social-enqueue-tiktok.test.mjs` "ONE awaiting_confirm row, no consent" "ONE ntfy push with the channel, the title and the composer link" "shadow mode never writes a real TikTok row"; `tests/social-tiktok-destination.test.mjs` "POST links the channel"; `tests/social-enqueue-s9-pin.test.mjs` (FB/IG enqueue byte-identical while no TikTok is linked) | `docs/qa/svc-s9-qa.md` rows 1–10, 14–16; rolled-back Neon rehearsal (one row, one push, idempotent repeat). Real post needs T1 | PASS |
+| SVC-34 | A pipeline TikTok row posts only after the owner confirms in the composer; unconfirmed after 7 days → cancelled | S9 (S3 store part) | `tests/svc-s9-publisher.test.mjs` "a pipeline TikTok row with no consent goes back to awaiting_confirm"; `tests/social-enqueue-tiktok.test.mjs` "the awaiting_confirm row is never claimed by the publisher"; `tests/social-tiktok-destination.test.mjs` "only pipeline TikTok rows waiting 7 days are cancelled"; `tests/svc-store-media.test.mjs` "D9: confirmPost also confirms the operator" | `docs/qa/svc-s9-qa.md` rows 11–13; rehearsal: 6 days → 0 cancelled, 8 days → 1 `not_confirmed`. The 7-day cancel runs in the daily svc cleanup, so it needs that schedule switched on | PASS |
 | SVC-35 | Facebook and Instagram pipeline posting is unchanged | S3, S7 | `tests/social-publisher-pipeline-pin.test.mjs` "SVC-35 pin: a mixed live run" "SVC-35: with the svc wiring present (SVC_PUBLISH off)"; every other `tests/social-*.test.mjs` | S7 rows 1–3; S3 rows 2, 13 | PASS |
 | SVC-36 | Delete my account revokes and deletes every account, cancels posts, deletes videos and records, and the creator; leftovers finish within 24 h | S3, S8 | `tests/svc-deletion.test.mjs` "SVC-36: deleting an account signs out" "SVC-36: a failed TikTok revoke does not block deletion"; `tests/svc-cleanup.test.mjs` "N2 / D6 / SVC-36: --apply finishes pending deletions"; `tests/svc-store-media.test.mjs` "SVC-36: deleteCreatorData removes the creator" | S8 rows 1–7, 19 (+ Neon: 41 pass) | PASS |
 | SVC-37 | The Meta data-deletion endpoint rejects a bad signature and returns `{url, confirmation_code}` for a good one | S8 | `tests/svc-deletion.test.mjs` "SVC-37: a bad signature is 400" "SVC-37: a Meta user who never became a creator gets" | S8 rows 8–10 (+ real server 400) | PASS |
