@@ -18,6 +18,9 @@ const STAFF_CHANNEL_ROUTES = new Set(['/api/channels/schedule', '/api/channels/c
 const CLIENT_CHANNEL_ROUTES = new Set(['/api/channels/flow', '/api/channels/keys', '/api/channels/readiness']);
 
 const RULES = [
+  // #132 public service S8 (spec D14): the operator console — owner only, in
+  // the panel zone (panel session), never the creator zone (/app, /api/svc/).
+  { match: (p) => p === '/svc-admin' || p.startsWith('/svc-admin/') || p === '/api/svc-admin' || p.startsWith('/api/svc-admin/'), roles: OWNER },
   // owner + staff channel controls (checked before the owner-only channel rule)
   { match: (p) => STAFF_CHANNEL_ROUTES.has(p), roles: OWNER_STAFF },
   // owner only — settings, wizard/channel management, connect-link minting, team,

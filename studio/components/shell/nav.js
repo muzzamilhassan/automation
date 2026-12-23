@@ -83,6 +83,8 @@ const SCREENS = [
   { href: '/usage', label: 'AI usage', icon: Gauge, group: 'Settings', desc: 'AI calls, tokens and failures', keywords: ['usage', 'quota ledger'] },
   { href: '/users', label: 'Team', icon: UsersIcon, group: 'Settings', desc: 'Who can sign in and what they can do', keywords: ['users', 'user admin'] },
   { href: '/sessions', label: 'Sign-ins', icon: MonitorSmartphone, group: 'Settings', desc: 'Devices signed in to the panel', keywords: ['sessions'] },
+  // #132 S8 (spec D14): the public service's operator console (owner only, route-roles)
+  { href: '/svc-admin', label: 'Quarry Studio creators', icon: UsersIcon, group: 'Settings', desc: 'Creators using the public posting service: approve, suspend, reactivate', keywords: ['svc', 'creators', 'operator', 'suspend', 'waitlist'] },
 ];
 
 export const ALL_NAV_ITEMS = [

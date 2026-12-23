@@ -1,0 +1,66 @@
+# 🧹 Quarry Studio svc cleanup (#132 public service, slice S8). Touches ONLY
+# creator-service data: finishes pending account deletions, deletes due
+# videos from the private svc Blob store (deleted by the creator, 24 h after
+# their posts finished, never scheduled after 3 days — the Vercel Hobby
+# guards) and removes dead creator sessions. Never the owner's pipeline rows.
+#
+# OFF by default: the daily schedule is commented out. To switch it on (owner):
+#   1. add the GitHub secrets SVC_BLOB_READ_WRITE_TOKEN (same value as Vercel)
+#      and, once TikTok works, SVC_TIKTOK_CLIENT_KEY / SVC_TIKTOK_CLIENT_SECRET
+#      (DATABASE_URL and MASTER_KEY already exist for the social publisher);
+#   2. run this workflow once by hand ("dry" shows what it would delete);
+#   3. uncomment the two schedule lines below.
+# Without DATABASE_URL, SVC_BLOB_READ_WRITE_TOKEN or MASTER_KEY the run prints a notice and succeeds.
+# Logs are public (public repo): counts and 8-character id prefixes only.
+name: 🧹 svc cleanup
+
+on:
+  # schedule:
+  #   - cron: '0 3 * * *'   # daily 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry = only count what would be deleted; apply = really delete"
+        required: false
+        default: "dry"
+        type: choice
+        options: ["dry", "apply"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: svc-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@v4
+
+      - name: ⚙️ Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: 📦 Install dependencies
+        run: npm install
+
+      - name: 🧹 Clean svc data
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          SVC_BLOB_READ_WRITE_TOKEN: ${{ secrets.SVC_BLOB_READ_WRITE_TOKEN }}
+          SVC_TIKTOK_CLIENT_KEY: ${{ secrets.SVC_TIKTOK_CLIENT_KEY }}
+          SVC_TIKTOK_CLIENT_SECRET: ${{ secrets.SVC_TIKTOK_CLIENT_SECRET }}
+          # a scheduled run applies; a manual run applies only when asked
+          MODE: ${{ github.event_name == 'schedule' && 'apply' || inputs.mode }}
+        run: |
+          if [ "$MODE" = "apply" ]; then
+            node scripts/svc-cleanup.mjs --apply
+          else
+            node scripts/svc-cleanup.mjs
+          fi
