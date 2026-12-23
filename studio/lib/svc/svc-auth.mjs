@@ -264,3 +264,21 @@ export async function completeGoogleSignIn({ url, cookieHeader = '', ip = '', us
   const dest = creator.status === 'waitlisted' ? '/app?waitlisted=1' : safeSvcNext(saved.n);
   return { location: `${u.origin}${dest}`, setCookies: [clearState, svcCookieHeader(cookie)] };
 }
+
+/**
+ * POST /api/svc/logout (SVC-10): revoke THIS device's session row, then the
+ * route clears the cookie. Never fails — a half-valid cookie must always be
+ * clearable. → { revoked: boolean }
+ */
+export async function signOut(req, deps = {}) {
+  const store = deps.store || svcStore();
+  try {
+    const claims = await parseSvcCookie(readCookie(req.headers.get('cookie'), SVC_COOKIE));
+    if (!claims) return { revoked: false };
+    const r = await store.revokeSession(await hashSvcToken(claims.t));
+    if (r.ok && r.revoked) (deps.log || console.log)(`[svc] sign-out svc:${claims.c}`);
+    return { revoked: r.ok === true && r.revoked > 0 };
+  } catch {
+    return { revoked: false };
+  }
+}

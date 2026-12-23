@@ -387,3 +387,15 @@ test('/api/svc/me view: no secrets, N6 limits, TikTok audit flag off by default'
   assert.deepEqual(v, { id: CID, name: 'A', email: 'a@b.c', status: 'active', isOperator: false, limits: { media: 10, uploads30d: 30 }, tiktokAudited: false });
   assert.equal(auth.creatorView({ id: CID, status: 'active' }, { SVC_TIKTOK_AUDITED: 'on' }).tiktokAudited, true);
 });
+
+test('SVC-10: signOut revokes THIS device\'s session; other devices of the creator stay signed in', async () => {
+  const store = memStore();
+  const a = await cookieFor(store);
+  const b = await cookieFor(store);
+  assert.deepEqual(await auth.signOut(req(a), { store, log: () => {} }), { revoked: true });
+  assert.equal(await auth.getCreator(req(a), { store }), null);
+  assert.ok(await auth.getCreator(req(b), { store }));
+  assert.deepEqual(await auth.signOut(req(''), { store }), { revoked: false });
+  assert.deepEqual(await auth.signOut(req('qs_svc=forged.cookie'), { store }), { revoked: false });
+  assert.deepEqual(await auth.signOut(req(b), { store: memStore({ down: true }) }), { revoked: false }, 'never throws');
+});
