@@ -280,3 +280,34 @@ test('F16/F17 with a look\'s scene_bias: the sentence rules and the bias rule ar
   assert.match(both, /THIS LOOK IS CHART-FIRST/);
   assert.doesNotMatch(editorialChapterPrompt({ key: 'ch1', title: 'The bill', sentences: [] }, g, { bias: 'charts' }), /never two "title" scenes in a row/);
 });
+
+// ---------------------------------------------------------------- F20: a chart needs two bars (sentence mode)
+// CI dry run 51327186074: three `bars` scenes drew a single bar — nothing to compare. Sentence mode rejects them as a
+// SHAPE problem, so the existing retry asks again; with the option off a one-bar chart passes exactly as today.
+const oneBar = { t: 'bars', headline: 'Power per question', accent: 'question', panel: 'Watt hours', bars: [{ label: 'Gemini', v: 0.24, colour: 'blue' }] };
+const twoBars = { ...oneBar, bars: [...oneBar.bars, { label: 'ChatGPT', v: 0.34, colour: 'violet' }] };
+const barsSaid = 'Gemini uses 0.24 watt hours and ChatGPT uses 0.34 watt hours.';
+
+test('F20 on: a "bars" scene with one bar is a shape problem; two bars pass', () => {
+  assert.ok(sceneProblems(oneBar, barsSaid, { fit: true, spelled: true }).some((e) => /at least 2 bars/.test(e)));
+  assert.deepEqual(sceneProblems(twoBars, barsSaid, { fit: true, spelled: true }), []);
+  assert.equal(repairScene(oneBar, barsSaid).sc.bars.length, 1, 'never repaired: no bar is invented');
+});
+
+test('F20 off: a one-bar chart passes exactly as today', () => {
+  assert.deepEqual(sceneProblems(oneBar, barsSaid), []);
+});
+
+test('F20 on: the planner retries a one-bar chart and keeps the two-bar answer; off keeps the one bar', async () => {
+  const sk = [{ key: 'ch1', title: 'One tiny question', sentences: [barsSaid] }];
+  let calls = 0;
+  const answers = [{ scenes: [{ n: 1, ...oneBar }] }, { scenes: [{ n: 1, ...twoBars }] }];
+  const call = async () => answers[calls++];
+  const on = await planEditorial(sk, { call, attempts: 2, scenePacing: 'sentence' });
+  assert.equal(calls, 2, 'the existing retry, no extra call');
+  assert.equal(on.scenes[0].deck.bars.length, 2);
+  calls = 0;
+  const off = await planEditorial(sk, { call, attempts: 2 });
+  assert.equal(calls, 1, 'off: the first answer is accepted');
+  assert.equal(off.scenes[0].deck.bars.length, 1);
+});
