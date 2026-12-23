@@ -149,13 +149,13 @@ export default function Composer({ postId }) {
       ) : null}
 
       <div className="grid gap-5 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
-        <div>
+        <div className="w-full max-w-[220px] mx-auto md:max-w-none md:mx-0">
           <p className="t-13 font-semibold text-ink mb-1">Preview</p>
           {post.hasPreview ? (
             preview ? (
               <video src={`/api/svc/media/${encodeURIComponent(post.mediaId)}/preview`} controls playsInline preload="metadata" className="w-full rounded-lg border border-line bg-black" style={{ aspectRatio: '9 / 16' }} />
             ) : (
-              <button type="button" onClick={() => setPreview(true)} className="w-full rounded-lg border border-line bg-surface-2 flex flex-col items-center justify-center gap-2 t-13 text-ink" style={{ aspectRatio: '9 / 16' }}>
+              <button type="button" data-kit="tile" onClick={() => setPreview(true)} className="w-full rounded-lg border border-line bg-surface-2 flex flex-col items-center justify-center gap-2 t-13 text-ink" style={{ aspectRatio: '9 / 16' }}>
                 <Play size={22} /> Show the video
               </button>
             )
