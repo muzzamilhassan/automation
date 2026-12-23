@@ -1604,7 +1604,7 @@ if (DOC_STYLE?.plain_english?.rewrite && !plainEnglishRecord.error) {
 // plan from the same topic, brief and facts the writer had, code gates, a judge from another provider, a code choice —
 // STORED with the script for review, never used: the words, title, thumbnail and render are exactly as without it.
 // Off unless the channel kit sets hookConcepts (shadow | on); only the review (generate-only) run, which stores it.
-// Its own time budget (≤ 90 s, never past this child's 15-minute limit); any failure = one log line, nothing else.
+// Its own time budget (≤ 120 s, never past this child's 15-minute limit); any failure = one log line, nothing else.
 let storyPlanRecord = null;
 if (GENERATE_ONLY) {
   try {

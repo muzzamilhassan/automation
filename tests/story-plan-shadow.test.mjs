@@ -108,6 +108,11 @@ test('SP18 the real call path: routeAndCall script-gen with the time left; the j
   const call = makeRouteCall({ slug: 'yt-bot', jobId: 'story-plan:yt-bot:2026-12-23', route, routing });
   const a = await call('P', { purpose: 'plan', timeoutMs: 4000.4 });
   await call('J', { purpose: 'judge', avoidProvider: 'gemini', timeoutMs: 3000 });
+  // each provider attempt is capped (75 s default), so a slow first provider leaves time for the next
+  await makeRouteCall({ slug: 'yt-bot', jobId: 'j', route, routing })('P', { purpose: 'plan', timeoutMs: 110000 });
+  assert.equal(calls[2].timeoutMs, 75000);
+  await makeRouteCall({ slug: 'yt-bot', jobId: 'j', route, routing, attemptMs: 20000 })('P', { purpose: 'plan', timeoutMs: 110000 });
+  assert.equal(calls[3].timeoutMs, 20000);
   assert.deepEqual(a, { ok: true, content: '{}', provider: 'groq', model: 'm', attempts: [{ provider: 'groq', ok: true }], error: undefined });
   assert.deepEqual(calls[0], { cap: 'script-gen', jobId: 'story-plan:yt-bot:2026-12-23:plan', timeoutMs: 4000, routes: null });
   assert.deepEqual(calls[1].routes, ['groq', 'mistral', 'gemini']);
