@@ -100,7 +100,8 @@ test('#120 R3+R4 source: literal fallback gone, both strip sites present', () =>
   // upsertChannel's DB-down fallback drops tokenEnc before the repo write
   const fallback = src.slice(src.indexOf('// repo fallback (original logic)'), src.indexOf('// Admin-panel review #5'));
   assert.match(fallback, /const \{ tokenEnc: _dropped, \.\.\.repoEntry \} = entry;/);
-  assert.match(fallback, /channels\.push\(\{ \.\.\.repoEntry, kit \}\);/, 'the pushed entry is the STRIPPED one');
+  // kit merge on save (2026-12-23): the kit is merged with the stored entry's
+  assert.match(fallback, /channels\.push\(\{ \.\.\.repoEntry, kit: mergeKit\(stored\?\.kit, kit\) \}\);/, 'the pushed entry is the STRIPPED one');
   assert.doesNotMatch(fallback, /channels\.push\(\{ \.\.\.entry, kit \}\);/, 'the old full-entry push is gone');
   // writeRegistry strips unconditionally on every entry, belt-and-suspenders
   const wr = src.slice(src.indexOf('export async function writeRegistry'));
