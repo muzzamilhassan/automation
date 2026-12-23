@@ -13,7 +13,7 @@ This runbook covers the Meta developer app that posts our videos to Facebook Pag
 | App type | Business, with **no business portfolio** connected |
 | Status | **Published** (Live), so posts are public |
 | Use cases | "Manage everything on your Page" and "Manage messaging & content on Instagram". No others. |
-| Permissions | `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish` |
+| Permissions | `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`, plus since 2026-12-23 (Phase 4 stats) `read_insights` (Page use case) and `instagram_manage_insights` (Instagram use case). Studio requests the last two through Vercel `META_EXTRA_SCOPES=read_insights,instagram_manage_insights` |
 | App Review | Not needed: we only post to our own Pages and accounts (Standard Access) |
 | App domain | `muzzamilhassan.github.io` |
 | Privacy policy | https://muzzamilhassan.github.io/quarrystudio/meta-privacy.html |
@@ -191,3 +191,7 @@ And the real test of visibility: open a recent Reel in a **logged-out** (private
 - Spec: `docs/superpowers/specs/2026-12-12-social-distribution-phase0-1-design.md`
 - Evidence for this setup: `docs/qa/social-phase0-qa.md` (rows 9–11)
 - Meta docs: [App modes](https://developers.facebook.com/docs/development/build-and-test/app-modes/) · [Page Reels publishing](https://developers.facebook.com/docs/video-api/guides/reels-publishing/) · [Instagram content publishing](https://developers.facebook.com/docs/instagram-platform/content-publishing/)
+
+## 9. Change log
+
+- **2026-12-23:** `read_insights` (inside "Manage everything on your Page") and `instagram_manage_insights` (inside "Manage messaging & content on Instagram") were added; both show "Ready for testing". The app is still Published with exactly 2 use cases. Vercel Production got `META_EXTRA_SCOPES`, and Facebook was reconnected from Studio (all 4 Pages, all 4 Instagram accounts). In Neon, every account now holds the 2 new scopes. The first stats run (analytics-nightly run 51223906743) read Facebook Reel numbers with the **Page key** (`social_insights_probe`: `ok key=page`). Instagram stats are probed once the first Instagram Reel is published.
