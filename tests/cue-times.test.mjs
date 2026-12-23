@@ -142,3 +142,42 @@ test('F11 renderer: set-like scenes use the any-order cue; sequences keep readin
   for (const name of ['SFlow', 'STitle', 'STimeline', 'SQuote']) assert.doesNotMatch(body(name), /cueTimesAnyOrder\(/, name);
   assert.match(body('SCompare'), /rowTimes\(s\.words/, 'compare rows keep their in-order cue');
 });
+
+// ---------------------------------------------------------------- F12: the lead card goes solid on the voice, not on the cut
+import { leadAt, heardAt } from '../explainer/remotion/cue-times.mjs';
+
+// IC 20 Dec, scene 18 (tree): the panel "Expectation of price surges" is said at 3.9 s, the first row at 3.5 s
+const bull = W([['Bullish', 300], ['sentiment', 900], ['active', 3500], ['expectation', 3900], ['surges', 6000], ['across', 6700]]);
+
+test('F12 heardAt: the first time the voice says the item\'s word, or null', () => {
+  assert.equal(heardAt(bull, { text: 'Expectation of price surges' }), 3.9);
+  assert.equal(heardAt(bull, { text: 'Anything', cue: 'surges' }), 6.0);
+  assert.equal(heardAt(bull, { text: 'Never said' }), null);
+  assert.equal(heardAt(bull, 'across the board'), 6.7);
+});
+
+test('F12 on, numbered chapter: the lead card goes solid on its cued time', () => {
+  assert.equal(leadAt(withSpread(bull, 8.9), 2, Math.min(3.9, 3.5)), 3.5);
+  assert.equal(leadAt(withSpread(bull, 8.9), 1, 7.3), 7.3);
+});
+
+test('F12 hook/outro (chapter 0 or none), spread off, or nothing heard: null = today\'s time', () => {
+  assert.equal(leadAt(withSpread(bull, 8.9), 0, 3.5), null, 'hook and outro keep the on-the-cut start');
+  assert.equal(leadAt(withSpread(bull, 8.9), undefined, 3.5), null);
+  assert.equal(leadAt(bull, 2, 3.5), null, 'spread mode off');
+  assert.equal(leadAt(withSpread(bull, 0), 2, 3.5), null);
+  assert.equal(leadAt(withSpread(bull, 8.9), 2, Infinity), null, 'nothing heard');
+  assert.equal(leadAt(withSpread(bull, 8.9), 2, null), null);
+});
+
+test('F12 renderer: flow\'s first step and tree\'s panel use leadAt; off = today\'s code path', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../explainer/remotion/cxb-deck.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const body = (name) => { const i = src.indexOf(`const ${name}: React.FC`); return src.slice(i, src.indexOf('\n};\n', i)); };
+  const flow = body('SFlow'), tree = body('STree');
+  assert.match(flow, /leadAt\(s\.words, s\.chapterNo, heardAt\(s\.words, steps\[0\]\)/);
+  assert.match(flow, /\?\? Math\.min\(times\[0\], 0\.5\)/, 'off: the first step is still forced to the cut');
+  assert.match(tree, /leadAt\(s\.words, s\.chapterNo, Math\.min\(heardAt\(s\.words, \{ text: s\.panel/);
+  assert.match(tree, /panelAt === null \? Fade : Ghost/, 'off: the panel keeps its Fade at 0.3 s');
+  assert.match(tree, /panelAt === null \? x : Math\.max\(x, panelAt\)/, 'no row goes solid before its panel');
+});

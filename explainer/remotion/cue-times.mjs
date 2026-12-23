@@ -79,6 +79,23 @@ export function cueTimesAnyOrder(words, items, start = 0.6, step = 0.4) {
   return spreadUnheard(times, heard, words.spreadUntil);
 }
 
+/** F12: the first time (s) the voice says `item`'s word (its `cue`, else a content word of its text), or null. */
+export function heardAt(words, item) {
+  const keys = keysFor(item);
+  const hit = keys.length ? spokenPieces(words).find((w) => keys.some((q) => same(w.k, q))) : null;
+  return hit ? hit.t : null;
+}
+
+/**
+ * F12 — when a scene's lead card (a flow's first step, a tree's panel) goes solid. Spread mode, in a numbered
+ * chapter: on `cued` (its own word or its first item's time, whichever is first — the caller passes the min).
+ * Returns null — "today's time, on the cut" — in the hook and outro (chapter 0), without spread mode, or when
+ * nothing was heard (`cued` not finite).
+ */
+export function leadAt(words, chapterNo, cued) {
+  return spreadOn(words) && chapterNo >= 1 && Number.isFinite(cued) ? cued : null;
+}
+
 // F3: a run of elements the voice never names is spread evenly between the element before the run and the next
 // heard element (or `until`, the end of the scene's speech). A run that opens the scene keeps its first element at
 // today's start time. Heard elements keep their times. If the spacing would be under 0.15 s, today's placement is

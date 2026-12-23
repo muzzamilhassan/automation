@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { onColour } from "./on-colour.mjs";
 import { AbsoluteFill, Audio, Sequence, interpolate, interpolateColors, staticFile, useCurrentFrame, useVideoConfig, continueRender, delayRender, Easing } from "remotion";
 import * as THREE from "three";
-import { cueTimes, cueTimesAnyOrder, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
+import { cueTimes, cueTimesAnyOrder, heardAt, leadAt, norm, spokenPieces, withSpread, rowTimes } from "./cue-times.mjs";
 import { fitLabel, LABEL_LIMITS } from "./fit-text.mjs";
 
 // ============ CXB DECK — white editorial explainer ============
@@ -403,7 +403,12 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
   const t = useT();
   const A = useA();
   const kids: Array<{ text: string; colour: string; icon?: string; cue?: string; fields?: Array<{ k: string; v: string }>; status?: string }> = s.kids || [];
-  const times = cueTimesAnyOrder(s.words, kids, 1.0, 1.1); // F11
+  const cued = cueTimesAnyOrder(s.words, kids, 1.0, 1.1); // F11
+  // F12: in a numbered chapter (spread mode) the panel ghosts from the cut and goes solid on its word or its first
+  // row's word, whichever is first; null = today's Fade at 0.3 s. No row goes solid before its panel.
+  const panelAt = leadAt(s.words, s.chapterNo, Math.min(heardAt(s.words, { text: s.panel || "" }) ?? Infinity, ...kids.map((k) => heardAt(s.words, k) ?? Infinity)));
+  const times = cued.map((x) => (panelAt === null ? x : Math.max(x, panelAt)));
+  const Panel = panelAt === null ? Fade : Ghost;
   const n = kids.length;
   const rootW = Math.max(270, Math.round(String(s.root || "").length * 19 + 120));
   // E24: fewer rows get taller rows, and the panel centres under the headline
@@ -422,7 +427,7 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
         </Card>
       </Fade>
       <Arrow pts={[[M + rootW + 16, rootY], [px - 12, rootY]]} at={0.5} flow />
-      <Fade at={0.3} style={{ position: "absolute", left: px, top: py }}>
+      <Panel at={panelAt ?? 0.3} style={{ position: "absolute", left: px, top: py }}>
         <Card style={{ width: pw, padding: "22px 28px 26px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18, height: headH - 22 }}>
             <Tile icon={s.panelIcon || "shield"} colour={A} size={56} />
@@ -453,7 +458,7 @@ const STree: React.FC<{ s: any }> = ({ s }) => {
             );
           })}
         </Card>
-      </Fade>
+      </Panel>
     </>
   );
 };
@@ -651,8 +656,9 @@ const SFlow: React.FC<{ s: any }> = ({ s }) => {
   const steps: Array<{ text: string; sub?: string; colour?: string; icon?: string; cue?: string }> = (s.steps || []).slice(0, 5);
   const n = Math.max(1, steps.length);
   const times = cueTimes(s.words, steps, 0.6, 0.8);
-  // the journey starts ON THE CUT: the first card and the token are there while the hook's first line is said
-  if (times.length) times[0] = Math.min(times[0], 0.5);
+  // the journey starts ON THE CUT: the first card and the token are there while the hook's first line is said.
+  // F12: in a numbered chapter (spread mode) the first card instead goes solid on its own spoken word.
+  if (times.length) times[0] = leadAt(s.words, s.chapterNo, heardAt(s.words, steps[0]) ?? NaN) ?? Math.min(times[0], 0.5);
   // E24: tall cards; the block (token above, counter below) centres under the headline
   const W = n <= 3 ? 480 : n === 4 ? 360 : 280, H = 400;
   const stepFont = n >= 5 ? 30 : n === 4 ? 34 : 40, stepTile = n >= 5 ? 88 : 104;
