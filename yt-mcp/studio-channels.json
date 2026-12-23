@@ -60,7 +60,9 @@
         "autoApproveHours": "now",
         "audience": "people who want to build wealth quietly, without flashy spending"
       },
-      "destinations": null,
+      "destinations": {
+        "fbPageId": "106473735839651"
+      },
       "ownerEmail": "",
       "channelId": "",
       "style": "",
@@ -174,7 +176,9 @@
           }
         ]
       },
-      "destinations": null,
+      "destinations": {
+        "fbPageId": "116157974886564"
+      },
       "ownerEmail": "",
       "channelId": "",
       "style": "",
@@ -318,7 +322,10 @@
         "autoApproveHours": "now",
         "audience": "adults looking for practical wisdom on self-mastery and how people really behave"
       },
-      "destinations": null,
+      "destinations": {
+        "fbPageId": "114550268199751",
+        "threadsHandle": "quotequarry8"
+      },
       "ownerEmail": "",
       "channelId": "",
       "style": "doc",
