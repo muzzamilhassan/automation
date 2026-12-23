@@ -9,7 +9,8 @@
 // Env (all optional, read at render time; the pages are static, so a change
 // shows after the next deploy):
 //   SVC_SUPPORT_EMAIL        public support address (N4: a dedicated Gmail).
-//                            Unset or malformed → a placeholder sentence.
+//                            Unset → SVC_SUPPORT_EMAIL_DEFAULT below; empty
+//                            or malformed → a placeholder sentence.
 //                            NOT SVC_OPERATOR_EMAIL: that is the owner's
 //                            private sign-in address and is never shown.
 //   SVC_OPERATOR_NAME        defaults to the owner's name (N4).
@@ -19,6 +20,12 @@
 
 export const SVC_LEGAL_VERSION = '2026-12-23';
 export const SVC_SITE_URL = 'https://quarry-studio.vercel.app';
+
+// PLACEHOLDER — the support Gmail (N4) does not exist yet. When the owner
+// creates it, put the address here (one line), or set SVC_SUPPORT_EMAIL in
+// Vercel. Empty = every page shows "support email coming soon" instead of
+// an address. Never put the owner's private sign-in address here.
+export const SVC_SUPPORT_EMAIL_DEFAULT = '';
 
 // N7, word for word.
 export const SVC_BETA_BANNER = 'TikTok posts are private until TikTok completes its review of Quarry Studio.';
@@ -38,9 +45,15 @@ const NAME_RE = /^[\p{L}][\p{L} .'-]{1,79}$/u;
 
 const clean = (v) => (typeof v === 'string' ? v.trim() : '');
 
+// The public support address: env first, else the constant; never a
+// malformed value and never SVC_OPERATOR_EMAIL.
+export function supportEmailFrom(env = process.env, fallback = SVC_SUPPORT_EMAIL_DEFAULT) {
+  const email = clean(env.SVC_SUPPORT_EMAIL) || clean(fallback);
+  return EMAIL_RE.test(email) ? email : null;
+}
+
 export function legalOperator(env = process.env) {
-  const email = clean(env.SVC_SUPPORT_EMAIL);
-  const supportEmail = EMAIL_RE.test(email) ? email : null;
+  const supportEmail = supportEmailFrom(env);
   const rawName = clean(env.SVC_OPERATOR_NAME);
   const name = NAME_RE.test(rawName) ? rawName : DEFAULT_OPERATOR_NAME;
   const date = clean(env.SVC_LEGAL_EFFECTIVE_DATE);
@@ -48,13 +61,13 @@ export function legalOperator(env = process.env) {
   return {
     name,
     isIndividual: true,
-    description: `Quarry Studio is built and run by ${name}, an individual developer (not a company). He also uses Quarry Studio himself, as one of its users, to post videos for his own channels.`,
+    description: `Quarry Studio is built and run by ${name}, an individual developer (not a company), who also uses Quarry Studio as one of its users to post videos to the developer's own channels.`,
     supportEmail,
     contactReady: Boolean(supportEmail),
     // Markdown-style link (see splitLinks) or a plain placeholder sentence.
     contactText: supportEmail
       ? `[${supportEmail}](mailto:${supportEmail})`
-      : 'the support email address, which will be listed on this page before sign-up opens',
+      : 'the support email address (coming soon on this page)',
     effectiveDate: DATE_RE.test(date) ? date : SVC_LEGAL_VERSION,
     governingLaw: NAME_RE.test(law) ? law : null,
   };
@@ -99,6 +112,7 @@ export function privacySections(op) {
         op.description,
         `In this policy, "we" means ${op.name}, the operator. You can reach the operator at ${contact}.`,
         'Quarry Studio is a free public beta. It lets you sign in with Google, connect your own TikTok account, upload a video and publish it to that account now or at a time you choose.',
+        'During the beta it is TikTok only: Facebook and Instagram are not offered to creators.',
       ],
     },
     {
@@ -185,7 +199,7 @@ export function privacySections(op) {
       body: [
         {
           list: [
-            'Uploaded videos: deleted within 24 hours after every post that uses them is finished (posted, failed or cancelled), or 14 days after upload if you never schedule them.',
+            'Uploaded videos: deleted right after the last post that uses them is finished (posted, failed or cancelled); anything left over is removed within 24 hours. A video you never schedule is deleted 3 days after upload.',
             'TikTok tokens and profile: until you disconnect TikTok or delete your account.',
             'Account, captions, settings and post records: while your account exists, so you can see your history.',
             'Sign-in sessions: 30 days, or until you sign out.',
@@ -250,7 +264,7 @@ export function termsSections(op) {
       id: 'about',
       title: 'About these terms',
       body: [
-        `${op.description} He is a private person, not a company, and is the operator of Quarry Studio.`,
+        `${op.description} The operator of Quarry Studio is this private person, not a company.`,
         'By signing up or using Quarry Studio you agree to these terms and to the [Privacy Policy](/privacy). If you do not agree, do not use Quarry Studio.',
       ],
     },
@@ -258,12 +272,15 @@ export function termsSections(op) {
       id: 'beta',
       title: 'A free beta',
       body: [
-        'Quarry Studio is a free public beta. It is provided "as is": features can change, break or stop, and the service may end. We will try to warn you first.',
+        'Quarry Studio is a free public beta. It is free to use: there are no paid plans, no payments and no ads. It is provided "as is": features can change, break or stop, and the service may end. We will try to warn you first.',
         {
           list: [
+            'TikTok only. Facebook and Instagram are not available to creators in the beta.',
             'The beta has room for 50 creators. After that, new sign-ups join a waitlist.',
             `${SVC_BETA_BANNER} Until then TikTok also allows only private TikTok accounts and a few users a day. Public posting starts after TikTok approves and audits the app.`,
-            'Videos: MP4 or MOV, up to 250 MB, up to 10 minutes and no longer than your TikTok account allows.',
+            'Videos: MP4 or MOV, up to 100 MB, up to 10 minutes and no longer than your TikTok account allows.',
+            'Uploaded videos are deleted right after they are posted. A video you never schedule is deleted 3 days after upload. Keep your own copy.',
+            'Video storage is shared by all beta creators and kept small. When it is full, new uploads and previews have to wait until space frees up; posts already scheduled still go out.',
             'Up to 10 videos waiting at a time, 30 uploads per 30 days, and 5 TikTok posts per account per day.',
             'Scheduled posts go out within about 20 minutes of the time you pick.',
           ],

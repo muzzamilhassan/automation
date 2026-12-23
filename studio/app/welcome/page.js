@@ -15,7 +15,7 @@ export const metadata = {
 const STEPS = [
   { icon: LogIn, title: 'Sign in with Google', text: 'No password to remember. We only get your name, email address and profile picture.' },
   { icon: Link2, title: 'Connect your TikTok', text: 'Log in to TikTok and allow Quarry Studio to read your basic profile and post the videos you confirm. Nothing else.' },
-  { icon: Upload, title: 'Upload a video', text: 'MP4 or MOV, up to 250 MB and 10 minutes. It stays private to you.' },
+  { icon: Upload, title: 'Upload a video', text: 'MP4 or MOV, up to 100 MB and 10 minutes. It stays private to you.' },
   { icon: CalendarClock, title: 'Post now or Schedule', text: 'Check the post screen, then press Post now, or pick a time. Follow each post on My posts.' },
 ];
 
@@ -30,7 +30,7 @@ const COMPOSER = [
 ];
 
 const BETA = [
-  'Free while it is in beta. Room for 50 creators, then a waitlist.',
+  'Free: no paid plans, no payments and no ads. Room for 50 creators, then a waitlist.',
   'TikTok only. Facebook and Instagram are not available to creators in the beta.',
   'Scheduled posts go out within about 20 minutes of the time you pick.',
   'Up to 5 TikTok posts per account per day, 10 videos waiting and 30 uploads per 30 days.',
@@ -38,7 +38,7 @@ const BETA = [
 
 const DATA = [
   'Nothing is posted until you press Post now or Schedule.',
-  'Uploaded videos are deleted after they are posted, or after 14 days if you never schedule them.',
+  'Uploaded videos are deleted right after they are posted, or after 3 days if you never schedule them.',
   'TikTok tokens are encrypted. We never see your passwords.',
   'Disconnect TikTok or delete your whole account at any time.',
   'We do not sell your data and never show you ads. No watermark is added to your videos.',

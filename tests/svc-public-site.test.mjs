@@ -26,6 +26,8 @@ const {
   deletionSections,
   splitLinks,
   normalizeDeletionCode,
+  SVC_SUPPORT_EMAIL_DEFAULT,
+  supportEmailFrom,
 } = legal;
 
 const code = (src) =>
@@ -70,7 +72,45 @@ test('N4: the operator is the owner as an individual, named on the legal pages',
   assert.equal(op.name, 'Muzzamil Hassan');
   assert.equal(op.isIndividual, true);
   assert.match(op.description, /individual developer/i);
-  assert.match(op.description, /his own channels/i);
+  assert.match(op.description, /own channels/i);
+});
+
+test('N4: operator wording uses no gendered pronouns (the owner never stated any)', () => {
+  const op = legalOperator({});
+  const all = [op.description, textOf(privacySections(op)), textOf(termsSections(op)), textOf(deletionSections(op))].join('\n');
+  assert.doesNotMatch(all, /\b(he|him|his|she|her|hers)\b/i);
+  for (const rel of ['app/welcome/page.js', 'components/svc/PublicFooter.js', 'app/data-deletion/status/[code]/page.js']) {
+    assert.doesNotMatch(code(read(rel)).replace(/className="[^"]*"/g, ''), /\b(he|him|his|she|her|hers)\b/i, rel);
+  }
+});
+
+test('N4: the support email is ONE value: SVC_SUPPORT_EMAIL env, else the SVC_SUPPORT_EMAIL_DEFAULT constant', () => {
+  assert.equal(typeof SVC_SUPPORT_EMAIL_DEFAULT, 'string');
+  // until the owner creates the support Gmail the constant stays empty: no invented address
+  if (SVC_SUPPORT_EMAIL_DEFAULT) assert.match(SVC_SUPPORT_EMAIL_DEFAULT, /@/);
+  assert.equal(supportEmailFrom({}, 'help.quarry@example.com'), 'help.quarry@example.com');
+  assert.equal(supportEmailFrom({ SVC_SUPPORT_EMAIL: 'env.quarry@example.com' }, 'help.quarry@example.com'), 'env.quarry@example.com');
+  assert.equal(supportEmailFrom({}, ''), null);
+  assert.equal(supportEmailFrom({}, 'not-an-email'), null);
+  assert.equal(supportEmailFrom({ SVC_OPERATOR_EMAIL: 'owner-signin@example.com' }, ''), null);
+  assert.equal(legalOperator({}).supportEmail, supportEmailFrom({}, SVC_SUPPORT_EMAIL_DEFAULT));
+});
+
+test('N4: the placeholder makes no promise about sign-up timing (sign-up is open, N7)', () => {
+  const t = legalOperator({ SVC_SUPPORT_EMAIL: '' }).contactText;
+  if (legalOperator({}).contactReady) return; // constant already set by the owner
+  assert.match(t, /support email/i);
+  assert.doesNotMatch(t, /sign-up opens|before sign-up/i);
+});
+
+test('N1/N2: privacy and terms say plainly it is a free beta, TikTok only for creators', () => {
+  for (const [name, f] of [['privacy', privacySections], ['terms', termsSections]]) {
+    const t = textOf(f(legalOperator({})));
+    assert.match(t, /free public beta/i, name);
+    assert.match(t, /TikTok only/i, name);
+    assert.match(t, /Facebook and Instagram are not (available|offered) to creators/i, name);
+    assert.match(t, /individual developer/i, name);
+  }
 });
 
 test('N4: the support email comes from SVC_SUPPORT_EMAIL, with a safe placeholder when unset', () => {
@@ -139,7 +179,8 @@ test('D13 privacy: purpose, storage, encryption, retention and no sale', () => {
   assert.match(t, /AES-256-GCM/);
   assert.match(t, /Neon/);
   assert.match(t, /Vercel Blob/);
-  assert.match(t, /14 days/);
+  assert.match(t, /3 days/);
+  assert.match(t, /right after/i);
   assert.match(t, /24 hours/);
   assert.match(t, /30 days/);
   assert.match(t, /do not sell/i);
@@ -189,7 +230,7 @@ test('D13/D10 terms: beta "as is", user owns content, accounts you own, no unlaw
 
 test('N6/N7/D10 terms: the beta limits and the private-until-audit rule are stated', () => {
   const t = textOf(termsSections(legalOperator({})));
-  assert.match(t, /250 MB/);
+  assert.match(t, /100 MB/);
   assert.match(t, /10 minutes/);
   assert.match(t, /10 videos/);
   assert.match(t, /30 uploads/);
@@ -203,6 +244,29 @@ test('D13 terms: governing law is left to the owner (env), with a neutral defaul
   assert.match(def, /where the operator lives/);
   const set = textOf(termsSections(legalOperator({ SVC_GOVERNING_LAW: 'Pakistan' })));
   assert.match(set, /laws of Pakistan/);
+});
+
+test('N2 (changed to Hobby): free, no ads, no payments; 100 MB files; delete right after posting; 3-day unscheduled expiry', () => {
+  const op = legalOperator({});
+  const all = [textOf(privacySections(op)), textOf(termsSections(op)), textOf(deletionSections(op)), code(read(PAGES.welcome))].join('\n');
+  // the old Pro-plan limits are gone everywhere
+  assert.doesNotMatch(all, /250 MB/);
+  assert.doesNotMatch(all, /14 days/);
+  for (const t of [textOf(termsSections(op)), code(read(PAGES.welcome))]) {
+    assert.match(t, /100 MB/);
+    assert.match(t, /3 days/);
+  }
+  const terms = textOf(termsSections(op));
+  assert.match(terms, /free/i);
+  assert.match(terms, /no paid plans|never charge|no payments/i);
+  assert.match(terms, /no ads|never show(s)? (you )?ads/i);
+  // no promise of a paid tier anywhere
+  assert.doesNotMatch(all, /premium plan|paid (plan|tier)s? (are|is) coming|pro plan|upgrade to/i);
+  // honest about the shared storage cap (Hobby guards)
+  assert.match(terms, /storage/i);
+  const privacy = textOf(privacySections(op));
+  assert.match(privacy, /private Vercel Blob/);
+  assert.match(privacy, /right after/i);
 });
 
 /* ------------------------------ data deletion ----------------------------- */
