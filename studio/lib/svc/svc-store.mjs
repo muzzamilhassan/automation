@@ -1,8 +1,8 @@
 // Public service (spec 2026-12-23, "Data model" + "Interface contracts") —
-// the creator-zone store. One factory, makeSvcStore({ dbClient }), split by
-// slice:
-//   S1 (this section)  svc_creators, svc_sessions
-//   S3 (section below) svc_media, svc_deletion_requests, posts, deletion
+// the creator-zone store for creators and sessions: makeSvcStore({ dbClient })
+// owns svc_creators and svc_sessions. Slice S3's media, posts and deletion
+// store lives in svc-store-media.mjs; it waits for svc_creators (created here)
+// before making its own tables.
 //
 // House pattern (lib/social/social-store.mjs): ensure-schema on first use,
 // injected dbClient `(sqlText, params) -> Promise<rows>` with $1..$n, every
@@ -50,7 +50,7 @@ export function makeSvcStore(deps) {
   async function ensureSchema() {
     if (schemaReady) return { ok: true };
     try {
-      for (const ddl of [...S1_DDL, ...S3_DDL]) await dbClient(ddl, []);
+      for (const ddl of S1_DDL) await dbClient(ddl, []);
       schemaReady = true;
       return { ok: true };
     } catch (e) {
@@ -59,7 +59,7 @@ export function makeSvcStore(deps) {
   }
 
   const ctx = { dbClient, ensureSchema, degrade };
-  return { ensureSchema, ...s1Functions(ctx), ...s3Functions(ctx) };
+  return { ensureSchema, ...s1Functions(ctx) };
 }
 
 // ===========================================================================
@@ -274,16 +274,4 @@ function s1Functions({ dbClient, ensureSchema, degrade }) {
     creatorByGoogleSub, createOrGetCreator, getCreator, setCreatorStatus,
     createSession, sessionByTokenHash, touchSession, revokeSession, revokeCreatorSessions,
   };
-}
-
-// ===========================================================================
-// S3 section below — media, posts, deletion (owned by slice S3).
-// Replace the two placeholders: put the svc_media / svc_deletion_requests DDL
-// in S3_DDL (ensureSchema runs S1_DDL then S3_DDL) and return the S3 store
-// functions from s3Functions({ dbClient, ensureSchema, degrade }).
-// ===========================================================================
-const S3_DDL = [];
-
-function s3Functions() {
-  return {};
 }
