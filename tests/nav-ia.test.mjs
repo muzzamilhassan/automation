@@ -98,6 +98,12 @@ test('every real app page (outside bare/dynamic/api routes) is in ALL_NAV_ITEMS 
   const redirected = new Set(REDIRECTS.map((r) => r.source));
   for (const p of pages) {
     if (BARE.has(p)) continue;
+    // #132 S1: the creator zone (/app, /app/*) has its own frame (SvcShell) and
+    // is never a panel menu item — and no panel menu item points into it.
+    if (p === '/app' || p.startsWith('/app/')) {
+      assert.ok(!listed.has(p), `${p} is a creator page and must not be in the panel menu`);
+      continue;
+    }
     assert.ok(listed.has(p) || redirected.has(p), `${p} has no menu/palette entry and no redirect`);
   }
 });
