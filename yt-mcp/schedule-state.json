@@ -1020,9 +1020,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "awOX2eilWHU",
-        "publishAt": "2026-12-22T18:35:00Z",
-        "title": "The Amygdala Records Cheap Escape as Survival"
+        "videoId": "FkBBlLUk8xM",
+        "publishAt": "2026-12-23T18:35:00Z",
+        "title": "When Quiet Anxiety Signals for Relief"
       }
     ],
     "deepdiveDate": "2026-12-20",
@@ -1263,13 +1263,18 @@
         "t": "The Amygdala Records Cheap Escape as Survival",
         "at": "2026-12-22T18:35:00Z",
         "v": "awOX2eilWHU"
+      },
+      {
+        "t": "When Quiet Anxiety Signals for Relief",
+        "at": "2026-12-23T18:35:00Z",
+        "v": "FkBBlLUk8xM"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-21",
+      "date": "2026-12-22",
       "count": 1
     },
     "clipQueue": {
@@ -1319,7 +1324,8 @@
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/909007627",
           "startSec": 179.2,
           "durSec": 20.9,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
+          "postedAt": "2026-12-23T02:37:25.559Z"
         },
         {
           "part": 4,
@@ -1332,7 +1338,7 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-22",
+    "clipLastPostDate": "2026-12-23",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1362,7 +1368,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-22T02:37:31.776Z"
+      "checkedAt": "2026-12-23T02:37:18.287Z"
     }
   },
   "fajrofquran": {
