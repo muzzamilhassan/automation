@@ -42,7 +42,7 @@ export const PROVIDERS = {
     models: ['openai/gpt-oss-120b', 'gpt-oss-20b', 'qwen/qwen3.8-27b', 'whisper-large-v3'],
     freeTier: { rpd: 1000, maxOutputTokens: 65536, fetched: '2026-10-28' },
     licenseClass: 'free',
-    notes: 'FALLBACK #1. Developer base: 30 RPM / 1,000 RPD / 8K TPM / 200K TPD (~60 doc scripts/day per key). gpt-oss-120b is a reasoning model — send max_tokens 16000 + reasoning_effort "low" or the reasoning budget truncates the JSON. whisper-large-v3 doubles as hosted transcription (2K RPD).',
+    notes: 'FALLBACK #1. Free tier for openai/gpt-oss-120b (console.groq.com/docs/rate-limits, checked 2026-12-24): 10 RPM / 100 RPD / 8K TPM / 200K TPD — about 2 planner calls a minute and ~50 a day (the old 30 RPM / 1,000 RPD figure is stale). gpt-oss-120b is a reasoning model — send max_tokens 16000 + reasoning_effort "low" or the reasoning budget truncates the JSON. whisper-large-v3 doubles as hosted transcription (2K RPD).',
   },
   cerebras: {
     id: 'cerebras',
@@ -74,16 +74,6 @@ export const PROVIDERS = {
     licenseClass: 'paid',
     notes: 'DISQUALIFIED as a free lane 2026-10-28 (free users get ZERO monthly credits; pay-per-token router). Retained in the script-gen projection ONLY so the Phase-1 consumers (vault-adds) rule byte-identically to the retired tables; Phase-2 removal candidate.',
   },
-  openrouter: {
-    id: 'openrouter',
-    capabilities: ['script-gen'],
-    envVars: ['OPENROUTER_API_KEY'],
-    baseUrl: 'https://openrouter.ai/api/v1',
-    models: [],
-    freeTier: { rpd: 50, maxOutputTokens: null, fetched: '2026-10-28' },
-    licenseClass: 'free-with-caveats',
-    notes: 'LAST RESORT. :free models 20 RPM / 50 RPD (1,000 RPD with >=$10 lifetime credits); today\'s free lineup has no frontier-class writer. Anti-multi-account: extra keys do NOT raise limits. BYOK costs 5% of list price.',
-  },
   cloudflare: {
     id: 'cloudflare',
     capabilities: ['script-gen'],
@@ -93,6 +83,16 @@ export const PROVIDERS = {
     freeTier: { rpd: null, maxOutputTokens: null, fetched: '2026-10-28' },
     licenseClass: 'free',
     notes: 'FALLBACK #2 (new in chain). OpenAI-compatible .../accounts/{account_id}/ai/v1/chat/completions; 10,000 neurons/day (~20-45 doc scripts/account). max_tokens DEFAULTS TO 256 — always send explicitly (ceiling undocumented). Training policy unverified.',
+  },
+  openrouter: {
+    id: 'openrouter',
+    capabilities: ['script-gen'],
+    envVars: ['OPENROUTER_API_KEY'],
+    baseUrl: 'https://openrouter.ai/api/v1',
+    models: ['z-ai/glm-5.3:free', 'google/gemma-4-31b-it:free'], // 2026-12-24: free, JSON-capable (response_format); verified on openrouter.ai/api/v1/models
+    freeTier: { rpd: 50, maxOutputTokens: null, fetched: '2026-10-28' },
+    licenseClass: 'free-with-caveats',
+    notes: 'LAST RESORT. :free models 20 RPM / 50 RPD (1,000 RPD with >=$10 lifetime credits); today\'s free lineup has no frontier-class writer. Anti-multi-account: extra keys do NOT raise limits. BYOK costs 5% of list price.',
   },
   openai: {
     id: 'openai',

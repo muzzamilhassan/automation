@@ -92,7 +92,7 @@ const throwingRouting = () => ({ resolveCapability: async () => { throw new Erro
 test('catalog: openai covers script-gen, appended LAST after the retired-table order', () => {
   assert.deepEqual(
     capabilityProviders('script-gen'),
-    ['gemini', 'groq', 'cerebras', 'mistral', 'hf', 'openrouter', 'cloudflare', 'openai'],
+    ['gemini', 'groq', 'cerebras', 'mistral', 'hf', 'cloudflare', 'openrouter', 'openai'],
   );
   assert.ok(PROVIDERS.openai.capabilities.includes('script-gen'));
 });
@@ -118,7 +118,7 @@ test('filterScriptGenRoutes: drops hf from RESOLVED routes, keeps explicit opena
 
 test('baselineScriptGenRoutes: zero-config baseline is the free lanes only (no hf, no openai)', () => {
   const routes = baselineScriptGenRoutes();
-  assert.deepEqual(routes.map((r) => r.providerId), ['gemini', 'groq', 'cerebras', 'mistral', 'openrouter', 'cloudflare']);
+  assert.deepEqual(routes.map((r) => r.providerId), ['gemini', 'groq', 'cerebras', 'mistral', 'cloudflare', 'openrouter']);
   assert.ok(routes.every((r) => r.source === 'baseline'));
   assert.deepEqual(routes.map((r) => r.priority), [1, 2, 3, 4, 5, 6]);
 });
@@ -137,7 +137,7 @@ test('scriptGenRouting: routing outage and empty resolution both fall to the FIL
   const fromThrow = await scriptGenRouting(throwingRouting()).resolveCapability('script-gen', 'chan-a');
   const fromEmpty = await scriptGenRouting(routingWith([])).resolveCapability('script-gen', 'chan-a');
   for (const routes of [fromThrow, fromEmpty]) {
-    assert.deepEqual(routes.map((r) => r.providerId), ['gemini', 'groq', 'cerebras', 'mistral', 'openrouter', 'cloudflare']);
+    assert.deepEqual(routes.map((r) => r.providerId), ['gemini', 'groq', 'cerebras', 'mistral', 'cloudflare', 'openrouter']);
   }
 });
 
@@ -378,7 +378,7 @@ test('callScriptBrain: zero configured providers -> ok:false with the filtered b
   assert.equal(res.error, 'no_provider_available');
   assert.equal(fetchStub.calls.length, 0, 'no keys -> no network');
   const attempted = res.attempts.map((a) => a.provider);
-  assert.deepEqual(attempted, ['gemini', 'groq', 'cerebras', 'mistral', 'openrouter', 'cloudflare'], 'baseline walk excludes hf AND openai');
+  assert.deepEqual(attempted, ['gemini', 'groq', 'cerebras', 'mistral', 'cloudflare', 'openrouter'], 'baseline walk excludes hf AND openai');
 });
 
 test('callScriptBrain: rejecting fetch (network error) never throws past the brain (and counts as a temporary outage)', async () => {
