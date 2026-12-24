@@ -144,7 +144,7 @@ test('SR3: switch on — one footage pass (today\'s clean command), one caption 
 test('SR3: the strip and composite commands', () => {
   assert.deepEqual(CAPTION_STRIP, { top: 720, height: 280 });
   assert.deepEqual(captionStripArgs({ out: 'o.mov', props: 'p.json' }), ['remotion', 'render', 'remotion/index.ts', 'DocV2Captions', 'o.mov', '--props=p.json',
-    '--codec=prores', '--prores-profile=4444', '--pixel-format=yuva444p10le', '--image-format=png', '--muted', '--concurrency=2', '--timeout=300000', '--port=3495']);
+    '--codec=prores', '--prores-profile=4444', '--pixel-format=yuva444p10le', '--image-format=png', '--muted', '--concurrency=4', '--timeout=300000', '--port=3495']);
   const c = compositeArgs({ clean: 'c.mp4', strip: 's.mov', out: 'e.mp4' });
   assert.deepEqual(c.slice(c.indexOf('-i'), c.indexOf('-i') + 4), ['-i', 'c.mp4', '-i', 's.mov']);
   assert.match(c[c.indexOf('-filter_complex') + 1], /\[0:v\]\[1:v\]overlay=x=0:y=720/);

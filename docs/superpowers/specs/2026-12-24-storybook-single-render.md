@@ -32,7 +32,7 @@ to make `episode.mp4`. The caption pixels are drawn by the same browser code as 
 |---|---|
 | SR1 | The switch SHALL be the env var `STORYBOOK_SINGLE_RENDER` (repo variable of the same name, passed by `channel-autopilot.yml`). `1`, `on`, `true` or `all` SHALL turn it on for every channel; a comma list of channel slugs (e.g. `money-rulebook`) SHALL turn it on for those channels only. Unset, empty or any other value SHALL mean off. |
 | SR2 | WHILE the switch is off, the storybook render SHALL run exactly today's commands, in today's order, with today's arguments and props files (pinned by a test that records the invocations). |
-| SR3 | WHILE the switch is on, WHEN the episode needs a caption-free copy (`shortsSource: clips` AND the props do not say `captions: false`) AND the doc is 1920×1080, the render SHALL: (a) render `episode-clean.mp4` with today's caption-free command (byte-identical arguments and props); (b) render the caption strip with composition `DocV2Captions` from today's captioned props file `lf-<slug>.json` as ProRes 4444 with alpha (`--codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png --muted`, `--port=3495`); (c) composite the strip onto the clean video at y=720 with ffmpeg into `episode.mp4` (libx264 CRF 18, yuv420p, the clean video's audio copied, the same encoder settings Remotion uses by default). |
+| SR3 | WHILE the switch is on, WHEN the episode needs a caption-free copy (`shortsSource: clips` AND the props do not say `captions: false`) AND the doc is 1920×1080, the render SHALL: (a) render `episode-clean.mp4` with today's caption-free command (byte-identical arguments and props); (b) render the caption strip with composition `DocV2Captions` from today's captioned props file `lf-<slug>.json` as ProRes 4444 with alpha (`--codec=prores --prores-profile=4444 --pixel-format=yuva444p10le --image-format=png --muted`, `--concurrency=4` (the page has no footage), `--port=3495`); (c) composite the strip onto the clean video at y=720 with ffmpeg into `episode.mp4` (libx264 CRF 18, yuv420p, the clean video's audio copied, the same encoder settings Remotion uses by default). |
 | SR4 | `DocV2Captions` SHALL draw only the `Captions` layer of DocV2 — the same component, the same theme colours, the same fonts, the same beat timing and the same `captions !== false` / `hold` gates — on a transparent background, with the same frame count and fps as `DocV2` for the same props. The existing `DocV2` composition SHALL be unchanged. |
 | SR5 | WHEN any step of the single path fails (clean render, strip render, composite, or the check that `episode.mp4` exists, is non-trivial in size and matches the clean video's duration within 0.25 s), the render SHALL fall back to today's captioned render for that episode (concurrency 2, then 1, fatal if both fail) and SHALL keep the caption-free copy only when its render succeeded — never re-rendering the same clean video a second time. A partial `episode.mp4` SHALL be deleted before the fallback. The video SHALL never be lost because of the new path. |
 | SR6 | WHEN the switch is on but the episode needs no caption-free copy (quote-only props, non-clips channel) or the doc is not 1920×1080, the render SHALL be exactly today's (one pass). |
@@ -59,3 +59,14 @@ to make `episode.mp4`. The caption pixels are drawn by the same browser code as 
   scale, the rounded highlight pill that moves word to word, the soft text shadow and the Inter 900 metrics would
   all be approximations. Rejected.
 - Changing the caption look, dropping captions, or the deck/diagram lane.
+
+## Measured (24 Dec)
+
+- GitHub runner (proof runs 51627251582, 51630629187; 4 vCPU; 1440 frames of an MR-look fixture): today's two passes 322 s; single path 271 s with
+  the strip at concurrency 2, ≈ 250 s with 4 (strip 85 s → 64 s; composite 31 s). Per 12.5k-frame episode: strip ≈ 9 min + composite ≈ 4.5 min
+  instead of a ~32 min second footage pass ⇒ **≈ 18 min saved per Money Rulebook documentary** (66–68 min → ≈ 48–50 min).
+- Frame compare vs today's captioned render: SSIM 0.997 / PSNR 49.9 dB (whole frame), the same inside the caption strip and above it — the
+  only difference is the composite's re-encode (CRF 18). Today's captioned vs clean inside the strip: 0.969 / 26.9 dB (the metric sees captions).
+  The clean copy is the same command: 1440/1440 decoded frames identical.
+- Not built, measured only: rendering the strip at the same time as the footage pass (194 s wall vs 240 s back to back) — a possible later
+  step (two browsers at once on the runner; memory to check on a real episode first).
