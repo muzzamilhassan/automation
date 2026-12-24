@@ -368,6 +368,28 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
         await station('render', 'succeeded');
       }
     } catch (e) {
+      // deck fallback guard (docs/superpowers/specs/2026-12-24-deck-fallback-guard.md FG2): a plan that is mostly
+      // title cards (provider outage) is HELD — no storybook fallback, no upload; the run records the doc as failed
+      // and an approved script stays approved (Studio > Review > Redispatch once the AI answers again).
+      if (e && e.code === 'DECK_PLAN_FALLBACKS') {
+        const why = String(e.message || e).slice(0, 300);
+        console.error(`[diagram] HELD — ${why} — not rendered, not published`);
+        await station('voice', 'failed', 'held: planner outage (fallback guard)').catch(() => {});
+        await station('render', 'failed', 'held: planner outage (fallback guard)').catch(() => {});
+        try {
+          const { emitWarning, getDefaultWarningsStore } = await import('./lib/warnings-store.mjs');
+          const ws = await getDefaultWarningsStore();
+          if (ws) await emitWarning(ws, {
+            channel_id: slug, severity: 'action_required', code: 'deck_plan_held',
+            title: `Today's long video was held — the AI planner did not answer for most scenes`,
+            explanation: 'The scene planner got no answer from the AI providers (busy or out of quota) for most of the video, so it would have been mostly plain title cards. It was not made or published. The approval still stands.',
+            evidence: why,
+            recommended_action: 'When the AI providers answer again (Gemini resets at 08:00 UTC), retry from Studio > Review (Redispatch on the approved script).',
+            auto_verifiable: false, dedupe_key: `${slug}:deck_plan_held:${today()}`,
+          });
+        } catch { /* the run still fails below — the doc_render_failed warning covers it */ }
+        throw e;
+      }
       const why = String((e && e.message) || e).slice(0, 300);
       console.error(`[diagram] FAILED — ${why} — falling back to the storybook look for this episode`);
       try {
