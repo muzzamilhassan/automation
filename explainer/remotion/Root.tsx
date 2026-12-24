@@ -3,7 +3,7 @@ import { Composition } from "remotion";
 import { Explainer, type Storyboard } from "./Explainer";
 import { Reel } from "./reels";
 import { LongVideo } from "./longscenes";
-import { DocV2 } from "./longscenes2";
+import { DocV2, DocV2Captions, CAPTION_STRIP } from "./longscenes2";
 import { CapShowcase } from "./caption-showcase";
 import { Thumb } from "./thumb";
 import { ThumbLab, OverlayThumb, TSThumb } from "./thumb-lab";
@@ -53,6 +53,10 @@ const calculateDocV2Metadata = ({ props }: { props: any }) => {
   if (!doc) return { durationInFrames: 10, fps: 30, width: 1920, height: 1080 };
   return { durationInFrames: Math.max(Math.ceil((doc.totalMs / 1000) * (doc.fps || 30)), 10), fps: doc.fps || 30, width: doc.width || 1920, height: doc.height || 1080, props: { docv2: doc } };
 };
+
+// SR4 (docs/superpowers/specs/2026-12-24-storybook-single-render.md): the caption strip — DocV2's own
+// frame count and fps for the same props, cropped to the 1920-wide caption strip
+const calculateDocV2CaptionsMetadata = ({ props }: { props: any }) => ({ ...calculateDocV2Metadata({ props }), width: 1920, height: CAPTION_STRIP.height });
 
 // Reel docs arrive raw as {spec, timeline, totalMs, fps}. defaultProps merge an
 // empty {reel} key in — so require NON-empty timelines before trusting either shape.
@@ -115,6 +119,16 @@ export const RemotionRoot: React.FC = () => {
         height={1080}
         defaultProps={{ docv2: { beats: [], totalMs: 100, fps: 30 } }}
         calculateMetadata={calculateDocV2Metadata}
+      />
+      <Composition
+        id="DocV2Captions"
+        component={DocV2Captions}
+        durationInFrames={10}
+        fps={30}
+        width={1920}
+        height={CAPTION_STRIP.height}
+        defaultProps={{ docv2: { beats: [], totalMs: 100, fps: 30 } }}
+        calculateMetadata={calculateDocV2CaptionsMetadata}
       />
       <Composition
         id="LongVideo"

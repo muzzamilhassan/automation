@@ -875,28 +875,29 @@ async function renderStorybookVisuals(script, pres) {
   const ensure = spawnSync('npx', ['remotion', 'browser', 'ensure'], { cwd: EXPL, ...sOpts });
   if (ensure.status !== 0) throw new Error('remotion browser ensure failed');
   const final = path.resolve(work, 'episode.mp4');
-  const renderArgs = (conc) => ['remotion', 'render', 'remotion/index.ts', 'DocV2', final, `--props=${jsonPath}`, `--concurrency=${conc}`, '--timeout=300000', '--port=3492'];
-  let r = spawnSync('npx', renderArgs(2), { cwd: EXPL, ...sOpts });
-  if (r.status !== 0) {
-    console.log('[storybook] render retry concurrency 1');
-    r = spawnSync('npx', renderArgs(1), { cwd: EXPL, ...sOpts });
-  }
-  if (r.status !== 0) throw new Error('storybook docv2 render failed');
-
-  // 2026-11-27 (owner: Shorts showed two subtitle lines): a clips channel's Shorts
-  // are cut from this video, which has captions burnt in — so render the same
-  // video once more WITHOUT them; the clips lane cuts from that copy and adds its
-  // own big captions. Never fatal: without it the clips lane uses episode.mp4.
-  if (b.shortsSource === 'clips') {
-    if (doc.captions === false) console.log('[storybook] no captions burnt (quote-only) — Shorts are cut from episode.mp4, no caption-free copy needed');
-    else try {
-      const cleanJson = path.join(PUB, `lf-${slug}-clean.json`);
-      fs.writeFileSync(cleanJson, JSON.stringify({ ...doc, captions: false }));
-      const clean = path.resolve(work, 'episode-clean.mp4');
-      const rc = spawnSync('npx', ['remotion', 'render', 'remotion/index.ts', 'DocV2', clean, `--props=${cleanJson}`, '--concurrency=2', '--timeout=300000', '--port=3494'], { cwd: EXPL, ...sOpts });
-      console.log(rc.status === 0 ? `[storybook] caption-free copy for Shorts -> ${clean}` : '[storybook] WARN caption-free copy failed — Shorts are cut from the captioned video');
-    } catch (e) { console.log(`[storybook] WARN caption-free copy skipped (${String(e.message).slice(0, 80)})`); }
-  }
+  // today: the captioned DocV2 pass (concurrency 2, then 1) and, for a clips channel,
+  // the caption-free copy for its Shorts (2026-11-27). Switch STORYBOOK_SINGLE_RENDER
+  // on (docs/superpowers/specs/2026-12-24-storybook-single-render.md): ONE footage
+  // pass (the caption-free copy) + the caption strip composited on top; any failure
+  // falls back to today's captioned render for this episode. Default off = today.
+  const { renderStorybookPair, singleRenderOn } = await import('./lib/storybook-single-render.mjs');
+  await renderStorybookPair({
+    doc,
+    jsonPath,
+    cleanJson: path.join(PUB, `lf-${slug}-clean.json`),
+    final,
+    clean: path.resolve(work, 'episode-clean.mp4'),
+    strip: path.resolve(work, 'captions-strip.mov'),
+    shortsSource: b.shortsSource,
+    on: singleRenderOn(slug),
+    npx: (args) => spawnSync('npx', args, { cwd: EXPL, ...sOpts }),
+    ffmpeg: (args) => spawnSync(FF, args, { stdio: 'inherit' }), // no shell: the filter graph has [ ] and ?
+    probe: (file) => {
+      const p = spawnSync(FP, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=nw=1:nk=1', file], { encoding: 'utf8' });
+      const s = parseFloat(String(p.stdout || '').trim());
+      return Number.isFinite(s) ? s : null;
+    },
+  });
 
   // SRT (SB-10): the beat words shifted onto the episode timeline — the same
   // cuesFromWords/toSrt the legacy lane feeds; episode.srt lands where the

@@ -129,7 +129,8 @@ test('Q7: yt-deepdive passes quoteOnly, reports captionsBurnt from the props and
   const src = read('../yt-deepdive.mjs');
   assert.match(src, /quoteOnly: pres\.textCards === 'quote_only'/);
   assert.match(src, /captionsBurnt: docBurnsCaptions\(\{ lane: 'storybook', captions: doc\.captions \}\)/);
-  assert.match(src, /if \(b\.shortsSource === 'clips'\) \{\r?\n\s+if \(doc\.captions === false\) console\.log\([^\n]*\);\r?\n\s+else try \{/);
+  // the render commands moved to lib/storybook-single-render.mjs (2026-12-24-storybook-single-render.md)
+  assert.match(read('../lib/storybook-single-render.mjs'), /if \(shortsSource === 'clips'\) \{\r?\n\s+if \(doc\.captions === false\) log\([^\n]*\);\r?\n\s+else try \{/);
 });
 
 // ---------------------------------------------------------------- Q8

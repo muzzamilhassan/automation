@@ -1001,3 +1001,39 @@ export const DocV2: React.FC<any> = (input) => {
     </ThemeCtx.Provider>
   );
 };
+
+// ---------------- caption strip (docs/superpowers/specs/2026-12-24-storybook-single-render.md SR4) ----------------
+// ONLY DocV2's Captions layer — the same component, theme colours, fonts, beat
+// timing and captions/hold gates — on a transparent background, cropped to the
+// strip the captions live in (rows CAPTION_STRIP.top .. top+height of the
+// 1920x1080 frame). Rendered with alpha and laid onto the caption-free render
+// with ffmpeg, it gives the captioned video without a second footage pass.
+// DocV2 above is untouched.
+export const CAPTION_STRIP = { top: 720, height: 280 };
+export const DocV2Captions: React.FC<any> = (input) => {
+  const doc = input?.docv2?.beats?.length ? input.docv2 : (Array.isArray(input?.beats) && input.beats.length ? input : null);
+  const { fps } = useVideoConfig();
+  useEffect(() => { loadFonts(); }, []);
+  const base = THEMES[doc?.theme] || THEMES.investing;
+  const T: Theme = { ...base, brand: doc?.brand || base.brand, eyebrow: doc?.eyebrow || base.eyebrow, badge: doc?.badge || base.badge };
+  if (!doc) return <AbsoluteFill />;
+  const showCaptions = input?.captions !== false && doc?.captions !== false;
+  return (
+    <ThemeCtx.Provider value={T}>
+      <AbsoluteFill>
+        <div style={{ position: "absolute", left: 0, top: -CAPTION_STRIP.top, width: 1920, height: 1080 }}>
+          {doc.beats.map((b: V2Beat) => {
+            if (!(showCaptions && !b.hold && b.words && b.words.length)) return null;
+            const from = Math.round((b.startMs / 1000) * fps);
+            const dur = Math.max(Math.ceil((b.ms / 1000) * fps), 2);
+            return (
+              <Sequence key={`${b.layout}-${b.i}`} from={from} durationInFrames={dur} name={`c${b.i}`}>
+                <Captions b={b} />
+              </Sequence>
+            );
+          })}
+        </div>
+      </AbsoluteFill>
+    </ThemeCtx.Provider>
+  );
+};

@@ -273,8 +273,12 @@ describe('ENGINE pins — one persistent background layer, frame drawn once', ()
 
 // 2026-11-27 owner: "Shorts show 2 subtitles" — the clips lane cuts from a caption-free copy
 test('a clips channel gets a caption-free copy of its storybook video; the clips lane prefers it', () => {
+  // the render commands moved to lib/storybook-single-render.mjs (2026-12-24-storybook-single-render.md)
   const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8');
-  assert.match(dd, /if \(b\.shortsSource === 'clips'\) \{[\s\S]{0,400}captions: false[\s\S]{0,300}episode-clean\.mp4/);
+  assert.match(dd, /shortsSource: b\.shortsSource,[\s\S]{0,200}episode-clean\.mp4|episode-clean\.mp4[\s\S]{0,300}shortsSource: b\.shortsSource,/);
+  const sr = fs.readFileSync(new URL('../lib/storybook-single-render.mjs', import.meta.url), 'utf8');
+  assert.match(sr, /if \(shortsSource === 'clips'\) \{[\s\S]{0,400}renderClean\(\)/);
+  assert.match(sr, /JSON\.stringify\(\{ \.\.\.doc, captions: false \}\)/);
   const tsx = fs.readFileSync(new URL('../explainer/remotion/longscenes2.tsx', import.meta.url), 'utf8');
   assert.match(tsx, /captions !== false/);
   const pipe = fs.readFileSync(new URL('../channel-pipeline.mjs', import.meta.url), 'utf8');
