@@ -416,7 +416,8 @@
           "mood": "warm",
           "speed": 1.1
         },
-        "autoApproveHours": "now"
+        "autoApproveHours": "now",
+        "hookConcepts": "shadow"
       },
       "destinations": null,
       "ytDescription": "",
