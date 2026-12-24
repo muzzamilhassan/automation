@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { resolveBinaryWith, resolveBinary } from '../lib/ffmpeg.mjs';
 
 const NO_EXISTS = () => false;
@@ -34,7 +37,19 @@ test('linux does not probe .exe-suffixed paths', () => {
   assert.ok(seen.every((p) => !p.endsWith('.exe')), 'no .exe candidates on posix');
 });
 
-test('real checkout: bundled ffprobe resolves on this Windows machine', { skip: process.platform !== 'win32' ? 'Windows-only (bundled binary is untracked, absent on Linux CI)' : false }, () => {
+// The real resolver on the real checkout. ffmpeg-bin/ is untracked: only the
+// laptop's main checkout has it — not a worktree, not Linux CI — so the test
+// asserts the rule against whatever this checkout holds instead of assuming
+// one machine's layout: env override, else the bundled binary (found from the
+// module's own folder, whatever the cwd), else the bare PATH name.
+test('real checkout: resolveBinary follows the rule for this checkout (override > bundled ffmpeg-bin > PATH name)', () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const exe = process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe';
+  const bundled = path.join(root, 'ffmpeg-bin', 'ffmpeg-master-latest-win64-gpl', 'bin', exe);
   const out = resolveBinary('ffprobe');
-  assert.match(out, /ffmpeg-bin.*ffprobe\.exe$/);
+  if (process.env.FFPROBE_PATH) assert.equal(out, process.env.FFPROBE_PATH);
+  else if (fs.existsSync(bundled)) {
+    assert.equal(out, bundled);
+    if (process.platform === 'win32') assert.match(out, /ffmpeg-bin.*ffprobe\.exe$/);
+  } else assert.equal(out, 'ffprobe');
 });
