@@ -274,6 +274,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          AI_DISABLED_PROVIDERS: ${{ vars.AI_DISABLED_PROVIDERS }}   # 2026-12-24: providers switched off (repo variable; delete it to switch them back on)
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           # shared Pexels fallback (the secret other workflows already use):

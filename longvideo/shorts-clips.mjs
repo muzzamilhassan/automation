@@ -202,7 +202,7 @@ async function llm(prompt) {
       { model: 'openai/gpt-oss-120b', messages: [{ role: 'user', content: prompt }], temperature: 0.4 },
       (j) => j?.choices?.[0]?.message?.content, LLM_RETRY.retries);
   }
-  if (!t && process.env.CEREBRAS_API_KEY) {
+  if (!t && process.env.CEREBRAS_API_KEY && !String(process.env.AI_DISABLED_PROVIDERS || '').toLowerCase().split(',').map((s) => s.trim()).includes('cerebras')) { // 2026-12-24: AI_DISABLED_PROVIDERS
     t = await call('cerebras', 'https://api.cerebras.ai/v1/chat/completions',
       { Authorization: `Bearer ${process.env.CEREBRAS_API_KEY}`, 'Content-Type': 'application/json' },
       { model: 'gpt-oss-120b', messages: [{ role: 'user', content: prompt }], temperature: 0.4 },
