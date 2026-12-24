@@ -16,7 +16,9 @@ const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')
 const PANEL = read('studio/components/AudiencePanel.js');
 // IC's real kit shape, read-only (T6)
 const IC_ENTRY = JSON.parse(read('yt-mcp/studio-channels.json')).channels.find((c) => c.slug === 'investors-compass');
-const IC_KIT = { niche: IC_ENTRY.niche, ...IC_ENTRY.kit };
+// the channel file now holds IC's real topic words (saved 24 Dec, 8373ace7): the base kit here is IC WITHOUT them
+const { topicWords: _savedTopicWords, ...IC_KIT_BASE } = IC_ENTRY.kit || {};
+const IC_KIT = { niche: IC_ENTRY.niche, ...IC_KIT_BASE };
 const IC_WORDS = ['gold', 'AI bubble', 'trading', 'trader'];
 
 // ---- P1 / P2: the rewrite mode -------------------------------------------------------------------
