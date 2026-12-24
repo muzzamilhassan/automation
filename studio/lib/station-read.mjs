@@ -187,6 +187,39 @@ function intentToUpload(intent) {
   }
 }
 
+// 2026-12-24 (docs/qa/strip-nothing-due-wording-qa.md): a run that held only because
+// nothing was due (channel-pipeline.mjs holdNote `nothing due: …`, lib/doc-script-due.mjs
+// notDueText) is a normal off day, not a hold — say so, with the next long-video day.
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function nextLongVideoDay(daysText, startedAt) {
+  const days = String(daysText || '').split('/').map((d) => d.trim()).filter((d) => DAY_NAMES.includes(d));
+  const t = Date.parse(startedAt);
+  if (!days.length || !Number.isFinite(t)) return null;
+  // UTC, the doc-days clock (lib/doc-days.mjs); strictly after the run's day — that day was not due
+  const d = new Date(t);
+  for (let i = 1; i <= 7; i++) {
+    const n = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + i));
+    if (days.includes(DAY_NAMES[n.getUTCDay()])) return `${DAY_NAMES[n.getUTCDay()]} ${n.getUTCDate()} ${MONTHS[n.getUTCMonth()]}`;
+  }
+  return null;
+}
+
+/** The strip line for a held job whose error says `nothing due: …`; null for any other job. */
+export function nothingDueLine(job) {
+  if (!job || job.status !== 'held' || typeof job.error !== 'string') return null;
+  const m = /^nothing due:\s*(.*)$/s.exec(job.error.trim());
+  if (!m) return null;
+  const why = m[1];
+  if (/already published/i.test(why)) return "Today's video is already out";
+  if (/already waiting for review/i.test(why)) return 'Nothing new today — a script is already waiting for review';
+  if (/no long-video days are set/i.test(why)) return 'Nothing due today — no long-video days are set';
+  const days = /long-video days:\s*([^)]*)\)/i.exec(why);
+  const next = days && nextLongVideoDay(days[1], job.started_at);
+  return next ? `Nothing due today — next long video ${next}` : 'Nothing due today';
+}
+
 function summarize(job, strip, timeZone) {
   const failed = strip.find((s) => s.state === 'failed');
   if (failed) return failed.detail ? `Failed at ${LABEL[failed.key]}: ${failed.detail}` : `Failed at ${LABEL[failed.key]}`;
@@ -202,6 +235,8 @@ function summarize(job, strip, timeZone) {
   const legacy = strip.every((s) => s.state === 'unknown');
   const why = predatesTracking(job) ? 'steps not tracked' : 'steps not recorded';
   if (job.status === 'failed') return jobErr ? `Run failed: ${jobErr}` : legacy ? `Run failed — ${why}` : 'Run failed';
+  const nothingDue = nothingDueLine(job);
+  if (nothingDue) return nothingDue;
   if (legacy) {
     if (job.status === 'held') return `Last run is on hold — ${why}`;
     if (job.status === 'partial') return `Last run finished with problems — ${why}`;
