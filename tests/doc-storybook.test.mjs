@@ -314,12 +314,15 @@ describe('yt-deepdive pins — the storybook branch + shared tail', () => {
   test('SB-8: portrait photos, then the fail-closed gate BEFORE the render spend', () => {
     assert.match(SB_FN, /orientation: 'portrait'/);
     const gateAt = SB_FN.indexOf('storybookPhotoGate(slides.length');
-    const renderAt = SB_FN.indexOf("'remotion', 'render'");
+    const renderAt = SB_FN.indexOf('renderStorybookPair({'); // the render commands live in lib/storybook-single-render.mjs (2026-12-24)
     assert.ok(gateAt > -1 && renderAt > gateAt, 'a zero-photo run refuses before any render spend');
     assert.match(SB_FN, /throw new Error\(gate\.reason\)/);
   });
   test('SB-9: the render targets DocV2 with the doc json props, writing episode.mp4', () => {
-    assert.match(SB_FN, /'DocV2', final, `--props=\$\{jsonPath\}`/);
+    // the DocV2 commands moved to lib/storybook-single-render.mjs (docs/superpowers/specs/2026-12-24-storybook-single-render.md)
+    assert.match(SB_FN, /renderStorybookPair\(\{\s+doc,\s+jsonPath,/);
+    assert.match(fs.readFileSync(new URL('../lib/storybook-single-render.mjs', import.meta.url), 'utf8'), /'remotion', 'render', 'remotion\/index\.ts', 'DocV2', out, `--props=\$\{props\}`/);
+    assert.match(SB_FN, /^\s+final,\r?$/m);
     assert.match(SB_FN, /path\.resolve\(work, 'episode\.mp4'\)/);
     assert.match(SB_FN, /'remotion', 'browser', 'ensure'/);
   });
