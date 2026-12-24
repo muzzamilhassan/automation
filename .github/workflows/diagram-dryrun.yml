@@ -40,6 +40,10 @@ on:
         description: "optional: a short SAMPLE with the opening and only the first N chapters (e.g. 2); empty = the whole script"
         required: false
         default: ""
+      ai_only:
+        description: "optional TEST: try only this AI provider (e.g. cloudflare) — proves a backup can carry a real plan"
+        required: false
+        default: ""
       ab_spread:
         description: "1 = also render the SAME plan without the T1a in-scene timing (editorial deck A/B, docs/qa/motion-floor-t1a-qa.md)"
         required: false
@@ -92,6 +96,7 @@ jobs:
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           AI_DISABLED_PROVIDERS: ${{ vars.AI_DISABLED_PROVIDERS }}   # 2026-12-24: providers switched off (repo variable; delete it to switch them back on)
+          AI_ONLY_PROVIDERS: ${{ inputs.ai_only }}   # test runs only (empty = every provider, as in production)
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}       # 2026-12-24 free AI backups (docs/research/2026-12-24-free-ai-backups.md); empty = skipped
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

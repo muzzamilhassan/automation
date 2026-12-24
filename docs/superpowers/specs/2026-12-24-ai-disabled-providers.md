@@ -11,3 +11,4 @@
 - **AD5** The live setting is the repo variable `AI_DISABLED_PROVIDERS = cerebras,mistral`. Deleting the variable switches them back on; no code change.
 
 Not covered: hyperframes/render-codeberry.mjs keeps its own legacy provider list (not used by the channels).
+- **AD6** (test runs only) WHERE `AI_ONLY_PROVIDERS` lists providers, every other provider SHALL be skipped (`not_selected`, no request). The diagram dry run passes it from its `ai_only` input, so a backup (e.g. cloudflare) can be proven on a real plan; production never sets it.

@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       provider:
-        description: "provider id (cloudflare | openrouter | groq | gemini)"
+        description: "provider id (cloudflare | openrouter | groq | gemini), or a test: story-plan-preview (M3 on Cloudflare) | groq-tpm"
         required: true
         default: "cloudflare"
 permissions:
@@ -21,6 +21,7 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund --omit=optional
       - name: 🔌 One call to ${{ inputs.provider }}
+        if: ${{ inputs.provider != 'story-plan-preview' && inputs.provider != 'groq-tpm' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -28,3 +29,24 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node scripts/ai-provider-check.mjs "${{ inputs.provider }}"
+      # M3 preview (scripts/story-plan-preview.mjs): one real Story Plan for the yt-bot demo script, Cloudflare only
+      - name: 🎣 M3 preview (Cloudflare only)
+        if: ${{ inputs.provider == 'story-plan-preview' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          AI_ONLY_PROVIDERS: cloudflare
+        run: node scripts/story-plan-preview.mjs longvideo/diagram-demo/ytbot-who-pays.script.json --slug yt-bot --out story-plan-preview.json
+      - if: ${{ always() && inputs.provider == 'story-plan-preview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: story-plan-preview-${{ github.run_id }}
+          path: story-plan-preview.json
+          retention-days: 7
+          if-no-files-found: warn
+      # does Groq count the requested max_tokens against its per-minute limit? (scripts/groq-tpm-probe.mjs)
+      - name: 📏 Groq tokens-per-minute probe
+        if: ${{ inputs.provider == 'groq-tpm' }}
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node scripts/groq-tpm-probe.mjs

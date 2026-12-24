@@ -49,3 +49,20 @@ test('AD4: the workflows that call AI pass the repo variable', () => {
     assert.match(y, /AI_DISABLED_PROVIDERS: \$\{\{ vars\.AI_DISABLED_PROVIDERS \}\}/, wf);
   }
 });
+
+// AI_ONLY_PROVIDERS (spec 2026-12-24-ai-disabled-providers.md AD6): a test run can force ONE provider (e.g. cloudflare)
+test('AD6: AI_ONLY_PROVIDERS skips every provider not listed, with no request; unset = today', async () => {
+  const f = recorder();
+  const r = await call(['groq', 'mistral', 'cerebras'], f, { AI_ONLY_PROVIDERS: 'cerebras' });
+  assert.equal(r.usage.provider, 'cerebras');
+  assert.deepEqual(r.attempts.slice(0, 2).map((a) => [a.provider, a.error_class]), [['groq', 'not_selected'], ['mistral', 'not_selected']]);
+  assert.equal(f.calls.length, 1);
+  const g = recorder();
+  assert.equal((await call(['groq', 'cerebras'], g, { AI_ONLY_PROVIDERS: ' ' })).usage.provider, 'groq');
+});
+
+test('AD6: the diagram dry run can force one provider for a test (input ai_only → AI_ONLY_PROVIDERS)', () => {
+  const y = fs.readFileSync(new URL('../.github/workflows/diagram-dryrun.yml', import.meta.url), 'utf8');
+  assert.match(y, /ai_only:/);
+  assert.match(y, /AI_ONLY_PROVIDERS: \$\{\{ inputs\.ai_only \}\}/);
+});
