@@ -46,7 +46,7 @@
 // never-throw { ok } results, injected db client), lib/ntfy-alert.mjs
 // sendAlert (write-and-alert, never throws).
 import { clip, MESSAGE_MAX, displayName, sendAlert } from './ntfy-alert.mjs';
-import { REVIEW_ALERT_CODES, DECISION_ALERT_CODES, scriptIdOf, decisionScriptIdOf, slotDateOf, staleReviewReason } from './notify-policy.mjs';
+import { REVIEW_ALERT_CODES, DECISION_ALERT_CODES, REAL_SEVERITIES, scriptIdOf, decisionScriptIdOf, slotDateOf, staleReviewReason } from './notify-policy.mjs';
 
 // §4.1/D9 ladder, low → high. Order is load-bearing for UI chips and tests.
 export const SEVERITIES = ['advisory', 'warning', 'action_required', 'blocking', 'informational'];
@@ -405,10 +405,16 @@ END $$`, []);
       if (!ensured.ok) return { ok: false, error: ensured.error };
       const cap = Number.isFinite(limit) && limit > 0 ? Math.min(Math.floor(limit), 1000) : 200;
       const stateFilter = resolvedOnly ? `state = 'resolved'` : `state <> 'resolved'`;
+      // 2026-12-24 (docs/qa/warnings-real-first-qa.md): open rows list REAL problems first, so
+      // the cap can never hide one behind newer advisories (180 upload_orphan rows once pushed a
+      // 15 Nov action_required alert off the "needs you" list). The history keeps newest first.
+      const realFirst = resolvedOnly
+        ? ''
+        : `CASE WHEN severity IN (${REAL_SEVERITIES.map((s) => `'${s}'`).join(', ')}) THEN 0 ELSE 1 END, `;
       const rows = await dbClient(
         `SELECT * FROM warnings
          WHERE ($1::text IS NULL OR channel_id = $1) AND ${stateFilter}
-         ORDER BY created_at DESC LIMIT ${cap}`,
+         ORDER BY ${realFirst}created_at DESC LIMIT ${cap}`,
         [channelId],
       );
       return { ok: true, rows: rows ?? [] };
