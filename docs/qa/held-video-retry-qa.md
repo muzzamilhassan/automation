@@ -11,7 +11,7 @@ third hold it stops and tells the owner once: "held 3 times today — Redispatch
 ## Checks
 | # | What we check | How we know it works | Result |
 |---|---|---|---|
-| 1 | A hold exits 75; any other failure keeps its own exit code (HR1) | `tests/held-video-retry.test.mjs` "HR1 …" (source pin of both call sites + `exitIfHeld`) | |
+| 1 | A hold of the approved script exits 75; any other failure keeps its own exit code (HR1) | `tests/held-video-retry.test.mjs` "HR1 …" (`exitIfHeld`, a real child process: hold → 75, crash → 1, source pin of the resume exit) | |
 | 2 | Only a hold of an approved script sets the marker; count grows the same day, restarts on a new day (HR2) | test "HR2 …" | |
 | 3 | A success or any other failure removes the marker; no doc run leaves it alone (HR3) | test "HR3 …" | |
 | 4 | Spacing: no retry before 90 min after the hold (HR5) | test "HR5 spacing …" | |

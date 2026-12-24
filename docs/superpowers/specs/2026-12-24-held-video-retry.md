@@ -27,8 +27,9 @@ at least 90 min apart, through the same path Redispatch uses; give up with one c
 
 ## Requirements (EARS)
 
-- **HR1** WHEN the deck fallback guard holds the video, `yt-deepdive.mjs` SHALL exit with code **75** (`DECK_HELD_EXIT_CODE`,
-  "temporary failure") instead of 1 — on the resume path and on the same-run path. Every other failure keeps its exit code.
+- **HR1** WHEN the deck fallback guard holds the video on the approved-script path (`resumeApprovedDoc`), `yt-deepdive.mjs`
+  SHALL exit with code **75** (`DECK_HELD_EXIT_CODE`, "temporary failure") instead of 1. Every other failure keeps its exit
+  code; the same-run (ungated) path is unchanged (exit 1 — there is no stored script to retry).
 - **HR2** WHEN the doc child exits 75 AND the run rendered a stored approved script (`PIPELINE_RESUME_JOB_ID` set),
   `channel-pipeline.mjs` SHALL record `docHeld = { date, count, at, jobId }` in the channel state: `count` is the number of
   holds today (a hold on an earlier day starts again at 1), `at` the time of this hold.
@@ -63,5 +64,5 @@ at least 90 min apart, through the same path Redispatch uses; give up with one c
 ## Not in scope
 
 - Retrying any other failure (timeouts, crashes, upload errors) — those clear the marker (HR3).
-- A same-run (ungated) doc: there is no stored script to re-render without new AI calls; it exits 75 but no marker is set.
+- A same-run (ungated) doc: there is no stored script to re-render without new AI calls; its exit stays 1 and no marker is set.
 - Retrying on a later day. The next day the owner uses Redispatch (the warnings say so).
