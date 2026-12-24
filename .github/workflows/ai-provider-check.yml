@@ -1,0 +1,30 @@
+# One tiny call through the real AI adapter, forced to one provider (scripts/ai-provider-check.mjs) — proves a newly
+# added key works from a GitHub runner (24 Dec: Cloudflare Workers AI). Manual only; costs one small request.
+name: 🔌 AI provider check
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "provider id (cloudflare | openrouter | groq | gemini)"
+        required: true
+        default: "cloudflare"
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund --omit=optional
+      - name: 🔌 One call to ${{ inputs.provider }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/ai-provider-check.mjs "${{ inputs.provider }}"
