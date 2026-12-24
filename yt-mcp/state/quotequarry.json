@@ -8,9 +8,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "FkBBlLUk8xM",
-      "publishAt": "2026-12-23T18:35:00Z",
-      "title": "When Quiet Anxiety Signals for Relief"
+      "videoId": "aX4vIW72Q_Q",
+      "publishAt": "2026-12-24T18:35:00Z",
+      "title": "Breaking the Cycle Demands Biological Redirection"
     }
   ],
   "deepdiveDate": "2026-12-20",
@@ -256,13 +256,18 @@
       "t": "When Quiet Anxiety Signals for Relief",
       "at": "2026-12-23T18:35:00Z",
       "v": "FkBBlLUk8xM"
+    },
+    {
+      "t": "Breaking the Cycle Demands Biological Redirection",
+      "at": "2026-12-24T18:35:00Z",
+      "v": "aX4vIW72Q_Q"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "count": 1
   },
   "clipQueue": {
@@ -322,11 +327,12 @@
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/909007711",
         "startSec": 475.7,
         "durSec": 22.3,
-        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4"
+        "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4",
+        "postedAt": "2026-12-24T00:23:40.320Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-23",
+  "clipLastPostDate": "2026-12-24",
   "usedLongSeeds": [
     "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
     "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -356,6 +362,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-23T02:37:18.287Z"
+    "checkedAt": "2026-12-24T00:23:35.746Z"
   }
 }
