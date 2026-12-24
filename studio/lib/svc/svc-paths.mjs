@@ -18,10 +18,13 @@ const PUBLIC_EXACT = new Set([
   '/api/svc/meta/data-deletion',
 ]);
 
-// TikTok URL-property signature files sit at the site root (studio/public/).
-// Only a single top-level file name is accepted, so a mis-set env value can
-// never open a panel route or the creator zone.
-const VERIFY_FILE = /^\/[A-Za-z0-9_-]+\.txt$/;
+// TikTok URL-property signature files sit in studio/public/: at the site root, or
+// (docs/qa/tiktok-verify-root-prefix-qa.md V4) directly inside one of the four fixed
+// folders of the URLs TikTok must verify — TikTok keeps a host-only prefix literal
+// ("https://host/ /"), so each app URL is verified as a path prefix with its own file.
+// Only these exact shapes are accepted, so a mis-set env value can never open a panel
+// route or the rest of the creator zone.
+const VERIFY_FILE = /^\/(?:(?:terms|privacy|welcome|api\/svc\/tiktok)\/)?[A-Za-z0-9_-]+\.txt$/;
 
 const str = (p) => typeof p === 'string' && p.length > 0;
 

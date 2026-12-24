@@ -46,3 +46,31 @@ test('V1: the proxy rewrites /%20/<listed file> to the file with no cookie; V2: 
     delete process.env.SVC_VERIFY_FILES;
   }
 });
+
+// V4 (same QA file): a host-only prefix stays literal in TikTok ("https://host/ /" covers nothing), so the
+// app's URLs are verified as PATH prefixes, each with its own signature file inside that path.
+test('V4: listed signature files are public in exactly /terms/, /privacy/, /welcome/ and /api/svc/tiktok/', () => {
+  const env = { SVC_VERIFY_FILES: '/terms/tiktokT1.txt,/privacy/tiktokP1.txt,/welcome/tiktokW1.txt,/api/svc/tiktok/tiktokA1.txt' };
+  for (const p of ['/terms/tiktokT1.txt', '/privacy/tiktokP1.txt', '/welcome/tiktokW1.txt', '/api/svc/tiktok/tiktokA1.txt']) {
+    assert.equal(paths.isSvcPublicPath(p, env), true, p);
+  }
+  // unlisted names, other folders, deeper nesting and dot-segments stay closed — even when someone lists them
+  const bad = { SVC_VERIFY_FILES: '/settings/tiktokX.txt,/app/tiktokX.txt,/api/svc/me/tiktokX.txt,/terms/a/tiktokX.txt,/terms/../tiktokX.txt,/api/svc/tiktok/x/tiktokX.txt' };
+  assert.deepEqual(paths.verifyFiles(bad), [], 'only the four fixed folders may be listed');
+  for (const p of ['/terms/tiktokZZ.txt', '/settings/tiktokX.txt', '/app/tiktokX.txt', '/api/svc/me/tiktokX.txt']) {
+    assert.equal(paths.isSvcPublicPath(p, { ...env, ...bad }), false, p);
+  }
+});
+
+test('V4: the proxy lets a listed /api/svc/tiktok/ file through with no creator cookie (not the 401 creator gate)', async () => {
+  process.env.SVC_VERIFY_FILES = '/api/svc/tiktok/tiktokA1.txt,/terms/tiktokT1.txt';
+  try {
+    assert.deepEqual(await run('/api/svc/tiktok/tiktokA1.txt'), { kind: 'next' });
+    assert.deepEqual(await run('/terms/tiktokT1.txt'), { kind: 'next' });
+    const other = await run('/api/svc/tiktok/tiktokNOPE.txt');
+    assert.equal(other.kind, 'json');
+    assert.equal(other.status, 401);
+  } finally {
+    delete process.env.SVC_VERIFY_FILES;
+  }
+});

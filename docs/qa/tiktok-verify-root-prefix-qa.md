@@ -39,3 +39,28 @@ exact path.
 | 4 | Full suite; `next build` | automated | PASS: full npm test 4378 tests, 4373 pass, 0 fail; next build exit 0 |
 | 5 | Live after deploy: `curl https://quarry-studio.vercel.app/%20/tiktokrzwdv9c1XZV6klOf68rtQGySKWgp5drl.txt` → 200, the 68-byte file | live | PENDING deploy |
 | 6 | TikTok portal: Verify the `https://quarry-studio.vercel.app/ /` property | live | PENDING |
+
+## Follow-up V4: the root property verifies but covers nothing
+
+With the `/%20/` alias live, TikTok verified `https://quarry-studio.vercel.app/ /` ("Your property has been verified").
+But TikTok matches that prefix literally — space included — so the app's Terms, Privacy and website URLs stayed
+"This URL is not verified" (also in a freshly loaded tab). A **path** prefix is stored normally:
+`https://quarry-studio.vercel.app/terms` → "Upload to https://quarry-studio.vercel.app/terms/". So each app URL gets its
+own path prefix and signature file:
+
+| Prefix | File (studio/public/…) |
+|---|---|
+| `/terms` | `terms/tiktokJOjCC7v9jtskibXQHG53Np0BsOZFmxE4.txt` |
+| `/privacy` | `privacy/tiktokglbTirR7eI8ltZ82d9AwvTTTgV94a2tP.txt` |
+| `/welcome` | `welcome/tiktokzip1VfSGknuYdTUwxVNJ5j799bgCqS19.txt` |
+| `/api/svc/tiktok` (redirect + webhook) | `api/svc/tiktok/tiktokXopVFG8vwnCCv9U0Ymprv3tdapjJSlm2.txt` |
+
+- **V4** A file listed in `SVC_VERIFY_FILES` SHALL be public at the root or directly inside exactly `/terms/`,
+  `/privacy/`, `/welcome/` or `/api/svc/tiktok/`; any other folder, deeper nesting or dot-segment SHALL be rejected
+  even if listed.
+
+| # | Check | Type | Result |
+|---|---|---|---|
+| 7 | V4 unit + proxy tests (`tests/svc-verify-alias.test.mjs` V4) | automated | PASS: svc tests 271/271; full npm test 4380 tests, 4375 pass, 0 fail; next build exit 0 |
+| 8 | Live: the four files answer 200 with TikTok's bytes, no cookie | live | |
+| 9 | TikTok portal: the four path prefixes verify and the app URLs stop showing "not verified" | live | |
