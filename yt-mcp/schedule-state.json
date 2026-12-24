@@ -335,9 +335,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "E9T-0IhLNlE",
-        "publishAt": "2026-12-24T00:05:00Z",
-        "title": "Personal Temperament Drives Your Financial Choices"
+        "videoId": "d0ijioejdFc",
+        "publishAt": "2026-12-25T00:05:00Z",
+        "title": "Managing a Household Budget Like an Investment Fund"
       }
     ],
     "imageDate": "2026-10-18",
@@ -591,6 +591,11 @@
         "t": "Personal Temperament Drives Your Financial Choices",
         "at": "2026-12-24T00:05:00Z",
         "v": "E9T-0IhLNlE"
+      },
+      {
+        "t": "Managing a Household Budget Like an Investment Fund",
+        "at": "2026-12-25T00:05:00Z",
+        "v": "d0ijioejdFc"
       }
     ],
     "cooldownSeeds": [
@@ -631,7 +636,8 @@
           "asset": "clip-02.mp4",
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807745",
           "startSec": 240.6,
-          "durSec": 23.8
+          "durSec": 23.8,
+          "postedAt": "2026-12-24T03:37:59.083Z"
         },
         {
           "part": 3,
@@ -643,15 +649,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-23",
+    "clipLastPostDate": "2026-12-24",
     "uploadsToday": {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-23T03:37:55.270Z"
+      "checkedAt": "2026-12-24T03:37:50.023Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
