@@ -3,7 +3,7 @@
 // sign-up is open (off by default: new accounts are waitlisted). ?error=
 // shows only fixed messages for known codes; ?next= keeps only creator pages.
 import { isSvcOpen, safeSvcNext } from '@/lib/svc/svc-paths.mjs';
-import { SVC_LEGAL_VERSION, SVC_BETA_BANNER } from '@/lib/svc/svc-legal.mjs';
+import { SVC_LEGAL_VERSION, svcBetaBanner } from '@/lib/svc/svc-legal.mjs';
 import { SvcBrand, SvcFooter, SvcGoogleSignIn } from '@/components/svc/SvcShell';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export default async function SvcSignInPage({ searchParams }) {
           Post your own videos to your own TikTok account, now or at a time you choose. Free beta.
         </p>
         <SvcGoogleSignIn next={next} legalVersion={SVC_LEGAL_VERSION} open={open} error={error} />
-        <p className="t-11 text-faint mt-5 leading-relaxed">{SVC_BETA_BANNER}</p>
+        {svcBetaBanner() ? <p className="t-11 text-faint mt-5 leading-relaxed">{svcBetaBanner()}</p> : null}
       </div>
       <SvcFooter />
     </div>

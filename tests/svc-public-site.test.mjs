@@ -344,7 +344,7 @@ test('D13: every public page renders the shared footer and is a server component
 
 test('D13/N7: /welcome describes the product, shows the beta banner and the Google sign-up', () => {
   const src = code(read(PAGES.welcome));
-  assert.match(src, /SVC_BETA_BANNER/);
+  assert.match(src, /svcBetaBanner\(\)/); // the notice, until TikTok's audit (docs/qa/svc-beta-banner-qa.md)
   assert.match(src, /href="\/app\/sign-in"/);
   assert.match(src, /Sign up with Google/);
   assert.match(src, /description/, 'says who runs it (operator.description)');

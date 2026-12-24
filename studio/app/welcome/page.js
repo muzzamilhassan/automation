@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Info, LogIn, Link2, Upload, SlidersHorizontal, CalendarClock, ShieldCheck } from 'lucide-react';
 import PublicPage, { LinkedText } from '@/components/svc/PublicPage';
-import { SVC_BETA_BANNER, legalOperator } from '@/lib/svc/svc-legal.mjs';
+import { svcBetaBanner, legalOperator } from '@/lib/svc/svc-legal.mjs';
 
 export const metadata = {
   title: 'Quarry Studio · Post your videos to TikTok',
@@ -56,12 +56,13 @@ function Bullets({ items }) {
 
 export default function WelcomePage() {
   const op = legalOperator();
+  const banner = svcBetaBanner(); // null once TikTok has audited the app
   return (
     <PublicPage>
       <div role="note" className="flex items-start gap-2.5 rounded-lg border px-4 py-3 t-13 leading-snug chip-warn" style={{ whiteSpace: 'normal' }}>
         <Info size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
         <p style={{ color: 'inherit' }}>
-          <strong>Free public beta.</strong> {SVC_BETA_BANNER}
+          <strong>Free public beta.</strong>{banner ? <> {banner}</> : null}
         </p>
       </div>
 

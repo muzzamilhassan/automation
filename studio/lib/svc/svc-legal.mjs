@@ -30,6 +30,17 @@ export const SVC_SUPPORT_EMAIL_DEFAULT = '';
 // N7, word for word.
 export const SVC_BETA_BANNER = 'TikTok posts are private until TikTok completes its review of Quarry Studio.';
 
+// docs/qa/svc-beta-banner-qa.md: the public pages drop the notice once TikTok has audited the app
+// (SVC_TIKTOK_AUDITED=on — the same rule as svc-auth.mjs creatorView and svc-tiktok-connect.mjs).
+export function svcTiktokAudited(env = process.env) {
+  return String(env?.SVC_TIKTOK_AUDITED ?? '').trim().toLowerCase() === 'on';
+}
+
+/** The notice for /welcome and /app/sign-in, or null once TikTok has audited the app. */
+export function svcBetaBanner(env = process.env) {
+  return svcTiktokAudited(env) ? null : SVC_BETA_BANNER;
+}
+
 // Footer links (SVC-38: visible, never behind a menu).
 export const PUBLIC_SITE_LINKS = [
   { href: '/welcome', label: 'Home' },
