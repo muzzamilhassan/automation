@@ -1396,7 +1396,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-23T08:37:05.520Z"
+      "checkedAt": "2026-12-24T00:23:28.870Z"
     },
     "usedLongSeeds": [
       "How To Find Business Ideas, Identify Market Gaps & Make Money | Udit Chawla | FO592 Raj Shamani",
@@ -1499,6 +1499,8 @@
         "at": "2026-12-20T16:35:00Z",
         "v": "ZosdtyuORvY"
       }
-    ]
+    ],
+    "docFailures": 1,
+    "docFailedDate": "2026-12-24"
   }
 }
