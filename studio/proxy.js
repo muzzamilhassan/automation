@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { parseSessionCookie } from '@/lib/session';
 import { isPublicPath } from '@/lib/public-paths';
 import { allowedRoles } from '@/lib/route-roles';
-import { isSvcZone, isSvcPublicPath, isSvcOpen } from '@/lib/svc/svc-paths.mjs';
+import { isSvcZone, isSvcPublicPath, isSvcOpen, svcVerifyAlias } from '@/lib/svc/svc-paths.mjs';
 import { SVC_COOKIE, parseSvcCookie } from '@/lib/svc/svc-session.mjs';
 
 // 10-08 ROLE-BASED ACCESS — the site's front door.
@@ -36,6 +36,12 @@ async function creatorGate(req, pathname) {
 // On Vercel the gate is always on (fail closed).
 export default async function proxy(req) {
   const { pathname } = req.nextUrl;
+  const verifyAlias = svcVerifyAlias(pathname); // TikTok's "/%20/<file>.txt" for a root URL prefix
+  if (verifyAlias) {
+    const url = req.nextUrl.clone();
+    url.pathname = verifyAlias;
+    return NextResponse.rewrite(url);
+  }
   if (isSvcPublicPath(pathname)) return NextResponse.next();
   if (isSvcZone(pathname)) return creatorGate(req, pathname);
 

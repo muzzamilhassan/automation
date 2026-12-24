@@ -46,6 +46,17 @@ export function isSvcPublicPath(p, env = process.env) {
   return PUBLIC_EXACT.has(p) || DELETION_STATUS.test(p) || (VERIFY_FILE.test(p) && verifyFiles(env).includes(p));
 }
 
+// docs/qa/tiktok-verify-root-prefix-qa.md: TikTok's portal stores a host-only URL prefix as
+// "https://host/ /" and its checker then asks for "/%20/<file>.txt" (no redirects followed).
+// Exactly that shape, for a file already listed in SVC_VERIFY_FILES, maps to the top-level file;
+// everything else → null (other folders, nesting, double encoding, dot-segments never match).
+const VERIFY_ALIAS = /^\/(?:%20| )(\/[A-Za-z0-9_-]+\.txt)$/;
+export function svcVerifyAlias(p, env = process.env) {
+  if (!str(p)) return null;
+  const m = VERIFY_ALIAS.exec(p);
+  return m && verifyFiles(env).includes(m[1]) ? m[1] : null;
+}
+
 // N7/D10 kill switch: sign-up is open only when SVC_OPEN is exactly "on".
 // Unset (the default after deploy) = closed: new creators are waitlisted and
 // the signed-out home stays the panel login.
