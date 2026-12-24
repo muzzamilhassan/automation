@@ -11,12 +11,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as yaml from 'js-yaml';
 
+// Sources are matched line by line: read them with LF endings so a Windows
+// checkout (core.autocrlf=true -> CRLF) sees the same text as Linux CI.
+const readLF = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
 const WF_PATH = '.github/workflows/channel-autopilot.yml';
-const wfRaw = fs.readFileSync(WF_PATH, 'utf8');
+const wfRaw = readLF(WF_PATH);
 const wf = yaml.load(wfRaw);
-const pipeline = fs.readFileSync('channel-pipeline.mjs', 'utf8');
-const daily = fs.readFileSync('yt-daily.mjs', 'utf8');
-const deepdive = fs.readFileSync('yt-deepdive.mjs', 'utf8');
+const pipeline = readLF('channel-pipeline.mjs');
+const daily = readLF('yt-daily.mjs');
+const deepdive = readLF('yt-deepdive.mjs');
 
 const produceSteps = wf.jobs.produce.steps;
 const pipelineStep = produceSteps.find((s) => typeof s.run === 'string' && s.run.includes('node channel-pipeline.mjs'));

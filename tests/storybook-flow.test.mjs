@@ -27,7 +27,8 @@ import {
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+// LF endings so a Windows checkout (core.autocrlf=true -> CRLF) matches like Linux CI
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8').replace(/\r\n/g, '\n');
 
 describe('pacing — when beats are timed, the narration flows (no stop-start)', () => {
   const beats = [
@@ -293,7 +294,7 @@ test('storyteller pauses: questions and "..." wait longer, a short punch line la
 });
 
 test('every channel\'s long-video prompt asks for a storyteller, not an article', () => {
-  const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8');
+  const dd = read('yt-deepdive.mjs');
   assert.match(dd, /const STORYTELLER_RULES = `HOW IT MUST SOUND — told out loud by one storyteller/);
   assert.match(dd, /closes a payoff\.\n\$\{STORYTELLER_RULES\}/);
   const rules = dd.slice(dd.indexOf('const STORYTELLER_RULES'), dd.indexOf('const LONG_PROMPT'));

@@ -13,9 +13,13 @@ import { allowedRoles } from '../studio/lib/route-roles.js';
 import { dispatchResumeRun } from '../studio/lib/review-actions.mjs';
 import { withDispatchInputs, dispatchInputs } from '../studio/lib/factory-plan.mjs';
 
-const plan = fs.readFileSync('studio/app/api/factory/plan/route.js', 'utf8');
-const start = fs.readFileSync('studio/app/api/factory/start/route.js', 'utf8');
-const setup = fs.readFileSync('studio/app/api/factory/factory-setup.js', 'utf8');
+// Sources are matched line by line: read them with LF endings so a Windows
+// checkout (core.autocrlf=true -> CRLF) sees the same text as Linux CI.
+const readLF = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+
+const plan = readLF('studio/app/api/factory/plan/route.js');
+const start = readLF('studio/app/api/factory/start/route.js');
+const setup = readLF('studio/app/api/factory/factory-setup.js');
 
 test('EARS: the proxy maps both factory routes to the owner only', () => {
   assert.deepEqual(allowedRoles('/api/factory/plan'), ['owner']);
@@ -87,8 +91,8 @@ test('EARS: the dispatched request is the shared dispatcher request shape plus O
 });
 
 test('EARS: the Create page shows the factory box to the owner — plan first, Start confirmed, house text scale only', () => {
-  const page = fs.readFileSync('studio/app/studio/page.js', 'utf8');
-  const box = fs.readFileSync('studio/components/FactoryBox.js', 'utf8');
+  const page = readLF('studio/app/studio/page.js');
+  const box = readLF('studio/components/FactoryBox.js');
   assert.match(page, /\{me\?\.role === 'owner' \? <FactoryBox \/> : null\}/);
   assert.match(box, /placeholder="e\.g\. Make a Money Rulebook video about credit-card float"/);
   assert.match(box, /postJSON\('\/api\/factory\/plan', \{ text: text\.trim\(\) \}\)/);

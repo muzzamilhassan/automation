@@ -166,8 +166,10 @@ test('EARS: the plan time is the ENGINE time — slotPublishISO matches lib/sche
   // yt-daily's own copy (the Shorts publishAt) is the same rule as lib/schedule.mjs
   const NL = String.fromCharCode(10);
   const body = (src, name) => src.slice(src.indexOf(`function ${name}(`)).split(`${NL}}${NL}`)[0].replace(/^export /, '');
-  const daily = fs.readFileSync('yt-daily.mjs', 'utf8');
-  assert.equal(body(daily, 'nextSlotISO'), body(fs.readFileSync('lib/schedule.mjs', 'utf8'), 'nextSlotISO'));
+  // LF endings: a Windows checkout (CRLF) would never split at `\n}\n`
+  const readLF = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+  const daily = readLF('yt-daily.mjs');
+  assert.equal(body(daily, 'nextSlotISO'), body(readLF('lib/schedule.mjs'), 'nextSlotISO'));
   assert.match(daily, /const publishAt = nextSlotOnDays\(b\.slots\[i\], b\.shortDays\);/);
   // with days set, the panel's day is the engine's day
   for (let t = Date.parse('2026-11-23T00:00:00Z'); t < Date.parse('2026-12-01T00:00:00Z'); t += 53 * 60_000) {
