@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { makeStoryPlan, hookGrammar } from '../lib/story-plan.mjs';
 import { makeRouteCall } from '../lib/story-plan-shadow.mjs';
 import { sentences } from '../lib/fact-pack.mjs';
+import { docStoryPlan } from '../lib/doc-template.mjs';
+import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
@@ -22,17 +24,22 @@ const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'yt-mcp', 'studio-channel
 const entry = (reg.channels || []).find((c) => c.slug === slug) || {};
 const kit = { label: entry.label || entry.kit?.label || slug, niche: entry.niche || entry.kit?.niche || '', audience: entry.kit?.audience || '' };
 
+// the channel's own doc template, as the doc lane passes it (hookGrammar(meta, pres, docStoryPlan(meta)))
+const templateId = opt('template', entry.kit?.docTemplate || entry.kit?.template || null);
+const meta = templateId ? REGISTRY_META[templateId] || null : null;
+
 const text = [script.intro, ...(script.chapters || []).map((c) => c.text), script.outro].filter(Boolean).join(' ');
 const facts = sentences(text).map((t, i) => ({ n: i + 1, text: t }));
 const pack = { facts, corpus: text };
 
 const rec = await makeStoryPlan({
   call: makeRouteCall({ slug, jobId: `story-plan-preview:${slug}`, attemptMs: 75000 }),
-  inputs: { topic: script.title, channel: kit.label, niche: kit.niche, audience: kit.audience, brief: null, pack, grammar: hookGrammar(null, {}, null), recent: {} },
+  inputs: { topic: script.title, channel: kit.label, niche: kit.niche, audience: kit.audience, brief: null, pack, grammar: hookGrammar(meta, {}, meta ? docStoryPlan(meta) : null), recent: {} },
   mode: 'shadow', requestedMode: 'shadow', budgetMs: 240000,
 });
 
 const line = (s) => console.log(s);
+line(`[preview] template ${templateId || 'none'} → hook scene types ${JSON.stringify(hookGrammar(meta, {}, meta ? docStoryPlan(meta) : null).scene_types)}`);
 line(`[preview] "${script.title}" (${slug}) — status ${rec.status}${rec.reason ? ` (${rec.reason})` : ''}; ${facts.length} facts; calls ${JSON.stringify(rec.calls)}; providers ${JSON.stringify(rec.providers)}`);
 for (const c of rec.concepts || []) {
   line(`\n[preview] ${c.pass ? 'PASS' : 'fail'} · ${c.technique} · id ${c.id}`);
