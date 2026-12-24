@@ -182,12 +182,12 @@ test('N2: the script is a dry run unless --apply, reads only the svc Blob token 
   assert.match(src, /runSvcCleanup/);
 });
 
-test('N2: svc-cleanup.yml — manual run, 03:00 UTC schedule commented out, read-only, svc secrets only', () => {
+test('N2: svc-cleanup.yml — manual run + daily 03:00 UTC schedule (owner switched it on 24 Dec), read-only, svc secrets only', () => {
   const y = fs.readFileSync('.github/workflows/svc-cleanup.yml', 'utf8');
   assert.match(y, /^\s*workflow_dispatch:/m);
-  assert.match(y, /^\s*#\s*schedule:\s*$/m);
-  assert.match(y, /^\s*#\s*- cron: '0 3 \* \* \*'/m);
-  assert.doesNotMatch(y, /^\s*schedule:/m, 'the schedule stays off until the owner switches it on');
+  assert.match(y, /^ {2}schedule:\s*$/m, 'the daily schedule is on');
+  assert.match(y, /^ {4}- cron: '0 3 \* \* \*'/m, 'once a day at 03:00 UTC, nothing more often');
+  assert.equal((y.match(/- cron:/g) || []).length, 1, 'exactly one schedule');
   assert.match(y, /permissions:\s*\n\s*contents: read/);
   assert.match(y, /SVC_BLOB_READ_WRITE_TOKEN: \$\{\{ secrets\.SVC_BLOB_READ_WRITE_TOKEN \}\}/);
   assert.doesNotMatch(y, /secrets\.BLOB_READ_WRITE_TOKEN/);
