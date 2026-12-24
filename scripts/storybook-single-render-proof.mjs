@@ -10,11 +10,11 @@
 // Writes <out>/summary.json and prints it. Needs explainer/node_modules (Remotion) and ffmpeg/ffprobe.
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolveBinary } from '../lib/ffmpeg.mjs';
 import { docPresentation, buildStorybookBeats, timeBeats, buildStorybookDoc, planStoryDirectives, planEntityDirectives } from '../lib/doc-storybook.mjs';
-import { renderStorybookPair, CAPTION_STRIP } from '../lib/storybook-single-render.mjs';
+import { renderStorybookPair, CAPTION_STRIP, captionStripArgs } from '../lib/storybook-single-render.mjs';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -141,6 +141,28 @@ async function main() {
   const single = await runPath('single', true, ctx);
   if (single.res.path !== 'single') throw new Error(`single path did not run: ${single.res.path} (${single.res.reason})`);
 
+  // the strip page has no footage: how does it scale with more browser tabs? (timing only, output discarded)
+  const stripConc = {};
+  for (const conc of String(arg('--strip-conc', '2,4')).split(',').map(Number).filter((n) => n > 0)) {
+    const out = path.join(OUT, `strip-c${conc}.mov`);
+    const t0 = Date.now();
+    const r = spawnSync('npx', [...captionStripArgs({ out, props: ctx.jsonPath, conc, port: 3496 }), `--frames=0-${frames - 1}`, '--log=error'], { cwd: EXPL, stdio: 'inherit', shell: IS_WIN });
+    stripConc[`c${conc}`] = r.status === 0 ? +((Date.now() - t0) / 1000).toFixed(1) : `failed (${r.status})`;
+    fs.rmSync(out, { force: true });
+  }
+  // idea check (timing only): the strip rendered AT THE SAME TIME as the footage pass — wall clock of both together
+  let parallel = null;
+  if (!process.argv.includes('--no-parallel')) {
+    const go = (args) => new Promise((res) => spawn('npx', [...args, `--frames=0-${frames - 1}`, '--log=error'], { cwd: EXPL, stdio: 'inherit', shell: IS_WIN }).on('close', res));
+    const outC = path.join(OUT, 'par-clean.mp4'), outS = path.join(OUT, 'par-strip.mov');
+    const t0 = Date.now();
+    const codes = await Promise.all([
+      go(['remotion', 'render', 'remotion/index.ts', 'DocV2', outC, `--props=${path.join(PUB, `lf-${SLUG}-clean.json`)}`, '--concurrency=2', '--timeout=300000', '--port=3497']),
+      go(captionStripArgs({ out: outS, props: ctx.jsonPath, conc: 2, port: 3498 })),
+    ]);
+    parallel = { wall_sec: +((Date.now() - t0) / 1000).toFixed(1), codes };
+    for (const f of [outC, outS]) fs.rmSync(f, { force: true });
+  }
   const tE = path.join(today.dir, 'episode.mp4'), sE = path.join(single.dir, 'episode.mp4');
   const tC = path.join(today.dir, 'episode-clean.mp4'), sC = path.join(single.dir, 'episode-clean.mp4');
   const strip = `crop=1920:${CAPTION_STRIP.height}:0:${CAPTION_STRIP.top}`;
@@ -157,21 +179,17 @@ async function main() {
   const sec = (r, re) => r.timings.filter((x) => re.test(x.step)).reduce((a, x) => a + x.sec, 0);
   const t = { today_captioned: sec(today, /^DocV2 episode\.mp4/), today_clean: sec(today, /^DocV2 episode-clean/), today_total: today.total,
     single_clean: sec(single, /^DocV2 episode-clean/), single_strip: sec(single, /^DocV2Captions/), single_composite: sec(single, /composite/), single_total: single.total };
-  // extrapolation: per-frame cost of each step x a real episode's frames; the measured CI pass (~32 min for 12-13k
-  // frames) is the anchor for the footage pass, the strip + composite scale by their ratio to it
+  // extrapolation: the strip and composite scale with frames (seconds per frame here x a real episode's frames,
+  // fixed start-up included, so on the safe side); the footage pass they replace is the measured CI pass
+  // (~32 min for 12-13k frames, QQ 19/20 Dec job logs)
   const EP = 12500;
-  const ratio = (x) => x / t.single_clean;
-  const extrap = {
-    episode_frames: EP,
-    footage_pass_min_ci: 32,
-    strip_min_ci_est: +(32 * ratio(t.single_strip)).toFixed(1),
-    composite_min_ci_est: +(32 * ratio(t.single_composite)).toFixed(1),
-  };
-  extrap.saved_min_per_episode_est = +(32 - extrap.strip_min_ci_est - extrap.composite_min_ci_est).toFixed(1);
+  const perEp = (x) => +((x / frames) * EP / 60).toFixed(1);
+  const extrap = { episode_frames: EP, footage_pass_min_ci: 32, strip_min_est: perEp(t.single_strip), composite_min_est: perEp(t.single_composite) };
+  extrap.saved_min_per_episode_est = +(32 - extrap.strip_min_est - extrap.composite_min_est).toFixed(1);
   const sizes = Object.fromEntries([tE, sE, tC, sC].map((f) => [path.relative(OUT, f).split(path.sep).join('/'), fs.statSync(f).size]));
   const summary = { frames, fps: fx.doc.fps, seconds_rendered: +(frames / fx.doc.fps).toFixed(2), timings_sec: Object.fromEntries(Object.entries(t).map(([k, v]) => [k, +v.toFixed(1)])),
     steps: { today: today.timings, single: single.timings }, path_lines: { today: today.lines.filter((l) => l.includes('render path')), single: single.lines.filter((l) => l.includes('render path')) },
-    compare, sizes, extrapolation: extrap, platform: `${process.platform} ${process.arch}`, cpus: (await import('node:os')).cpus().length };
+    strip_concurrency_sec: stripConc, clean_and_strip_in_parallel: parallel, compare, sizes, extrapolation: extrap, platform: `${process.platform} ${process.arch}`, cpus: (await import('node:os')).cpus().length };
   fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(summary, null, 2));
   console.log(JSON.stringify(summary, null, 2));
   if (!KEEP) {
