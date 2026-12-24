@@ -257,7 +257,9 @@ test('SVC-29: claimDue takes at most 3 svc rows per creator per run, oldest firs
   svc('d0', C2, 'draft', 11);
   const c = await store.claimDue({ limit: 20 });
   const ids = c.claimed.map((r) => r.id).sort();
-  assert.deepEqual(ids.filter((x) => x.startsWith('a')), ['a0', 'a1', 'a2']);
+  // C1's rows picked by creator, not by id prefix: the pipeline row's id is a
+  // random UUID and starts with 'a' one run in 16 (CI runs 51384561514, 51618196855)
+  assert.deepEqual(c.claimed.filter((r) => r.creator_id === C1).map((r) => r.id).sort(), ['a0', 'a1', 'a2']);
   assert.ok(ids.includes('b0'));
   assert.ok(!ids.includes('d0'), 'a draft is never claimable');
   assert.equal(c.claimed.filter((r) => r.source_video_id === 'pipe-1').length, 1);
