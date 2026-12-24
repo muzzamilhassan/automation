@@ -16,6 +16,7 @@ import { nextSlotOnDays, lastLongDate } from './lib/publish-days.mjs';
 import { cuesFromWords, toSrt } from './lib/srt.mjs';
 import { nextCounter } from './lib/quota-ledger.mjs';
 import { shipExitCode } from './lib/ship-exit.mjs';
+import { exitIfHeld } from './lib/held-retry.mjs';
 // E40–E42 (editorial-deck spec): a template's opt-in title/description packaging; null = today's text
 import { docPackagingOf, packagedTitle, packagedDescription, seoDescription } from './lib/doc-packaging.mjs';
 import { containsSyntheticMediaFor, scriptDisclosureAnswers } from './lib/synthetic-media.mjs';
@@ -1327,7 +1328,8 @@ const state = loadState();
 // yt-daily placement). Exit 1 surfaces a refused resume to the pipeline (the
 // job records the failed step; the approval row stands for a later redispatch).
 if (RESUME_SCRIPT_JOB) {
-  const okResume = await resumeApprovedDoc({ slug, jobId: RESUME_SCRIPT_JOB, b });
+  // a deck-guard hold exits 75 (docs/superpowers/specs/2026-12-24-held-video-retry.md HR1); any other error is unchanged
+  const okResume = await resumeApprovedDoc({ slug, jobId: RESUME_SCRIPT_JOB, b }).catch((e) => { exitIfHeld(e); throw e; });
   process.exit(okResume ? 0 : 1);
 }
 // 10-05 PAUSE GUARD — feed-collapse cooldown (same field yt-daily/sweeper use)

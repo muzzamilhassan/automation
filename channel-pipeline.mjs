@@ -1057,12 +1057,43 @@ if (jobCtl?.isSkipped('episode')) {
       ? `documentary timed out after ${Math.round(ep.ms / 60000)} min`
       : `documentary crashed (exit ${ep.status ?? 'none'}${ep.signal ? `, signal ${ep.signal}` : ''})`);
   }
+  // 2026-12-24 (docs/superpowers/specs/2026-12-24-held-video-retry.md HR2/HR3/HR8): a deck-guard hold (exit 75) of a
+  // stored approved script sets docHeld in the channel state — scripts/held-retry.mjs presses Redispatch for it later
+  // today (max 2 more, 90 min apart); any other outcome removes the marker. Never blocks the run.
+  let DECK_HELD_EXIT_CODE = 75; // lib/held-retry.mjs (kept here so a failed import still names the hold)
+  try {
+    const hr = await import('./lib/held-retry.mjs');
+    const { HELD_RETRY_MAX_HOLDS, heldOutcome } = hr;
+    DECK_HELD_EXIT_CODE = hr.DECK_HELD_EXIT_CODE;
+    const { loadChannelState, saveChannelState } = await import('./lib/state.mjs');
+    const ho = heldOutcome(loadChannelState(slug) || {}, { today, now: new Date(), ep, jobId: process.env.PIPELINE_RESUME_JOB_ID || '' });
+    if (ho.changed) saveChannelState(slug, ho.state);
+    if (ho.event === 'held') log(`[held-retry] held ${ho.count}/${HELD_RETRY_MAX_HOLDS} today — ${ho.gaveUp ? 'no more automatic retries today' : `automatic retry (Redispatch of the approved script) from ${ho.nextAt.slice(11, 16)} UTC, when the AI providers answer`}`);
+    else if (ho.event === 'held_no_script') log('[held-retry] held, but no stored approved script — not retried automatically');
+    else if (ho.event === 'cleared') log('[held-retry] hold marker cleared (this attempt was not a hold)');
+    if (ho.gaveUp && warnStore && emitWarningFn) {
+      await emitWarningFn(warnStore, {
+        channel_id: slug,
+        severity: 'action_required',
+        code: 'deck_plan_held_gave_up',
+        title: `Today's long video was held ${ho.count} times today — Redispatch tomorrow`,
+        explanation: `The AI scene planner did not answer for most of the video on every try today (the first attempt and ${HELD_RETRY_MAX_HOLDS - 1} automatic retries), so it was not made or published. The approval still stands; no more automatic retries today.`,
+        evidence: `deck fallback guard held the approved script ${HELD_RETRY_MAX_HOLDS} times on ${today} (job ${process.env.PIPELINE_RESUME_JOB_ID})`,
+        recommended_action: 'Tomorrow, once the AI providers answer again (Gemini resets at 08:00 UTC), press Redispatch on the approved script in Studio > Review.',
+        auto_verifiable: false,
+        job_id: process.env.PIPELINE_RESUME_JOB_ID || null,
+        dedupe_key: `${slug}:deck_plan_held_gave_up:${today}`,
+      });
+    }
+  } catch (e) { log(`[held-retry] WARN hold outcome not recorded (${String((e && e.message) || e).slice(0, 80)}) — no automatic retry`); }
   if (ep.ok) { results.episode = true; log(`✓ Episode done`); await jobCtl?.finishStep('episode', 'succeeded'); }
   else {
     results.episodeFailed = true;
     const cause = ep.timedOut
       ? `timed out after ${Math.round(ep.ms / 60000)} min (limit ${DOC_TIMEOUT_MS / 60000} min)`
-      : `crashed (exit ${ep.status ?? 'none'}${ep.signal ? `, signal ${ep.signal}` : ''}) after ${Math.round(ep.ms / 60000)} min`;
+      : ep.status === DECK_HELD_EXIT_CODE
+        ? `held by the deck fallback guard (AI planner outage) after ${Math.round(ep.ms / 60000)} min`
+        : `crashed (exit ${ep.status ?? 'none'}${ep.signal ? `, signal ${ep.signal}` : ''}) after ${Math.round(ep.ms / 60000)} min`;
     errors.push(`Episode failed: ${cause}`);
     await jobCtl?.finishStep('episode', 'failed', `Episode failed: ${cause}`);
     // 2026-11-19 owner report: Nov 17 (voice-alignment crash) and Nov 18

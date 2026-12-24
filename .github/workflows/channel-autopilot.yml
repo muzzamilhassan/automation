@@ -166,6 +166,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: node scripts/auto-approve.mjs
+      # 2026-12-24 (docs/superpowers/specs/2026-12-24-held-video-retry.md): a documentary the deck fallback guard held
+      # today (AI planner outage) is re-dispatched exactly like Redispatch (resume=<job id>, the stored approved script,
+      # zero script calls): max 2 retries a day, 90 min apart, only when the providers are not plainly refusing.
+      # No held video today = no database or GitHub call. Repo variable HELD_RETRY=off turns it off. Never fails the job.
+      - name: 🔁 Retry a held documentary (deck fallback guard)
+        continue-on-error: true
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ github.token }}
+          HELD_RETRY: ${{ vars.HELD_RETRY }}
+        run: node scripts/held-retry.mjs
 
   produce:
     needs: discover
