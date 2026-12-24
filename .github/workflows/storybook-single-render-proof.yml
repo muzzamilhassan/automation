@@ -1,0 +1,55 @@
+# docs/superpowers/specs/2026-12-24-storybook-single-render.md SR10 — measure the storybook single render on a
+# real GitHub runner. Renders a GENERATED fixture (repo script fixture + repo photos + a tone for the voice) both
+# ways through lib/storybook-single-render.mjs: today's two DocV2 passes vs one footage pass + caption strip +
+# ffmpeg composite. Prints timings and SSIM/PSNR. No AI provider, no stock API, no secrets, no upload anywhere
+# except this run's own artifact. Production is not touched.
+name: 🎞 Storybook single-render proof
+
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "frames to render per pass (24 fps; 1440 = 60 s)"
+        required: false
+        default: "1440"
+  push:
+    branches: [qq-single-render]
+    paths:
+      - '.github/workflows/storybook-single-render-proof.yml'
+      - 'scripts/storybook-single-render-proof.mjs'
+      - 'lib/storybook-single-render.mjs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storybook-single-render-proof
+  cancel-in-progress: true
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Setup FFmpeg + Remotion system libraries
+        uses: ./.github/actions/setup-ffmpeg
+      - name: Install explainer deps (Remotion)
+        run: cd explainer && npm ci --no-audit --no-fund
+      - name: Render both ways + compare
+        run: node scripts/storybook-single-render-proof.mjs --frames "${FRAMES:-1440}" --out proof-out
+        env:
+          FRAMES: ${{ inputs.frames }}
+      - name: Summary
+        if: always()
+        run: |
+          [ -f proof-out/summary.json ] && { echo '```json'; cat proof-out/summary.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || echo "no summary"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storybook-single-render-proof
+          path: proof-out
+          retention-days: 7
