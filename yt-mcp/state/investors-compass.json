@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "TKBfiRpxNIQ",
-      "publishAt": "2026-12-23T23:35:00Z",
-      "title": "Benchmark Pressure Forces Managers into Inflated Equities"
+      "videoId": "bSn2QpKld3w",
+      "publishAt": "2026-12-24T23:35:00Z",
+      "title": "Why Rational Valuation Models Break Down"
     }
   ],
   "imageDate": "2026-10-17",
@@ -237,6 +237,11 @@
       "t": "Benchmark Pressure Forces Managers into Inflated Equities",
       "at": "2026-12-23T23:35:00Z",
       "v": "TKBfiRpxNIQ"
+    },
+    {
+      "t": "Why Rational Valuation Models Break Down",
+      "at": "2026-12-24T23:35:00Z",
+      "v": "bSn2QpKld3w"
     }
   ],
   "cooldownSeeds": [
@@ -244,8 +249,8 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-22",
-    "count": 2
+    "date": "2026-12-23",
+    "count": 1
   },
   "usedLongSeeds": [
     "The 3 Secrets to Building Wealth",
@@ -300,7 +305,8 @@
         "asset": "clip-02.mp4",
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924817995",
         "startSec": 143,
-        "durSec": 21
+        "durSec": 21,
+        "postedAt": "2026-12-24T00:23:17.447Z"
       },
       {
         "part": 3,
@@ -312,10 +318,10 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-23",
+  "clipLastPostDate": "2026-12-24",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-23T03:07:32.491Z"
+    "checkedAt": "2026-12-24T00:23:12.519Z"
   }
 }
