@@ -383,9 +383,9 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
           if (ws) await emitWarning(ws, {
             channel_id: slug, severity: 'action_required', code: 'deck_plan_held',
             title: `Today's long video was held — the AI planner did not answer for most scenes`,
-            explanation: 'The scene planner got no answer from the AI providers (busy or out of quota) for most of the video, so it would have been mostly plain title cards. It was not made or published. The approval still stands.',
+            explanation: 'The scene planner got no answer from the AI providers (busy or out of quota) for most of the video, so it would have been mostly plain title cards. It was not made or published. The approval still stands, and it is retried automatically later today (up to 2 more tries, at least 90 min apart, only while the AI providers answer).',
             evidence: why,
-            recommended_action: 'When the AI providers answer again (Gemini resets at 08:00 UTC), retry from Studio > Review (Redispatch on the approved script).',
+            recommended_action: 'Nothing to do now: it retries by itself. Only if a "held 3 times today" alert follows, press Redispatch on the approved script in Studio > Review tomorrow (Gemini resets at 08:00 UTC).',
             auto_verifiable: false, dedupe_key: `${slug}:deck_plan_held:${today()}`,
           });
         } catch { /* the run still fails below — the doc_render_failed warning covers it */ }
