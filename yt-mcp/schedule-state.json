@@ -1402,11 +1402,12 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-24T00:23:28.870Z"
+      "checkedAt": "2026-12-24T05:07:13.400Z"
     },
     "usedLongSeeds": [
       "How To Find Business Ideas, Identify Market Gaps & Make Money | Udit Chawla | FO592 Raj Shamani",
-      "Are You Ready For The AI Financial Meltdown Coming In 2027?"
+      "Are You Ready For The AI Financial Meltdown Coming In 2027?",
+      "It Turns Out Layoffs Have Consequences"
     ],
     "deepdiveDate": "2026-12-17",
     "deepdiveVideo": {
@@ -1505,8 +1506,6 @@
         "at": "2026-12-20T16:35:00Z",
         "v": "ZosdtyuORvY"
       }
-    ],
-    "docFailures": 1,
-    "docFailedDate": "2026-12-24"
+    ]
   }
 }
