@@ -223,6 +223,9 @@ test('TikTok review demo: the full creator flow on Quarry Studio', async ({ play
       }
       await expect(connect, 'Connect TikTok is on (SVC_TIKTOK_CLIENT_KEY/SECRET set on the site)').toBeEnabled();
       await connect.click();
+      // first wait until the browser has really left for TikTok — the page is still on /app/accounts for a
+      // moment after the click, so waiting for "back on /app/accounts" straight away returned at once (25 Dec run)
+      await page.waitForURL((u) => !onOurSite(u), { timeout: 60_000 });
       log(`log in to TikTok and press Authorize in the window now (up to ${LOGIN_MS / 60_000} min). Show the consent screen with its 2 permissions for a moment.`);
       await page.waitForURL((u) => onOurSite(u) && u.pathname === '/app/accounts', { timeout: LOGIN_MS });
       await expect(page.getByRole('button', { name: 'Disconnect' }).first()).toBeVisible();
