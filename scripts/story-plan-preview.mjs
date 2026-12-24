@@ -25,7 +25,7 @@ const entry = (reg.channels || []).find((c) => c.slug === slug) || {};
 const kit = { label: entry.label || entry.kit?.label || slug, niche: entry.niche || entry.kit?.niche || '', audience: entry.kit?.audience || '' };
 
 // the channel's own doc template, as the doc lane passes it (hookGrammar(meta, pres, docStoryPlan(meta)))
-const templateId = opt('template', entry.kit?.docTemplate || entry.kit?.template || null);
+const templateId = opt('template', entry.kit?.templateId || entry.kit?.docTemplate || null);
 const meta = templateId ? REGISTRY_META[templateId] || null : null;
 
 const text = [script.intro, ...(script.chapters || []).map((c) => c.text), script.outro].filter(Boolean).join(' ');
