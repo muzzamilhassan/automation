@@ -6,9 +6,11 @@
 #
 # ON since 2026-12-24 (owner OK): SVC_BLOB_READ_WRITE_TOKEN added to GitHub
 # secrets, dry runs 51635008552 + 51637524259 clean, daily schedule below
-# uncommented. Still to add once TikTok works: SVC_TIKTOK_CLIENT_KEY /
-# SVC_TIKTOK_CLIENT_SECRET (DATABASE_URL and MASTER_KEY already exist for the
-# social publisher). To switch it off again, comment out the schedule lines.
+# uncommented. SVC_TIKTOK_CLIENT_KEY / SVC_TIKTOK_CLIENT_SECRET added 24 Dec.
+# Main trigger since 2026-12-25: cron-job.org job "Quarry svc cleanup" every
+# 6 h with mode=apply (scripts/setup-cronjob.mjs --cleanup), because GitHub
+# starts daily schedules 6-7 h late; the schedule below is the backup. To
+# switch cleanup off, disable that job AND comment out the schedule lines.
 # Without DATABASE_URL, SVC_BLOB_READ_WRITE_TOKEN or MASTER_KEY the run prints a notice and succeeds.
 # Logs are public (public repo): counts and 8-character id prefixes only.
 name: 🧹 svc cleanup

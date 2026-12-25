@@ -19,6 +19,12 @@
 // 20-min schedule only 14 times in 3 days, so Reels posted 3–17 h late.
 //   node scripts/setup-cronjob.mjs --social            create or update it
 //   node scripts/setup-cronjob.mjs --social --history  its last executions
+//
+// #132 S8 (2026-12-25): a third job, "Quarry svc cleanup", dispatches
+// svc-cleanup.yml with mode=apply every 6 h — GitHub starts this repo's daily
+// schedules 6-7 h late, and the privacy policy promises 24 h (SVC-19).
+//   node scripts/setup-cronjob.mjs --cleanup           create or update it
+//   node scripts/setup-cronjob.mjs --cleanup --history its last executions
 import { pathToFileURL } from 'node:url';
 import { loadEnv } from '../lib/env.mjs';
 
@@ -27,6 +33,8 @@ const REPO = 'muzzamilhassan/automation';
 export const DISPATCH_URL = `https://api.github.com/repos/${REPO}/actions/workflows/channel-autopilot.yml/dispatches`;
 export const SOCIAL_PUBLISH_TITLE = 'Quarry social publisher';
 export const SOCIAL_DISPATCH_URL = `https://api.github.com/repos/${REPO}/actions/workflows/social-publish.yml/dispatches`;
+export const SVC_CLEANUP_TITLE = 'Quarry svc cleanup';
+export const SVC_CLEANUP_DISPATCH_URL = `https://api.github.com/repos/${REPO}/actions/workflows/svc-cleanup.yml/dispatches`;
 const CRONJOB_API = 'https://api.cron-job.org';
 
 // Pure: the cron-job.org job object (unit-tested). requestMethod 1 = POST.
@@ -63,6 +71,27 @@ export function buildSocialPublishJob(ghToken) {
     schedule: { ...base.schedule, minutes: [10, 30, 50] },
     extendedData: { ...base.extendedData, body: JSON.stringify({ ref: 'main', inputs: { limit: '20' } }) },
   };
+}
+
+/** #132 S8: dispatch svc-cleanup.yml every 6 h. mode=apply, or the run would only count. */
+export function buildSvcCleanupJob(ghToken) {
+  const base = buildHeartbeatJob(ghToken);
+  return {
+    ...base,
+    url: SVC_CLEANUP_DISPATCH_URL,
+    title: SVC_CLEANUP_TITLE,
+    schedule: { ...base.schedule, hours: [3, 9, 15, 21], minutes: [20] },
+    extendedData: { ...base.extendedData, body: JSON.stringify({ ref: 'main', inputs: { mode: 'apply' } }) },
+  };
+}
+
+/** Which job the command line means: --social, --cleanup, or neither (the heartbeat). */
+export function jobBuilderFor(argv) {
+  const social = argv.includes('--social');
+  const cleanup = argv.includes('--cleanup');
+  if (social && cleanup) throw new Error('pick one: --social or --cleanup');
+  if (cleanup) return buildSvcCleanupJob;
+  return social ? buildSocialPublishJob : buildHeartbeatJob;
 }
 
 export function redactJob(job) {
@@ -114,8 +143,7 @@ async function checkToken() {
   return ok;
 }
 
-async function upsertJob(social = false) {
-  const job = social ? buildSocialPublishJob(process.env.CRON_GH_DISPATCH_TOKEN) : buildHeartbeatJob(process.env.CRON_GH_DISPATCH_TOKEN);
+async function upsertJob(job) {
   const title = job.title;
   const { jobs = [] } = await cronApi('GET', '/jobs');
   const existing = jobs.filter((j) => j.title === title);
@@ -134,8 +162,7 @@ async function upsertJob(social = false) {
   return jobId;
 }
 
-async function history(social = false) {
-  const title = social ? SOCIAL_PUBLISH_TITLE : HEARTBEAT_TITLE;
+async function history(title) {
   const { jobs = [] } = await cronApi('GET', '/jobs');
   const j = jobs.find((x) => x.title === title);
   if (!j) { console.log(`no "${title}" job yet`); return; }
@@ -151,9 +178,10 @@ if (Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1
     if (!process.env[k]) { console.error(`${k} missing from .env`); process.exit(1); }
   }
   try {
+    const job = jobBuilderFor(process.argv.slice(2))(process.env.CRON_GH_DISPATCH_TOKEN);
     if (process.argv.includes('--check-token')) process.exit((await checkToken()) ? 0 : 1);
-    else if (process.argv.includes('--history')) await history(process.argv.includes('--social'));
-    else await upsertJob(process.argv.includes('--social'));
+    else if (process.argv.includes('--history')) await history(job.title);
+    else await upsertJob(job);
   } catch (e) {
     console.error(String(e.message || e).replaceAll(process.env.CRON_GH_DISPATCH_TOKEN, '***').replaceAll(process.env.CRONJOB_API_KEY, '***'));
     process.exit(1);

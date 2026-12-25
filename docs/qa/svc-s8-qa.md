@@ -158,3 +158,12 @@ GET /data-deletion/status/ABCDEFGH12345678                      → 200
 2. GitHub secret `SVC_BLOB_READ_WRITE_TOKEN` (same value as Vercel); later `SVC_TIKTOK_CLIENT_KEY` / `SVC_TIKTOK_CLIENT_SECRET`. `DATABASE_URL` and `MASTER_KEY` already exist.
 3. Run "🧹 svc cleanup" by hand once (mode dry), then uncomment the two `schedule` lines in `.github/workflows/svc-cleanup.yml`.
 4. A real delete on the deployed site with a test Google account.
+
+## Every 6 hours from outside GitHub (25 Dec 2026, SVC-19 / SVC-36)
+
+GitHub starts this repo’s daily schedules 6–7 h late, so a leftover video could outlive the 24 h the privacy policy promises. WHEN it is 03:20, 09:20, 15:20 or 21:20 UTC, cron-job.org SHALL start `svc-cleanup.yml` with `mode=apply`. GitHub’s own daily schedule stays as a backup.
+
+| Check | Expected | Result |
+|---|---|---|
+| `node --test tests/setup-cronjob-cleanup.test.mjs` | right workflow, `mode=apply`, 4 times a day, token hidden | PASS (5 of 5) |
+| `node scripts/setup-cronjob.mjs --cleanup --history` after the first firing | HTTP 204, and a green “🧹 svc cleanup” run in GitHub that says `APPLY done … errors=0` | to check after the first firing |
