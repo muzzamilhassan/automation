@@ -36,7 +36,8 @@ async function main([slug, id, privacy, ...flags]) {
   if (plan.done) return console.log('[privacy] nothing to do');
   if (!flags.includes('--apply')) return console.log(`[privacy] would become ${privacy} (read only; add --apply)`);
   await yt.videos.update({ part: ['status'], requestBody: plan.body });
-  const now = (await read())?.status?.privacyStatus;
+  let now; // YouTube can answer with the old setting for a few seconds
+  for (let i = 0; i < 6 && now !== privacy; i++) { await new Promise((r) => setTimeout(r, 5000)); now = (await read())?.status?.privacyStatus; }
   if (now !== privacy) throw new Error(`YouTube still says ${now}`);
   console.log(`::notice::${id} is now ${now}`);
 }
