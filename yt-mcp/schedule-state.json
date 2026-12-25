@@ -341,9 +341,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "d0ijioejdFc",
-        "publishAt": "2026-12-25T00:05:00Z",
-        "title": "Managing a Household Budget Like an Investment Fund"
+        "videoId": "r7L8Qhr55kY",
+        "publishAt": "2026-12-26T00:05:00Z",
+        "title": "How Age Can Affect Our Happiness From Money"
       }
     ],
     "imageDate": "2026-10-18",
@@ -602,6 +602,11 @@
         "t": "Managing a Household Budget Like an Investment Fund",
         "at": "2026-12-25T00:05:00Z",
         "v": "d0ijioejdFc"
+      },
+      {
+        "t": "How Age Can Affect Our Happiness From Money",
+        "at": "2026-12-26T00:05:00Z",
+        "v": "r7L8Qhr55kY"
       }
     ],
     "cooldownSeeds": [
@@ -651,19 +656,20 @@
           "asset": "clip-03.mp4",
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807836",
           "startSec": 552.1,
-          "durSec": 20.5
+          "durSec": 20.5,
+          "postedAt": "2026-12-25T03:37:20.504Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-24",
+    "clipLastPostDate": "2026-12-25",
     "uploadsToday": {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-24T03:37:50.023Z"
+      "checkedAt": "2026-12-25T03:37:16.200Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
