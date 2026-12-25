@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "bSn2QpKld3w",
-      "publishAt": "2026-12-24T23:35:00Z",
-      "title": "Why Rational Valuation Models Break Down"
+      "videoId": "jCTZk7leLhQ",
+      "publishAt": "2026-12-25T23:35:00Z",
+      "title": "Tracking Investor Focus and Retail Transaction Volume"
     }
   ],
   "imageDate": "2026-10-17",
@@ -242,6 +242,11 @@
       "t": "Why Rational Valuation Models Break Down",
       "at": "2026-12-24T23:35:00Z",
       "v": "bSn2QpKld3w"
+    },
+    {
+      "t": "Tracking Investor Focus and Retail Transaction Volume",
+      "at": "2026-12-25T23:35:00Z",
+      "v": "jCTZk7leLhQ"
     }
   ],
   "cooldownSeeds": [
@@ -249,7 +254,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "count": 1
   },
   "usedLongSeeds": [
@@ -314,14 +319,15 @@
         "asset": "clip-03.mp4",
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924818048",
         "startSec": 560.1,
-        "durSec": 23.7
+        "durSec": 23.7,
+        "postedAt": "2026-12-25T00:17:51.138Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-24",
+  "clipLastPostDate": "2026-12-25",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-24T03:10:05.625Z"
+    "checkedAt": "2026-12-25T00:17:41.567Z"
   }
 }
