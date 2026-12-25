@@ -712,9 +712,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "39B9c9u_M0g",
-        "publishAt": "2026-12-24T21:20:00Z",
-        "title": "When You Adopt Physical Stillness"
+        "videoId": "wtjXPWu_Bf4",
+        "publishAt": "2026-12-25T21:20:00Z",
+        "title": "Silence Holds You Directly Accountable"
       }
     ],
     "imageDate": "2026-10-20",
@@ -952,6 +952,11 @@
         "t": "When You Adopt Physical Stillness",
         "at": "2026-12-24T21:20:00Z",
         "v": "39B9c9u_M0g"
+      },
+      {
+        "t": "Silence Holds You Directly Accountable",
+        "at": "2026-12-25T21:20:00Z",
+        "v": "wtjXPWu_Bf4"
       }
     ],
     "usedLongSeeds": [
@@ -969,7 +974,8 @@
       "5 Quiet Wealth Habits That Made Me Financially Free by 40",
       "How to increase your aura: quiet habits like smiling with your mouth closed, speaking slower and…",
       "Why the Wealthy Always Arrive Early (It's Not Manners)",
-      "8 Powerful Signs of Quiet Confidence That Make You Stand Out #shorts #motivation"
+      "8 Powerful Signs of Quiet Confidence That Make You Stand Out #shorts #motivation",
+      "Five rules the old Gulf families followed to protect new wealth."
     ],
     "todayTopic": {
       "at": "2026-11-16",
@@ -1019,19 +1025,20 @@
           "asset": "clip-03.mp4",
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924827436",
           "startSec": 814.6,
-          "durSec": 21.9
+          "durSec": 21.9,
+          "postedAt": "2026-12-25T00:17:51.041Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-24",
+    "clipLastPostDate": "2026-12-25",
     "uploadsToday": {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-24T04:26:48.184Z"
+      "checkedAt": "2026-12-25T00:17:40.541Z"
     }
   },
   "quotequarry": {
