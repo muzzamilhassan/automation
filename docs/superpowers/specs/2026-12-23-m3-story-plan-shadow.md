@@ -97,3 +97,5 @@ pass (§7.4: generated imagery is never evidence; no template allows AI images).
   published from the concepts.
 - No panel change: the switch is a kit key in `yt-mcp/studio-channels.json` (the kit save merges unknown keys, so a
   panel save keeps it).
+
+**25 Dec 2026, prompt only (SP7, SP17):** in the 24 Dec preview 3 of 4 concepts failed only SP11, because the one shared beat list was written for a single concept. The prompt now says the beats are shared, asks for 1–3 payoff facts per concept, and ends with a last check; the repair note names the missing facts and the beat. SP11 itself is unchanged and just as strict.

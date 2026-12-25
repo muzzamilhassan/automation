@@ -66,3 +66,35 @@ test('AD6: the diagram dry run can force one provider for a test (input ai_only 
   assert.match(y, /ai_only:/);
   assert.match(y, /AI_ONLY_PROVIDERS: \$\{\{ inputs\.ai_only \}\}/);
 });
+
+// AD7 (25 Dec 2026): a refused call says WHY (Cloudflare 3036 daily allowance vs 3040 out of capacity were both "HTTP 429")
+const KEYS = { CLOUDFLARE_API_TOKEN: 't', CLOUDFLARE_ACCOUNT_ID: 'acc', GEMINI_API_KEY: 'g' };
+const refuse = (status, body, extra = {}) => async () => ({ ok: false, status, text: async () => (typeof body === 'string' ? body : JSON.stringify(body)), ...extra });
+test('AD7: the refusal reason follows "HTTP <status>" for Cloudflare, Groq and Gemini shapes', async () => {
+  const cf = await call(['cloudflare'], refuse(429, { errors: [{ code: 3040, message: 'Capacity temporarily exceeded, please try again.' }] }), KEYS);
+  assert.equal(cf.attempts[0].detail, 'HTTP 429 — 3040 Capacity temporarily exceeded, please try again.');
+  const gq = await call(['groq'], refuse(429, { error: { message: 'Rate limit reached in organization `org_01abcDEF` on tokens per minute (TPM): Limit 8000, Used 7000', code: 'rate_limit_exceeded' } }), KEYS);
+  assert.match(gq.attempts[0].detail, /^HTTP 429 — rate_limit_exceeded Rate limit reached .*Limit 8000/);
+  assert.ok(!gq.attempts[0].detail.includes('org_01abcDEF'));
+  const gm = await call(['gemini'], refuse(503, [{ error: { code: 503, message: 'The model is overloaded.' } }]), KEYS);
+  assert.equal(gm.attempts[0].detail, 'HTTP 503 — The model is overloaded.');
+});
+
+test('AD7: secrets, account ids, links and emails never reach the reason; it stays one short line', async () => {
+  const id = 'a1b2c3d4e5f60718293a4b5c6d7e8f90';
+  const r = await call(['cloudflare'], refuse(403, { errors: [{ message: `Bearer sk-abc.def account ${id}\n::error::x see https://x.y/z?key=SECRET1 me@example.com ${'long '.repeat(80)}` }] }), KEYS);
+  const d = r.attempts[0].detail;
+  assert.match(d, /^HTTP 403 — .*account/);
+  for (const bad of ['sk-abc', id, 'SECRET1', 'https://', 'me@example.com', '\n', '::']) assert.ok(!d.includes(bad), bad);
+  assert.ok(d.length <= 200);
+});
+
+test('AD7: a non-JSON, empty, broken or hanging body leaves "HTTP <status>" and still counts as a temporary outage', async () => {
+  const { transientOutage } = await import('../youtube-engine.mjs');
+  for (const f of [refuse(429, '<html>busy</html>'), refuse(429, ''), refuse(429, '', { text: undefined }), refuse(429, '', { text: async () => { throw new Error('cut'); } }), refuse(429, '', { text: () => new Promise(() => {}) })]) {
+    const r = await call(['cloudflare'], f, KEYS);
+    assert.equal(r.attempts[0].detail, 'HTTP 429');
+  }
+  const r = await call(['cloudflare'], refuse(429, { errors: [{ code: 3036, message: 'You have used up your daily free allocation' }] }), KEYS);
+  assert.equal(transientOutage(r.attempts), true);
+});

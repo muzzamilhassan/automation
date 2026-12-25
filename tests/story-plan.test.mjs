@@ -363,3 +363,25 @@ test('SP25 the stored record stays under 24 KB: long beat plans are cut, the con
   assert.equal(big.beats_trimmed, true);
   assert.ok(big.beats.length > 0);
 });
+
+// 25 Dec 2026: 3 of 4 preview concepts failed ONLY the payoff gate — the one shared beat list was written for one concept.
+test('SP7/SP11 prompt: the shared beats must carry EVERY concept\'s payoff facts, 1-3 per concept, checked last', () => {
+  const p = buildPlanPrompt({ grammar: GRAMMAR, pack: PACK });
+  assert.match(p, /shared by all 4 concepts/);
+  assert.match(p, /EACH concept/);
+  assert.match(p, /payoff\.fact_ids: only the 1 to 3 FACT ids/);
+  assert.ok(p.indexOf('LAST CHECK') > p.indexOf('FACTS:'), 'the last check sits after the long fact list');
+});
+
+test('SP11: one beat can carry the payoffs of all 4 concepts (12 facts) and the gate stays strict', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => `F${i + 1}`);
+  const beats = parsePlan(reply([H1], [{ chapter: 1, purpose: 'payoff', fact_ids: ids }]), { chapters: 8 }).beats;
+  assert.deepEqual(beats[0].fact_ids, ids);
+  const missing = one(H1, { beats: [{ chapter: 1, fact_ids: ['F9'] }] });
+  assert.equal(missing.gates.payoff, false);
+});
+
+test('SP17 repair notes: a payoff failure says how to fix it', () => {
+  const g = gateConcepts([normalizeConcept(H1, 0)], ctx({ beats: [] }));
+  assert.match(repairNotes(g), /add F4 to the fact_ids of the chapter 1 beat/);
+});
