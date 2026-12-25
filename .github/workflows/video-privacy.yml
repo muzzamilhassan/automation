@@ -1,0 +1,44 @@
+name: 🔒 Hide one video
+
+# Owner request 2026-12-25: make one published video private or unlisted. Never public. By hand only.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: 'channel slug, e.g. investors-compass', required: true, type: string }
+      video_id: { description: 'the 11-character YouTube video id', required: true, type: string }
+      privacy: { description: 'new setting', required: true, type: choice, options: [private, unlisted] }
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+
+jobs:
+  hide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SLUG: ${{ inputs.slug }}
+      VIDEO_ID: ${{ inputs.video_id }}
+      PRIVACY: ${{ inputs.privacy }}
+      APPLY: ${{ inputs.apply && '--apply' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 🔎 Which sign-in secret this channel uses
+        id: env
+        run: |
+          echo "$SLUG" | grep -qE '^[a-z0-9-]+$' || { echo "::error::bad slug"; exit 1; }
+          echo "name=$(echo "$SLUG" | tr '[:lower:]' '[:upper:]' | tr '-' '_')" >> "$GITHUB_OUTPUT"
+      - name: 🔒 Hide the video
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          DYN_TOKEN: ${{ secrets[format('YT_TOKEN_{0}', steps.env.outputs.name)] }}
+          ENV_NAME: ${{ steps.env.outputs.name }}
+        run: |
+          export "YT_TOKEN_${ENV_NAME}=${DYN_TOKEN}"
+          node scripts/set-video-privacy.mjs "$SLUG" "$VIDEO_ID" "$PRIVACY" $APPLY
