@@ -238,9 +238,9 @@ test('V8: the new templates name no channel and no audience', () => {
   }
 });
 
-test('V8: no channel is assigned to the new looks, and the dark deck is unchanged', () => {
-  const raw = read('../yt-mcp/studio-channels.json');
-  for (const id of Object.keys(LOOKS)) assert.ok(!raw.includes(id), `${id} is not assigned`);
+test('V8: every assigned template exists (the owner picks looks in the panel), and the dark deck is unchanged', () => {
+  // the owner assigned both looks on 25 Dec 2026; not pinned here, so a later pick in the panel cannot fail the suite
+  for (const c of JSON.parse(read('../yt-mcp/studio-channels.json')).channels) if (c.kit?.templateId) assert.ok(REGISTRY_META[c.kit.templateId], `${c.slug}: ${c.kit.templateId}`);
   const dark = REGISTRY_META['editorial-deck-dark'];
   assert.equal(dark.version, '1.8.0');
   assert.deepEqual(dark.doc_presentation, { style: 'editorial', music_mood: 'calming', scene_pacing: 'sentence', theme: 'dark' });

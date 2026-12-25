@@ -43,3 +43,5 @@ assigns them after seeing the samples.
 - A line chart that draws itself: the deck's `bars` already fill on their spoken number. A new `line` scene type needs
   a data rule (every point said aloud) and its own validator; it is a T3 candidate.
 - Per-palette entity colours (the blue/green/orange tiles stay the same on every deck, as today).
+
+**25 Dec 2026 — assigned by the owner** in the panel after the samples and the full-length runs: Investors Compass uses `editorial-deck-ledger`, Debt-Free Doctrine uses `editorial-deck-archive`. The "no channel assigned" part of V8 applied only until then. Undo: assign `editorial-deck-dark` in the panel.
