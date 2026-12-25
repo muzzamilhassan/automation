@@ -68,7 +68,7 @@ if (process.argv.includes('--plan-only')) {
     brand: pres.brand || kit.label, niche: kit.niche || '', log: console.log, sceneGapMs: 6000, outageWaitMs: 20000,
     // the same look options the doc lane passes (lib/diagram-episode.mjs planOpts): without them a plan-only check
     // planned with T1a sentence pacing OFF (number-scale spec, 23 Dec: runs 51352994167 / 51353019377 showed 6-line scenes)
-    ...(pres.scenePacing ? { scenePacing: pres.scenePacing } : {}), ...(pres.sceneBias ? { sceneBias: pres.sceneBias } : {}),
+    ...(pres.scenePacing ? { scenePacing: pres.scenePacing } : {}), ...(pres.sceneBias ? { sceneBias: pres.sceneBias } : {}), ...(pres.motionScenes ? { motionScenes: true } : {}),
     call: async (prompt) => {
       const r = await callScriptBrain({ slug, jobId: `diagram-dryrun:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' });
       return r.ok ? r.parsed : null;

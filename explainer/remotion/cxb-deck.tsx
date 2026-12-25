@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { cueTimes, cueTimesAnyOrder, heardAt, leadAt, norm, spokenPieces, withSpread, rowTimes, edgeTimes } from "./cue-times.mjs";
 import { fitLabel, LABEL_LIMITS } from "./fit-text.mjs";
 import { paletteFor } from "./deck-palettes.mjs";
+import { FanoutBody, BypassBody, TrendBody, type Skin } from "./motion-scenes";
 
 // ============ CXB DECK — white editorial explainer ============
 // Re-measured from the reference video itself on 2026-12-12
@@ -1448,11 +1449,24 @@ const SMeter: React.FC<{ s: any }> = ({ s }) => {
   );
 };
 
+/** The three GSAP scenes (spec 2026-12-25-gsap-motion-scenes.md): the deck's still headline over a body that gets this
+ *  page's palette. Planned only for a template with doc_presentation.motion_scenes: true. */
+const motionScene = (Body: React.FC<{ s: any; skin: Skin }>): React.FC<{ s: any }> => ({ s }) => {
+  const accent = useA();
+  return (
+    <>
+      <Body s={s} skin={{ BG, PAPER, INK, SLATE, LINE, LABEL, GHOST, DISPLAY, MONO, RADIUS, accent, c, toneOf, icons: ICONS }} />
+      <Headline text={s.headline} accent={s.accent} />
+    </>
+  );
+};
+
 const RENDERERS: Record<string, React.FC<any>> = {
   title: STitle, map: SMap, tree: STree, mockup: SMockup,
   compare: SCompare, bars: SBars, recap: SRecap, three: SThree, stack: SStack, end: SEnd, flow: SFlow,
   web: SWeb, receipt: SReceipt, dots: SDots, quote: SQuote, timeline: STimeline, split: SSplit, news: SNews,
   meter: SMeter,
+  fanout: motionScene(FanoutBody), bypass: motionScene(BypassBody), trend: motionScene(TrendBody),
 };
 
 /** The channel's own mark, top right — the only chrome in the frame: its badge (initials) on its
