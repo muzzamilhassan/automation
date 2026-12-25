@@ -48,7 +48,7 @@
           "gold-standard",
           "pillar"
         ],
-        "templateId": "editorial-deck-dark",
+        "templateId": "editorial-deck-archive",
         "templateVersion": "1.0.0",
         "templateMajor": 1,
         "gateCron": "53 3 * * *",
