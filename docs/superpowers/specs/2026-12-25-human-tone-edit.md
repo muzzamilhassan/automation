@@ -14,7 +14,7 @@ off for every channel until the owner has seen before-and-after scripts.
 | T1 | The step SHALL make at most ONE model call per script, with no retry. |
 | T2 | Code SHALL find the habits: a tacked-on "-ing" explanation, "you may notice" asides, "hidden" after its first use, announcing the next line, verdict lines, "not just X", inflated verbs. A chapter's held on-screen line SHALL NOT be touched. |
 | T3 | The model SHALL see only those sentences (at most 30), each with the sentence before it and what to fix. |
-| T4 | A reply SHALL be used only if it adds no number, name, quote or counting word; drops no number, name, "not" or doubt word ("may", "about"); removes a habit and adds none. An empty reply (a cut) SHALL be used only for a line with no number or name, at most once per section. |
+| T4 | A reply SHALL be used only if it adds no number, name, quote or counting word; drops no number, name, "not" or doubt word ("may", "about"); says nothing new and leaves no part out (word overlap); removes a habit and adds none. An empty reply (a cut) SHALL be used only for a line with no number or name, at most once per section. |
 | T5 | Every other word, and the script passed in, SHALL stay exactly as it was. |
 | T6 | IF the call fails or the reply is unusable, THEN the original script SHALL be kept. |
 | T7 | The whole edit SHALL be dropped if the habits do not fall, a banned stock phrase appears, or the fact check finds more problems than before. |

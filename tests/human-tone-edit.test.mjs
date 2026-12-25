@@ -96,3 +96,18 @@ test('T8 the lane stores the record and never assigns the edited words to the sc
   assert.equal(rows.length, 2, 'both saved');
   assert.ok(json[0].includes('human_tone')); assert.ok(!json[1].includes('human_tone'));
 });
+
+test('T4: replies from the 25 Dec trial that changed the meaning are refused', () => {
+  const t = (text, habits) => ({ text, habits });
+  assert.match(checkToneSentence(t('Here is the balance sheet behind the computing rush.', ['announce']), 'Hardware brands face collapsing margins on consumer laptops.'), /something new/);
+  assert.match(checkToneSentence(t('You may notice higher dividend yields on your brokerage statements, but the underlying workforce has shrunk.', ['you_aside']), 'Higher dividend yields appear on brokerage statements, while the underlying workforce has shrunk.'), /dropped "may"/);
+  assert.ok(checkToneSentence(t('Your monthly budget feels tighter not just because of a job loss, but because the economy-wide demand has shrunk.', ['not_just']), 'Monthly budgets are tighter as economy-wide demand has shrunk.'));
+  assert.equal(checkToneSentence(t('The state pays a portion of wages, keeping employees attached to their firms while demand recovers.', ['ing_tail']), 'The state pays a portion of wages. That keeps employees attached to their firms while demand recovers.'), null);
+});
+
+test('T2/T4: naming a source is not a habit, and both halves of "not just A but B" must stay', () => {
+  assert.deepEqual(habitsIn('Google reported that emissions rose 48%, citing electricity use at its data centers.'), []);
+  const a = t('Your monthly budget feels tighter not just because of a job loss, but because the economy-wide demand has shrunk.');
+  assert.match(checkToneSentence(a, 'Your monthly budget feels tighter because the economy-wide demand has shrunk.'), /leaves out/);
+  assert.equal(checkToneSentence(a, 'Your monthly budget feels tighter because of a job loss, and because the economy-wide demand has shrunk.'), null);
+});
