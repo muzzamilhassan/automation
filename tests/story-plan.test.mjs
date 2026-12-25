@@ -385,3 +385,12 @@ test('SP17 repair notes: a payoff failure says how to fix it', () => {
   const g = gateConcepts([normalizeConcept(H1, 0)], ctx({ beats: [] }));
   assert.match(repairNotes(g), /add F4 to the fact_ids of the chapter 1 beat/);
 });
+
+test('SP7/SP14 prompt and repair note: one same key word in the audio, the title and the promise; the gate is unchanged', () => {
+  const p = buildPlanPrompt({ grammar: GRAMMAR, pack: PACK });
+  assert.match(p, /KEY WORD: for each concept.*SAME word in all three/);
+  assert.match(p, /LAST CHECK.*key word/);
+  const bad = one(H1);
+  assert.equal(bad.gates.coherent, false);
+  assert.match(repairNotes([bad]), /use one same key word in the audio, the title_angle and the promise/);
+});

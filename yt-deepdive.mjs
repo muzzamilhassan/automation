@@ -1625,6 +1625,29 @@ if (DOC_STYLE?.plain_english?.rewrite && !plainEnglishRecord.error) {
   } catch (e) { console.log(`[plain-english] rewrite failed (${String(e.message).slice(0, 80)}) — the script is unchanged`); }
 }
 
+// Human tone clean-up, TEST MODE (spec 2026-12-25-human-tone-edit.md): one checked edit of the sentences that sound
+// machine-written, after the facts passed. STORED with the script for the owner to compare, never used: `script` is
+// not touched. Off unless the channel kit says humanToneEdit 'shadow'; only the review (generate-only) run stores it.
+let humanToneRecord = null;
+if (GENERATE_ONLY && b.humanToneEdit === 'shadow') {
+  try {
+    const { editHumanTone } = await import('./lib/human-tone-edit.mjs');
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    const tone = await editHumanTone({
+      script, mode: 'shadow', pack: grounded.pack,
+      call: async (p) => {
+        const r = await routeAndCall('script-gen', { slug, jobId: `human-tone:${slug}:${today()}`, prompt: p, temperature: 0.3 });
+        if (!r.ok) throw new Error(r.error || 'no provider answered');
+        return r.content;
+      },
+      log: (m) => console.log(m),
+    });
+    humanToneRecord = tone.record;
+    // same per-minute token guard as the steps above
+    if (tone.calls > 0) await new Promise((r) => setTimeout(r, Number(process.env.QUALITY_COOLDOWN_MS ?? 60000)));
+  } catch (e) { console.log(`[human-tone] skipped (${String((e && e.message) || e).slice(0, 80)}) — the script is unchanged`); humanToneRecord = null; }
+}
+
 // M3 Story Plan + Hook Intelligence, SHADOW (spec 2026-12-23-m3-story-plan-shadow.md SP5): 4 hook concepts + a beat
 // plan from the same topic, brief and facts the writer had, code gates, a judge from another provider, a code choice —
 // STORED with the script for review, never used: the words, title, thumbnail and render are exactly as without it.
@@ -1707,6 +1730,8 @@ if (GENERATE_ONLY) {
     plainEnglish: DOC_STYLE?.plain_english ? plainEnglishStored : null,
     // M3: stored only for channels whose kit switched the story plan on — every other record is byte-for-byte as before
     storyPlan: storyPlanRecord,
+    // human tone, test mode: stored only for channels whose kit switched it on
+    humanTone: humanToneRecord,
     seed: longSeed?.title || null,
     themes: theme || null,
     publishAt: b.longSlot ? nextSlotOnDays(b.longSlot, docDaysOf(b)) : null,

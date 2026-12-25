@@ -99,3 +99,5 @@ pass (§7.4: generated imagery is never evidence; no template allows AI images).
   panel save keeps it).
 
 **25 Dec 2026, prompt only (SP7, SP17):** in the 24 Dec preview 3 of 4 concepts failed only SP11, because the one shared beat list was written for a single concept. The prompt now says the beats are shared, asks for 1–3 payoff facts per concept, and ends with a last check; the repair note names the missing facts and the beat. SP11 itself is unchanged and just as strict.
+
+**25 Dec 2026, prompt only (SP14):** 5 of 8 preview concepts failed the key-word check. The prompt now asks for one key word written the same way in the audio, the title angle and the promise, and the repair note says so. SP14 itself is unchanged.
