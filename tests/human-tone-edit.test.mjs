@@ -25,10 +25,15 @@ test('T2 finds each habit; plain sentences, real lists and "-ing" nouns are left
   for (const s of ['Banks lend it out, including to rivals.', 'It rents chips, buildings and staff.', 'The order covers power, spending and water.', 'You pay $20 a month.', 'Here in Texas, bills rose.', 'It is not a bank.']) assert.deepEqual(habitsIn(s), [], s);
 });
 
-test('T2 the first "hidden" is allowed and the held on-screen line is never touched', () => {
+test('T2 only safe habits are sent: "-ing" endings, "hidden" and the held on-screen line are never touched', () => {
   const f = findHabits(SCRIPT);
-  assert.deepEqual(f.map((x) => x.habits.join()), ['announce', 'ing_tail', 'you_aside', 'not_just']);
-  assert.equal(f[2].prev, 'Microsoft pays per call, turning each question into revenue.');
+  assert.deepEqual(f.map((x) => x.habits.join()), ['announce', 'you_aside', 'not_just']);
+  assert.equal(f[1].prev, 'Microsoft pays per call, turning each question into revenue.');
+  const one = (text, key_line) => findHabits({ intro: '', chapters: [{ title: 'x', text, key_line }] });
+  assert.deepEqual(one('The monitor warned that the grid is full, prompting a call for a moratorium. The hidden bill grows. The hidden bill is power.'), []);
+  assert.deepEqual(one('For you, the bill rises, adding cost each month as power gets scarce, making life harder.'), [], 'a safe habit next to an "-ing" ending');
+  assert.equal(one('It is not just a computer, it is a heater.').length, 1);
+  assert.deepEqual(one('It is not just a computer, it is a heater.', 'It is not just a computer, it is a heater.'), [], 'held line');
 });
 
 test('T4 facts are safe: numbers, names, "not", "may/about" and quotes cannot change', () => {
@@ -52,14 +57,14 @@ test('T4 the habit must go and no new one may arrive; only an empty line with no
 
 test('T1/T5 one call; accepted lines are spliced, the rest stays, and the input script is never changed', async () => {
   const before = structuredClone(SCRIPT); let n = 0; let prompt = '';
-  const r = await editHumanTone({ script: SCRIPT, mode: 'shadow', call: async (p) => { n++; prompt = p; return JSON.stringify({ sentences: { s1: '', s2: 'Microsoft pays per call. Each question earns revenue.', s3: '', s4: 'A rack is 3 heaters.' } }); } });
+  const r = await editHumanTone({ script: SCRIPT, mode: 'shadow', call: async (p) => { n++; prompt = p; return JSON.stringify({ sentences: { s1: '', s2: '', s3: 'A rack is 3 heaters.' } }); } });
   assert.equal(n, 1); assert.equal(r.status, 'kept'); assert.deepEqual(SCRIPT, before);
   assert.equal(r.edited.intro, 'OpenAI raised $40 billion in 2025.');
-  assert.equal(r.edited.chapters[0].text, 'Microsoft pays per call. Each question earns revenue. The hidden cost is water. The hidden bill is power.');
+  assert.equal(r.edited.chapters[0].text, 'Microsoft pays per call, turning each question into revenue. The hidden cost is water. The hidden bill is power.');
   assert.equal(r.edited.chapters[1].text, SCRIPT.chapters[1].text);
-  assert.equal(r.record.changed, 3); assert.match(r.record.reverted[0].reason, /number/);
-  assert.deepEqual([r.record.habits_before, r.record.habits_after], [4, 1]);
-  assert.ok(prompt.includes(HABITS.ing_tail.why));
+  assert.equal(r.record.changed, 2); assert.match(r.record.reverted[0].reason, /number/);
+  assert.deepEqual([r.record.habits_before, r.record.habits_after], [3, 1]);
+  assert.ok(prompt.includes(HABITS.announce.why));
 });
 
 test('T6 a refused call, a bad reply, no change or no habits keeps the original', async () => {
@@ -72,7 +77,7 @@ test('T6 a refused call, a bad reply, no change or no habits keeps the original'
 
 test('T7 the facts are checked again on the edited words', async () => {
   const pack = { facts: [{ n: 1, text: 'OpenAI raised $40 billion in 2025.', source: 0 }], corpus: 'OpenAI raised $40 billion in 2025.' };
-  const r = await editHumanTone({ script: SCRIPT, mode: 'shadow', pack, call: reply({ s1: '', s3: '' }) });
+  const r = await editHumanTone({ script: SCRIPT, mode: 'shadow', pack, call: reply({ s1: '', s2: '' }) });
   assert.equal(r.status, 'kept');
 });
 

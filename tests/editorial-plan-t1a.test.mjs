@@ -311,3 +311,21 @@ test('F20 on: the planner retries a one-bar chart and keeps the two-bar answer; 
   assert.equal(calls, 1, 'off: the first answer is accepted');
   assert.equal(off.scenes[0].deck.bars.length, 1);
 });
+
+test('E48 on: the hook gets one more try while a scene is still rejected; other chapters and the off switch do not', async () => {
+  const recap = { n: 2, t: 'recap', headline: 'One number', accent: 'number', items: [{ text: 'Google', colour: 'blue', icon: 'cloud' }, { text: 'Single question', colour: 'violet', icon: 'mail' }, { text: 'Own number', colour: 'green', icon: 'coin' }] };
+  const stack = { n: 2, t: 'stack', headline: 'One number', accent: 'number', layers: [{ text: 'Google', colour: 'blue', icon: 'cloud' }, { text: 'Single question', colour: 'violet', icon: 'mail' }] };
+  const hook = [{ ...ch(S2)[0], key: 'intro' }];
+  const run = async (sk, answers, opts = {}) => { let calls = 0; const plan = await planEditorial(sk, { call: async () => ({ scenes: [flowOk, answers[Math.min(calls++, answers.length - 1)]] }), attempts: 2, scenePacing: 'sentence', ...opts }); return { calls, types: plan.scenes.map((x) => x.deck.t) }; };
+  assert.deepEqual(await run(hook, [recap, recap, stack]), { calls: 3, types: ['flow', 'stack'] });
+  assert.deepEqual(await run(hook, [recap]), { calls: 3, types: ['flow'] }, 'never more than one extra try');
+  assert.equal((await run(hook, [stack])).calls, 1, 'a good first answer costs nothing extra');
+  assert.equal((await run(hook, [recap], { scenePacing: undefined })).calls, 2, 'off: as before');
+  assert.equal((await run(ch(S2), [{ ...stack, layers: [] }])).calls, 2, 'a chapter: as before');
+});
+
+test('E48 on: the hook prompt names the types it accepts; off and chapters do not change', () => {
+  const p = (key, o) => editorialChapterPrompt({ key, title: 'x', sentences: [] }, [['a b.']], o);
+  assert.match(p('intro', { scenePacing: 'sentence' }), /Types allowed here: flow, map, .*meter\. Any other type is rejected\./);
+  assert.ok(!p('intro', {}).includes('Types allowed here')); assert.ok(!p('ch1', { scenePacing: 'sentence' }).includes('Types allowed here'));
+});

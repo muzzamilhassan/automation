@@ -55,3 +55,11 @@ No camera movement and no animated headline, because the reference has neither (
 | F18 | *(Motion finding, same run: a `web` arrow waited for BOTH its boxes even when its own words were said earlier, so the arrow — and its coins — came late.)* WHEN `scene_pacing` is `'sentence'`, a `web` arrow whose own label word (or `cue`) is heard SHALL draw on that word once its SOURCE box is solid, without waiting for the target box (which shows as a ghost until its own word). An arrow whose word is not heard SHALL wait for both boxes as today. WHEN it is absent, arrow times SHALL be byte-identical. |
 | F19 | *(Same run: the last scene held about 2.6 s past the last spoken word, then 0.4 s of empty page — a still ending.)* WHEN `scene_pacing` is `'sentence'`, the editorial deck SHALL hold its last scene 0.6 s past the end of the last voice clip (was 2.2 s), so the picture holds about 1 s past the last word. WHEN it is absent, the end SHALL be exactly as today. |
 | F20 | *(Added 23 Dec after CI dry run 51327186074: three `bars` scenes drew a single bar — nothing to compare.)* WHEN `scene_pacing` is `'sentence'`, a `bars` scene with fewer than 2 bars SHALL be rejected as a SHAPE problem (never repaired), so the existing retry asks again. With the option off a one-bar chart SHALL pass exactly as today. |
+
+## E48 — no rejected picture in the opening (25 Dec 2026, owner OK)
+
+**Why:** a rejected hook scene joined the picture before it, which then stood for 19.6 s (Debt-Free Doctrine, video 7BisuPcPhLI) and 15.2 s (Investors Compass, run 51753884726).
+
+- WHILE sentence pacing is on, the hook prompt SHALL name the scene types the hook accepts.
+- IF a hook scene is still rejected after the normal attempts, THEN the planner SHALL ask exactly once more. Good scenes from earlier answers are kept (F15).
+- Chapters, and templates without sentence pacing, SHALL CONTINUE TO work as before.

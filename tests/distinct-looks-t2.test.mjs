@@ -149,9 +149,10 @@ test('V6: with no bias every planner prompt is byte-identical to today\'s (fixtu
   // hashes taken from the planner BEFORE T2 (origin/main 4424ac17), 14 chapters × 3 calls each
   assert.equal(sha(await promptsFor({})), 'de5a45aea889da4779cf22aab664674ef326ebe52501a00a4ba3a139680d06db');
   // sentence pacing re-pinned 23 Dec: T1a F16/F17 (spec 2026-12-20-motion-floor-t1a-editorial.md) add two sentence-mode rules;
-  // re-pinned again 23 Dec: number scale N1 (spec 2026-12-23-number-scale-hint.md) adds one sentence-mode rule
-  assert.equal(sha(await promptsFor({ scenePacing: 'sentence' })), '4a8b2b893f854a77efeaac5ce090356760115dc5418c601301f301f13ae2bf1a');
-  assert.equal(sha(await promptsFor({ scenePacing: 'sentence', sceneBias: 'maps' })), '4a8b2b893f854a77efeaac5ce090356760115dc5418c601301f301f13ae2bf1a', 'an unknown bias is ignored');
+  // re-pinned again 23 Dec: number scale N1 (spec 2026-12-23-number-scale-hint.md) adds one sentence-mode rule;
+  // and 25 Dec: E48 (motion-floor-t1a spec) names the scene types the hook accepts
+  assert.equal(sha(await promptsFor({ scenePacing: 'sentence' })), '058155ee888bbfaf227f4562b3ee5c8b8371be096e3ffbdbd057bbc80df30856');
+  assert.equal(sha(await promptsFor({ scenePacing: 'sentence', sceneBias: 'maps' })), '058155ee888bbfaf227f4562b3ee5c8b8371be096e3ffbdbd057bbc80df30856', 'an unknown bias is ignored');
 });
 
 test('V6 charts: each chapter prompt gets one chart-first rule naming the scenes that say a number', () => {
