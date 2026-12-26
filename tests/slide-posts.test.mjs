@@ -188,9 +188,12 @@ function pretendMeta({ loseFeed = 0, losePublish = 0, containerStatus = 'FINISHE
     const id = p.slice(1), f = u.searchParams.get('fields') || '';
     if (f === 'images') return res({ images: [{ width: 320, source: 'https://cdn/s.jpg' }, { width: 1080, source: `https://cdn/${id}.jpg` }] });
     if (f === 'permalink') return res({ permalink: m.igPosts.find((x) => x.id === id).permalink });
+    // the real answer to a picture post, 26 Dec 2026: video_status is only for videos
+    if (m.containers.has(id) && /video_status/.test(f)) return res({ error: { code: 100, error_subcode: 2207065, message: 'Invalid parameter', error_user_msg: 'video_status is not a valid parameter for the media type, 8.' } }, 400);
     if (m.containers.has(id)) return res({ id, status_code: m.containers.get(id).published ? 'PUBLISHED' : containerStatus });
     return res({ error: { code: 100, message: 'unknown' } }, 400);
   };
+  m.settle = (s) => { containerStatus = s; };
   return m;
 }
 const row = (platform) => ({ id: 'r1', platform, account_ref: '111', social_account_id: 'a', channel_slug: 'money-rulebook', source_kind: 'slides', source_video_id: 'sl-1', title: '5 leaks', caption: 'Stop them.\n\n#money', options: { shadow: false, alts: ['one', 'two', 'three'] }, external_handle: null, created_at: new Date(Date.now() - 60_000) });
@@ -237,6 +240,16 @@ test('SL9: Instagram — carousel of the pictures in order, id saved first, publ
   assert.ok(kids.every((k) => k.is_carousel_item === true && !('caption' in k)));
   assert.equal(m.publishCalls, 1);
   assert.deepEqual(saved.before, { feed: 0, publish: 0 });
+});
+
+test('SL9: Instagram — a waiting carousel is published on the next run, from the same container', async () => {
+  const m = pretendMeta({ containerStatus: 'IN_PROGRESS' }), saved = {}, a = adapterFor('instagram', m, saved);
+  assert.equal((await a.process(row('instagram'))).status, 'processing');
+  const later = { ...row('instagram'), external_handle: saved.handle };
+  assert.equal((await a.process(later)).status, 'processing');
+  m.settle('FINISHED');
+  assert.equal((await a.process(later)).status, 'published');
+  assert.deepEqual([m.publishCalls, saved.replaced], [1, undefined]);
 });
 
 test('SL9: Instagram — a lost publish answer is found, and an expired carousel is made again only once', async () => {
