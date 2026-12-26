@@ -41,3 +41,12 @@ Already built and switched off: fanout, bypass, trend (spec 2026-12-25-gsap-moti
 
 Sample (hand-made): Documents/bta-motion-audit-2026-12-26. The planner cannot make these scenes yet.
 Conflict to settle: the 13 Dec style rule says hard cuts and no camera movement; step 4 loosens it inside a chapter.
+
+## Word check (26 Dec, after the owner rejected samples 1 to 5)
+Owner: movement does not match the words, and one screen stays while a long sentence is said. Samples 1 to 5 were timed to sentences and are superseded.
+- Whole newest video (1,130 words): 49% of words have a clear picture change on them; longest run without one is 21 words; 57 runs of 4 words or more.
+- Its first 44.5 s, meaningful words only: 38 of 78, longest run 24 words, 30% nearly empty frames.
+- New hand-made sample, same voice, captions left out of the measure: 78 of 78, no run, 6.3% nearly empty, 15 pictures.
+- Method: finished video at 5 frames a second; a clear change is more than 0.6% of the picture from 0.1 s before a word to 0.35 s after it. It cannot tell whether the change fits the word; that was checked by eye. "1990", "and", "2006" are estimated times (the voice file stores that phrase as one piece).
+
+Rule for new scenes: each meaningful word starts its own visible change on that word, and the picture changes about every 3 s. This comes before the rest of the plan above. The planner cannot do this yet.
