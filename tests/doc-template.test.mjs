@@ -200,8 +200,8 @@ describe('P5-T2e — the yt-deepdive threading pins (AC-P5-15)', () => {
     );
     assert.ok(
       // P8 R13 / P9 R20 (doc-layouts-qa): a held-line or photo-search template appends its line; for every other
-      // template both return '' and filter(Boolean).join leaves the prompt byte-identical
-      src.includes("prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\\n'),") && src.includes('write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),'),
+      // template both return '' and filter(Boolean).join leaves the prompt byte-identical (so do the used titles, speech only)
+      src.includes("prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b)), usedTitles.length ?") && src.includes('const usedTitles = isSpeechTemplate(docTemplate) ? ') && src.includes('write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),'),
       'the call site passes the plan into the prompt AND the resolved template id into the brain seam',
     );
   });

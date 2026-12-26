@@ -32,5 +32,5 @@ test('both long-video lanes pass the speed on', () => {
   assert.match(dd, /EXPLAINER_RATE: rate/);
   assert.match(dd, /voiceSpeed: voiceSettingsFor\(slug\)\.speed/);
   const py = fs.readFileSync(new URL('../explainer/voice_lines.py', import.meta.url), 'utf8');
-  assert.match(py, /synth_edge\(script, mood, args\.voice, raw_mp3, args\.speed\)/);
+  assert.match(py, /synth_edge\(script, mood, args\.voice, raw_mp3, args\.speed[,)]/);
 });

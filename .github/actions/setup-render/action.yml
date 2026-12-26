@@ -30,7 +30,7 @@ runs:
     - name: 🗣️ Human voice lane (channels with a voiceProfile)
       shell: bash
       run: |
-        if node -e "import('./lib/voice-profile.mjs').then((m)=>process.exit(m.voiceProfileFor(process.env.SLUG||'')?0:1),()=>process.exit(1))" 2>/dev/null; then
+        if node -e "import('./lib/voice-profile.mjs').then((m)=>process.exit(m.voiceProfileFor(process.env.SLUG||'')||m.needsLocalVoice(process.env.SLUG||'')?0:1),()=>process.exit(1))" 2>/dev/null; then
           python3 -m pip install --quiet faster-whisper || echo "faster-whisper unavailable — legacy voice fallback"
           mkdir -p pixabay-pool
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do

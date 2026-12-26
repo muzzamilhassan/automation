@@ -113,9 +113,11 @@ def synth_chatterbox(text, mood, ref, out_wav, seed):
 synth_chatterbox.client = None
 
 
-async def synth_edge(text, mood, voice, out_mp3, speed=1.0):
+async def synth_edge(text, mood, voice, out_mp3, speed=1.0, pitch_hz=None):
     import edge_tts
     rate, pitch = MOOD.get(mood or "warm", MOOD["warm"])[:2]
+    if pitch_hz is not None:  # the speech style's deeper voice (2026-12-27); absent = the mood's own pitch
+        pitch = f"{pitch_hz:+d}Hz"
     # the panel's Speed (2026-11-28): 1.10 adds +10% on top of the mood's rate
     pct = int(rate.rstrip("%")) + round((speed - 1.0) * 100)
     rate = f"{'+' if pct >= 0 else ''}{pct}%"
@@ -369,6 +371,7 @@ def main():
     ap.add_argument("--ref", default=None)
     ap.add_argument("--speed", type=float, default=1.0, help="base speed (the channel voiceProfile; Edge: a rate on top of the mood)")
     ap.add_argument("--mood", default=None, help="default mood for lines without one (the channel voiceProfile)")
+    ap.add_argument("--pitch", type=int, default=None, help="Edge only: pitch in Hz in place of the mood's (e.g. -7)")
     ap.add_argument("--layout", default="lines", choices=["lines", "edge_batch"],
                     help="edge_batch = audio/beat-XX.mp3 + tts-durations.json (drop-in for edge_batch.py)")
     args = ap.parse_args()
@@ -386,7 +389,7 @@ def main():
         sys.exit("chatterbox needs --ref <reference.wav>")
 
     def key_of(ln):
-        return hashlib.sha256(json.dumps([args.engine, args.voice, ref_hash, ln["text"], ln.get("mood"), args.speed]).encode()).hexdigest()[:16]
+        return hashlib.sha256(json.dumps([args.engine, args.voice, ref_hash, ln["text"], ln.get("mood"), args.speed, *([args.pitch] if args.pitch is not None else [])]).encode()).hexdigest()[:16]
 
     # chatterbox-local: render every uncached line in ONE helper run (model loads once)
     if args.engine == "chatterbox-local":
@@ -438,7 +441,7 @@ def main():
             waits = [3, 8, 20, 40, 75]
             for attempt in range(len(waits) + 1):
                 try:
-                    words = asyncio.run(synth_edge(script, mood, args.voice, raw_mp3, args.speed))
+                    words = asyncio.run(synth_edge(script, mood, args.voice, raw_mp3, args.speed, args.pitch))
                     break
                 except Exception as e:
                     print(f"  [voice] edge retry {attempt + 1}: {str(e)[:120]}", flush=True)

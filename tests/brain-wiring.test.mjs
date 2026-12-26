@@ -532,7 +532,7 @@ test('threading: yt-daily resolves the channel assignment and passes it to both 
   assert.ok(src.includes('resolveTemplateId'), 'yt-daily must resolve the active assignment');
   const calls = src.match(/generateYouTubeScript\(/g) || [];
   assert.ok(calls.length >= 2, 'both call sites are threaded');
-  assert.equal((src.match(/\{ templateId: brainTemplateId \}/g) || []).length, 2,
+  assert.equal((src.match(/generateYouTubeScript\(page, themesToday\[i\]\.topic, \{ templateId: brainTemplateId[ ,]/g) || []).length, 2,
     'every generateYouTubeScript call passes the threaded templateId');
 });
 

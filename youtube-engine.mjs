@@ -29,6 +29,8 @@ const POOL_DIR = 'pixabay-pool';
 // BYOK (#104): provider keys for the script brain are applied per channel
 // THROUGH the adapter (routeAndCall -> applyChannelKeys, capability-filtered)
 // at call time — provider selection never reads env directly anymore.
+import { hasSpeechShorts } from './lib/speech-reel.mjs';
+import { isSpeechScript, speechMeta, speechScript, speechShortProblems, bankSpeech, speechShortPrompt } from './lib/speech-short.mjs';
 import { resolveBrand as resolveBrandKit } from './lib/brand-resolve.mjs';
 import { loadChannelState, saveChannelState } from './lib/state.mjs';
 
@@ -397,6 +399,10 @@ export function fitThumbLines(raw, width) {
 }
 
 export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}) {
+  if (opts.thumbDesign && opts.thumbDesign.layout === 'speech') { // DS12: a close dark face and white capitals
+    const { renderSpeechThumb } = await import('./lib/speech-thumb.mjs');
+    return renderSpeechThumb(headline, cleanFrameFile, { label: opts.label || '' });
+  }
   const accent = opts.accent || '#F5E31C';
   const eyebrow = opts.eyebrow || 'QUOTE QUARRY';
   const b64 = await sharp(cleanFrameFile).resize(1280, 720, { fit: 'cover', position: 'attention' }).jpeg({ quality: 95 }).toBuffer();
@@ -1053,8 +1059,39 @@ function storyStructureLine(story, SC) {
   return payoff ? `${head}\n${slotLines}\n${payoff}` : `${head}\n${slotLines}`;
 }
 
+// DS9: the speech style's own Shorts writer. The code refuses numbers, quotations, names and used titles, so nothing in
+// it needs a source; a near-repeat of an old one is only noted (templateId null = not a review-gated text).
+async function generateSpeechShort(page, brand, topic, opts) {
+  const slug = page?.ytSlug || page?.slug || page?.id || null;
+  const recentTitles = opts.recentTitles || [];
+  const ready = bankSpeech(topic, { recentTitles });
+  if (ready) { console.log(`      [YT Script] finished speech for this subject: "${ready.title}"`); return speechScript(ready, 'speech-bank'); }
+  const prompt = speechShortPrompt({ topic: topic || brand.niche, audience: brand.audience || '', recentTitles });
+  let why = [];
+  try {
+    for (let round = 1; round <= 3; round++) {
+      const res = await callScriptBrain({
+        slug, jobId: `ytspeech:${slug || 'unknown'}:${new Date().toISOString().slice(0, 10)}`,
+        prompt: why.length ? `${prompt}\n\nYour last version was refused: ${why.join('; ')}. Write a new one that fixes this.` : prompt,
+        isValidJson: (p) => { const bad = speechShortProblems(p, { recentTitles, style: round < 3 }); if (bad.length) { why = bad; console.log(`      [YT Script] speech refused: ${bad.join('; ')}`); } return !bad.length; },
+        maxAttempts: 1, injected: opts.injected || null,
+        dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: p.lines.join('\n') }] },
+      });
+      if (res.ok) {
+        console.log(`      [YT Script] ${res.provider} speech OK: "${res.parsed.title}" (${res.parsed.lines.length} lines)`);
+        return speechScript(res.parsed, res.provider);
+      }
+      if (!why.length) break; // nobody answered: a new wording will not help
+    }
+  } catch (e) { console.log(`      [YT Script] speech writer failed (${String(e?.message || e).slice(0, 80)})`); }
+  const spare = bankSpeech(topic, { recentTitles, any: true });
+  if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished speech "${spare.title}"`); return speechScript(spare, 'speech-bank'); }
+  return { hook: '', points: [], closing: '', thumbHeadline: `no speech ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
+}
+
 export async function generateYouTubeScript(page, forcedTheme = null, opts = {}) {
   const brand = resolveBrand(page);
+  if (hasSpeechShorts(REGISTRY_META[opts.templateId])) return generateSpeechShort(page, brand, forcedTheme, opts);
   const fallback = fallbackScriptFor(brand);
   // The retired `if (!geminiKey()) return fallback` gate died with the chain
   // config: eligibility is whatever the registry resolves. With nothing
@@ -1275,9 +1312,30 @@ export async function renderRegistryThumb(design, brand, script, { photoFile = n
   return jpeg;
 }
 
+// DS10/DS12: the speech Short and its thumbnail(s)
+async function renderSpeechScriptShort(page, brand, script, music, opts) {
+  const slug = page.ytSlug || page.slug || page.id;
+  const [{ renderSpeechShort }, { fetchFaces, faceTurn, renderSpeechThumb }, { docPresentation }, { voiceSettingsFor }] = await Promise.all([
+    import('./lib/speech-render.mjs'), import('./lib/speech-thumb.mjs'), import('./lib/doc-storybook.mjs'), import('./lib/voice-profile.mjs')]);
+  const meta = REGISTRY_META[opts.templateId || await resolveTemplateId(slug)] || null;
+  console.log(`[YouTube Speech Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
+  const workDir = path.resolve(POOL_DIR, `speech-short-${page.id}`);
+  const r = await renderSpeechShort({ kit: { ...brand, voiceSpeed: voiceSettingsFor(slug).speed }, script, pres: docPresentation(meta, brand), music, workDir });
+  const buffer = fs.readFileSync(r.file);
+  const thumbs = [];
+  try {
+    const n = Math.max(1, Math.min(6, Number(opts?.thumbVariants) || 1));
+    for (const f of await fetchFaces({ dir: workDir, turn: faceTurn(true), n })) thumbs.push(await renderSpeechThumb(script.thumbHeadline, f, { label: brand.label }));
+  } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }
+  if (opts.keepDir) console.log(`      (kept: ${workDir})`); else fs.rmSync(workDir, { recursive: true, force: true });
+  console.log(`      ✓ Speech Short rendered (${Math.round(buffer.length / 1024)} KB, ${r.total.toFixed(1)}s)`);
+  return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script, music ? `${music.title} — ${music.credit}` : ''), duration: r.total, thumbDesigns: null };
+}
+
 export async function renderYouTubeScriptShort(page, script, musicOverride = null, opts = {}) {
   const brand = resolveBrand(page);
   if (!brand) throw new Error('no YouTube config for page ' + page?.id);
+  if (isSpeechScript(script)) return renderSpeechScriptShort(page, brand, script, musicOverride, opts);
   console.log(`[YouTube Script Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
   const clip = (await getTopicClip(page, { headline: script.thumbHeadline, insight_body: script.hook })) || await ensurePoolClip(page.id);
 
@@ -1406,6 +1464,7 @@ export async function renderYouTubeScriptShort(page, script, musicOverride = nul
 
 export function buildScriptMeta(page, script, musicLabel = '') {
   const brand = resolveBrand(page);
+  if (isSpeechScript(script)) return speechMeta(script, brand, musicLabel);
   const authority = brand.authority || `${brand.niche || 'Daily'} Wisdom`;
   const title = `${titleCase(script.thumbHeadline)} | ${authority}`.replace(/\s+/g, ' ').slice(0, 95);
   const visibleTags = (brand.tags?.length ? brand.tags : [brand.niche || 'shorts']).slice(0, 3).map((t) => '#' + String(t).replace(/\s+/g, '').replace(/[^a-zA-Z0-9]/g, ''));

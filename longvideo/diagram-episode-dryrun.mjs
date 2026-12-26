@@ -97,7 +97,7 @@ const res = await renderDiagramEpisode({
     if (r.ok) console.log(`  [brain] ${r.provider}${r.model ? ` (${r.model})` : ''}`);
     return r.ok ? r.parsed : null;
   },
-  pickMusic: (mood) => pickApprovedTrack(APPROVED_MUSIC[slug] || [], mood),
+  pickMusic: (mood, o) => pickApprovedTrack(APPROVED_MUSIC[slug] || [], mood, o),
   port: 3498,
 });
 console.log(`\n[dryrun] DONE in ${((Date.now() - t0) / 60000).toFixed(1)} min — NOTHING uploaded`);

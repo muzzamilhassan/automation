@@ -2178,6 +2178,58 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.0.0', date: '2026-12-26', note: 'First version (owner request 2026-12-26, after the word-by-word sample). Script style, reviewer, packaging, research, clip titles and thumbnails as editorial-deck 1.20.0. The AI only picks pictures from a fixed list; the built-in dictionary plans alone when it does not answer.' }],
   },
 
+  // Owner request 2026-12-27: dark motivational speeches, long and Short (docs/superpowers/specs/2026-12-27-dark-speech-template.md)
+  'dark-speech': {
+    template_id: 'dark-speech',
+    version: '1.0.0',
+    script_style: { preset: 'speech' },
+    quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on', clip_titles: 'enforce' },
+    display_name: 'Dark Speech',
+    family: 'documentary-frames',
+    niches: ['Timeless wisdom, self-mastery & human psychology'],
+    formats: ['long', 'short'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'speech' },
+    doc_presentation: { style: 'speech', voice: 'en-US-ChristopherNeural', music_mood: 'mystical' },
+    short_presentation: { style: 'speech' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['hook', 'chapters:7', 'outro'],
+      chapter_min_words: 150,
+      chapter_max_words: 185,
+      beats: [
+        'Opening: name the pain the listener is in right now, straight to them, in short plain lines.',
+        'Build: say why it hurts and what it has cost them, one honest picture at a time.',
+        'Turn: the one idea that changes how they see it, carried by a true story of a person who lived it.',
+        'Work: what to do today, small and hard, repeated until it lands.',
+        'Close: the strongest line of the speech, then silence.',
+      ],
+      hook_classes: ['the-pain', 'the-hard-question', 'the-truth-nobody-says'],
+      title_patterns: ['Stop Waiting For Them', 'Learn To Be Alone', 'You Are Not Behind', 'Get Up Anyway'],
+      payoff_rule: 'the last chapter returns to the pain of the first line and answers it with one thing the listener can do today',
+      has_chapters: false,
+      narrative_format: 'full_story',
+      format_label: 'Dark Speech (one voice, dark film, big words)',
+      format_description: 'A motivational speech in one deep voice over slow, dark film and music. The spoken words sit in the middle of the picture, a few at a time, and the film changes every few seconds. Shorts are written from scratch as their own small speech, never cut from the long video. Thumbnails are one dark black-and-white face with two to four big words.',
+      packaging: { title_shapes: true, title_tail: 'Motivational Speech', title_max_words: 6, description: 'plain' },
+    },
+    variation_rules: [
+      'distinct subject per video: the subjects turn through a list, and a used title is refused (enforced: the speech subject rotation and the duplicate-title gate)',
+      "no repeated hook across the channel's last 5 videos (enforced: the variation gate similarity)",
+      'no film clip twice in one video while fresh ones are left (enforced: the clip picker)',
+      'every fact, name and quote in a long speech is a cited source; Shorts state no facts (enforced: the claim check and the Short writer checks)',
+    ],
+    review_thumb_pick: true,
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+      disclaimers: ['Motivation and general life lessons, not medical or psychological advice.'],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-27', note: 'First version (owner request 2026-12-27: a dark motivational speech style for long videos, Shorts, thumbnails and scripts). Shorts are written from scratch. Reviewer, packaging, research and clip titles as old-verses-storybook 1.8.0.' }],
+  },
+
   // ---- REMOVED 2026-11-04 (owner-approved catalog cleanup): 'quote-cards-premium'
   // retired WITH its family — the entry WAS the QQ shorts recipe bound to its own
   // family (owner call: retire the recipe with the family). QQ reverts to its

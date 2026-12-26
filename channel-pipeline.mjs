@@ -590,6 +590,11 @@ if (TEMPLATE_PREFLIGHT_ENABLED) {
 // Flipping a channel = one kit field; rolling back = flip it back.
 const shortsSource = b.shortsSource || 'generated';
 const SHORTS_STEP = shortsSource === 'clips' ? 'clips' : 'post'; // #106 T2 step vocabulary
+// 2026-12-27 (docs/superpowers/specs/2026-12-27-dark-speech-template.md DS11): a speech template writes its Shorts from
+// scratch and they hold no facts to approve. So the approval gate is about the LONG script only, as on a clips channel:
+// the Short is made beside it, a hold never stops it, and an approved long script is never made as a Short.
+const OWN_SHORTS = (await import('./lib/speech-lane.mjs')).ownSpeechShorts({ slug, shortsSource, templateId: PREFLIGHT_TEMPLATE?.id || null });
+if (OWN_SHORTS) log('[shorts] speech Shorts: made from scratch each day, beside the long video');
 if (process.env.FACTORY_LANE === 'short' && process.env.FACTORY_TOPIC && shortsSource === 'clips') {
   log('[factory] WARN this channel\'s Shorts are clips of its documentary — a Shorts-lane topic is not used (ask for a documentary)');
 }
@@ -701,6 +706,33 @@ async function runClipsPhase1() {
   }
 }
 
+/** DS11: the day's speech Short, in its own child, without the long script's approval settings. */
+async function runOwnShort({ verify = false } = {}) {
+  if (jobCtl?.isSkipped(SHORTS_STEP)) { log(`resume: skip ${SHORTS_STEP} (artifact verified)`); results.shorts = true; return; }
+  if (shortsDone && !FORCE && TOPUP_N === 0) {
+    log(`Shorts already produced today — skipping`);
+    results.shorts = true;
+    await jobCtl?.finishStep(SHORTS_STEP, 'skipped', 'already produced today');
+    return;
+  }
+  if (!(await quotaGate('Shorts production'))) {
+    errors.push('Shorts skipped — daily quota budget');
+    await jobCtl?.finishStep(SHORTS_STEP, 'skipped', 'daily quota budget');
+    return;
+  }
+  log(`Phase 1 — Making today's speech Short for ${b.label}...`);
+  await jobCtl?.startStep(SHORTS_STEP);
+  // the resume id and the generate-only flag belong to the long script: the Short's child must not see them
+  const held = {};
+  for (const k of ['PIPELINE_RESUME_JOB_ID', 'REVIEW_GENERATE_ONLY', 'REVIEW_SCRIPT_SLOT_DATE']) if (process.env[k] !== undefined) { held[k] = process.env[k]; delete process.env[k]; }
+  let ok = false;
+  try { ok = run('yt-daily.mjs', [slug, '--no-episode', ...(TOPUP_N > 0 ? [`--topup=${TOPUP_N}`] : [])]); } finally { Object.assign(process.env, held); }
+  if (ok) { results.shorts = true; log('✓ Speech Short queued'); await jobCtl?.finishStep(SHORTS_STEP, 'succeeded'); }
+  else { errors.push('Shorts production failed'); log('✗ Shorts failed'); await jobCtl?.failOpenStations('Shorts production failed'); await jobCtl?.finishStep(SHORTS_STEP, 'failed', 'Shorts production failed'); }
+  // a held run ends before the normal check of the uploads (Phase 1b)
+  if (verify && ok) log(run('verify-run.mjs', [slug]) ? '✓ Uploads verified on YouTube' : '✗ Upload verification failed — check the alert');
+}
+
 // 2026-11-25 (docs/qa/doc-script-cadence-qa.md): '' = write the documentary
 // script this run would write; else why none is due. Asked once, by the gate
 // (no alert when nothing is due) and by the hold below (no script written).
@@ -708,7 +740,7 @@ let docNotDue = null;
 async function whyNoDocScript() {
   if (docNotDue !== null) return docNotDue;
   docNotDue = '';
-  if (shortsSource !== 'clips' && !DOC_ONLY_RUN) return docNotDue; // the Shorts script lane keeps its own rules
+  if (shortsSource !== 'clips' && !OWN_SHORTS && !DOC_ONLY_RUN) return docNotDue; // the Shorts script lane keeps its own rules
   const { docScriptDue, notDueText } = await import('./lib/doc-script-due.mjs');
   const { lastLongDate } = await import('./lib/publish-days.mjs');
   let pending = [];
@@ -786,7 +818,7 @@ if (REVIEW_QUEUE_ENABLED) {
     // an approved DOC script on a generated-Shorts channel (a factory doc that
     // was saved for review): it renders through yt-deepdive in Phase 5 —
     // yt-daily must not pick it up and render it as a Short.
-    if (gate.script?.kind === 'doc' && shortsSource !== 'clips') {
+    if (gate.script?.kind === 'doc' && shortsSource !== 'clips' && !OWN_SHORTS) {
       DOC_ONLY_RUN = true;
       log('[review] the approved script is a documentary — Shorts phase skipped this run, the doc lane renders it');
     }
@@ -813,6 +845,9 @@ if (REVIEW_QUEUE_ENABLED) {
     if (!DOC_ONLY_RUN && shortsSource === 'clips' && ['no_approved_script', 'awaiting_review', 'rejected'].includes(gate.reason)) {
       await runClipsPhase1();
     }
+    if (!DOC_ONLY_RUN && OWN_SHORTS && ['no_approved_script', 'awaiting_review', 'rejected'].includes(gate.reason)) {
+      await runOwnShort({ verify: true });
+    }
     // #106 T5b/T5c SEAM 1 (generate-only): the gate held because NO script
     // exists for today's slot — the channel's SCRIPT LANE generates + persists
     // the survivor awaiting_review and STOPS: no TTS, no render, no upload
@@ -832,7 +867,7 @@ if (REVIEW_QUEUE_ENABLED) {
     if (notDue) generateOnly = false;
     // A factory DOCUMENTARY on a generated-Shorts channel takes the DOC lane
     // below (its script is saved for review), never the Shorts script lane.
-    if (generateOnly && shortsSource !== 'clips' && !DOC_ONLY_RUN) {
+    if (generateOnly && shortsSource !== 'clips' && !OWN_SHORTS && !DOC_ONLY_RUN) {
       log(`[review] no approved script for slot ${today} — generate-only run (REVIEW_GENERATE_ONLY): scripts are saved awaiting_review, nothing renders or uploads`);
       process.env.REVIEW_GENERATE_ONLY = '1';
       process.env.REVIEW_SCRIPT_SLOT_DATE = today;
@@ -903,6 +938,8 @@ if (DOC_ONLY_RUN) {
   results.nothingDue = true; // by design, not a missed Short (job terminal + summary stay honest)
 } else if (shortsSource === 'clips') {
   await runClipsPhase1();
+} else if (OWN_SHORTS) {
+  await runOwnShort();
 } else if (jobCtl?.isSkipped(SHORTS_STEP)) {
   log(`resume: skip ${SHORTS_STEP} (artifact verified)`);
   results.shorts = true;

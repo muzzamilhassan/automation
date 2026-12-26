@@ -74,10 +74,10 @@ test('EARS: a factory documentary run skips the Shorts phase (no re-made / re-up
 });
 
 test('EARS: a gated generated channel with a factory documentary saves the DOC script for review (not a Shorts script)', () => {
-  assert.match(pipeline, /if \(generateOnly && shortsSource !== 'clips' && !DOC_ONLY_RUN\) \{\n\s+log\(`\[review\] no approved script for slot/);
+  assert.match(pipeline, /if \(generateOnly && shortsSource !== 'clips' && !OWN_SHORTS && !DOC_ONLY_RUN\) \{\n\s+log\(`\[review\] no approved script for slot/);
   assert.match(pipeline, /\} else if \(generateOnly\) \{\n\s+log\(`\[review\] no approved doc script — generate-only run on the DOC lane/);
   // the approval's resume run renders that doc through yt-deepdive — never as a Short through yt-daily
-  assert.match(pipeline, /if \(gate\.script\?\.kind === 'doc' && shortsSource !== 'clips'\) \{\n\s+DOC_ONLY_RUN = true;/);
+  assert.match(pipeline, /if \(gate\.script\?\.kind === 'doc' && shortsSource !== 'clips' && !OWN_SHORTS\) \{\n\s+DOC_ONLY_RUN = true;/);
 });
 
 test('EARS: yt-deepdive takes a factory topic off the doc-day cadence but keeps the already-shipped-today guard', () => {

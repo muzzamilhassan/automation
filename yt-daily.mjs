@@ -33,6 +33,8 @@ const { archiveUpload } = await import('./yt-archive.mjs');
 const { recentUploadTitles, findDup } = await import('./lib/dup-gate.mjs');
 const { shouldSuppressNext } = await import('./lib/schedule.mjs');
 import { nextCounter } from './lib/quota-ledger.mjs';
+import { ownSpeechShorts } from './lib/speech-lane.mjs';
+import { speechShortTopic } from './lib/speech-short.mjs';
 import { pickShortSlotSeed } from './lib/shorts-seed.mjs';
 // #106 T5b: the review-seam helpers (pure module — no store/DB at import).
 // #106 P5 T2c (D4): the deterministic-disclaimer helpers ride the same module —
@@ -406,7 +408,11 @@ if (RUN_SHORTS) {
   // (fail-closed — same rule as the recycle removal).
   await resetStations(); // the Shorts lane starts from a clean strip
   await station('topic', 'running');
-  try {
+  // DS9: a speech template has its own subjects; no trend search (its writer needs none)
+  const shortsTemplateId = await resolveTemplateId(slug);
+  const speechShorts = ownSpeechShorts({ slug, shortsSource: 'generated', templateId: shortsTemplateId });
+  if (speechShorts) console.log(`[topics] speech Shorts (${shortsTemplateId}) — subjects come from the template's own list`);
+  else try {
     page.trend = await researchTrend(slug, channelAuth(slug), [...b.niches, ...b.tags.slice(0, 2)]);
     console.log(`[trend] 🔥 hot: ${page.trend.hotKeywords.slice(0, 6).join(', ')}`);
   } catch (e) {
@@ -468,7 +474,9 @@ if (RUN_SHORTS) {
     fs.writeFileSync(deskPath, JSON.stringify({ at: Date.now(), queue: deskQueue }, null, 2) + '\n');
     console.log(`[desk] used ${deskUsed} user-approved topic(s) — ${deskQueue.length} left in the queue`);
   }
-  if (waves.length) {
+  if (speechShorts) {
+    for (let k = themesToday.length; k < b.slots.length; k++) { const t = speechShortTopic(dayIdx * b.slots.length + k); themesToday.push({ seed: `speech:${t}`, topic: t }); }
+  } else if (waves.length) {
     const subNicheList = Array.isArray(b.niches) && b.niches.length ? b.niches : [b.niche];
     // 2026-12-23 SHORTS TOPIC FIT (docs/superpowers/specs/2026-12-23-shorts-topic-fit.md):
     // kit switch shortsTopicFit === true skips trend waves that do not fit the channel
@@ -560,10 +568,10 @@ if (RUN_SHORTS) {
     // each slot shows its own script..upload (topic is chosen once for all slots)
     await resetStations(['script', 'voice', 'render', 'thumbnail', 'upload']);
     await station('script', 'running');
-    let script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId });
+    let script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles] } : {}) });
     for (let t = 0; OFF_NICHE && t < 2 && OFF_NICHE.test(JSON.stringify(script.points)); t++) {
       console.log('  off-niche drift — regenerating');
-      script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId });
+      script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles] } : {}) });
     }
     // GATE: near-duplicate of anything already on the channel (or made earlier
     // in this run) — skip BEFORE rendering, this is what fed the Oct-1 collapse
@@ -638,7 +646,7 @@ if (RUN_SHORTS) {
     try {
       const pool = APPROVED_MUSIC[slug];
       music = pool?.length
-        ? await pickApprovedTrack(pool)
+        ? await pickApprovedTrack(pool, ...(speechShorts ? ['epic', { own: false }] : []))
         : (b.musicFeels?.length ? await pickMusicTrack(0, { feels: b.musicFeels }) : null);
       if (music) console.log(`  ♫ ${music.title} (${music.feel || 'mood'})`);
       else if (!pool?.length && !b.musicFeels?.length) console.log('  [music] no pool and no musicFeels — rendering without music');
@@ -650,7 +658,7 @@ if (RUN_SHORTS) {
     // call — the two stations open and close together.
     await station('voice', 'running');
     await station('render', 'running');
-    const out = await renderYouTubeScriptShort(page, script, music, { thumbVariants: THUMB_CANDIDATES });
+    const out = await renderYouTubeScriptShort(page, script, music, { thumbVariants: THUMB_CANDIDATES, ...(speechShorts ? { templateId: brainTemplateId } : {}) });
     await station('voice', 'succeeded');
     await station('render', 'succeeded');
     const meta = buildScriptMeta(page, script, music ? `${music.title} — ${music.credit}` : '');

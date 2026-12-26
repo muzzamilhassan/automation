@@ -15,6 +15,7 @@ import { resolveBrand } from './lib/brand-resolve.mjs';
 import { sendAlert } from './lib/ntfy-alert.mjs';
 import { loadEnv, envOf } from './lib/env.mjs';
 import { engineReadiness } from './lib/readiness-gate.mjs';
+import { ownSpeechShorts } from './lib/speech-lane.mjs';
 
 loadEnv();
 
@@ -177,7 +178,8 @@ for (const slug of CHANNEL_SLUGS) {
     // yt-daily topups (a topup here would double-produce generated Shorts)
     let kit = null;
     try { kit = resolveBrand(slug); } catch { }
-    if (kit?.shortsSource === 'clips' || kit?.shortsSource === 'external-episodic') {
+    // a speech Short (2026-12-27) is healed the same way: its own channel run has the voice, the keys and the look
+    if (kit?.shortsSource === 'clips' || kit?.shortsSource === 'external-episodic' || ownSpeechShorts({ slug, shortsSource: kit?.shortsSource })) {
       if (count === 0) {
         if (await dispatchAutopilotHeal(slug, { withTopup: false, reason: `shortsSource=${kit.shortsSource}, 0/${want} live today` })) {
           warnings.push(`${slug}: ${kit.shortsSource} 0/${want} live — dispatched channel-autopilot.yml`);

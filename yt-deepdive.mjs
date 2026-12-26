@@ -31,6 +31,8 @@ import { bySlug } from './yt-brands/brands.mjs';
 // module executes top-level code, so the logic lives in lib/ for the suite.
 import { docStoryPlan, docStoryPlanLines, docHookSpec, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
 import { resolveStyle, applyDocStyle, resolveQuality } from './lib/script-styles.mjs';
+import { isSpeechTemplate } from './lib/speech-reel.mjs';
+import { speechLongTheme, speechLongTitle } from './lib/speech-short.mjs';
 import { plainEnglishReport } from './lib/plain-english.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
 // TRANSPARENT chapter lower-third (the old opaque card covered the b-roll
@@ -362,7 +364,7 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
           });
           return res.ok ? res.parsed : null;
         },
-        pickMusic: (mood) => pickApprovedTrack(APPROVED_MUSIC[slug] || [], mood),
+        pickMusic: (mood, o) => pickApprovedTrack(APPROVED_MUSIC[slug] || [], mood, o),
       });
       if (visuals) {
         await station('voice', 'succeeded');
@@ -948,9 +950,16 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // assignment on the normal doc day and the APPROVED ROW's template on a
   // resume (same threading as the disclaimers block).
   const thumbDesign = thumbDesignFor(docTemplateId);
-  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign };
+  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}) };
   // TH5 (spec 2026-12-26-thumbnail-and-opening-match.md): a deck's every frame carries words — clean photos instead, when
   // the template asks (thumb_design.photo 'stock'). None found = the frame grab below, as before.
+  if (thumbDesign?.layout === 'speech') { // DS12: the checked faces, whatever look the video itself ended up with
+    try {
+      const { fetchFaces, faceTurn } = await import('./lib/speech-thumb.mjs');
+      const faces = await fetchFaces({ dir: work, turn: faceTurn(false), n: Math.max(1, Math.min(6, Number(process.env.REVIEW_THUMB_CANDIDATES) || 1)) });
+      if (faces.length) thumbPhotos = faces;
+    } catch (e) { console.log(`[long] thumbnail faces skipped (${String(e.message).slice(0, 80)}) — using a frame`); }
+  }
   if (thumbDesign?.photo === 'stock' && !(Array.isArray(thumbPhotos) && thumbPhotos.length)) {
     try {
       const { fetchThumbPhotos } = await import('./lib/thumb-photos.mjs');
@@ -1451,6 +1460,10 @@ if (FACTORY_DOC_TOPIC) {
   // script, review gate, render and upload below run exactly as normal
   console.log(`[factory] documentary topic given by the owner: ${FACTORY_DOC_TOPIC}`);
   theme = `Build today's documentary about this exact topic the channel owner chose: ${FACTORY_DOC_TOPIC}. Make it a deep, original ${b.label} episode with a fresh angle — stay on this topic.`;
+} else if (isSpeechTemplate(docTemplate)) {
+  // DS7: a speech is about a pain, not about this week's viral video — its own list of subjects, in turn
+  theme = speechLongTheme(Math.floor(Date.now() / 86400000));
+  console.log(`[long] speech subject: ${theme}`);
 } else try {
   const { researchTrend } = await import('./trend-research.mjs');
   const tokLong = JSON.parse(process.env[`YT_TOKEN_${slug.toUpperCase().replace(/-/g, '_')}`] || fs.readFileSync(path.resolve(HERE, `yt-mcp/channels/${slug}/token.json`), 'utf8'));
@@ -1503,10 +1516,12 @@ if (resolveQuality(docTemplate).research === 'on') {
     console.log(`[research] ${researchRecord ? `brief from ${researchRecord.evidence.videos.length} videos, ${researchRecord.evidence.comments.length} viewer questions (${researchRecord.evidence.quota.search_calls} searches)` : 'no brief — writing as before'}`);
   } catch (e) { console.log(`[research] skipped (${String(e.message).slice(0, 80)}) — writing as before`); }
 }
+// DS8: short plain titles repeat easily; the writer sees the used ones and the pick below refuses them
+const usedTitles = isSpeechTemplate(docTemplate) ? await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }) : [];
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
 const grounded = await groundedScript({
   // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
-  prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b))].filter(Boolean).join('\n'),
+  prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b)), usedTitles.length ? `Titles already used (choose a different one): ${usedTitles.slice(0, 30).map((t) => String(t).split(/\s[-|]\s/)[0]).join('; ')}.` : ''].filter(Boolean).join('\n'),
   theme,
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
@@ -1590,6 +1605,11 @@ if (docQuality.packaging !== 'off') {
       if (docQuality.packaging === 'on' && pk.chosen) script.title = pk.chosen.text;
     } else console.log(`[packaging] failed (${pk.error}) — today's metadata unchanged`);
   } catch (e) { console.log(`[packaging] failed (${String(e.message).slice(0, 80)}) — today's metadata unchanged`); }
+}
+if (isSpeechTemplate(docTemplate)) {
+  const short = speechLongTitle(packagingRecord?.original_title || script.title, { maxWords: docPackagingOf(docTemplate)?.titleMaxWords || 6, packaging: packagingRecord, recentTitles: usedTitles });
+  if (short !== script.title) console.log(`[long] title "${script.title}" → "${short}"`);
+  script.title = short;
 }
 DOC_PACKAGING = packagingRecord;
 

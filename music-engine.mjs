@@ -249,9 +249,10 @@ export function tryOrder(pool, rnd = Math.random()) {
   return Array.from({ length: Math.min(3, pool.length) }, (_, i) => pool[(start + i) % pool.length]);
 }
 
-export async function pickApprovedTrack(titles, mood = null) {
+/** own: false = the approved list only (the own tracks are calm beds; a speech asks for a mood). */
+export async function pickApprovedTrack(titles, mood = null, { own: useOwn = true } = {}) {
   try {
-    const own = await pickOwnTrack([]).catch(() => null);
+    const own = !useOwn ? null : await pickOwnTrack([]).catch(() => null);
     if (own) {
       console.warn(`      [music] OWN track (approved bypass): ${own.title}`);
       return own;

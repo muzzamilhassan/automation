@@ -40,7 +40,9 @@ const STYLED = { ...LIVE, 'cashflow-challenge-storybook': 'finance-explainer', '
   // T2 (2026-12-23): the two looks of the dark deck share its style; not assigned to any channel yet
   'editorial-deck-ledger': 'finance-explainer', 'editorial-deck-archive': 'finance-explainer',
   // 2026-12-26: Word by Word, the editorial deck's script side with its own picture side
-  'word-by-word': 'explainer-tech' };
+  'word-by-word': 'explainer-tech',
+  // 2026-12-27: Dark Speech, one speaker to one listener
+  'dark-speech': 'speech' };
 
 test('K5: every registry entry still validates; every assignable template has its style and the low-bar enforcing reviewer', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {

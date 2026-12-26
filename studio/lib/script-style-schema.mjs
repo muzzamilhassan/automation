@@ -4,9 +4,9 @@
 // Pure, dependency-free, shared by the registry validator (studio) and the pipeline (lib/).
 // Both blocks are optional: absent = today's behaviour, byte for byte. Present = validated fail-closed.
 
-export const STYLE_PRESET_IDS = Object.freeze(['documentary', 'educational', 'explainer-tech', 'finance-explainer', 'motivational', 'storytelling']);
-export const NARRATIONS = Object.freeze(['storyteller', 'teacher', 'analyst', 'coach', 'narrator']);
-export const STORYTELLING = Object.freeze(['chronological', 'case-study', 'problem-solution', 'myth-buster', 'three-act', 'mechanism', 'struggle-turn-practice']);
+export const STYLE_PRESET_IDS = Object.freeze(['documentary', 'educational', 'explainer-tech', 'finance-explainer', 'motivational', 'storytelling', 'speech']);
+export const NARRATIONS = Object.freeze(['storyteller', 'teacher', 'analyst', 'coach', 'narrator', 'speaker']);
+export const STORYTELLING = Object.freeze(['chronological', 'case-study', 'problem-solution', 'myth-buster', 'three-act', 'mechanism', 'struggle-turn-practice', 'pain-turn-work']);
 export const HOOK_STYLES = Object.freeze(['stakes', 'surprising-fact', 'question', 'story-moment', 'contrast', 'myth', 'mystery', 'problem']);
 export const CTA_STYLES = Object.freeze(['soft', 'question', 'next-video', 'none']);
 export const CTA_PLACEMENTS = Object.freeze(['end', 'mid-and-end']);
