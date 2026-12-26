@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "jCTZk7leLhQ",
-      "publishAt": "2026-12-25T23:35:00Z",
-      "title": "Tracking Investor Focus and Retail Transaction Volume"
+      "videoId": "_jZN6Hpqm7Q",
+      "publishAt": "2026-12-26T23:35:00Z",
+      "title": "Fake app zero returns after quick profit promise"
     }
   ],
   "imageDate": "2026-10-17",
@@ -247,6 +247,11 @@
       "t": "Tracking Investor Focus and Retail Transaction Volume",
       "at": "2026-12-25T23:35:00Z",
       "v": "jCTZk7leLhQ"
+    },
+    {
+      "t": "Fake app zero returns after quick profit promise",
+      "at": "2026-12-26T23:35:00Z",
+      "v": "_jZN6Hpqm7Q"
     }
   ],
   "cooldownSeeds": [
@@ -254,7 +259,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-24",
+    "date": "2026-12-25",
     "count": 1
   },
   "usedLongSeeds": [
@@ -277,9 +282,8 @@
     "topic": "What Happened to My GTA 6 Investment?"
   },
   "clipQueue": {
-    "lastRunId": "50576416837",
+    "lastRunId": "51214952119",
     "doneRuns": [
-      "local-1793178354288",
       "local-1794755374545",
       "40660835260",
       "43724498853",
@@ -290,44 +294,43 @@
       "47999349956",
       "49072375179",
       "49711341387",
-      "50576416837"
+      "50576416837",
+      "51214952119"
     ],
-    "docTitle": "Why Investor Herding Breaks Valuation Models",
-    "createdAt": "2026-12-23T00:37:46.227Z",
+    "docTitle": "How Fake Trading Apps Threaten Your Compounding Returns",
+    "createdAt": "2026-12-26T03:43:13.432Z",
     "clips": [
       {
         "part": 1,
-        "title": "Benchmark Pressure Forces Managers into Inflated Equities",
+        "title": "Fake app zero returns after quick profit promise",
         "asset": "clip-01.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924817934",
-        "startSec": 428.2,
-        "durSec": 22,
-        "postedAt": "2026-12-23T00:37:52.081Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944272181",
+        "startSec": 33.6,
+        "durSec": 21.2,
+        "postedAt": "2026-12-26T03:43:21.025Z"
       },
       {
         "part": 2,
-        "title": "Why Rational Valuation Models Break Down",
+        "title": "Munger 19.8% annual returns outpace market",
         "asset": "clip-02.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924817995",
-        "startSec": 143,
-        "durSec": 21,
-        "postedAt": "2026-12-24T00:23:17.447Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944272244",
+        "startSec": 143.7,
+        "durSec": 21.3
       },
       {
         "part": 3,
-        "title": "Tracking Investor Focus and Retail Transaction Volume",
+        "title": "Real earnings versus imagined profits explained",
         "asset": "clip-03.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924818048",
-        "startSec": 560.1,
-        "durSec": 23.7,
-        "postedAt": "2026-12-25T00:17:51.138Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944272323",
+        "startSec": 340.9,
+        "durSec": 20.4
       }
     ]
   },
-  "clipLastPostDate": "2026-12-25",
+  "clipLastPostDate": "2026-12-26",
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-26T03:07:39.077Z"
+    "checkedAt": "2026-12-26T03:37:18.401Z"
   }
 }
