@@ -15,7 +15,7 @@ import { Mic, CheckCircle2, XCircle, Info, Loader2, RefreshCw } from 'lucide-rea
 import { Button } from '@/components/untitledui/base/buttons/button';
 import HumanVoiceSection from '@/components/HumanVoiceSection';
 import { useMe } from '@/components/use-me';
-import { VOICES } from '@/lib/voices';
+import { PICKER_VOICES } from '@/lib/voices';
 import { DEFAULT_VOICE_SETTINGS, voiceSettingsOf, sameVoiceSettings } from '@/lib/human-voice.mjs';
 
 export default function VoicePanel({ slug, frame }) {
@@ -112,7 +112,7 @@ export default function VoicePanel({ slug, frame }) {
   }
 
   const dirty = loaded && !sameVoiceSettings(draft, saved);
-  const voiceName = VOICES.find((v) => v.id === voice)?.label || voice || 'Not picked';
+  const voiceName = PICKER_VOICES.find((v) => v.id === voice)?.label || voice || 'Not picked';
 
   const body = (
     <div className="space-y-4 min-w-0">

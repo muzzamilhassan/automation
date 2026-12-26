@@ -4,7 +4,7 @@
 // a custom Kokoro id stays possible under "Use a custom voice id".
 import { useEffect, useRef, useState } from 'react';
 import { Play, Square, Check } from 'lucide-react';
-import { VOICES } from '@/lib/voices';
+import { PICKER_VOICES } from '@/lib/voices';
 
 export default function VoicePicker({ value, onChange }) {
   const audio = useRef(null);
@@ -13,7 +13,7 @@ export default function VoicePicker({ value, onChange }) {
   // voice 1 is still loading rejects voice 1's play() promise; only the
   // CURRENT token may clear the state, so voice 2 keeps its Stop button.
   const playToken = useRef(0);
-  const isCustom = Boolean(value) && !VOICES.some((v) => v.id === value);
+  const isCustom = Boolean(value) && !PICKER_VOICES.some((v) => v.id === value);
   const [showCustom, setShowCustom] = useState(isCustom);
 
   // leaving the step (unmount) stops any demo mid-sentence
@@ -49,7 +49,7 @@ export default function VoicePicker({ value, onChange }) {
       </div>
       <audio ref={audio} onEnded={() => setPlaying(null)} className="hidden" />
       <div role="radiogroup" aria-label="Voice" className="grid sm:grid-cols-2 gap-2">
-        {VOICES.map((v) => {
+        {PICKER_VOICES.map((v) => {
           const selected = value === v.id;
           const [accentLabel, ...rest] = v.label.split(' · ');
           return (

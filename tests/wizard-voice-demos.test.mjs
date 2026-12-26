@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { VOICES } = await import(pathToFileURL(join(ROOT, 'studio', 'lib', 'voices.js')).href);
+const { VOICES, ONLINE_VOICES, PICKER_VOICES } = await import(pathToFileURL(join(ROOT, 'studio', 'lib', 'voices.js')).href);
 
 test('#111: every voice production uses (lib/brands.json) is offered in the picker', () => {
   const brands = JSON.parse(readFileSync(join(ROOT, 'lib', 'brands.json'), 'utf8'));
@@ -45,6 +45,15 @@ test('#111: demo paths are repo-relative voice URLs', () => {
   for (const v of VOICES) {
     assert.match(v.demo, /^\/voices\/[ab][fm]_[a-z]+\.mp3$/, `bad demo path for ${v.id}: ${v.demo}`);
     assert.equal(v.demo, `/voices/${v.id}.mp3`, 'demo path must match the generator output name');
+  }
+});
+
+test('2026-12-27: the online voices are offered too, apart from the Kokoro list, with a real demo', () => {
+  assert.deepEqual(PICKER_VOICES, [...VOICES, ...ONLINE_VOICES]);
+  for (const v of ONLINE_VOICES) {
+    assert.match(v.id, /^[a-z]{2}-[A-Z]{2}-[A-Za-z]+Neural$/);
+    assert.match(v.label, /male|female/i);
+    assert.ok(existsSync(join(ROOT, 'studio', 'public', v.demo)), v.demo);
   }
 });
 

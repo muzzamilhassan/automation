@@ -25,7 +25,7 @@ import Link from 'next/link';
 import { UserPlus, CheckCircle2, ArrowLeft, ArrowRight, Plus, Pencil, ExternalLink, Play, PauseCircle } from 'lucide-react';
 import { Card, PageHeader, PageSkeleton } from '@/components/ui';
 import { STYLE_BY_ID } from '@/lib/styles-catalog';
-import { VOICES } from '@/lib/voices';
+import { PICKER_VOICES } from '@/lib/voices';
 import { STEPS, STEP_INDEX, EMPTY_FORM, stepIssues, allIssues, canOpenStep, stepStates, reviewSummary, withField, eyebrowFor, draftKey, draftSnapshot, parseDraft, sameForm } from '@/lib/wizard-steps.mjs';
 import { channelTimes, takenHours, freeSlotTime } from '@/lib/slot-planner.mjs';
 import { suggestionFor } from '@/lib/audiences';
@@ -50,7 +50,7 @@ import { Notice } from '@/components/wizard/fields';
 
 const NAMES = {
   style: (id) => STYLE_BY_ID[id]?.name || '',
-  voice: (id) => VOICES.find((v) => v.id === id)?.label || '',
+  voice: (id) => PICKER_VOICES.find((v) => v.id === id)?.label || '',
 };
 
 const STEP_COPY = {

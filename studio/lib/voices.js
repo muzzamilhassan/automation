@@ -16,3 +16,10 @@ export const VOICES = [
   { id: 'af_heart', label: 'American female · bright and warm', demo: '/voices/af_heart.mp3' },
   { id: 'am_onyx', label: 'American male · deep, dramatic', demo: '/voices/am_onyx.mp3' },
 ];
+
+// Voices that are not Kokoro (2026-12-27, the Dark Speech style): they read online and have no human-pacing preview,
+// so they stay out of VOICES. The picker offers both lists.
+export const ONLINE_VOICES = [
+  { id: 'en-US-ChristopherNeural', label: 'American male · very deep, slow speech', demo: '/voices/en-US-ChristopherNeural.mp3' },
+];
+export const PICKER_VOICES = [...VOICES, ...ONLINE_VOICES];
