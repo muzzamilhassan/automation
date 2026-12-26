@@ -68,7 +68,7 @@ test('SL3: points with an invented number, source, quote or too much text are dr
 });
 
 test('SL3: the right count typed by the AI follows the final number of points; a wrong count is refused', () => {
-  for (const big of ['5 quiet money leaks', 'Five quiet money leaks']) {
+  for (const big of ['5 quiet money leaks', 'Five quiet money leaks', '{5} quiet money leaks', '{6} quiet money leaks', '6 quiet money leaks']) {
     const ok = DRAFT(); ok.cover.big = big; ok.points[1].source = 'not there'; ok.end.text = 'Save these 5 for payday.';
     const slides = toSlides(checkDraft(ok, parts).draft);
     assert.equal(slides[0].big, '4 quiet money leaks');
@@ -76,6 +76,20 @@ test('SL3: the right count typed by the AI follows the final number of points; a
   }
   const d = DRAFT(); d.cover.big = '9 quiet money leaks';
   assert.equal(checkDraft(d, parts).ok, false);
+});
+
+test('SL3: the caption counts the slides that are really there; other counts and leftover brackets are refused', async () => {
+  const d = DRAFT(); d.caption = 'Use these six steps. Money leaks are easy to miss.'; d.points[1].source = 'not there';
+  const call = async (p, o) => ({ ok: true, provider: 'a', content: JSON.stringify(o.purpose === 'plan' ? d : yes({ points: d.points.slice(1) })) });
+  assert.equal((await writeSlides(INPUT, { call })).caption, 'Use these 4 steps. Money leaks are easy to miss.');
+  for (const text of ['These 6 leaks are easy to miss, and all 6 can stop.', 'Six-part help. They are easy to miss.']) {
+    const six = DRAFT(); six.cover.text = text;
+    assert.doesNotMatch(toSlides(checkDraft(six, parts).draft)[0].text, /6|six/i);
+  }
+  for (const text of ['Stop them in 6 months.', 'They cost $6 a day.', 'They eat 6% of your pay.', 'Stop {X} of them.']) {
+    const bad = DRAFT(); bad.cover.text = text;
+    assert.equal(checkDraft(bad, parts).ok, false, text);
+  }
 });
 
 test('SL3: the second check drops what it does not clearly approve; an unapproved cover or silence stops the post', () => {
