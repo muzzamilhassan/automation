@@ -27,7 +27,7 @@ import { MiniBars } from '@/components/charts';
 const YT_ID = /^[A-Za-z0-9_-]{6,20}$/;
 // platforms that can post — each gets the owner's on/off switch
 const SWITCHABLE = ['facebook', 'instagram'];
-const KIND = { short: 'Short', doc: 'Documentary', clip: 'Clip' };
+const KIND = { short: 'Short', doc: 'Documentary', clip: 'Clip', slides: 'Picture post' };
 const fmtWhen = (iso) => {
   if (!iso) return '';
   const d = new Date(iso);

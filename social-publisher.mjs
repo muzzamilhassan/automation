@@ -50,6 +50,7 @@ import { pathToFileURL } from 'node:url';
 import dryrun from './lib/social/adapters/dryrun.mjs';
 import { redactSecrets } from './lib/social/social-store.mjs';
 import { LIVE_KINDS, socialMode } from './lib/social/enqueue.mjs';
+import { slideChannels } from './lib/slides/looks.mjs';
 import { isSvcRow, svcGate, svcOutcome, svcLogLine, svcConfig, makeSvcPublishDb, makeTikTokLoadMedia, pipelineTikTokCheck } from './lib/social/svc-publish.mjs';
 
 // Default map: nothing real. main() wires the live Facebook adapter.
@@ -71,8 +72,11 @@ const utcDay = (d) => { const s = new Date(Date.UTC(d.getUTCFullYear(), d.getUTC
  * Checks before a NEW real post. Returns null to go ahead, or an outcome
  * { phase, status, errorClass, detail, retryInMs?, attemptsDelta? }.
  */
-async function preflight(pub, { store, now }) {
-  if (!LIVE_KINDS.includes(pub.source_kind)) return { phase: 'prepare', status: 'held', errorClass: 'kind_not_published', detail: 'documentaries stay on YouTube' };
+async function preflight(pub, { store, now, env = process.env }) {
+  // slide posts (docs/superpowers/specs/2026-12-26-slide-posts.md): only listed channels (SL10), with their own daily slot (SL7)
+  const slides = pub.source_kind === 'slides';
+  if (slides && !slideChannels(env).includes(pub.channel_slug)) return { phase: 'prepare', status: 'held', errorClass: 'switched_off', detail: 'slide posts are switched off for this channel (SLIDE_POSTS)' };
+  if (!slides && !LIVE_KINDS.includes(pub.source_kind)) return { phase: 'prepare', status: 'held', errorClass: 'kind_not_published', detail: 'documentaries stay on YouTube' };
   const d = await store.destinationsWithAccounts(pub.channel_slug);
   if (!d.ok) return { phase: 'prepare', status: 'queued', errorClass: 'retryable', detail: 'could not read the Page switch', retryInMs: BACKOFF_MS[0], attemptsDelta: -1 };
   const dest = (d.destinations || []).find((x) => x.platform === pub.platform);
@@ -87,13 +91,13 @@ async function preflight(pub, { store, now }) {
   const limit = DAILY_LIMIT[pub.platform];
   if (limit) {
     const [dayStart, dayEnd] = utcDay(now);
-    const c = await store.countPostedOnDay({ platform: pub.platform, accountRef: pub.account_ref, dayStart, dayEnd, excludeId: pub.id });
+    const c = await store.countPostedOnDay({ platform: pub.platform, accountRef: pub.account_ref, dayStart, dayEnd, excludeId: pub.id, ...(slides ? { slides: true } : {}) });
     if (!c.ok) return { phase: 'prepare', status: 'queued', errorClass: 'retryable', detail: 'could not check today\'s posts', retryInMs: BACKOFF_MS[0], attemptsDelta: -1 };
     if (c.count >= limit) {
       // review #4: wait for the start of the next UTC day, so the backlog
       // (oldest first) takes the next slot instead of being overtaken daily.
       const who = pub.platform === 'facebook' ? 'this Page' : `this ${PLATFORM_NAME[pub.platform] || pub.platform} account`;
-      return { phase: 'prepare', status: 'queued', errorClass: 'daily_limit', detail: `${who} already has ${c.count} Reel(s) today — next try ${dayEnd.toISOString()}`, nextAttemptAt: dayEnd, attemptsDelta: -1 };
+      return { phase: 'prepare', status: 'queued', errorClass: 'daily_limit', detail: `${who} already has ${c.count} ${slides ? 'picture post' : 'Reel'}(s) today — next try ${dayEnd.toISOString()}`, nextAttemptAt: dayEnd, attemptsDelta: -1 };
     }
   }
   return null;
@@ -131,7 +135,7 @@ function resolve(outcome, pub, now, shadow) {
  * svc (public service S7): null = no creator wiring (creator rows are held
  * paused); otherwise { live, keys, dailyLimit, db: makeSvcPublishDb(...) }.
  */
-export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log = console.log, now = () => new Date(), alert = null, mode = 'off', svc = null } = {}) {
+export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log = console.log, now = () => new Date(), alert = null, mode = 'off', svc = null, env = process.env } = {}) {
   const summary = { claimed: 0, processed: 0, failed: 0, byStatus: {} };
   if (!store) { log('[social-publisher] no database configured — nothing to do'); return { ok: false, error: 'db_unavailable', ...summary }; }
   const live = mode === 'live';
@@ -164,7 +168,7 @@ export async function runPublisher({ store, adapters = ADAPTERS, limit = 20, log
     } else if (!shadow && !pub.external_handle && !live) {
       outcome = { phase: 'prepare', status: 'held', errorClass: 'paused', detail: 'posting is paused (SOCIAL_V2 is not live) — it goes back in the queue when posting is live again' };
     } else if (!shadow && !pub.external_handle) {
-      outcome = await preflight(pub, { store, now: at });
+      outcome = await preflight(pub, { store, now: at, env });
     } else if (!shadow && pub.external_handle && at.getTime() - new Date(pub.scheduled_for || pub.created_at || at).getTime() > STALE_MS) {
       // review #5: never re-check a stuck upload forever
       outcome = pub.platform === 'facebook'
@@ -278,6 +282,8 @@ export function makeAiLabel({ resolveBrand, containsSyntheticMediaFor }) {
 export async function liveAdapters(store, { env = process.env, svcMedia = null } = {}) {
   const { makeFacebookAdapter } = await import('./lib/social/adapters/facebook.mjs');
   const { makeLoadMedia } = await import('./lib/social/media.mjs');
+  const loadSlides = (await import('./lib/slides/assets.mjs')).makeLoadSlides({ env });
+  const orSlides = (loadClip) => (pub) => (pub.source_kind === 'slides' ? loadSlides(pub) : loadClip(pub));
   const { decryptToken } = await import('./lib/social/social-vault.mjs');
   const getPageToken = async (pub) => {
     if (!pub.social_account_id) return { ok: false, errorClass: 'auth', detail: 'no Facebook account is linked to this Page' };
@@ -311,10 +317,10 @@ export async function liveAdapters(store, { env = process.env, svcMedia = null }
   return {
     ...ADAPTERS,
     tiktok,
-    facebook: makeFacebookAdapter({ getPageToken, loadMedia: makeLoadMedia({}), markUploading: (id, h) => store.markUploading(id, h) }),
+    facebook: makeFacebookAdapter({ getPageToken, loadMedia: orSlides(makeLoadMedia({})), markUploading: (id, h) => store.markUploading(id, h) }),
     instagram: makeInstagramAdapter({
       getToken: makeInstagramKeyResolver({ store, decrypt: decryptToken }),
-      loadMedia: makeLoadMedia({ check: checkInstagramReelSpec }),
+      loadMedia: orSlides(makeLoadMedia({ check: checkInstagramReelSpec })),
       markUploading: (id, h, hash) => store.markUploading(id, h, hash),
       replaceHandle: (id, o, n, hash) => store.replaceHandle(id, o, n, hash),
       aiLabel: makeAiLabel({ resolveBrand, containsSyntheticMediaFor }),

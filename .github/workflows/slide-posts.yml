@@ -1,0 +1,70 @@
+# 🖼️ Slide posts (docs/superpowers/specs/2026-12-26-slide-posts.md): swipeable picture posts for Facebook and Instagram,
+# plus a ready folder for YouTube. OFF until the repo variable SLIDE_POSTS lists channels, for example "money-rulebook".
+# It only makes and queues; social-publish.yml posts at 17:00 UTC (22:00 PKT). To stop: set SLIDE_POSTS to off.
+name: 🖼️ Slide posts
+
+on:
+  schedule:
+    - cron: '20 11 * * *'   # 16:20 PKT: after the Gemini reset (08:00 UTC) and the morning's script runs
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "One channel (needed for a dry run; empty = every listed channel)"
+        required: false
+        default: ""
+      dry:
+        description: "true = only make the pictures (all three styles), as a download; nothing is queued or posted"
+        required: false
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: write   # the pictures are kept as Release files
+
+concurrency:
+  group: slide-posts
+  cancel-in-progress: false
+
+jobs:
+  slides:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry == 'true') || (vars.SLIDE_POSTS != '' && vars.SLIDE_POSTS != 'off') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: 📦 Install dependencies
+        run: |
+          npm install
+          (cd explainer && npm ci)
+      - name: 🖼️ Make the slide posts
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          GH_TOKEN: ${{ github.token }}
+          SLIDE_POSTS: ${{ vars.SLIDE_POSTS || 'off' }}
+          CHANNEL: ${{ inputs.channel }}
+          DRY: ${{ inputs.dry }}
+        run: |
+          args=()
+          if [ -n "$CHANNEL" ]; then args+=(--channel "$CHANNEL"); fi
+          if [ "$DRY" = "true" ]; then args+=(--dry --look all --out slides-out); fi
+          node slide-posts.mjs "${args[@]}"
+      - name: 📎 Keep the dry run's pictures
+        if: ${{ inputs.dry == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: slides
+          path: slides-out
+          retention-days: 7

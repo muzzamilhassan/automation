@@ -26,7 +26,8 @@ import { randomUUID } from 'node:crypto';
 import { isV2Token } from './social-vault.mjs';
 
 export const PLATFORMS = ['facebook', 'instagram', 'tiktok'];
-export const SOURCE_KINDS = ['short', 'doc', 'clip'];
+// 'slides' = a swipeable picture post (docs/superpowers/specs/2026-12-26-slide-posts.md)
+export const SOURCE_KINDS = ['short', 'doc', 'clip', 'slides'];
 // 'draft' (public-service spec, data model): a creator's post before Post now / Schedule — never claimable.
 export const PUBLICATION_STATUSES = ['draft', 'queued', 'awaiting_confirm', 'uploading', 'processing', 'scheduled', 'published', 'held', 'failed', 'cancelled'];
 export const TERMINAL_STATUSES = ['published', 'held', 'failed', 'cancelled', 'scheduled'];
@@ -660,13 +661,14 @@ export function makeSocialStore(deps) {
    * flight, waiting to retry, or failed/cancelled after Meta had the video)
    * and were touched in the last INFLIGHT_MS — never the row itself. The
    * window keeps one stuck video from blocking its Page for good (review #5).
+   * Slide posts and clips each have their own daily slot (slide-posts SL7).
    */
-  function countPostedOnDay({ platform, accountRef, dayStart, dayEnd, excludeId } = {}) {
+  function countPostedOnDay({ platform, accountRef, dayStart, dayEnd, excludeId, slides = false } = {}) {
     return guarded(async () => {
       const since = new Date(now().getTime() - INFLIGHT_MS);
       const rows = await dbClient(
         `SELECT count(*)::int AS n FROM publications
-         WHERE platform = $1 AND account_ref = $2 AND id <> $5
+         WHERE platform = $1 AND account_ref = $2 AND id <> $5 AND source_kind ${slides ? '=' : '<>'} 'slides'
            AND ((published_at >= $3 AND published_at < $4)
                 OR (external_handle IS NOT NULL AND published_at IS NULL
                     AND status IN ('queued', 'uploading', 'processing', 'failed', 'cancelled')

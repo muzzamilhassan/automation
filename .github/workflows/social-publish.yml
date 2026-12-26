@@ -72,6 +72,8 @@ jobs:
           # the same switch channel-autopilot.yml reads: not 'live' = new posts are
           # held "paused" (uploads already at Meta still finish)
           SOCIAL_V2: ${{ vars.SOCIAL_V2 || 'shadow' }}
+          # picture posts: off, or the channels that get them (docs/superpowers/specs/2026-12-26-slide-posts.md)
+          SLIDE_POSTS: ${{ vars.SLIDE_POSTS || 'off' }}
           # archive download (release assets of this repo) — header only, never logged
           GITHUB_TOKEN: ${{ github.token }}
           # one alert per account when Facebook needs reconnecting (S2-15)

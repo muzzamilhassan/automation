@@ -274,7 +274,7 @@ export function makeSocialFakeDb({ fail = false, hang = false, svcCreators = fal
     }
     if (sql.startsWith('SELECT count(*)::int AS n FROM publications')) {
       const [platform, account_ref, dayStart, dayEnd, excludeId, since] = params;
-      const n = tables.publications.filter((r) => r.platform === platform && r.account_ref === account_ref && r.id !== excludeId
+      const n = tables.publications.filter((r) => r.platform === platform && r.account_ref === account_ref && r.id !== excludeId && (/source_kind = 'slides'/.test(sql) ? r.source_kind === 'slides' : /source_kind <> 'slides'/.test(sql) ? r.source_kind !== 'slides' : true)
         && ((r.published_at && r.published_at >= dayStart && r.published_at < dayEnd)
           || (r.external_handle && !r.published_at && ['queued', 'uploading', 'processing', 'failed', 'cancelled'].includes(r.status) && r.updated_at >= since))).length;
       return [{ n }];

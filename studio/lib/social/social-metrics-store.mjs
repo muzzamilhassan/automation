@@ -162,7 +162,7 @@ export function makeSocialMetricsStore(deps) {
         `SELECT p.id, p.channel_slug, p.platform, p.social_account_id, p.external_post_id, p.published_at FROM publications p
          WHERE p.status = 'published' AND p.external_post_id IS NOT NULL AND p.published_at IS NOT NULL
            AND p.platform IN ('facebook', 'instagram') AND p.published_at >= $1
-           AND p.options->>'shadow' = 'false'
+           AND p.options->>'shadow' = 'false' AND p.source_kind <> 'slides'
            AND NOT EXISTS (SELECT 1 FROM social_metrics m WHERE m.publication_id = p.id AND m.outcome = 'gone')
          ORDER BY p.social_account_id, p.published_at`,
         [since],
@@ -261,7 +261,7 @@ export function makeSocialMetricsStore(deps) {
       const rows = await dbClient(
         `SELECT id, channel_slug, platform, title, permalink, published_at FROM publications
          WHERE status = 'published' AND external_post_id IS NOT NULL AND published_at >= $1
-           AND platform IN ('facebook', 'instagram') AND options->>'shadow' = 'false'
+           AND platform IN ('facebook', 'instagram') AND options->>'shadow' = 'false' AND source_kind <> 'slides'
          ORDER BY published_at DESC`,
         [since],
       );
