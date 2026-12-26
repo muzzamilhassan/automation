@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AbsoluteFill, Audio, Easing, Sequence, continueRender, delayRender, interpolate, spring, staticFile, useCurrentFrame } from "remotion";
 import icons from "./word-icons.json";
-import { BOX, GROUND, place } from "./word-layout.mjs";
+import { BOX, GROUND, place, sink, ZOOM, BOB } from "./word-layout.mjs";
 
 const INK = "#0F172A", TEAL = "#267CA3", BLUE = "#2563EB", ORANGE = "#EA580C", GREEN = "#16A34A", RED = "#DC2626", VIOLET = "#7C3AED", PINK = "#DB2777", MUTED = "#64748B", PALE = "#CBD5E1", GOLD = "#F2B632", SLATE = "#334155";
 const PAGES = [["#FFFFFF", "#E8F1F8"], ["#EAF4FA", "#D5E8F4"], ["#FFF4EB", "#FFE4CF"], [INK, "#1E293B"], ["#EEF7F2", "#D7EEDF"], ["#FFF8E6", "#FCEBB8"], ["#F3F0FD", "#E2DAFA"]];
@@ -100,7 +100,7 @@ const BADGE: Record<string, [string, string]> = { up: ["arrow-up", TEAL], down: 
 
 const Label: React.FC<any> = ({ text, t, at, c = INK }) => { const z = fit(text, 350, 44); return <g transform={`translate(0 ${(BOX.labelTop + BOX.labelBottom) / 2}) scale(${Math.min(1.04, pop(t, at))})`}><rect x={-text.length * z * 0.32 - 20} y={-34} width={text.length * z * 0.64 + 40} height={68} rx={22} fill="#fff" stroke="rgba(15,23,42,.12)" strokeWidth={3} /><Txt y={z * 0.35} size={z} w={800} fill={c}>{text}</Txt></g>; };
 
-const Slot: React.FC<{ s: any; acts: any[]; t: number; i: number }> = ({ s, acts, t, i }) => {
+const Slot: React.FC<{ s: any; acts: any[]; t: number; i: number }> = ({ s, acts, t, i, drop = 26 }) => {
   const live = [...(s.mark ? [{ t: s.t + 0.04, a: s.mark }] : []), ...(s.tone ? [{ t: s.t + 0.04, a: s.tone }] : []), ...acts].filter((a) => t >= a.t).sort((a, b) => a.t - b.t);
   const early = s.words && s.words.length && t < s.t;
   const said = early ? s.words.filter((w: any) => t >= w.t) : [], lead = said[said.length - 1];
@@ -110,7 +110,7 @@ const Slot: React.FC<{ s: any; acts: any[]; t: number; i: number }> = ({ s, acts
   for (const a of live) {
     const q = go(t, a.t, 0.35), b = bump(t, a.t);
     if (a.a === "up" || a.a === "big") k *= mix(1, 1.09, q); if (a.a === "down" || a.a === "small") k *= mix(1, 0.8, q);
-    if (a.a === "up") dy -= 26 * b; if (a.a === "down") dy += 26 * b;
+    if (a.a === "up") dy -= 26 * b; if (a.a === "down") dy += drop * b;
     if (a.a === "shake") dx += Math.sin((t - a.t) * 46) * 13 * Math.max(0, 1 - (t - a.t) / 0.6);
     if (a.a === "break") rot += 9 * q; if (a.a === "spin") flip = Math.cos(Math.min(1, (t - a.t) / 0.45) * Math.PI * 2);
     if (a.a === "hide" || a.a === "leave") o = mix(1, 0.42, q); if (a.a === "show") o = 1;
@@ -125,7 +125,7 @@ const Slot: React.FC<{ s: any; acts: any[]; t: number; i: number }> = ({ s, acts
     : DRAW[s.id] ? DRAW[s.id]({ t, since: s.carried ? s.t - 5 : s.t, moves, sad, v: hash(s.label || s.id) }) : <Tile id={s.id} tone={s.tone} />;
   const last = [...live].reverse().find((a) => BADGE[a.a] && !(kind === "pic" && ["chart", "bars", "meter"].includes(s.id) && (a.a === "up" || a.a === "down"))), many = live.find((a) => a.a === "many"), cut = live.find((a) => a.a === "cut"), ring = [...live].reverse().find((a) => a.a === "focus" || a.a === "show"), no = live.find((a) => a.a === "cross") || (s.cross ? { t: s.t + 0.12 } : null), crack = live.find((a) => a.a === "break");
   const whole = [...(s.words || []).map((w: any) => w.w), s.label].filter(Boolean).join(" "), label = kind === "pic" ? (whole.length > 22 ? s.label : whole) : kind === "num" || kind === "year" || kind === "name" || kind === "ord" ? (s.words || []).map((w: any) => w.w).join(" ") : "";
-  return <g transform={`translate(${dx} ${dy + Math.sin(t * 2 + i * 1.7) * 4}) scale(${p})`}>
+  return <g transform={`translate(${dx} ${dy + Math.sin(t * 2 + i * 1.7) * BOB}) scale(${p})`}>
     <g transform={`rotate(${rot}) scale(${k * (Math.abs(flip) < 0.08 ? 0.08 : flip < 0 ? -flip : flip)} ${k})`} opacity={o}>
       {many && [2, 1].map((j) => <g key={j} transform={`translate(${j * 20 * go(t, many.t, 0.3)} ${-j * 20 * go(t, many.t, 0.3)})`} opacity={0.35}>{body}</g>)}
       {body}
@@ -156,11 +156,11 @@ const Arrow: React.FC<any> = ({ shot, a, t, dark }) => {
 };
 
 const Shot: React.FC<{ shot: any; t: number; end: number }> = ({ shot, t, end }) => {
-  const [bg, blob] = PAGES[shot.tone % PAGES.length], dark = bg === INK, z = mix(1, 1.035, Math.max(0, Math.min(1, (t - shot.t) / Math.max(1, end - shot.t)))), d = (t - shot.t) * 14;
+  const [bg, blob] = PAGES[shot.tone % PAGES.length], dark = bg === INK, z = mix(1, ZOOM, Math.max(0, Math.min(1, (t - shot.t) / Math.max(1, end - shot.t)))), d = (t - shot.t) * 14;
   return <g><rect width={1920} height={1080} fill={bg} /><circle cx={260 + d} cy={210} r={300} fill={blob} opacity={0.75} /><circle cx={1690 - d} cy={860} r={360} fill={blob} opacity={0.75} />{shot.layout === "stage" && <rect y={GROUND} width={1920} height={1080 - GROUND} fill={dark ? "#334155" : "#D8E1EA"} />}
     <g transform={`translate(960 500) scale(${z}) translate(-960 -500)`}>
       {shot.acts.filter((a: any) => a.to !== undefined).map((a: any, i: number) => <Arrow key={i} shot={shot} a={a} t={t} dark={dark} />)}
-      {shot.slots.map((s: any, i: number) => { const since = s.words && s.words.length ? s.words[0].t : s.t; if (t < since) return null; const p = at(shot, i, t); return <g key={i} transform={`translate(${p.x} ${p.y}) scale(${p.s})`}><Slot s={s} i={i} t={t} acts={shot.acts.filter((a: any) => a.on === i && a.to === undefined)} /></g>; })}
+      {shot.slots.map((s: any, i: number) => { const since = s.words && s.words.length ? s.words[0].t : s.t; if (t < since) return null; const p = at(shot, i, t); return <g key={i} transform={`translate(${p.x} ${p.y}) scale(${p.s})`}><Slot s={s} i={i} t={t} drop={sink(p)} acts={shot.acts.filter((a: any) => a.on === i && a.to === undefined)} /></g>; })}
     </g></g>;
 };
 

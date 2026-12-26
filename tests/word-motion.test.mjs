@@ -8,7 +8,7 @@ import { diagramSkeleton, buildDiagramTimeline } from '../lib/diagram-plan.mjs';
 import { isDiagramPlanReply } from '../lib/diagram-episode.mjs';
 import { docBurnsCaptions, templateBurnsCaptions } from '../lib/clipper.mjs';
 import { docPresentation } from '../lib/doc-storybook.mjs';
-import { place, extent, FRAME, LAYOUTS, MAX_SLOTS } from '../explainer/remotion/word-layout.mjs';
+import { place, extent, sink, FRAME, LAYOUTS, MAX_SLOTS, CAPTION_TOP, ZOOM, BOB } from '../explainer/remotion/word-layout.mjs';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 import { validateRegistryMeta } from '../studio/lib/template-registry.js';
 
@@ -138,6 +138,15 @@ test('WW10: every place in every layout stays in the frame and off its neighbour
       assert.ok(r.x0 >= 20 && r.x1 <= FRAME.w - 20 && r.y0 >= FRAME.top && r.y1 <= FRAME.bottom, `${l} ${k}/${i} ${JSON.stringify(r)}`);
       b.slice(i + 1).forEach((q, j) => assert.ok(r.x1 <= q.x0 || q.x1 <= r.x0 || r.y1 <= q.y0 || q.y1 <= r.y0, `${l} ${k}: ${i} covers ${i + 1 + j}`));
     });
+  }
+});
+
+test('WW10: zoomed, floating and dropping on a "down" word, no label reaches the caption line', () => {
+  for (const l of LAYOUTS) for (let k = 1; k <= MAX_SLOTS; k++) for (let i = 0; i < k; i++) {
+    const p = place(l, k, i);
+    const low = 500 + (extent(p).y1 + (sink(p) + BOB) * p.s - 500) * ZOOM;
+    assert.ok(low < CAPTION_TOP, `${l} ${k}/${i} reaches ${low.toFixed(0)}`);
+    assert.ok(sink(p) >= 0);
   }
 });
 

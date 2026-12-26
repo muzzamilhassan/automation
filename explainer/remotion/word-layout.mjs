@@ -6,6 +6,9 @@ export const BOX = { half: 150, labelHalf: 190, labelTop: 158, labelBottom: 232 
 export const LAYOUTS = ['row', 'zig', 'stage', 'lead'];
 export const MAX_SLOTS = 4;
 export const GROUND = 720;
+export const CAPTION_TOP = 960; // the caption line starts here
+export const ZOOM = 1.035;      // a shot grows this much, around (960, 500), while it is on screen
+export const BOB = 4;           // every picture floats this much
 
 const ROW = { 1: [[960], 1.85], 2: [[560, 1360], 1.7], 3: [[360, 960, 1560], 1.42], 4: [[270, 730, 1190, 1650], 1.14] };
 
@@ -23,6 +26,9 @@ export function place(layout, k, i) {
   if (layout === 'stage') { const z = Math.min(s, 1.6); return { x, y: GROUND - 150 * z, s: z * (n === 1 ? 1 : 0.98) }; }
   return { x, y: n === 1 ? 455 : 470, s };
 }
+
+/** How far a picture may drop on "down", in its own units: a low place has less room, so its label never touches the captions. */
+export function sink({ y, s }, by = 26) { return Math.max(0, Math.min(by, (FRAME.bottom - y) / s - BOX.labelBottom)); }
 
 /** The rectangle picture + label may cover, for the overlap and frame checks. */
 export function extent({ x, y, s }) {
