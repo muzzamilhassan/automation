@@ -14,7 +14,7 @@ Template id `dark-speech`. Data only, no channel name in code. No other template
 - DS4 THE voice SHALL be the channel's Edge voice when it has one, else the template's (`en-US-ChristopherNeural`, slower and deeper). IF Edge fails twice THEN a deep Kokoro voice SHALL read the same words.
 - DS5 THE clip for a phrase SHALL come from a fixed word-to-search list; IF no word matches THEN a neutral mood search SHALL be used. Clips whose description has a banned word SHALL be skipped.
 - DS6 IF Pexels gives nothing THEN Pixabay SHALL be tried; IF fewer than half the cuts get a clip THEN the render SHALL fail (long: today's storybook fallback; Short: slot fails loudly).
-- DS7 THE long script SHALL follow: name the pain, why it is normal, the turn, what you control, the work, a closing command; 7 parts, about 10 minutes, spoken to "you", short sentences. Facts and quotes stay under the existing facts check.
+- DS7 THE long script SHALL follow: name the pain, why it is normal, the turn, what you control, the work, a closing command; 8 parts, about 10 minutes, spoken to "you", short sentences. Facts and quotes stay under the existing facts check.
 - DS8 THE long title SHALL be 2-6 words and be uploaded in capitals with " - Motivational Speech"; duplicate checks use the plain title.
 - DS9 WHEN the channel's Shorts are made from scratch and its template has `short_presentation.style = 'speech'`, THE Shorts writer SHALL write 10-16 short lines (55-112 words). THE code SHALL refuse digits, quotation marks, named people, hashtags and a title already used. A finished speech from `lib/speech-bank.mjs` SHALL be used first, each once, until 10 Feb 2027; the writer gets three of them as examples.
 - DS10 THE Short SHALL be 20-60 s, vertical, same look and voice.

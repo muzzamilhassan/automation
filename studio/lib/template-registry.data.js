@@ -2195,9 +2195,9 @@ export const REGISTRY_META = {
     short_presentation: { style: 'speech' },
     story_structure: {
       doc_render: 'diagram',
-      sections: ['hook', 'chapters:7', 'outro'],
-      chapter_min_words: 150,
-      chapter_max_words: 185,
+      sections: ['hook', 'chapters:8', 'outro'],
+      chapter_min_words: 175,
+      chapter_max_words: 210,
       beats: [
         'Opening: name the pain the listener is in right now, straight to them, in short plain lines.',
         'Build: say why it hurts and what it has cost them, one honest picture at a time.',
