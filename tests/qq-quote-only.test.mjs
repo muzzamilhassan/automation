@@ -144,7 +144,7 @@ test('Q8: with text_cards absent every template is byte-identical to before (pre
   for (const id of ids) assert.ok(REGISTRY_META[id], `${id} still in the registry`);
   for (const id of ids) {
     const meta = JSON.parse(JSON.stringify(REGISTRY_META[id]));
-    if (meta.doc_presentation) delete meta.doc_presentation.text_cards;
+    if (meta.doc_presentation) { delete meta.doc_presentation.text_cards; delete meta.doc_presentation.opening; } // opening: its own option (2026-12-26), own tests
     const pres = docPresentation(meta, { label: 'Brand' });
     const beats = buildStorybookBeats(SCRIPT, { followLine: `Follow ${pres.brand} for more.`, docLayouts: pres.docLayouts, hasChapters: true, heldLine: pres.onScreen === 'held-line', footageAvoid: pres.footageAvoid, photoSearches: pres.photoSearches === true, photoAvoid: pres.photoAvoid });
     const durs = fakeDurs(beats);
@@ -165,10 +165,10 @@ test('Q8: quoteOnly without the held line changes nothing; the held-line beats a
 // ---------------------------------------------------------------- Q9
 test('Q9: old-verses-storybook turns quote-only on in a minor bump with a changelog row that names no channel', () => {
   const t = REGISTRY_META['old-verses-storybook'];
-  assert.equal(t.version, '1.10.0');
+  assert.ok(Number(t.version.split('.')[1]) >= 10);
   assert.equal(t.doc_presentation.text_cards, 'quote_only');
   assert.equal(t.doc_presentation.on_screen, 'held-line', 'the held line stays declared');
-  const row = t.changelog[t.changelog.length - 1];
+  const row = t.changelog.find((r) => r.version === '1.10.0');
   assert.equal(row.version, '1.10.0');
   assert.match(row.note, /text_cards = quote_only/);
   assert.doesNotMatch(row.note, /quote quarry|quotequarry|\bQQ\b|old verses/i);

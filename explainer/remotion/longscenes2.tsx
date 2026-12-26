@@ -226,6 +226,7 @@ export const useMotion = (delay: number): number => {
 
 export type V2Beat = {
   layout: "hero" | "chapter" | "split" | "stat" | "end" | "quote" | "process" | "versus" | "timeline" | "map" | "terminal";
+  opening?: boolean; // the opening in the video's own look (spec 2026-12-26-thumbnail-and-opening-match.md)
   steps?: string[]; ticks?: Array<{ year?: string; label?: string } | string>;
   // P8 (doc-layouts-qa): a quiet slide shows no big text; a held slide shows heldText large
   quiet?: boolean; hold?: boolean; heldText?: string; footage?: string[];
@@ -274,7 +275,7 @@ export const shotsOf = (beats: V2Beat[]): V2Shot[] => {
 // used (a clip, or a non-split photo — split photos are cards, not backdrops)
 const engineShotFile = (s: V2Shot): string | null => {
   for (const b of s.beats) {
-    const f = b.broll || b.video || (b.layout !== "split" && b.photo ? b.photo : null);
+    const f = b.broll || b.video || (b.layout !== "split" && !b.opening && b.photo ? b.photo : null); // an opening title's photo is a card (OP4)
     if (f) return f;
   }
   return null;
@@ -510,6 +511,15 @@ const HeroLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
   const hIn = useMotion(10);
   const len = (b.headline || "").length;
   const size = len > 66 ? 68 : 88;
+  // OP4: the title page of a paper look — the title beside a photo card, exactly like the pages that follow
+  if (b.opening && b.photo && !b.broll && !b.video) return (
+    <Content beat={b}>
+      <Photo file={b.photo} side="right" width={620} />
+      <div style={{ position: "absolute", top: 250, left: 150, width: 920, opacity: hIn, transform: `translateY(${(1 - hIn) * 30}px)` }}>
+        <FitHeadline text={b.headline} base={len > 66 ? 80 : len > 44 ? 92 : 108} limit={90} />
+      </div>
+    </Content>
+  );
   return (
     <Content beat={b}>
       <div style={{ position: "absolute", top: 210, left: 0, right: 0, textAlign: "center", opacity: kIn }}>
@@ -541,7 +551,7 @@ const SplitLayout: React.FC<{ b: V2Beat; side: "left" | "right"; move?: string }
       {b.photo ? <Photo file={b.photo} side={photoSide} width={imgW} move={move} durMs={b.ms} /> : null}
       <div style={{ position: "absolute", top: 280, [textSide]: SAFE.x, width: textW, textAlign: textSide, opacity: tIn, transform: `translateY(${(1 - tIn) * 30}px)` }}>
         <div style={{ marginBottom: 30 }}>
-          <Kicker text={b.kicker || `PART ${String(b.n || 1).padStart(2, "0")}`} />
+          {b.opening ? null : <Kicker text={b.kicker || `PART ${String(b.n || 1).padStart(2, "0")}`} />}
         </div>
         <FitHeadline text={b.headline} base={(b.headline || "").length > 66 ? 66 : 78} limit={88} />
         {b.sub ? (

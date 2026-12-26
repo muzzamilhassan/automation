@@ -79,7 +79,7 @@ describe('SB-2 — docPresentation: template block wins, kit falls back, initial
     );
   });
   test('the real pilot entry carries the reference presentation', () => {
-    assert.deepEqual(docPresentation(REGISTRY_META['red-flags-explained'], kit), { brand: 'MONEY RULEBOOK', eyebrow: 'BUSINESS STORIES // MR', badge: 'MR', theme: undefined, docLayouts: undefined , voice: undefined, musicMood: undefined, style: undefined, photoSearches: true, photoAvoid: ['bitcoin', 'crypto', 'cryptocurrency', 'blockchain', 'nft', 'sign', 'signage', 'signboard', 'logo', 'emoji', 'icon', 'illustration', 'cartoon', 'vector', 'render'] }); // + P9 (1.3.0)
+    assert.deepEqual(docPresentation(REGISTRY_META['red-flags-explained'], kit), { brand: 'MONEY RULEBOOK', eyebrow: 'BUSINESS STORIES // MR', badge: 'MR', theme: undefined, docLayouts: undefined , voice: undefined, musicMood: undefined, style: undefined, opening: 'match', photoSearches: true, photoAvoid: ['bitcoin', 'crypto', 'cryptocurrency', 'blockchain', 'nft', 'sign', 'signage', 'signboard', 'logo', 'emoji', 'icon', 'illustration', 'cartoon', 'vector', 'render'] }); // + P9 (1.3.0)
   });
 });
 
@@ -357,7 +357,7 @@ describe('Registry DATA — the pilot template opts in (SB-1/SB-2 data side)', (
   test('story_structure declares doc_render storybook; presentation carries the reference strings', () => {
     assert.equal(meta.story_structure.doc_render, 'storybook');
     // 1.3.0 (doc-layouts-qa P9, template audit step 5) adds the photo-search fields
-    assert.deepEqual(meta.doc_presentation, { brand: 'MONEY RULEBOOK', eyebrow: 'BUSINESS STORIES // MR', badge: 'MR', photo_searches: true, photo_avoid: ['bitcoin', 'crypto', 'cryptocurrency', 'blockchain', 'nft', 'sign', 'signage', 'signboard', 'logo', 'emoji', 'icon', 'illustration', 'cartoon', 'vector', 'render'] });
+    assert.deepEqual(meta.doc_presentation, { brand: 'MONEY RULEBOOK', eyebrow: 'BUSINESS STORIES // MR', badge: 'MR', opening: 'match', photo_searches: true, photo_avoid: ['bitcoin', 'crypto', 'cryptocurrency', 'blockchain', 'nft', 'sign', 'signage', 'signboard', 'logo', 'emoji', 'icon', 'illustration', 'cartoon', 'vector', 'render'] });
   });
   test('the doc plan shape is UNCHANGED (structure/review/SRT untouched — pixels only)', () => {
     assert.deepEqual(meta.story_structure.sections, ['cold_open', 'chapters:10', 'exhibits', 'outro']);

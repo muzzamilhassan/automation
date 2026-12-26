@@ -1,0 +1,15 @@
+# QA — thumbnails that are never cut, openings that match the video
+
+*Spec: [2026-12-26-thumbnail-and-opening-match.md](../superpowers/specs/2026-12-26-thumbnail-and-opening-match.md). Written before the code.*
+
+| # | What we check | How we know it works | Result |
+|---|---|---|---|
+| 1 | Quote Quarry's thumbnails use the same design as the other channels (TH1) | Registry test; look at 5 real titles drawn | PASS 26 Dec: registry test; 6 real titles drawn with real photos and viewed |
+| 2 | No title is cut, and titles that fit today look the same (TH2) | Unit tests on the 5 cut titles; look at the pictures | PASS 26 Dec: unit tests; whole titles in all 6 pictures |
+| 3 | No glow on the highlighted word (TH3) and the small line is all capitals (TH4) | Unit test on the drawing; look at the pictures | PASS 26 Dec: unit test; no glow and "TIMELESS" in the pictures |
+| 4 | The opening is split into sentences, no word lost, pauses right (OP1–OP3) | Unit tests | PASS 26 Dec: unit tests |
+| 5 | The Money Rulebook opens on its cream page with a photo card (OP4) | Sample render, look at the frames | PASS 26 Dec: 9 sample frames viewed: cream page, title left, photo card right, then the chapter |
+| 6 | Quote Quarry's opening changes clip about every 8 s, from the writer's searches (OP5) | Unit test on the shots; sample render | PASS 26 Dec: unit test; sample shots 7, 7, 5, 7, 6 and 9 s, clips from the writer's searches |
+| 7 | "Drain" no longer asks for computer clips (OP6); "1890," shows as 1890 (OP7) | Unit tests | PASS 26 Dec: unit tests; the chip reads 1890 in the sample |
+| 8 | Other templates are unchanged (OP8) | Snapshot test; full test suite | PASS 26 Dec: snapshot test; full suite 4,445 pass, 0 fail; the 5 that need ffmpeg were skipped there and pass when run with it |
+| 9 | The next real video of each channel looks right | Look at the first real video after this ships | OPEN: waits for the first real videos after 26 Dec |

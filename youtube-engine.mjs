@@ -374,6 +374,28 @@ export function leftStackThumbOverlay({ lines, size, accent, eyebrow, b64, td, g
 </svg>`;
 }
 
+/**
+ * TH2 (spec 2026-12-26-thumbnail-and-opening-match.md): the WHOLE title, never cut in the middle.
+ * It fits in 3 lines of `width` = exactly those lines. Else the part before the colon (3+ words) when that
+ * fits, else more letters per line and up to 4 lines, `shrunk` = the caller's smaller size.
+ */
+export function fitThumbLines(raw, width) {
+  const text = String(raw || '').trim();
+  const lines = wrapTextToLines(text, width);
+  if (lines.length <= 3) return { lines, shrunk: false };
+  const head = text.split(/:\s/)[0].trim();
+  if (head !== text && head.split(/\s+/).length >= 3) {
+    const h = wrapTextToLines(head, width);
+    if (h.length <= 3) return { lines: h, shrunk: false };
+  }
+  const base = head !== text && head.split(/\s+/).length >= 3 ? head : text;
+  for (const w of [width + 3, width + 6, width + 9]) {
+    const l = wrapTextToLines(base, w);
+    if (l.length <= 4) return { lines: l, shrunk: true };
+  }
+  return { lines: wrapTextToLines(base, Math.ceil(base.length / 4) + 8).slice(0, 4), shrunk: true };
+}
+
 export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}) {
   const accent = opts.accent || '#F5E31C';
   const eyebrow = opts.eyebrow || 'QUOTE QUARRY';
@@ -387,8 +409,9 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
   // byte-for-byte (R5 default-inert — the incident-sensitive guard).
   if (opts.thumbDesign && opts.thumbDesign.layout === 'left-stack') {
     const td = opts.thumbDesign;
-    const tdLines = wrapTextToLines(raw, 18).slice(0, 3);
-    let tdSize = tdLines.some((l) => l.length > 15) ? 96 : 112;
+    const { lines: tdLines, shrunk } = fitThumbLines(raw, 18);
+    const longest = Math.max(...tdLines.map((l) => l.length));
+    let tdSize = shrunk ? Math.min(92, Math.floor(1730 / longest)) : longest > 15 ? 96 : 112;
     if (tdLines.length === 1 && tdLines[0].length <= 8) tdSize = 128;
     // eyebrow comes from the TEMPLATE only (absent = no row rendered); the
     // kit/QUOTE QUARRY fallbacks never leak into the left-stack design.
@@ -400,8 +423,8 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
     const tdSvg = leftStackThumbOverlay({ lines: tdLines, size: tdSize, accent: td.accent || accent, eyebrow: td.eyebrow ?? '', b64, td, grad });
     return sharp(Buffer.from(tdSvg), { density: 150 }).resize(1280, 720).jpeg({ quality: 95 }).toBuffer();
   }
-  let lines = wrapTextToLines(raw, 13).slice(0, 3);
-  let size = lines.some((l) => l.length > 10) ? 128 : 150;
+  const { lines, shrunk } = fitThumbLines(raw, 13);
+  let size = shrunk ? Math.min(100, Math.floor(2200 / Math.max(...lines.map((l) => l.length)))) : lines.some((l) => l.length > 10) ? 128 : 150;
   if (lines.length === 1 && lines[0].length <= 8) size = 180;
   const accentWord = lines.join(' ').split(/\s+/).filter((w) => w.length > 3).sort((a, b) => b.length - a.length)[0] || null;
 
@@ -414,7 +437,7 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
         : escapeXml(p))).join('');
     }
     const y = 330 + i * (size + 18);
-    return `<text text-anchor="middle" x="640" y="${y}" font-family="'Anton', 'Impact', 'Arial Black', sans-serif" font-size="${size}" fill="#000000" opacity="0.65" filter="url(#soft)" transform="translate(0,10)">${inner}</text>
+    return `<text text-anchor="middle" x="640" y="${y}" font-family="'Anton', 'Impact', 'Arial Black', sans-serif" font-size="${size}" fill="#000000" opacity="0.65" filter="url(#soft)" transform="translate(0,10)">${escapeXml(line)}</text>
   <text text-anchor="middle" x="640" y="${y}" font-family="'Anton', 'Impact', 'Arial Black', sans-serif" font-size="${size}" fill="#FFFFFF">${inner}</text>`;
   }).join('\n  ');
 
@@ -427,7 +450,7 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
   </defs>
   <image href="data:image/jpeg;base64,${b64.toString('base64')}" x="0" y="0" width="1280" height="720" preserveAspectRatio="xMidYMid slice"/>
   <rect width="1280" height="720" fill="url(#vg)"/>
-  <text text-anchor="middle" x="640" y="120" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="600" font-size="34" letter-spacing="10" fill="${accent}">${escapeXml(eyebrow)}</text>
+  <text text-anchor="middle" x="640" y="120" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="600" font-size="34" letter-spacing="10" fill="${accent}">${escapeXml(String(eyebrow).toUpperCase())}</text>
   <rect x="560" y="150" width="160" height="7" rx="3.5" fill="${accent}"/>
   ${lineEls}
 </svg>`;

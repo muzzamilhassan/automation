@@ -41,7 +41,7 @@ import { chapterLowerThirdSvg, docBrollGate } from './lib/doc-frames.mjs';
 // visual layer to the DocV2 vox engine (the owner's wanted look — the reference
 // BFCa-bRy-3M style). Pure helpers live in lib/doc-storybook.mjs; photos ride
 // the same Pexels→Pixabay lane make-longform proves, in portrait for the cards.
-import { heldLinePrompt, photoSearchPrompt, docRenderOf, docPresentation, edgeVoiceFor, buildStorybookBeats, timeBeats, buildStorybookDoc, storybookPhotoGate, photoQueryFor, srtFromBeats, planStoryDirectives, planEntityDirectives, entityDomainFor, planShots, shotQueriesFor, assignShotClips, storybookBrollGate } from './lib/doc-storybook.mjs';
+import { heldLinePrompt, photoSearchPrompt, docRenderOf, docPresentation, edgeVoiceFor, buildStorybookBeats, timeBeats, buildStorybookDoc, storybookPhotoGate, photoQueryFor, heroQueryFor, srtFromBeats, planStoryDirectives, planEntityDirectives, entityDomainFor, planShots, shotQueriesFor, assignShotClips, storybookBrollGate } from './lib/doc-storybook.mjs';
 import { docBurnsCaptions } from './lib/clipper.mjs';
 import { fetchPhoto, fetchPhotoPixabay } from './explainer/assets-photos.mjs';
 // REGISTRY_META is registry DATA keyed by the ONE identity string (D19) — the
@@ -593,6 +593,7 @@ async function renderStorybookVisuals(script, pres) {
     // P9: each sentence slide's photo search from the writer's per-chapter searches — template DATA
     photoSearches: pres.photoSearches === true,
     photoAvoid: pres.photoAvoid,
+    opening: pres.opening, // the opening in the video's own look — template DATA
   });
   console.log(`[storybook] ${beats.length} beats (${(script.chapters || []).length} chapters, hasChapters: ${hasChapters})`);
 
@@ -657,7 +658,7 @@ async function renderStorybookVisuals(script, pres) {
   // P9 R22: on a photo-search template the closest-described, unused, not-avoided photo wins
   const photoMatch = pres.photoSearches ? { used: new Set(), avoid: pres.photoAvoid } : undefined;
   for (const beat of beats) {
-    if (beat.layout !== 'split') continue;
+    if (beat.layout !== 'split' && !(beat.layout === 'hero' && beat.opening && pres.background !== 'broll')) continue;
     const outPath = path.join(photoDir, `p-${beat.i}.jpg`);
     const q = beat.photoQuery || photoQueryFor(beat.chapterTitle, nicheWords, photoIdx++);
     if (beat.photoQuery) photoIdx++;
@@ -677,18 +678,10 @@ async function renderStorybookVisuals(script, pres) {
 
   // Hook media for Beat 0 (opening attention grabber — 95%-100% content matched)
   const heroBeat = beats.find((x) => x.i === 0 && x.layout === 'hero');
-  if (heroBeat) {
-    const heroWords = [script.title, script.intro, ...(b.niches || [])].join(' ');
-    let heroQuery = photoQueryFor(script.title || '', nicheWords, 0);
-    if (/receipt|grocery|audit|cost/i.test(heroWords)) heroQuery = 'grocery supermarket receipt shopping';
-    else if (/sleep|circadian|insomnia|memory/i.test(heroWords)) heroQuery = 'deep sleep night bedroom alarm clock';
-    else if (/old money|luxury|wealth/i.test(heroWords)) heroQuery = 'bespoke luxury suit tailoring quiet luxury';
-    else if (/gym|workout|lift|strength/i.test(heroWords)) heroQuery = 'barbell gym strength workout athlete';
-    else if (/ai|tech|silicon|algorithm/i.test(heroWords)) heroQuery = 'data center server artificial intelligence coding';
-    else if (/tax|bakery|business/i.test(heroWords)) heroQuery = 'bakery kitchen commercial bakery accounting';
-    else if (/stoic|seneca|marcus/i.test(heroWords)) heroQuery = 'ancient roman statue marble library';
-    else if (/focus|pomodoro|productivity/i.test(heroWords)) heroQuery = 'deep work focus desk stopwatch typing';
-    else if (/savings|fund|piggy|cash/i.test(heroWords)) heroQuery = 'piggy bank cash savings budgeting money';
+  // opening: 'match' (spec 2026-12-26-thumbnail-and-opening-match.md OP4/OP5): the title page is a photo card like every
+  // other page, or its own footage shot below — never this full-screen clip
+  if (heroBeat && !heroBeat.opening) {
+    const heroQuery = heroQueryFor(script.title, script.intro, b.niches, photoQueryFor(script.title || '', nicheWords, 0));
 
     try {
       const outPath = path.join(photoDir, 'hero-broll.mp4');

@@ -230,7 +230,7 @@ describe('R5 — default-inert: the default path never sees the new design', () 
     const eng = fs.readFileSync(path.join(ROOT, 'youtube-engine.mjs'), 'utf8');
     assert.match(eng, /opts\.thumbDesign && opts\.thumbDesign\.layout === 'left-stack'/, 'the branch fires on the DATA, never on channel identity');
     assert.match(eng, /text-anchor="middle" x="640" y="120"/, 'the default centered eyebrow literal survives byte-for-byte');
-    assert.match(eng, /wrapTextToLines\(raw, 13\)/, 'the default 13-char wrap survives');
+    assert.match(eng, /fitThumbLines\(raw, 13\)/, 'the default 13-char wrap survives (whole titles since 2026-12-26, TH2)');
   });
 });
 

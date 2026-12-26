@@ -362,7 +362,7 @@ export const REGISTRY_META = {
   // render byte-identical to today (R5, default-inert). Template values win
   // over the kit accent per the T6 precedence.
   'red-flags-explained': {
-    version: '1.11.0',
+    version: '1.12.0',
     template_id: 'red-flags-explained',
     // Script Intelligence Phase 3 (owner-approved 2026-12-17). lib/script-styles.mjs
     script_style: { preset: 'finance-explainer', allow_imagine: false }, // the audience lives in each channel's own kit (kit.audience)
@@ -394,6 +394,8 @@ export const REGISTRY_META = {
       brand: 'MONEY RULEBOOK',
       eyebrow: 'BUSINESS STORIES // MR',
       badge: 'MR',
+      // the opening in the video's own look (spec 2026-12-26-thumbnail-and-opening-match.md)
+      opening: 'match',
       // P9 (doc-layouts-qa, template audit step 5): the writer's per-chapter photo searches, matched to
       // each sentence; the closest-described unused photo wins, never one described with these words
       photo_searches: true,
@@ -433,7 +435,7 @@ export const REGISTRY_META = {
       { version: '1.0.0', date: '2026-11-03', note: 'owner-directed structure-faithful retrofit of the MR reference video (BFCa-bRy-3M) + the left-stack doc-thumb design' },
       { version: '1.1.0', date: '2026-11-04', note: 'the doc lane renders this template\'s episodes in the reference\'s STORYBOOK look (story_structure.doc_render = storybook -> DocV2 vox engine; doc_presentation carries the reference brand strings). Structure/review/disclaimers/SRT unchanged.' },
       { version: '1.2.0', date: '2026-11-04', note: 'family re-bound beat-synced-type -> documentary-frames: beat-synced-type removed with the cloned 10–15s pack (owner-approved catalog cleanup); the storybook doc look rides story_structure.doc_render DATA (D19 — family-independent)' },
-      { version: '1.3.0', date: '2026-12-16', note: 'template audit step 5: sentence photos match the sentence. The writer gives 3-4 photo searches per chapter; each slide uses the one sharing most words with its sentence; the photo whose description best matches wins, with no repeats in an episode and no crypto/sign/logo/illustration photos (doc_presentation.photo_searches, photo_avoid; doc-layouts-qa P9, R20-R23)' },
+      { version: '1.3.0', date: '2026-12-16', note: 'template audit step 5: sentence photos match the sentence. The writer gives 3-4 photo searches per chapter; each slide uses the one sharing most words with its sentence; the photo whose description best matches wins, with no repeats in an episode and no crypto/sign/logo/illustration photos (doc_presentation.photo_searches, photo_avoid; doc-layouts-qa P9, R20-R23)' },
       { version: '1.4.0', date: '2026-12-17', note: 'Script style (Script Intelligence Phase 3, owner-approved 2026-12-17): preset finance-explainer with no Imagine, Picture or mood openings; audience: people in the US fixing everyday money habits. Calm analyst voice, myth-buster shape, hooks from the stakes, a surprising fact or a common myth, sentences about 14 words (never over 28) with short lines, a takeaway then a short natural subscribe invitation, stock AI phrases banned. The finance disclaimer and the photo matching of 1.3.0 are unchanged.' },
       { version: '1.5.0', date: '2026-12-17', note: 'Reviewer in shadow mode (Script Intelligence, owner request 2026-12-17: "turn on shadow mode for the reviewer"): quality.mode shadow with max_refine_rounds 1. After the facts check every long script gets the rubric critic, one rewrite of its weakest sections, and a second score; the verdict is saved with the script (full_render_input.quality). The SAME words publish: nothing is held or rewritten in the video. Cost: at most 3 extra LLM calls per long script, then a 60 s pause so the next calls of the job get a fresh per-minute token window.' },
       { version: '1.6.0', date: '2026-12-17', note: 'Title packaging in shadow mode (owner request 2026-12-17: "turn on packaging shadow mode too"): quality.packaging shadow. After the review, one call writes 3-5 typed title variants, thumbnail texts, description parts, keywords with provenance, tags and hashtags; code drops bait, numbers the script never says, off-topic tags and unknown sources, picks a title, and saves it all with the script (full_render_input.packaging). The uploaded title, description and tags do NOT change. Cost: 1 extra LLM call (2 if the first reply is unusable), then the same 60 s per-minute token pause.' },
@@ -441,7 +443,8 @@ export const REGISTRY_META = {
       { version: '1.8.0', date: '2026-12-17', note: 'Packaged titles ON (owner request 2026-12-17: "turn on packaging on mode for the titles"): quality.packaging on. The checked, chosen title from the packaging call now REPLACES the episode title before the duplicate gate, so the thumbnail and the upload use it; the original title is kept in full_render_input.packaging.original_title. Description and tags are unchanged. A title is only used if it passed every check: no bait, no number or number word the script does not say, no advice or prediction (claim-check rule), mostly words the script says, and not a near-duplicate of a recent upload; if none passes, the original title stays.' },
       { version: '1.9.0', date: '2026-12-17', note: 'Reviewer ENFORCE with a low bar (owner request 2026-12-17: "turn on enforce mode for the reviewer"; owner chose the low safety bar). quality.mode enforce, min_overall 2.0, per-dimension floors set to 1 (none), lint_blocks_hold false. After the facts check the script gets the critic, ONE rewrite of its weakest sections (no new numbers, names or quotes; reverted if it adds a lint block or scores lower), and a second score; the rewritten words ARE used. A script still scoring below 2.0 out of 5 is held: not auto-approved, one Inbox warning (script_quality_held) and a phone alert; it waits for the owner in Review. If the critic cannot run (rate limit), the script passes. In the Phase 0 baseline (9 pre-style scripts, 1.51-3.04) this bar would have held 2 of 9.' },
       { version: '1.10.0', date: '2026-12-19', note: 'Audience moved to the channel kit (owner request 2026-12-19): script_style no longer carries an audience line, so a channel later put on this template never inherits another channel\'s audience. The channel that used it keeps the same line in its own kit (kit.audience), which the style reads (template ◄ kit), so its prompt is unchanged.' },
-      { version: '1.11.0', date: '2026-12-19', note: 'Clip titles ENFORCED (owner request 2026-12-19: "turn on enforce mode for clip titles too"): quality.clip_titles enforce. A Short cut from this template\'s videos only goes out with a title that passed the packaging checks against the clip\'s own words (no bait or caps, no unsaid numbers or number words, no advice, mostly the clip\'s words); the clip\'s original titles count only if they pass too. A clip with no passing title is skipped, never published with an unchecked title.' }
+      { version: '1.11.0', date: '2026-12-19', note: 'Clip titles ENFORCED (owner request 2026-12-19: "turn on enforce mode for clip titles too"): quality.clip_titles enforce. A Short cut from this template\'s videos only goes out with a title that passed the packaging checks against the clip\'s own words (no bait or caps, no unsaid numbers or number words, no advice, mostly the clip\'s words); the clip\'s original titles count only if they pass too. A clip with no passing title is skipped, never published with an unchecked title.' },
+      { version: '1.12.0', date: '2026-12-26', note: 'The opening matches the video (owner request 2026-12-26): doc_presentation.opening = match. The first page is this template\'s own paper page with the title beside a photo card, and each intro sentence gets its own slide, instead of dark film clips with a dark title.' },
     ],
   },
 
@@ -823,7 +826,7 @@ export const REGISTRY_META = {
   },
 
   'old-verses-storybook': {
-    "version": "1.10.0",
+    "version": "1.11.0",
     "template_id": "old-verses-storybook",
     // Script Intelligence Phase 3 (owner-approved 2026-12-17): keeps the storyteller voice, bans Imagine/mood openings
     "script_style": { "preset": "documentary", "allow_imagine": false },
@@ -843,9 +846,18 @@ export const REGISTRY_META = {
       "tts",
       "captions"
     ],
+    // the thumbnail design the other channels use (owner 2026-12-26, spec 2026-12-26-thumbnail-and-opening-match.md TH1)
+    "thumb_design": {
+      "layout": "left-stack",
+      "brandmark": "QUOTEQUARRY",
+      "accent_word": "last",
+      "scrim_tint": "#0A0A0A",
+      "accent": "#F5E31C"
+    },
     "doc_presentation": {
       "style": "landscape-quote",
       "theme": "letterpress",
+      "opening": "match",
       "voice": "en-US-EmmaNeural",
       "music_mood": "mystical",
       "doc_layouts": [
@@ -971,6 +983,11 @@ export const REGISTRY_META = {
         "version": "1.10.0",
         "date": "2026-12-23",
         "note": "Only the quote or one key line on screen (owner decision D4, 2026-12-23): doc_presentation.text_cards = quote_only. The word-by-word captions are no longer burned into the video, so the picture is the footage, the title at the start, one held line per chapter and the follow line at the end. When a chapter quotes a person, the writer is asked to use the quoted words as the held line, and the card shows who said it (only when the sentence names the speaker). The YouTube subtitle track is unchanged. Shorts cut from these videos get the clip lane's own captions; the caption-free second render is skipped."
+      },
+      {
+        "version": "1.11.0",
+        "date": "2026-12-26",
+        "note": "Better thumbnail and opening (owner request 2026-12-26). thumb_design left-stack: the photo in its own colours, the title on the left with its last word in the accent, no glow, and a long title is never cut. doc_presentation.opening = match: the title shows for the first sentence only, then the opening goes on in this template's own look, with a new clip about every 8 s from the writer's footage searches."
       }
     ]
   },
