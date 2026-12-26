@@ -399,7 +399,7 @@
         "gateCron": "0 5 * * *",
         "longSlot": "17:00",
         "storyShape": "template",
-        "templateId": "editorial-deck",
+        "templateId": "word-by-word",
         "description": "The money behind artificial intelligence, explained simply. Who pays for AI, who profits, and what happens when the bill arrives. We follow the deals, the data centers, the rises and the collapses with clear animated diagrams and real sources. New video every Tuesday. Education only, not financial advice. Made with the help of AI tools and reviewed by a person.\n",
         "hasChapters": null,
         "templateMajor": 1,
@@ -410,7 +410,7 @@
           "left-stack",
           "marquee"
         ],
-        "templateVersion": "1.1.0",
+        "templateVersion": "1.0.0",
         "voiceProfile": {
           "human": false,
           "mood": "warm",
