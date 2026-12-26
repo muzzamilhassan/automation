@@ -721,9 +721,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "wtjXPWu_Bf4",
-        "publishAt": "2026-12-25T21:20:00Z",
-        "title": "Silence Holds You Directly Accountable"
+        "videoId": "AErzM7uzt04",
+        "publishAt": "2026-12-26T21:20:00Z",
+        "title": "The Empire of China Collapsed After 101 Days"
       }
     ],
     "imageDate": "2026-10-20",
@@ -966,6 +966,11 @@
         "t": "Silence Holds You Directly Accountable",
         "at": "2026-12-25T21:20:00Z",
         "v": "wtjXPWu_Bf4"
+      },
+      {
+        "t": "The Empire of China Collapsed After 101 Days",
+        "at": "2026-12-26T21:20:00Z",
+        "v": "AErzM7uzt04"
       }
     ],
     "usedLongSeeds": [
@@ -992,9 +997,8 @@
     },
     "cooldownSeeds": [],
     "clipQueue": {
-      "lastRunId": "50729154081",
+      "lastRunId": "51695074432",
       "doneRuns": [
-        "local-1793356970446",
         "local-1793466980351",
         "local-1794534763992",
         "41041309840",
@@ -1005,49 +1009,48 @@
         "47290444547",
         "48003486566",
         "48247621279",
-        "50729154081"
+        "50729154081",
+        "51695074432"
       ],
-      "docTitle": "How Silent Authority Beats Loud Aggression",
-      "createdAt": "2026-12-23T00:40:03.871Z",
+      "docTitle": "How Succession Rules Preserve Family Wealth",
+      "createdAt": "2026-12-26T04:12:55.799Z",
       "clips": [
         {
           "part": 1,
-          "title": "Real Transfer of Authority",
+          "title": "The Empire of China Collapsed After 101 Days",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924827208",
-          "startSec": 229.4,
-          "durSec": 21.3,
-          "postedAt": "2026-12-23T00:40:09.157Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944380274",
+          "startSec": 388.3,
+          "durSec": 20.3,
+          "postedAt": "2026-12-26T04:12:58.800Z"
         },
         {
           "part": 2,
-          "title": "When You Adopt Physical Stillness",
+          "title": "When Outside Creditors Dismantle Family Holdings",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924827350",
-          "startSec": 109.8,
-          "durSec": 21.9,
-          "postedAt": "2026-12-24T00:23:32.337Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944380328",
+          "startSec": 120.3,
+          "durSec": 23.3
         },
         {
           "part": 3,
-          "title": "Silence Holds You Directly Accountable",
+          "title": "Real Assets vs Speculative Financial Paper",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924827436",
-          "startSec": 814.6,
-          "durSec": 21.9,
-          "postedAt": "2026-12-25T00:17:51.041Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944380522",
+          "startSec": 448.1,
+          "durSec": 22
         }
       ]
     },
-    "clipLastPostDate": "2026-12-25",
+    "clipLastPostDate": "2026-12-26",
     "uploadsToday": {
-      "date": "2026-12-24",
-      "count": 2
+      "date": "2026-12-25",
+      "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-25T04:07:28.130Z"
+      "checkedAt": "2026-12-26T04:07:23.050Z"
     }
   },
   "quotequarry": {
