@@ -13,6 +13,7 @@ import { TechVideo } from "./tech-video";
 import { PsychToon, type PsychDoc } from "./psych-toon";
 import { VoxCollage, type VoxDoc } from "./vox-collage";
 import { CxbDeck } from "./cxb-deck";
+import { WordMotion } from "./word-motion";
 
 const EMPTY: Storyboard = {
   title: "Explainer",
@@ -224,6 +225,16 @@ export const RemotionRoot: React.FC = () => {
           const total = Math.max(last + lastD + 0.4, 1);
           return { durationInFrames: Math.ceil(total * 30), fps: 30, width: 1920, height: 1080, props };
         }}
+      />
+      <Composition
+        id="WordMotion"
+        component={WordMotion}
+        durationInFrames={10}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ scenes: [], captions: [], lines: [], totalMs: 1000 }}
+        calculateMetadata={({ props }: any) => ({ durationInFrames: Math.max(10, Math.ceil(((Number(props?.totalMs) || 1000) / 1000) * 30)), fps: 30, width: 1920, height: 1080, props })}
       />
       <Composition
         id="Teacher"

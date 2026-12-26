@@ -101,7 +101,7 @@ test('OP8: without the option the beats are the old ones', () => {
 test('TH5: only the decks ask for a clean photo; searches go from the title to the niche', async () => {
   const { REGISTRY_META: R } = await import('../studio/lib/template-registry.data.js');
   const asking = Object.keys(R).filter((k) => R[k].thumb_design?.photo === 'stock').sort();
-  assert.deepEqual(asking, ['editorial-deck', 'editorial-deck-archive', 'editorial-deck-dark', 'editorial-deck-ledger']);
+  assert.deepEqual(asking, ['editorial-deck', 'editorial-deck-archive', 'editorial-deck-dark', 'editorial-deck-ledger', 'word-by-word']);
   const { thumbPhotoQueries } = await import('../lib/thumb-photos.mjs');
   assert.deepEqual(thumbPhotoQueries('Why Investor Herding Breaks Valuation Models', { theme: 'Investing', niches: ['value investing'] }), ['investor herding valuation models', 'investor herding investing', 'value investing', 'investing']);
   assert.deepEqual(thumbPhotoQueries('', {}), []);

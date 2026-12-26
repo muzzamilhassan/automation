@@ -63,8 +63,9 @@ if (process.argv.includes('--plan-only')) {
   const { planMap } = await import('../lib/map-plan.mjs');
   const { planImageDoc } = await import('../lib/image-plan.mjs');
   const { planEditorial } = await import('../lib/editorial-plan.mjs');
+  const { planWords } = await import('../lib/word-motion.mjs');
   const sk = diagramSkeleton(script);
-  const plan = await (pres.style === 'editorial' ? planEditorial : pres.style === 'images' ? planImageDoc : pres.style === 'map' ? planMap : pres.style === 'paper' ? planPaper : planDiagram)(sk, {
+  const plan = await (pres.style === 'words' ? planWords : pres.style === 'editorial' ? planEditorial : pres.style === 'images' ? planImageDoc : pres.style === 'map' ? planMap : pres.style === 'paper' ? planPaper : planDiagram)(sk, {
     brand: pres.brand || kit.label, niche: kit.niche || '', log: console.log, sceneGapMs: 6000, outageWaitMs: 20000,
     // the same look options the doc lane passes (lib/diagram-episode.mjs planOpts): without them a plan-only check
     // planned with T1a sentence pacing OFF (number-scale spec, 23 Dec: runs 51352994167 / 51353019377 showed 6-line scenes)

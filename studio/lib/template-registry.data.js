@@ -2160,6 +2160,24 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.1.0', date: '2026-12-26', note: 'Thumbnails use a clean photo that fits the title instead of a frame of the video (owner request 2026-12-26): thumb_design.photo = stock. Every frame of a deck carries its own words, which showed through the title. If no photo is found, the frame is used as before. (inherited from editorial-deck-dark)' }, { version: '1.0.0', date: '2026-12-23', note: 'The archive look (T2, owner decision D3): editorial-deck-dark 1.8.0 (script style, reviewer, packaging, research, clip titles, sentence pacing, ghost reveals) on a warm sepia page with Playfair Display headlines and 6 px card corners (doc_presentation.theme archive; the serif was already bundled) and a history-first planner (doc_presentation.scene_bias history): each chapter prompt names the scenes that say a date, offers a timeline when the chapter says 3 or more dates, and prefers flow, quote and news over recap, stack and title (never quote or news in the hook). Dates on screen must still be said. Headline, cuts and card reveals unchanged; no new scene types; archival pictures wait for the asset checks (T3). Not assigned to any channel yet: samples first.' }],
   },
 
+  // 2026-12-26 (owner: "start this word by word style ... new template and name for this"): a picture appears or moves
+  // on every meaningful spoken word. Its own look and renderer (doc_presentation.style 'words' -> lib/word-motion.mjs,
+  // explainer/remotion/word-motion.tsx); the script side is the editorial deck's, which is not changed by this entry.
+  // Spec: docs/superpowers/specs/2026-12-26-word-by-word-template.md
+  'word-by-word': {
+    ...EDITORIAL_DECK,
+    version: '1.0.0',
+    template_id: 'word-by-word',
+    display_name: 'Word by Word',
+    doc_presentation: { style: 'words', music_mood: 'calming' },
+    story_structure: {
+      ...EDITORIAL_DECK.story_structure,
+      format_label: 'Word by Word (a picture on every spoken word)',
+      format_description: 'A lively flat-illustration explainer. Every meaningful word starts its own change at the moment it is said: people, buildings, coins, charts, bills and more than 200 icons pop in, grow, shrink, get cut or crossed out, and arrows carry money from one to the next. Numbers count up to exactly what the voice says, and the whole picture changes about every three seconds. The spoken words run along the bottom with the current one marked. Name, colour, badge and voice come from each channel\'s own kit.',
+    },
+    changelog: [{ version: '1.0.0', date: '2026-12-26', note: 'First version (owner request 2026-12-26, after the word-by-word sample). Script style, reviewer, packaging, research, clip titles and thumbnails as editorial-deck 1.20.0. The AI only picks pictures from a fixed list; the built-in dictionary plans alone when it does not answer.' }],
+  },
+
   // ---- REMOVED 2026-11-04 (owner-approved catalog cleanup): 'quote-cards-premium'
   // retired WITH its family — the entry WAS the QQ shorts recipe bound to its own
   // family (owner call: retire the recipe with the family). QQ reverts to its

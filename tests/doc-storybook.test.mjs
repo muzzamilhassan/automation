@@ -402,7 +402,8 @@ describe('doc_presentation.theme — palette selection is DATA, default-inert', 
     // shares EDITORIAL_DECK's data — not a return to per-niche colour copies)
     // and + editorial-deck-ledger + editorial-deck-archive (owner D3, T2 2026-12-23: two looks of the dark deck
     // with their own palette AND planner bias — not colour-only copies; spec 2026-12-23-distinct-looks-t2.md)
-    assert.equal(Object.keys(REGISTRY_META).length, 25, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + editorial-deck + editorial-deck-dark + editorial-deck-ledger + editorial-deck-archive + 5 base families');
+    // and + word-by-word (owner 2026-12-26: a new look with its own planner and renderer, spec 2026-12-26-word-by-word-template.md)
+    assert.equal(Object.keys(REGISTRY_META).length, 26, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + editorial-deck + editorial-deck-dark + editorial-deck-ledger + editorial-deck-archive + 5 base families');
   });
 
   test('the engine THEMES registry carries every named palette', () => {

@@ -38,7 +38,9 @@ const LIVE = { 'editorial-deck': 'explainer-tech', 'editorial-deck-dark': 'finan
 // owner 2026-12-17 "turn on styles for all templates": every assignable template has a style; deprecated ones none
 const STYLED = { ...LIVE, 'cashflow-challenge-storybook': 'finance-explainer', 'money-flow-diagram': 'finance-explainer', 'mr-case-files-storybook': 'finance-explainer', 'paper-trail-storybook': 'finance-explainer', 'silicon-pulse-storybook': 'explainer-tech', 'switchboard-storybook': 'educational', 'systems-diagram': 'explainer-tech', 'iron-five-storybook': 'motivational', 'night-signal-storybook': 'educational', 'lecture-notes-paper': 'educational', 'living-map-atlas': 'documentary', 'living-images': 'documentary',
   // T2 (2026-12-23): the two looks of the dark deck share its style; not assigned to any channel yet
-  'editorial-deck-ledger': 'finance-explainer', 'editorial-deck-archive': 'finance-explainer' };
+  'editorial-deck-ledger': 'finance-explainer', 'editorial-deck-archive': 'finance-explainer',
+  // 2026-12-26: Word by Word, the editorial deck's script side with its own picture side
+  'word-by-word': 'explainer-tech' };
 
 test('K5: every registry entry still validates; every assignable template has its style and the low-bar enforcing reviewer', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {
