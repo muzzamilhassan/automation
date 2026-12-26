@@ -1,0 +1,47 @@
+name: 🖼 Set thumbnails on uploaded videos
+
+# Owner request 2026-12-26: add the missing thumbnails to videos already on YouTube. By hand only.
+# The pictures are the .jpg files of one GitHub Release, each named <video id>.jpg.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: 'channel slug, e.g. investors-compass', required: true, type: string }
+      release: { description: 'release tag that holds the <video id>.jpg files', required: true, type: string }
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SLUG: ${{ inputs.slug }}
+      RELEASE: ${{ inputs.release }}
+      APPLY: ${{ inputs.apply && '--apply' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 🔎 Which sign-in secret this channel uses
+        id: env
+        run: |
+          echo "$SLUG" | grep -qE '^[a-z0-9-]+$' || { echo "::error::bad slug"; exit 1; }
+          echo "name=$(echo "$SLUG" | tr '[:lower:]' '[:upper:]' | tr '-' '_')" >> "$GITHUB_OUTPUT"
+      - name: ⬇️ Get the pictures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$RELEASE" --pattern '*.jpg' --dir thumbs
+      - name: 🖼 Set the thumbnails
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          DYN_TOKEN: ${{ secrets[format('YT_TOKEN_{0}', steps.env.outputs.name)] }}
+          ENV_NAME: ${{ steps.env.outputs.name }}
+        run: |
+          export "YT_TOKEN_${ENV_NAME}=${DYN_TOKEN}"
+          node scripts/set-thumbnails.mjs "$SLUG" thumbs $APPLY
