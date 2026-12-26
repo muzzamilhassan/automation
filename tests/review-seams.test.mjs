@@ -481,7 +481,7 @@ function readJsonl(p) {
   }
 }
 
-function runPipeline({ state = {}, env = {}, args = [], deepdive = false, cadence = null } = {}) {
+function runPipeline({ state = {}, env = {}, args = [], deepdive = false, cadence = null, templateId = 'fixture-template' } = {}) {
   const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'pipe-t5b-'));
   const spyLog = path.join(sandbox, 'spy.jsonl');
   const childEnvLog = path.join(sandbox, 'child-env.jsonl');
@@ -492,7 +492,7 @@ function runPipeline({ state = {}, env = {}, args = [], deepdive = false, cadenc
     // 2026-11-21: the pipeline refuses a not-ready channel — seed the ready
     // registry entry + cadence row (tests/fixtures/ready-channels.mjs)
     const ready = readyFilesFor(SLUG, bySlug[SLUG]);
-    fs.writeFileSync(path.join(sandbox, 'yt-mcp', 'studio-channels.json'), ready['yt-mcp/studio-channels.json']);
+    fs.writeFileSync(path.join(sandbox, 'yt-mcp', 'studio-channels.json'), ready['yt-mcp/studio-channels.json'].replace('fixture-template', templateId));
     fs.writeFileSync(path.join(sandbox, 'yt-mcp', 'cadence.json'), cadence ? withReadyDays(SLUG, cadence) : ready['yt-mcp/cadence.json']);
     fs.writeFileSync(path.join(sandbox, 'yt-mcp', 'state', SLUG + '.json'), JSON.stringify(state));
     for (const [name, src] of [['spy-gate.mjs', SPY_GATE], ['spy-scriptstore.mjs', SPY_SCRIPTSTORE], ['spy-jobstore.mjs', SPY_JOBSTORE], ['spy-warnings.mjs', SPY_WARNINGS], ['spy-probe.mjs', SPY_PROBE], ['spy-artifacts.mjs', SPY_ARTIFACTS]]) {
@@ -589,6 +589,24 @@ describe('#106 T5b — the pipeline threads the gate verdict to the child lanes 
     assert.equal(r.childEnv[0].PIPELINE_RESUME_JOB_ID, 'held-job-7',
       'no --resume arg — but the approved script\'s job rides to the child so the STORED text ships, never a fresh generation');
     assert.equal(r.childEnv[0].REVIEW_GENERATE_ONLY, null);
+  });
+
+  // docs/superpowers/specs/2026-12-27-dark-speech-template.md DS11
+  test('DS11: a speech channel with no approved long script -> the Short is made plainly AND the long script is written', () => {
+    const r = runPipeline({ templateId: 'dark-speech', deepdive: true, cadence: { [SLUG]: { shortsSource: 'generated', docDays: [TODAY_NAME] } }, env: { JOB_STORE_ENABLED: '1', REVIEW_QUEUE_ENABLED: '1', PIPELINE_GATE_VERDICT: GATE_HOLD_NO_SCRIPT } });
+    assert.equal(r.status, 0, r.stdout.slice(-600));
+    const daily = r.childEnv.filter((c) => c.child === 'daily');
+    const doc = r.childEnv.filter((c) => c.child !== 'daily');
+    assert.equal(daily.length, 1); assert.equal(daily[0].REVIEW_GENERATE_ONLY, null, 'the Short renders and uploads'); assert.equal(daily[0].PIPELINE_RESUME_JOB_ID, null);
+    assert.equal(doc.length, 1); assert.equal(doc[0].REVIEW_GENERATE_ONLY, '1', 'the long script is written for approval');
+  });
+
+  test('DS11: an approved long script goes to the long lane only; the Short never sees it', () => {
+    const r = runPipeline({ templateId: 'dark-speech', deepdive: true, args: ['--resume', 'held-job-9'], cadence: { [SLUG]: { shortsSource: 'generated', docDays: [TODAY_NAME] } }, env: { JOB_STORE_ENABLED: '1', REVIEW_QUEUE_ENABLED: '1', PIPELINE_GATE_VERDICT: JSON.stringify({ ok: true, action: 'run', reason: 'approved_resumed', gating: { state: 'gated', familyId: 'dark-speech', reviewRequired: ['all'] }, script: { id: 's1', status: 'approved', kind: 'doc' } }) } });
+    const daily = r.childEnv.filter((c) => c.child === 'daily');
+    const doc = r.childEnv.filter((c) => c.child !== 'daily');
+    assert.equal(daily.length, 1); assert.equal(daily[0].PIPELINE_RESUME_JOB_ID, null);
+    assert.equal(doc.length, 1); assert.equal(doc[0].PIPELINE_RESUME_JOB_ID, 'held-job-9');
   });
 
   test('SEAM 2: the gate\'s template meta review_thumb_pick=true -> REVIEW_THUMB_CANDIDATES=3 on the child', () => {
