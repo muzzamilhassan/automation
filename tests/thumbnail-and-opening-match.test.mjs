@@ -98,13 +98,19 @@ test('OP8: without the option the beats are the old ones', () => {
 });
 
 // ---- second request, same day (TH5, CA1, CA2) ----
-test('TH5: only the dark decks ask for a clean photo; searches go from the title to the niche', async () => {
+test('TH5: only the decks ask for a clean photo; searches go from the title to the niche', async () => {
   const { REGISTRY_META: R } = await import('../studio/lib/template-registry.data.js');
   const asking = Object.keys(R).filter((k) => R[k].thumb_design?.photo === 'stock').sort();
-  assert.deepEqual(asking, ['editorial-deck-archive', 'editorial-deck-dark', 'editorial-deck-ledger']);
+  assert.deepEqual(asking, ['editorial-deck', 'editorial-deck-archive', 'editorial-deck-dark', 'editorial-deck-ledger']);
   const { thumbPhotoQueries } = await import('../lib/thumb-photos.mjs');
   assert.deepEqual(thumbPhotoQueries('Why Investor Herding Breaks Valuation Models', { theme: 'Investing', niches: ['value investing'] }), ['investor herding valuation models', 'investor herding investing', 'value investing', 'investing']);
   assert.deepEqual(thumbPhotoQueries('', {}), []);
+  // subjects whose plain words find the wrong thing have their own searches; the same words elsewhere do not
+  const first = (s) => thumbPhotoQueries(s, {})[0];
+  assert.match(first('The AI Chip Shortage Raising Your Laptop Price'), /processor|circuit|microchip/);
+  assert.match(first('Who Really Pays the AI Data Center Power Bill?'), /power|electric/);
+  assert.match(first("Why OpenAI Burns Billions Every Year"), /server|data center/);
+  assert.doesNotMatch(first('The Quiet Power of Blue Chip Stocks'), /power lines|pylon|substation|processor|circuit|microchip/);
   // a named person is never searched; an accusing title never gets a company's app or screen
   assert.ok(!/buffett|warren/.test(thumbPhotoQueries('The Hidden Rules That Made Warren Buffett a Legend', { theme: 'Investing', niches: ['Warren Buffett rules'] }).join(' ').toLowerCase()));
   assert.ok(!/app|trading/.test(thumbPhotoQueries('How Fake Trading Apps Threaten Your Returns', { theme: 'Investing', niches: ['Warren Buffett rules'] }).join(' ').toLowerCase()));
