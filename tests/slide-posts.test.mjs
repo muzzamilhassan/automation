@@ -332,3 +332,13 @@ test('SL11: a dry run writes pictures and touches nothing else', async () => {
   assert.deepEqual([w.rows.length, calls.upload.length], [0, 0]);
   fs.rmSync(out, { recursive: true });
 });
+
+test('SL9: a refusal keeps Meta\'s own explanation, never a key', async () => {
+  const { classifyInstagramError } = await import('../lib/social/adapters/instagram.mjs');
+  const say = (extra) => classifyInstagramError({ httpStatus: 400, body: { error: { code: 100, error_subcode: 2207065, message: 'Invalid parameter', ...extra } } });
+  assert.equal(say({}).detail, 'Meta 400 error 100/2207065: Invalid parameter');
+  const d = say({ error_user_title: 'Cannot post', error_user_msg: 'The reason. access_token=EAAB1234567890abcdefghijklmnop' });
+  assert.match(d.detail, /Invalid parameter \(Cannot post: The reason\./);
+  assert.doesNotMatch(d.detail, /EAAB1234567890/);
+  assert.equal(d.errorClass, 'retryable');
+});
