@@ -47,6 +47,8 @@ test('SL3: a grounded draft passes; the count is filled in from the final points
   assert.equal(r.ok, true, r.error + r.dropped);
   assert.equal(r.draft.points.length, 5);
   assert.deepEqual(r.draft.tags, ['money', 'savingtips']);
+  const long = DRAFT(); long.points[0].search = 'a person at a kitchen table with many bills';
+  assert.equal(checkDraft(long, parts).draft.points[0].search, 'a person at a kitchen', 'a long photo search is shortened, the point stays');
   const slides = toSlides(r.draft);
   assert.equal(slides[0].big, '5 quiet money leaks');
   assert.deepEqual(slides.map((s) => s.kind), ['cover', 'rule', 'rule', 'rule', 'rule', 'rule', 'end']);
