@@ -1,0 +1,62 @@
+name: ⬆️ Upload a lost video again
+
+# Owner request 2026-12-26: a finished video that YouTube no longer has. By hand only.
+# The video and captions come from the run that made it (kept 30 days); thumb.jpg and meta.json from a GitHub Release.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: 'channel slug, e.g. investors-compass', required: true, type: string }
+      run_id: { description: 'the Channel Autopilot run that made the video', required: true, type: string }
+      release: { description: 'release tag that holds thumb.jpg and meta.json', required: true, type: string }
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: upload-again
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SLUG: ${{ inputs.slug }}
+      RUN_ID: ${{ inputs.run_id }}
+      RELEASE: ${{ inputs.release }}
+      APPLY: ${{ inputs.apply && '--apply' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 🔎 Which sign-in secret this channel uses
+        id: env
+        run: |
+          echo "$SLUG" | grep -qE '^[a-z0-9-]+$' || { echo "::error::bad slug"; exit 1; }
+          echo "name=$(echo "$SLUG" | tr '[:lower:]' '[:upper:]' | tr '-' '_')" >> "$GITHUB_OUTPUT"
+      - name: ⬇️ Get the video, captions, thumbnail and text
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir again
+          gh run download "$RUN_ID" -n "lf-$SLUG" -D a
+          gh run download "$RUN_ID" -n "lf-srt-$SLUG" -D b
+          mv a/*.mp4 again/video.mp4
+          mv b/*.srt again/captions.srt
+          gh release download "$RELEASE" --pattern thumb.jpg --pattern meta.json --dir again
+          command -v ffprobe >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+          echo "VIDEO_SECONDS=$(ffprobe -v error -show_entries format=duration -of csv=p=0 again/video.mp4)" >> "$GITHUB_ENV"
+      - name: ⬆️ Upload
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          DYN_TOKEN: ${{ secrets[format('YT_TOKEN_{0}', steps.env.outputs.name)] }}
+          ENV_NAME: ${{ steps.env.outputs.name }}
+        run: |
+          export "YT_TOKEN_${ENV_NAME}=${DYN_TOKEN}"
+          node scripts/upload-again.mjs "$SLUG" again $APPLY
