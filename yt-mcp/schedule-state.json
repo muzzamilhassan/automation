@@ -1057,12 +1057,12 @@
     ],
     "lastVideos": [
       {
-        "videoId": "aX4vIW72Q_Q",
-        "publishAt": "2026-12-24T18:35:00Z",
-        "title": "Breaking the Cycle Demands Biological Redirection"
+        "videoId": "Gh_wu_Hc3AA",
+        "publishAt": "2026-12-26T18:35:00Z",
+        "title": "Lock eyes, breathe, and let the moment dissolve"
       }
     ],
-    "deepdiveDate": "2026-12-20",
+    "deepdiveDate": "2026-12-26",
     "usedTrendSeeds": [
       "Stoic Philosophy | 7 Cold Behaviors That Make People Respect You Instantly #stoicism",
       "10 Stoic Lessons to Become Emotionally Untouchable |Stoicism Philosophy",
@@ -1310,19 +1310,23 @@
         "t": "Breaking the Cycle Demands Biological Redirection",
         "at": "2026-12-24T18:35:00Z",
         "v": "aX4vIW72Q_Q"
+      },
+      {
+        "t": "Lock eyes, breathe, and let the moment dissolve",
+        "at": "2026-12-26T18:35:00Z",
+        "v": "Gh_wu_Hc3AA"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-23",
-      "count": 1
+      "date": "2026-12-25",
+      "count": 2
     },
     "clipQueue": {
-      "lastRunId": "50573757002",
+      "lastRunId": "51871742377",
       "doneRuns": [
-        "40656308022",
         "41184319023",
         "43537225788",
         "44223309951",
@@ -1333,55 +1337,53 @@
         "48230050068",
         "48934342682",
         "49707075872",
-        "50573757002"
+        "50573757002",
+        "51871742377"
       ],
-      "docTitle": "How habits silently drain your willpower | Timeless Wisdom",
-      "createdAt": "2026-12-20T04:20:54.580Z",
+      "docTitle": "How Marcus Aurelius Built Inner Calm | Timeless Wisdom",
+      "createdAt": "2026-12-26T01:19:38.697Z",
       "local": true,
       "clips": [
         {
           "part": 1,
-          "title": "The Chemical Rush Delivers Endless Craving",
+          "title": "Lock eyes, breathe, and let the moment dissolve",
           "asset": "clip-01.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/909007519",
-          "startSec": 233.1,
-          "durSec": 21.3,
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/943743017",
+          "startSec": 105.9,
+          "durSec": 23.5,
           "file": "tt-lf/clipfeed-quotequarry/clips/clip-01.mp4",
-          "postedAt": "2026-12-21T02:23:38.206Z"
+          "postedAt": "2026-12-26T01:19:42.807Z"
         },
         {
           "part": 2,
-          "title": "The Amygdala Records Cheap Escape as Survival",
+          "title": "Friend cancels? Ask if it hurts your character",
           "asset": "clip-02.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/909007569",
-          "startSec": 200.8,
-          "durSec": 22.2,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4",
-          "postedAt": "2026-12-22T02:37:36.394Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/943743073",
+          "startSec": 131.9,
+          "durSec": 23.2,
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-02.mp4"
         },
         {
           "part": 3,
-          "title": "When Quiet Anxiety Signals for Relief",
+          "title": "Marcus left a hostile Senate in silence",
           "asset": "clip-03.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/909007627",
-          "startSec": 179.2,
-          "durSec": 20.9,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4",
-          "postedAt": "2026-12-23T02:37:25.559Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/943743144",
+          "startSec": 202.5,
+          "durSec": 20,
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-03.mp4"
         },
         {
           "part": 4,
-          "title": "Breaking the Cycle Demands Biological Redirection",
+          "title": "Bank calm as a token to choose peace",
           "asset": "clip-04.mp4",
-          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/909007711",
-          "startSec": 475.7,
-          "durSec": 22.3,
-          "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4",
-          "postedAt": "2026-12-24T00:23:40.320Z"
+          "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/943743203",
+          "startSec": 189.5,
+          "durSec": 22.2,
+          "file": "tt-lf/clipfeed-quotequarry/clips/clip-04.mp4"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-24",
+    "clipLastPostDate": "2026-12-26",
     "usedLongSeeds": [
       "3 Psychological Tricks to Win Any Fight 🥶🥊 | Dark Psychology #Shorts #psychology #fighting #viral",
       "⭐ 10 RÈGLES STOÏCIENNES POUR ATTEINDRE TES OBJECTIFS ET CRÉER LA VIE QUE TU VEUX | STOÏCISME",
@@ -1404,15 +1406,15 @@
       "topic": "The Power of Solitude Will Change Your Life | Jim Rohn"
     },
     "deepdiveVideo": {
-      "videoId": "u7yUBHfVhZw",
-      "publishAt": "2026-12-23T14:30:00Z",
-      "title": "How habits silently drain your willpower | Timeless Wisdom",
-      "text": "In 1890, pioneering philosopher and psychologist William James addressed the subject of habit in his book, The Principles of Psychology. He warned that everyday actions quietly lock human potential into rigid biological tracks.\n\nIn 1890, William James addressed the subject of habit in his book, The Principles of Psychology. He viewed habit as natural tendency in order to navigate life. You probably think your small routines are harmless choices that you control every morning. But James saw something far more permanent happening underneath our conscious awareness. When you repeat an action, your nervous system carves a groove that grows deeper each day. A 1903 paper in the American Journal of Psychology defined a habit as a more or less fixed way of thinking, willing, or feeling acquired through previous repetition of a mental experience. Once that mental track forms, you stop deciding. You simply surrender to the mechanical current you built. That silent momentum feels painless because it asks nothing from your conscious mind. That was the trap.\n\nMore focused experimental studies of habit formation started from Nikolai Bernstein's work in 1920s. Why does your brain surrender so easily to these repetitive paths? Scientists later mapped this machinery to deep neurological structures. The basal ganglia are associated with a variety of functions, including regulating voluntary motor movements, procedural learning, habit formation, conditional learning, eye movements, cognition, and emotion. Near the beginning of the 20th century, the basal ganglia system was first associated with motor functions. But these ancient structures do not just coordinate your physical limbs. They quietly automate your emotional impulses and daily choices. When you choose effortless stimulation, your basal ganglia take over the steering wheel. The brain prefers low resistance because it conserves physical energy. The real danger begins when that automatic drift replaces genuine intention.\n\nHave you ever wondered why certain mindless impulses feel impossible to resist when you feel uneasy? Look deeper into your brain biology. One of the major areas of study is the amygdala, a brain structure which involves emotional significance and associated learning. Your amygdala scans every passing moment for emotional threats and discomfort. When quiet anxiety flares up, it urgently signals for relief. This type of addiction can be classified under a behavioral addiction in which a person's behavior becomes obsessive, compulsive, or causes dysfunction in a person's life. You reach for an effortless reward to numb that momentary tension. It feels like a harmless pause from reality. But your amygdala records that cheap escape as essential emotional survival. Every tiny surrender reinforces the cycle until you lose total command.\n\nOnce the behavior is triggered, it is hard to work away from the dopamine reward system. Your brain releases a potent chemical signal that demands another immediate repetition. Consider the sheer power of this chemical hook. A number of highly addictive drugs, including cocaine, amphetamine, and nicotine, are thought to work by increasing the efficacy of this dopamine signal. Minor digital routines hijack that exact same biological highway. The chemical rush promises satisfaction, but it only delivers endless craving. You sit there thinking you are simply resting between tasks. In reality, your chemistry is locking you into an insatiable loop. Old habits are hard to break and new habits are hard to form because the behavioural patterns that humans repeat become imprinted in neural pathways. The chemical lock closes before you notice the trap.\n\nDo you sit back and wonder why you feel so empty after hours of easy leisure? Tiredness which is a normal result of work, mental stress, anxiety, overstimulation and understimulation, jet lag, active recreation, boredom, or lack of sleep is not considered medical fatigue. Fatigue in a medical context is used to cover experiences of low energy that are not caused by normal life. Fatigue has been posited as a bio-psycho-physiological state reflecting the body's overall strategy in resource energy management. Fatigue can have significant negative impacts on quality of life. When you drown your senses in shallow overstimulation, your system shuts down to conserve inner reserves. You tell yourself you are unwinding. But cheap stimulation never restores depleted vital reserves. It drains you under the gentle disguise of comfort.\n\nIn decision making and psychology, decision fatigue refers to the deteriorating quality of decisions made by an individual after a long session of decision making. This silent strain is not an imaginary flaw in your character. Decision fatigue is thought to be a result of unconscious, psychobiological processes, and is a reaction to sustained cognitive, emotional and decisional load, as opposed to a trait or deficiency. When your day piles on relentless micro-choices, your capacity to resist temptations crumbles. Decision fatigue can therefore impair self-regulation. Some degree of failure at self-regulation is at the root of most major personal and social problems, such as debt, underachievement at work and school and lack of exercise. Every tiny passive indulgence leaves you weaker for life's real trials. Your executive resolve simply dissolves under pressure.\n\nWhen you finally give in to delay, your rational mind rushes to defend the failure. Psychology Today says it even more directly: When success is achieved, the procrastination belief is reinforced, often increasing the frequency of similar future deferral behaviors. You finish an urgent task at the very last second and tell yourself that waiting helped your focus. That lie secures the habit. Yet your mindset determines how deeply that fatigue paralyses you. Stanford University Professor of Psychology Carol Dweck found that while decision fatigue does occur, it primarily affects those who believe that willpower runs out quickly. If you believe your self-command is inherently fragile, you surrender immediately. You excuse your passivity as natural exhaustion. That false belief turns a temporary lapse into an inescapable way of living.\n\nBreaking this cycle does not require brutal self-punishment. It demands deliberate biological redirection. Therapeutic recreation can help an individual struggling with addiction to improve their self-esteem, confidence, motivation, resiliency, autonomy, enjoyment, and overall emotional state. You must replace passive overstimulation with physical, purposeful engagement. It is possible to form new habits through repetition. Shopping habits are particularly vulnerable to change at major life moments like graduation, marriage, the birth of the first child, moving to a new home, and divorce. You do not have to wait for an upheaval to redefine your boundaries. Notice the emotional hunger before you reach for cheap comfort. Build deliberate friction around your weaknesses. Every small act of restraint rewires your neural pathways back to freedom.\n\nPassive comforts silently drain your agency long before they reveal their true weight. Subscribe to Quote Quarry to master the ancient psychology of everyday human behavior."
+      "videoId": "Q10Vn2K6TDQ",
+      "publishAt": "2026-12-26T14:30:00Z",
+      "title": "How Marcus Aurelius Built Inner Calm | Timeless Wisdom",
+      "text": "In 121 BC, a Roman child named Marcus Aurelius was born into empire turmoil. You wonder how that future emperor learned to stay calm when the world screamed around him.\n\nWhen Marcus was a teenager, his teacher Diognetus, a painting master, introduced him to the philosopher's way of life. That moment sparked a habit of silent observation that would later shape an empire. You might think a teacher’s art lesson can’t change a ruler, but Diognetus showed Marcus how to watch without judging, a practice still called askēsis by Pierre Hadot. This early discipline taught him that peace starts inside, not in the applause of the crowd. The habit of pausing before reacting became his secret armor.\n\nStoicism and early Christianity both claim inner freedom despite external chaos. You may ask why two opposite faiths agree on that point. The answer lies in their shared belief that external events are beyond our control, so we train our minds to remain unshaken. Marcus wrote in his Meditations that he would remind himself of this whenever a storm of war threatened his city. By treating every insult or setback as a passing cloud, he kept his judgment clear. That mental split between what you can change and what you cannot is the cornerstone of calm.\n\nYou might wonder how a Roman habit fits a therapist’s toolbox. Robertson explains that when you meet a provoking person, you can fix your gaze, breathe, and let the impulse pass—a practice called the silent stare. Research shows that such a pause reduces the brain’s threat response, letting rational judgment surface. The next time a coworker raises their voice, you can lock eyes, inhale, and let the moment dissolve before words become weapons. That simple act saves you from reacting impulsively.\n\nStoic ethics declares virtue the highest good, guiding you to judge events by their moral weight. You may think virtue sounds lofty, but it translates into a daily mental filter. When a friend cancels plans, instead of feeling rejected, you ask: does this affect my character? If not, the sting fades. This reframing mirrors modern self‑control research that separates reaction from regulation. By consistently asking whether an event touches your core values, you train your brain to ignore trivial slights and focus on meaningful growth.\n\nPsychologists model self‑control with token economies, rewarding patience with points. You might wonder how a Roman emperor could use such a system. Marcus kept a mental ledger, noting each time he chose restraint over anger. Each successful pause earned him inner credit, reinforcing the habit. Over time, the brain treats calm as a valued token, making it easier to choose peace during storms. This hidden accounting explains why disciplined people seem to glide through conflict—because they have already banked enough calm to spend when needed.\n\nWhen the Roman Senate grew hostile, Marcus would leave the chamber without a word, embodying the Stoic rule of non‑reaction. You may think a leader should always confront, but his silence prevented escalation. Modern CBT shows that physically removing yourself reduces emotional arousal, allowing clearer thought. The next time a heated argument erupts, you can simply step out, letting the heat dissipate. This quiet exit preserves your peace and often forces others to lower their own volume.\n\nAt night, Marcus wrote to himself, reviewing the day’s thoughts and actions. You might think journaling is just a habit, but it serves as a cognitive audit. By noting where he succeeded or slipped, he calibrated his future responses. Modern therapy uses similar debriefs to strengthen self‑regulation. When you close your day with a brief note on what you handled well, you reinforce the neural pathways of calm, making the next challenge easier to meet.\n\nThe Modern Stoicism initiative, born from a 2012 Exeter workshop, spreads these silent practices worldwide. You may wonder how ancient rules survive today. Communities gather for Stoic Week, sharing the exact same pauses, stares, and reflections Marcus used. The result? Participants report steadier moods and clearer decisions, echoing the timeless claim that virtue and self‑control lead to flourishing. By adopting just one of these quiet tactics, you join a lineage that has turned turmoil into tranquility for centuries.\n\nThen hit subscribe for more quiet strategies."
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-26T00:01:48.166Z"
+      "checkedAt": "2026-12-26T00:37:34.676Z"
     }
   },
   "fajrofquran": {
