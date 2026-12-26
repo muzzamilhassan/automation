@@ -32,7 +32,10 @@ async function main([slug, dir, ...flags]) {
   const auth = new google.auth.OAuth2(process.env.YOUTUBE_CLIENT_ID, process.env.YOUTUBE_CLIENT_SECRET);
   auth.setCredentials({ refresh_token: JSON.parse(raw).refresh_token });
   const yt = google.youtube({ version: 'v3', auth });
-  const ownChannelId = (await yt.channels.list({ part: ['id'], mine: true })).data.items?.[0]?.id;
+  const own = (await yt.channels.list({ part: ['id', 'snippet', 'status'], mine: true })).data.items?.[0];
+  const ownChannelId = own?.id;
+  // 'allowed' = the channel is phone-verified; 'eligible' / 'disallowed' = it is not, and custom thumbnails are refused too
+  console.log(`[thumbs] signed in as "${own?.snippet?.title}" (${own?.snippet?.customUrl}), long uploads: ${own?.status?.longUploadsStatus}`);
   const videos = (await yt.videos.list({ part: ['snippet', 'status'], id: files.map((f) => f.name.slice(0, -4)) })).data.items || [];
   let failed = 0;
   for (const r of planThumbnails({ files, videos, ownChannelId })) {
