@@ -18,7 +18,7 @@
 | WW6 | A line chart SHALL carry the word "Illustration" and SHALL show no figures. Up or down SHALL come only from a word that says so, never from the AI. |
 | WW7 | WHEN a word says "not", "never", "without" or similar, the next picture SHALL be crossed out, not shown as true. |
 | WW8 | Company and person names SHALL be text only: no logos, no faces of real people. |
-| WW9 | IF the AI gives no usable answer for a chapter, THEN the dictionary SHALL plan it alone and the log SHALL say so; the video is not held. |
+| WW9 | IF the AI gives no usable answer for a chapter, THEN the dictionary SHALL plan it alone and the log SHALL say so; the video is not held. The AI SHALL get a limited time (6 to 24 minutes, less for a longer video) so the run stays under its 100-minute limit; after that the dictionary finishes. |
 | WW10 | Pictures and labels SHALL stay inside the frame, above the caption line, and SHALL not cover each other. |
 | WW11 | The spoken words SHALL run along the bottom with the current word marked. Short clips cut from the video SHALL then not add a second caption line. |
 | WW12 | A frame SHALL depend only on its own time (the same frame rendered twice is identical). |

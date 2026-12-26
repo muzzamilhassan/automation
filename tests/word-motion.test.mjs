@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PICTURES, ICONS, SMALL_WORDS, NEGATIVES, lookUp, plain } from '../lib/word-pictures.mjs';
-import { beatsFor, settle, shotsFor, timedWords, readChoices, planWords, wordMotionProps, wordReport, wordPrompt, WORD_PACING } from '../lib/word-motion.mjs';
+import { beatsFor, settle, shotsFor, timedWords, readChoices, planWords, wordMotionProps, wordReport, wordPrompt, aiBudgetMs, WORD_PACING } from '../lib/word-motion.mjs';
 import { diagramSkeleton, buildDiagramTimeline } from '../lib/diagram-plan.mjs';
 import { isDiagramPlanReply } from '../lib/diagram-episode.mjs';
 import { docBurnsCaptions, templateBurnsCaptions } from '../lib/clipper.mjs';
@@ -204,4 +204,18 @@ test('the AI reply shape is accepted by the doc lane; the prompt lists the ids a
   const p = wordPrompt(diagramSkeleton(SCRIPT)[1], { index: 1, total: 4 });
   assert.match(p, /datacenter/); assert.match(p, /No other text/); assert.doesNotMatch(p, /Actions[^\n]*\bup\b/);
   assert.deepEqual(lookUp('companies'), { pic: 'building' });
+});
+
+test('WW9: a slow AI gets a limited time, then the dictionary finishes the plan', async () => {
+  const sk = diagramSkeleton(SCRIPT);
+  let clock = 0; let calls = 0; const said = [];
+  const plan = await planWords(sk, { now: () => clock, budgetMs: 100, call: async () => { calls++; clock += 120; return { cues: [] }; }, log: (m) => said.push(m) });
+  assert.equal(calls, 1);
+  assert.deepEqual(plan.scenes.flatMap((s) => s.lines.map((l) => l.say)), sk.flatMap((s) => s.sentences));
+  assert.equal(said.filter((m) => /the AI is slow/.test(m)).length, 1);
+  const long = (words) => [{ sentences: [Array(words).fill('word').join(' ')] }];
+  assert.equal(aiBudgetMs(long(1100)), 24 * 60000, 'a usual video: enough for every chapter');
+  const min = aiBudgetMs(long(2400)) / 60000;
+  assert.ok(min >= 15 && min < 20, `a 17-minute video: ${min}`);
+  assert.equal(aiBudgetMs(long(4000)), 6 * 60000);
 });
