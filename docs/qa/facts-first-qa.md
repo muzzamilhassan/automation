@@ -41,7 +41,21 @@ Owner decision 2026-11-25: write scripts only from real sources; if the owner do
 | A9 | staff (not the owner) tries to change the setting -> refuse (403), nothing is saved | automated | `tests/auto-approve.test.mjs` |
 | A8 | a manual run → approve nothing (scheduler ticks only) | automated | workflow test |
 
+## BC and AD (26 Dec 2026, owner OK, all channels)
+
+**Why:** "In 121 BC, Marcus Aurelius was born" was published (Q10Vn2K6TDQ). He was born in 121 AD: the number was in his fact, the "BC" in another man's.
+
+| # | When this happens → the check must | How | Result |
+|---|---|---|---|
+| E1 | a date says BC or AD and the fact about the same subject says the other → refuse | `tests/claim-check-eras.test.mjs` | PASS |
+| E2 | the source gives the date with no era → accept AD, refuse BC | same | PASS |
+| E3 | a BC date is told without "BC" ("In 44, Caesar was killed") → refuse | same | PASS |
+| E4 | BC/BCE/B.C., AD/CE/A.D., ranges, centuries in digits or words → mean the same | same | PASS |
+| E5 | ordinary years, amounts, "ad", "BC Partners" → not touched | same | PASS |
+| E6 | the other BC dates already published → still accepted | same; 67 stored scripts read, no other wrong era | PASS |
+
 ## Known limits (honest)
+- A source that gives a BC date without saying BC makes the check refuse a right "BC" (the sentence is rewritten or cut).
 
 - A false statement with no number, name or quote can still pass.
 - Sources are Wikipedia and news pages; a wrong source gives a wrong fact.
