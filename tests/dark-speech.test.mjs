@@ -87,7 +87,7 @@ test('DS5: a search for every cut, never the same twice running, within the limi
   const q = searchesFor(cuts, { seed: 3 });
   assert.equal(q.length, cuts.length); assert.ok(q.every(Boolean)); assert.ok(new Set(q).size <= SPEECH_LIMITS.maxSearches);
   assert.ok(clipAllowed('https://www.pexels.com/video/man-walking-alone-123/'));
-  for (const bad of ['woman-in-bikini', 'man-holding-gun', 'person-with-green-screen']) assert.equal(clipAllowed(`https://www.pexels.com/video/${bad}-9/`), false, bad);
+  for (const bad of ['woman-in-bikini', 'illuminated-hotel-building-at-night', 'man-holding-gun', 'person-with-green-screen']) assert.equal(clipAllowed(`https://www.pexels.com/video/${bad}-9/`), false, bad);
 });
 
 const reply = (body) => ({ ok: true, status: 200, json: async () => body });
