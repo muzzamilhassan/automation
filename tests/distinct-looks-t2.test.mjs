@@ -199,7 +199,7 @@ test('V6 charts on the fixture: the planner passes the bias to every chapter cal
 
 const LOOKS = { 'editorial-deck-ledger': { theme: 'ledger', bias: 'charts' }, 'editorial-deck-archive': { theme: 'archive', bias: 'history' } };
 
-test('V8: ledger and archive are valid 1.0.0 templates spreading the dark deck, with one changelog row', () => {
+test('V8: ledger and archive are valid templates spreading the dark deck, each version with its changelog row', () => {
   const dark = REGISTRY_META['editorial-deck-dark'];
   for (const [id, want] of Object.entries(LOOKS)) {
     const m = REGISTRY_META[id];
@@ -207,9 +207,8 @@ test('V8: ledger and archive are valid 1.0.0 templates spreading the dark deck, 
     const { invalid } = loadRegistryTemplates(TEMPLATES_DATA, { [id]: m });
     assert.deepEqual(invalid, [], id);
     assert.equal(m.template_id, id);
-    assert.equal(m.version, '1.0.0');
-    assert.equal(m.changelog.length, 1);
-    assert.equal(m.changelog[0].version, '1.0.0');
+    assert.equal(m.version, '1.1.0'); // TH5 (26 Dec): photo thumbnails
+    assert.deepEqual(m.changelog.map((c) => c.version).sort(), ['1.0.0', '1.1.0']);
     assert.deepEqual(m.doc_presentation, { ...dark.doc_presentation, theme: want.theme, scene_bias: want.bias });
     assert.equal(docPresentation(m, {}).sceneBias, want.bias);
     assert.equal(docPresentation(m, {}).scenePacing, 'sentence');
@@ -242,7 +241,7 @@ test('V8: every assigned template exists (the owner picks looks in the panel), a
   // the owner assigned both looks on 25 Dec 2026; not pinned here, so a later pick in the panel cannot fail the suite
   for (const c of JSON.parse(read('../yt-mcp/studio-channels.json')).channels) if (c.kit?.templateId) assert.ok(REGISTRY_META[c.kit.templateId], `${c.slug}: ${c.kit.templateId}`);
   const dark = REGISTRY_META['editorial-deck-dark'];
-  assert.equal(dark.version, '1.8.0');
+  assert.equal(dark.version, '1.9.0');
   assert.deepEqual(dark.doc_presentation, { style: 'editorial', music_mood: 'calming', scene_pacing: 'sentence', theme: 'dark' });
 });
 

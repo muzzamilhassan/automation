@@ -27,3 +27,10 @@ is looking very cheap and also not matching with the whole video design". QA: [t
 | OP6 | The keyword test for the opening clip SHALL match whole words ("ai" never matches "drain"). |
 | OP7 | A number chip SHALL not carry the sentence's closing punctuation ("1890", not "1890,"). |
 | OP8 | WHEN the option is absent, beats, timing, shots and props SHALL be exactly as before (OP6 and OP7 are bug fixes for every template). |
+
+## Second request, same day: "fix both"
+
+- **TH5** Where a template says `thumb_design.photo: 'stock'` and the video brings no photos of its own, the thumbnail shall use a clean photo found from the title (then the channel's theme), never a frame of the video. If no photo is found, then the frame is used as before. A named person shall never be searched, and an accusing title (fake, scam, fraud…) shall never use a picture of an app, screen, shop or bank.
+- **CA1** Where a template says `doc_presentation.caption_style: 'ink'`, word captions shall be dark ink on the page without a shadow, the spoken word keeping its coloured box.
+- **CA2** While a full-screen picture or clip is behind the words, the captions shall CONTINUE TO be white with a shadow.
+- Templates without these fields shall CONTINUE TO look exactly the same.

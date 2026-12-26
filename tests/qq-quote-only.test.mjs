@@ -99,7 +99,7 @@ test('Q5: with quote-only the DocV2 props carry captions:false; absent = no capt
 test('Q5: DocV2 skips its burned captions when the props say captions:false', () => {
   const engine = read('../explainer/remotion/longscenes2.tsx');
   assert.match(engine, /const showCaptions = input\?\.captions !== false && doc\?\.captions !== false;/);
-  assert.match(engine, /showCaptions && !b\.hold && b\.words && b\.words\.length \? <Captions b=\{b\} \/> : null/);
+  assert.match(engine, /showCaptions && !b\.hold && b\.words && b\.words\.length \? <Captions b=\{b\} ink=\{ink\.has\(b\.i\)\} \/> : null/);
 });
 
 // ---------------------------------------------------------------- Q6
@@ -144,7 +144,7 @@ test('Q8: with text_cards absent every template is byte-identical to before (pre
   for (const id of ids) assert.ok(REGISTRY_META[id], `${id} still in the registry`);
   for (const id of ids) {
     const meta = JSON.parse(JSON.stringify(REGISTRY_META[id]));
-    if (meta.doc_presentation) { delete meta.doc_presentation.text_cards; delete meta.doc_presentation.opening; } // opening: its own option (2026-12-26), own tests
+    if (meta.doc_presentation) { delete meta.doc_presentation.text_cards; delete meta.doc_presentation.opening; delete meta.doc_presentation.caption_style; } // opening, caption_style: their own options (2026-12-26), own tests
     const pres = docPresentation(meta, { label: 'Brand' });
     const beats = buildStorybookBeats(SCRIPT, { followLine: `Follow ${pres.brand} for more.`, docLayouts: pres.docLayouts, hasChapters: true, heldLine: pres.onScreen === 'held-line', footageAvoid: pres.footageAvoid, photoSearches: pres.photoSearches === true, photoAvoid: pres.photoAvoid });
     const durs = fakeDurs(beats);

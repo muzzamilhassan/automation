@@ -257,7 +257,7 @@ describe('ENGINE pins — one persistent background layer, frame drawn once', ()
   test('captions gate: the burnt-in karaoke renders unless captions === false (absent = on)', () => {
     assert.match(DOCV2, /const showCaptions = input\?\.captions !== false && doc\?\.captions !== false;/);
     // P8 (doc-layouts-qa R15): a held slide (b.hold, set only on held-line templates) shows its line instead
-    assert.match(DOCV2, /\{showCaptions && !b\.hold && b\.words && b\.words\.length \? <Captions b=\{b\} \/> : null\}/);
+    assert.match(DOCV2, /\{showCaptions && !b\.hold && b\.words && b\.words\.length \? <Captions b=\{b\} ink=\{ink\.has\(b\.i\)\} \/> : null\}/);
   });
   test('landscape-quote pans per SHOT with a varying seed', () => {
     assert.match(LQ, /seed=\{seed\}/);

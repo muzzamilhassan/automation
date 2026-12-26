@@ -96,3 +96,39 @@ test('OP8: without the option the beats are the old ones', () => {
   assert.equal(old[0].text, script.intro);
   assert.ok(old.every((b) => !('opening' in b)));
 });
+
+// ---- second request, same day (TH5, CA1, CA2) ----
+test('TH5: only the dark decks ask for a clean photo; searches go from the title to the niche', async () => {
+  const { REGISTRY_META: R } = await import('../studio/lib/template-registry.data.js');
+  const asking = Object.keys(R).filter((k) => R[k].thumb_design?.photo === 'stock').sort();
+  assert.deepEqual(asking, ['editorial-deck-archive', 'editorial-deck-dark', 'editorial-deck-ledger']);
+  const { thumbPhotoQueries } = await import('../lib/thumb-photos.mjs');
+  assert.deepEqual(thumbPhotoQueries('Why Investor Herding Breaks Valuation Models', { theme: 'Investing', niches: ['value investing'] }), ['investor herding valuation models', 'investor herding investing', 'value investing', 'investing']);
+  assert.deepEqual(thumbPhotoQueries('', {}), []);
+  // a named person is never searched; an accusing title never gets a company's app or screen
+  assert.ok(!/buffett|warren/.test(thumbPhotoQueries('The Hidden Rules That Made Warren Buffett a Legend', { theme: 'Investing', niches: ['Warren Buffett rules'] }).join(' ').toLowerCase()));
+  assert.ok(!/app|trading/.test(thumbPhotoQueries('How Fake Trading Apps Threaten Your Returns', { theme: 'Investing', niches: ['Warren Buffett rules'] }).join(' ').toLowerCase()));
+});
+
+test('TH5: different photos, the next site and search when one has none, nothing on failure', async () => {
+  const { fetchThumbPhotos } = await import('../lib/thumb-photos.mjs');
+  const asked = [];
+  let n = 0;
+  const some = async (o) => { asked.push(o.query); assert.ok(o.match.avoid.includes('text')); return ++n <= 3 ? { file: o.outPath } : null; };
+  const got = await fetchThumbPhotos({ title: 'Family Wealth', kit: { theme: 'Quiet Wealth' }, dir: 'd', n: 3, fetchers: [async () => null, some] });
+  assert.equal(new Set(got).size, 3);
+  assert.ok(new Set(asked).size >= 2);
+  let avoid = [];
+  await fetchThumbPhotos({ title: 'Fake Apps', dir: 'd', n: 1, fetchers: [async (o) => { avoid = o.match.avoid; return { file: o.outPath }; }] });
+  assert.ok(avoid.includes('phone') && avoid.includes('app') && avoid.includes('text'));
+  assert.deepEqual(await fetchThumbPhotos({ title: 'Family Wealth', dir: 'd', n: 2, fetchers: [async () => { throw new Error('x'); }] }), []);
+});
+
+test('CA1: the ink captions key exists only for the template that asks, in the document too', async () => {
+  const { REGISTRY_META: R } = await import('../studio/lib/template-registry.data.js');
+  const S = await import('../lib/doc-storybook.mjs');
+  assert.deepEqual(Object.keys(R).filter((k) => R[k].doc_presentation?.caption_style), ['red-flags-explained']);
+  const doc = (tid) => S.buildStorybookDoc({ title: 'T', presentation: S.docPresentation(R[tid], { label: 'X' }), beats: [], totalMs: 1 });
+  assert.equal(doc('red-flags-explained').captionStyle, 'ink');
+  assert.ok(!('captionStyle' in doc('old-verses-storybook')));
+});

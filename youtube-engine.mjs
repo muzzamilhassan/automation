@@ -419,7 +419,8 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
     // the photo's text region, so the headline is crystal clear on ANY
     // background (bright scenes get a stronger, longer gradient; already-dark
     // ones get barely a veil).
-    const grad = await gradientForPhoto(cleanFrameFile);
+    // TH5: a stock photo can be bright right where the accent word ends — a longer, fixed shade; the right side stays clear.
+    const grad = td.photo === 'stock' ? { a0: 0.86, a55: 0.64, x2: 0.96 } : await gradientForPhoto(cleanFrameFile);
     const tdSvg = leftStackThumbOverlay({ lines: tdLines, size: tdSize, accent: td.accent || accent, eyebrow: td.eyebrow ?? '', b64, td, grad });
     return sharp(Buffer.from(tdSvg), { density: 150 }).resize(1280, 720).jpeg({ quality: 95 }).toBuffer();
   }

@@ -239,13 +239,13 @@ test('wiring: DocV2Captions draws only Captions with DocV2\'s gates; Root regist
   const cap = tsx.slice(tsx.indexOf('export const DocV2Captions'));
   assert.match(cap, /const showCaptions = input\?\.captions !== false && doc\?\.captions !== false;/);
   assert.match(cap, /showCaptions && !b\.hold && b\.words && b\.words\.length/);
-  assert.match(cap, /<Captions b=\{b\} \/>/);
+  assert.match(cap, /<Captions b=\{b\} ink=\{ink\.has\(b\.i\)\} \/>/);
   for (const other of ['ShotLayer', 'Furniture', 'BeatPop', '<Audio', 'Grain', 'background: T.bg']) assert.equal(cap.includes(other), false, other);
   assert.match(cap, /const from = Math\.round\(\(b\.startMs \/ 1000\) \* fps\);/);
   assert.match(cap, /const dur = Math\.max\(Math\.ceil\(\(b\.ms \/ 1000\) \* fps\), 2\);/);
   assert.match(tsx, new RegExp(`export const CAPTION_STRIP = \\{ top: ${CAPTION_STRIP.top}, height: ${CAPTION_STRIP.height} \\};`));
   // DocV2 itself unchanged: still draws Captions last in each beat
-  assert.match(tsx, /\{showCaptions && !b\.hold && b\.words && b\.words\.length \? <Captions b=\{b\} \/> : null\}\r?\n\s+<\/Sequence>/);
+  assert.match(tsx, /\{showCaptions && !b\.hold && b\.words && b\.words\.length \? <Captions b=\{b\} ink=\{ink\.has\(b\.i\)\} \/> : null\}\r?\n\s+<\/Sequence>/);
   const root = read('../explainer/remotion/Root.tsx');
   assert.match(root, /id="DocV2Captions"[\s\S]{0,300}calculateMetadata=\{calculateDocV2CaptionsMetadata\}/);
   assert.match(root, /calculateDocV2CaptionsMetadata = \(\{ props \}: \{ props: any \}\) => \(\{ \.\.\.calculateDocV2Metadata\(\{ props \}\), width: 1920, height: CAPTION_STRIP\.height \}\)/);

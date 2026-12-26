@@ -949,6 +949,17 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // resume (same threading as the disclaimers block).
   const thumbDesign = thumbDesignFor(docTemplateId);
   const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign };
+  // TH5 (spec 2026-12-26-thumbnail-and-opening-match.md): a deck's every frame carries words — clean photos instead, when
+  // the template asks (thumb_design.photo 'stock'). None found = the frame grab below, as before.
+  if (thumbDesign?.photo === 'stock' && !(Array.isArray(thumbPhotos) && thumbPhotos.length)) {
+    try {
+      const { fetchThumbPhotos } = await import('./lib/thumb-photos.mjs');
+      fs.mkdirSync(work, { recursive: true });
+      thumbPhotos = await fetchThumbPhotos({ title: script.title, kit: { theme: b.theme, niches: b.niches || [] }, dir: work, n: Math.max(1, Math.min(6, Number(process.env.REVIEW_THUMB_CANDIDATES) || 1)),
+        fetchers: [(o) => fetchPhoto({ ...o, key: process.env.PEXELS_API_KEY }), (o) => fetchPhotoPixabay({ ...o, orientation: 'horizontal', key: process.env.PIXABAY_API_KEY })] });
+      console.log(`[long] thumbnail photos: ${thumbPhotos.length}`);
+    } catch (e) { console.log(`[long] thumbnail photos skipped (${String(e.message).slice(0, 80)}) — using a frame`); }
+  }
   const sbPhotos = (Array.isArray(thumbPhotos) ? thumbPhotos : []).filter((p) => fs.existsSync(p));
   await station('thumbnail', 'running'); // closes after thumbnails.set below
   let thumb;

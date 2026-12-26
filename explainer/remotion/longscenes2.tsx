@@ -328,7 +328,7 @@ const ShotLayer: React.FC<{ shots: V2Shot[]; fps: number; Bd: React.FC<{ shot: V
 // progressParts  ONE dash per part (capped 16) instead of one per beat, filled
 //                by the beat's chapter progress (beat.n) — the reference's
 //                10-dash chapter track
-export type V2Doc = { title: string; theme?: string; style?: string; brand?: string; eyebrow?: string; badge?: string; progressParts?: number; captions?: boolean; beats: V2Beat[]; totalMs: number; fps: number };
+export type V2Doc = { title: string; theme?: string; style?: string; brand?: string; eyebrow?: string; badge?: string; progressParts?: number; captions?: boolean; captionStyle?: "ink"; beats: V2Beat[]; totalMs: number; fps: number };
 
 const loadFonts = () => {
   const h = delayRender("lv2 fonts");
@@ -897,7 +897,10 @@ const TerminalLayout: React.FC<{ b: V2Beat }> = ({ b }) => {
   );
 };
 
-const Captions: React.FC<{ b: V2Beat }> = ({ b }) => {
+// CA1/CA2 (spec 2026-12-26-thumbnail-and-opening-match.md): ink = dark words on the light page; a beat shown over a
+// full-screen picture or clip keeps the white words with a shadow.
+const inkBeats = (doc: any): Set<number> => doc?.captionStyle === "ink" ? new Set(shotsOf(doc.beats).filter((s) => !engineShotFile(s)).flatMap((s) => s.beats.map((b) => b.i))) : new Set();
+const Captions: React.FC<{ b: V2Beat; ink?: boolean }> = ({ b, ink }) => {
   const T = useT();
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -918,13 +921,14 @@ const Captions: React.FC<{ b: V2Beat }> = ({ b }) => {
           return (
             <span key={i} style={{
               fontFamily: GROT, fontWeight: 900, fontSize: 58, lineHeight: 1.1,
-              color: gi < idx ? T.capColor : active ? "#FFFFFF" : "rgba(255,255,255,0.55)",
+              color: ink ? T.ink : gi < idx ? T.capColor : active ? "#FFFFFF" : "rgba(255,255,255,0.55)",
+              ...(ink && gi > idx ? { opacity: 0.62 } : {}),
               background: active ? T.capColor : "transparent",
               borderRadius: active ? 14 : 0,
               padding: active ? "4px 20px" : 0,
               transform: `scale(${active ? 1 + 0.06 * Math.max(pop, 0) : 1})`,
               transformOrigin: "center bottom", display: "inline-block",
-              textShadow: "0 3px 16px rgba(0,0,0,0.4)",
+              textShadow: ink ? "none" : "0 3px 16px rgba(0,0,0,0.4)",
             }}>{w.w}</span>
           );
         })}
@@ -968,6 +972,7 @@ export const DocV2: React.FC<any> = (input) => {
   const FamFrame = fam?.Frame;
   // captions gate: the burnt-in karaoke renders unless the props say
   // captions === false (a caption-free copy, e.g. for Shorts). Absent = on.
+  const ink = inkBeats(doc);
   const showCaptions = input?.captions !== false && doc?.captions !== false;
   return (
     <ThemeCtx.Provider value={T}>
@@ -990,7 +995,7 @@ export const DocV2: React.FC<any> = (input) => {
               {comp}
               <Furniture beat={{ ...b, i }} total={total} kicker={T.eyebrow} showBadge={Boolean(doc?.badge)} progressParts={doc?.progressParts} />
               {b.pop ? <BeatPop b={b} /> : null}
-              {showCaptions && !b.hold && b.words && b.words.length ? <Captions b={b} /> : null}
+              {showCaptions && !b.hold && b.words && b.words.length ? <Captions b={b} ink={ink.has(b.i)} /> : null}
             </Sequence>
           );
         })}
@@ -1028,6 +1033,7 @@ export const DocV2Captions: React.FC<any> = (input) => {
   const T: Theme = { ...base, brand: doc?.brand || base.brand, eyebrow: doc?.eyebrow || base.eyebrow, badge: doc?.badge || base.badge };
   if (!doc) return <AbsoluteFill />;
   const showCaptions = input?.captions !== false && doc?.captions !== false;
+  const ink = inkBeats(doc);
   return (
     <ThemeCtx.Provider value={T}>
       <AbsoluteFill>
@@ -1038,7 +1044,7 @@ export const DocV2Captions: React.FC<any> = (input) => {
             const dur = Math.max(Math.ceil((b.ms / 1000) * fps), 2);
             return (
               <Sequence key={`${b.layout}-${b.i}`} from={from} durationInFrames={dur} name={`c${b.i}`}>
-                <Captions b={b} />
+                <Captions b={b} ink={ink.has(b.i)} />
               </Sequence>
             );
           })}

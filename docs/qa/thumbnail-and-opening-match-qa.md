@@ -13,3 +13,6 @@
 | 7 | "Drain" no longer asks for computer clips (OP6); "1890," shows as 1890 (OP7) | Unit tests | PASS 26 Dec: unit tests; the chip reads 1890 in the sample |
 | 8 | Other templates are unchanged (OP8) | Snapshot test; full test suite | PASS 26 Dec: snapshot test; full suite 4,445 pass, 0 fail; the 5 that need ffmpeg were skipped there and pass when run with it |
 | 9 | The next real video of each channel looks right | Look at the first real video after this ships | OPEN: waits for the first real videos after 26 Dec |
+| 10 | Deck thumbnails use a clean photo; no photo = the old way (TH5) | Unit tests; look at 8 real titles drawn | PASS 26 Dec: tests green; 8 real titles drawn and viewed, titles clear, no video words behind them. First try found a food buffet for "Buffett" and a real trading app for "Fake Trading Apps": names are no longer searched and accusing titles never use apps, screens or shops |
+| 11 | Captions are easy to read on cream, and unchanged over film and in other templates (CA1, CA2) | Unit tests; sample render | PASS 26 Dec: full suite 4,476 pass, 0 fail, 0 skipped; sample frames viewed: dark words on cream, white over film |
+| 12 | The next real videos of the two deck channels and the cream channel look right | Look at them | OPEN: Money Rulebook and Investor's Compass 27 Dec, Debt-Free Doctrine about 28 Dec |
