@@ -267,8 +267,8 @@
     },
     {
       "slug": "quotequarry",
-      "label": "Quote Quarry",
-      "handle": "@quotequarry302",
+      "label": "Stronger By Morning",
+      "handle": "@strongerbymorning",
       "cron": "13 2 * * *",
       "docDay": "Tue",
       "active": true,
@@ -278,39 +278,38 @@
       "accent": "#F5E31C",
       "kit": {
         "tags": [
-          "personal growth quotes",
-          "psychology insights",
-          "self mastery tips",
-          "timeless wisdom",
-          "motivational quotes daily",
-          "human behavior explained",
-          "mindset transformation",
-          "life lessons quotes",
-          "psychology facts",
-          "self improvement quotes"
+          "motivational speech",
+          "motivation",
+          "stronger by morning",
+          "self discipline",
+          "never give up",
+          "morning motivation",
+          "mindset",
+          "overcoming hard times",
+          "inner strength",
+          "motivational video"
         ],
-        "label": "Quote Quarry",
+        "label": "Stronger By Morning",
         "slots": [
           "22:35"
         ],
         "voice": "am_michael",
         "docDay": "Tue",
-        "handle": "@quotequarry302",
+        "handle": "@strongerbymorning",
         "niches": [
-          "human psychology & respect",
-          "power of silence & solitude",
-          "dark psychology defense",
-          "samurai mindset & musashi",
-          "emotional detachment",
-          "stoic rules for modern life",
-          "carl jung shadow work"
+          "discipline when motivation is gone",
+          "getting back up after failure",
+          "pain, heartbreak and starting again",
+          "working in silence",
+          "fear, doubt and self belief",
+          "never giving up"
         ],
-        "eyebrow": "TIMELess WISDOM & SELF-MASTERY",
-        "tagline": "Unearth timeless quotes to master yourself and decode the mind",
+        "eyebrow": "MOTIVATIONAL SPEECHES",
+        "tagline": "Speeches that get you back up",
         "longSlot": "14:30",
         "storyShape": "full",
         "templateId": "dark-speech",
-        "description": "Welcome to Quote Quarry, your digital mine for timeless wisdom, self‑mastery strategies, and the deep psychology behind human behavior. Each short delivers a powerful quote paired with concise, research‑backed commentary that helps you apply ancient insights to modern challenges. Whether you’re looking to boost motivation, understand emotional triggers, or build lasting habits, our bite‑size videos give you the tools to transform thought into action. Dive in, reflect, and let each nugget shape a better you. Subscribe for fresh wisdom every week!",
+        "description": "Stronger By Morning makes motivational speeches for people who are tired, stuck or starting again. About discipline, pain, losing people, and getting back up when nobody is clapping. New Shorts every day. Longer speeches every week.",
         "hasChapters": false,
         "voiceProfile": {
           "mood": "warm",
@@ -327,7 +326,11 @@
         "templateVersion": "1.0.0",
         "gateCron": "13 2 * * *",
         "autoApproveHours": "now",
-        "audience": "adults looking for practical wisdom on self-mastery and how people really behave"
+        "audience": "adults looking for practical wisdom on self-mastery and how people really behave",
+        "theme": "Motivation",
+        "keyword": "motivational speech",
+        "kwShort": "motivation",
+        "authority": "Motivational Speeches"
       },
       "destinations": {
         "fbPageId": "114550268199751",
