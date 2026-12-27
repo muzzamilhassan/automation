@@ -16,11 +16,13 @@ Template id `dark-speech`. Data only, no channel name in code. No other template
 - DS6 IF Pexels gives nothing THEN Pixabay SHALL be tried; IF fewer than half the cuts get a clip THEN the render SHALL fail (long: today's storybook fallback; Short: slot fails loudly).
 - DS7 THE long script SHALL follow: name the pain, why it is normal, the turn, what you control, the work, a closing command; 8 parts, about 10 minutes, spoken to "you", short sentences. Facts and quotes stay under the existing facts check.
 - DS8 THE long title SHALL be 2-6 words and be uploaded in capitals with " - Motivational Speech"; duplicate checks use the plain title.
-- DS9 WHEN the channel's Shorts are made from scratch and its template has `short_presentation.style = 'speech'`, THE Shorts writer SHALL write 10-16 short lines (55-112 words). THE code SHALL refuse digits, quotation marks, named people, hashtags and a title already used. A finished speech from `lib/speech-bank.mjs` SHALL be used first, each once, until 10 Feb 2027; the writer gets three of them as examples.
-- DS10 THE Short SHALL be 20-60 s, vertical, same look and voice.
+- DS9 WHEN the channel's Shorts are made from scratch and its template has `short_presentation.style = 'speech'`, THE Shorts writer SHALL write 6-12 short lines (28-85 words). THE code SHALL refuse digits, quotation marks, named people, hashtags and a title already used. A finished speech from `lib/speech-bank.mjs` SHALL be used first, each once, until 10 Feb 2027; the writer gets three of them as examples.
+- DS10 THE Short SHALL be about 12-30 s, vertical, same look and voice.
 - DS11 THE Short SHALL NOT wait for approval and SHALL NOT stop or replace the long-video script: a Short has no facts to check (DS9), so it runs beside the long lane exactly as clip Shorts do. An approved long script SHALL never be rendered as a Short.
 - DS12 THE thumbnail SHALL be one close free-licence face (or a lion) on the right half, 2-6 white capitals on the dark left, the strongest line biggest, small channel name. The photo comes from a checked list and does not repeat until the list is used up. No tear, wound or expression is ever added to a person.
 - DS13 Clip and music credits: music credit in the description as today.
+
+- DS14 (owner, 27 Dec: "same scripts, same language, same style") THE words, long and Short, SHALL sound like a coach: spoken English with short forms, the hard truth in the first line, one idea, stacked line starts, a short command to end. Voice a little faster (1.07), shorter breaths. Never a real speaker's words.
 
 ## Not included
 Real speakers' voices, film clips, a second voice in one video, automatic face finding.

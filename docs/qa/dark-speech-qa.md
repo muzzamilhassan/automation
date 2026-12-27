@@ -16,3 +16,5 @@
 | 12 | Template in the panel and assigned, ready check | browser | all ready | PASS 27 Dec 01:44 PKT, ready 7 of 7 |
 | 13 | Shorts source "made fresh" for this channel only | panel + repo | only quotequarry changed | PASS: only quotequarry changed (ba008f26, 7d810179, 21c87ec0) |
 | 14 | First real Short and long video | YouTube | looks right | SHORT PASS 27 Dec: run 52045213866, "LET THEM LEAVE - Motivational Speech" (GrT5qqL1HHk), Christopher voice, 28.4 s, 17 cuts, 17 different clips, no black, -15.3 LUFS, own thumbnail on YouTube, public 23:35 PKT 27 Dec. LONG OPEN: first long video Wed 30 Dec |
+| 15 | Harder coach voice (DS14) | tests + real local Short | 28 new speeches pass the rules; Short about 12-30 s; looks right | PASS: 4,531 tests, 0 failures; "Do It Tired" 21.0 s, 10 cuts, viewed; hospital and massage clips then blocked, more training film added |
+| 16 | First live Short and long video in the new voice, under the new channel name | YouTube | sounds and looks right | OPEN: Short 28 Dec, long Wed 30 Dec |
