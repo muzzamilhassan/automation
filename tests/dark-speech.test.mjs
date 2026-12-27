@@ -8,6 +8,7 @@ import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 import { validateRegistryMeta } from '../studio/lib/template-registry.js';
 import { SPEECH_LIMITS, PHRASE_CHARS, isSpeechTemplate, hasSpeechShorts, splitPhrases, speechTimeline, speechCaptions, speechCuts, searchesFor, assignClips, clipAllowed, speechAss } from '../lib/speech-reel.mjs';
 import { SPEECH_VOICE, speechVoicePlans, speakLines, searchClips, gatherClips } from '../lib/speech-render.mjs';
+import { addHashtags } from '../lib/review-seams.mjs';
 import { speechShortProblems, speechShortPrompt, speechScript, isSpeechScript, speechTitle, speechMeta, speechLongTheme, speechLongTitle, speechShortTopic, bankSpeech, SPEECH_TOPICS } from '../lib/speech-short.mjs';
 import { thumbLines, pickFaces, facePlace } from '../lib/speech-thumb.mjs';
 import { SPEECH_BANK, BANK_UNTIL } from '../lib/speech-bank.mjs';
@@ -164,6 +165,18 @@ test('DS9/DS11: only made-from-scratch Shorts of a speech template; clips and ev
   fs.writeFileSync(f, JSON.stringify({ channels: [{ slug: 'a', kit: { templateId: 'dark-speech' } }, { slug: 'b', kit: { templateId: 'editorial-deck' } }] }));
   assert.equal(ownSpeechShorts({ slug: 'a', shortsSource: 'generated', file: f }), true);
   assert.equal(needsLocalVoice('a', f), true); assert.equal(needsLocalVoice('b', f), false); assert.equal(needsLocalVoice('nobody', f), false);
+});
+
+test('DS8: hashtags appear once in the upload description', () => {
+  const brand = { label: 'X', tags: ['deep life', 'mindset'] };
+  const own = speechMeta(speechScript(GOOD, 'test'), brand).description;
+  const sent = addHashtags(own, '#deeplife #mindset #quotes');
+  assert.equal((sent.match(/#deeplife/g) || []).length, 1);
+  assert.equal(sent, own.trim());
+  assert.equal(addHashtags('Tip #1.', '#a'), 'Tip #1.\n\n#a', 'a number is not a hashtag');
+  assert.equal(addHashtags('Plain words.', '#a #b'), 'Plain words.\n\n#a #b', 'a description without its own still gets them');
+  assert.equal(addHashtags('Plain words.', undefined), 'Plain words.');
+  assert.equal((read('yt-daily.mjs').match(/appendDisclaimers\(addHashtags\(meta\.description, b\.hashtags\)/g) || []).length, 2);
 });
 
 test('DS11: the pipeline makes the Short beside the long script', () => {

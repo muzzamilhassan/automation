@@ -40,7 +40,7 @@ import { pickShortSlotSeed } from './lib/shorts-seed.mjs';
 // #106 P5 T2c (D4): the deterministic-disclaimer helpers ride the same module —
 // the upload DESCRIPTION's machine append (appendDisclaimers) and the
 // template_id chain resolution (declaredDisclaimers).
-import { flagOn, appendDisclaimers, declaredDisclaimers } from './lib/review-seams.mjs';
+import { flagOn, addHashtags, appendDisclaimers, declaredDisclaimers } from './lib/review-seams.mjs';
 // #106 T3 (S2): upload intents — the note written before any videos.insert
 // (D5); the two-step resumable upload whose session URI is ours to keep (D6);
 // the run-start open-intent resolution that kills the duplicate class (D7a).
@@ -283,7 +283,7 @@ async function resumeApprovedScript({ slug, jobId, b }) {
     title: meta.title, jobId: process.env.PIPELINE_JOB_ID || null,
     accessToken: await oauthAccessToken(ytAuth),
     resource: {
-      snippet: { title: meta.title, description: appendDisclaimers(`${meta.description}\n\n${b.hashtags || ''}`.trim(), resumeDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
+      snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), resumeDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
       status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ answers: scriptDisclosureAnswers(found.script), kit: b }) }
     },
     bytes: out.buffer, mediaPath: mp4Path, publishAt,
@@ -711,7 +711,7 @@ if (RUN_SHORTS) {
       title: meta.title, jobId: process.env.PIPELINE_JOB_ID || null,
       accessToken: await oauthAccessToken(ytAuth),
       resource: {
-        snippet: { title: meta.title, description: appendDisclaimers(`${meta.description}\n\n${b.hashtags || ''}`.trim(), templateDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
+        snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), templateDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
         status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ kit: b }) }
       },
       bytes: out.buffer, mediaPath: mp4Path, publishAt,
