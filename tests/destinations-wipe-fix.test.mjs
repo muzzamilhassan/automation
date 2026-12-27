@@ -76,7 +76,7 @@ test('R5 WHEN the panel reads a channel whose Neon row has no destinations, it S
 test('R6 the engine feed SHALL carry the restored destinations of the 3 wiped channels (values from before 23 Nov)', () => {
   const feed = JSON.parse(fs.readFileSync('yt-mcp/studio-channels.json', 'utf8')).channels;
   const dest = (slug) => feed.find((c) => c.slug === slug)?.destinations;
-  assert.deepEqual(dest('quotequarry'), { fbPageId: '114550268199751', threadsHandle: 'quotequarry8' });
+  assert.deepEqual(dest('quotequarry'), { fbPageId: '114550268199751', threadsHandle: 'strongerbymorning' });
   assert.deepEqual(dest('investors-compass'), { fbPageId: '116157974886564' });
   assert.deepEqual(dest('debt-free-doctrine'), { fbPageId: '106473735839651' });
   for (const slug of LEGACY_SLUGS) {

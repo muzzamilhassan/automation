@@ -51,7 +51,7 @@ test('T4c destinationsFor: the legacy 4 resolve through the FB oracle — byte-i
     assert.equal(dest.fbPageId, fbPageId(slug), `${slug}'s fbPageId rides the canonical oracle`);
     assert.ok(LEGACY_PAGE_IDS.includes(dest.fbPageId), `${slug}'s page id is one of the legacy 4`);
   }
-  assert.equal(destinationsFor('quotequarry').threadsHandle, 'quotequarry8', 'quotequarry carries its seeded Threads handle');
+  assert.equal(destinationsFor('quotequarry').threadsHandle, 'strongerbymorning', 'quotequarry carries its seeded Threads handle');
 });
 
 test('T4c destinationsFor: channels without a destination resolve absent — never a fallback', () => {
@@ -183,7 +183,7 @@ test('T4c threadsTargets: only registry channels with a (normalized) threadsHand
     ['quotequarry'],
     'only the seeded Threads destination is a target today',
   );
-  assert.equal(targets[0].threadsHandle, 'quotequarry8');
+  assert.equal(targets[0].threadsHandle, 'strongerbymorning');
   assert.deepEqual(threadsTargets([]), [], 'empty registry = empty lane');
 });
 
@@ -300,12 +300,12 @@ test('T4c round 1: the daily LOOP accumulates state across targets — B never e
 test('T4c reportChannels: every channel carries its resolved destinations', () => {
   const bySlug = Object.fromEntries(reportChannels().map((c) => [c.slug, c]));
   assert.equal(bySlug['quotequarry'].fbPageId, '114550268199751', 'quotequarry resolves via the oracle');
-  assert.equal(bySlug['quotequarry'].threadsHandle, 'quotequarry8', 'the seeded Threads handle carries onto reportChannels');
+  assert.equal(bySlug['quotequarry'].threadsHandle, 'strongerbymorning', 'the seeded Threads handle carries onto reportChannels');
   assert.equal(bySlug['investors-compass'].fbPageId, '116157974886564', "Investor's Compass resolves via the oracle");
   assert.equal(bySlug['money-rulebook'].fbPageId, '1077306835630491', 'The Money Rulebook resolves via the oracle');
   assert.equal(bySlug['debt-free-doctrine'].fbPageId, '106473735839651', 'Debt-Free Doctrine resolves via the oracle');
   assert.equal(bySlug['debt-free-doctrine'].tiktokHandle, undefined, 'absent destinations stay absent');
-  assert.equal(destinationsFor('quotequarry')?.threadsHandle, 'quotequarry8', 'the seeded Threads handle resolves from the registry');
+  assert.equal(destinationsFor('quotequarry')?.threadsHandle, 'strongerbymorning', 'the seeded Threads handle resolves from the registry');
   assert.equal(destinationsFor('debt-free-doctrine')?.tiktokHandle, undefined, 'absent destinations stay absent');
 });
 

@@ -146,7 +146,7 @@ test('T4d: the registry feed gives every legacy channel its FB destination — m
   }
   assert.equal(
     bySlug.get('quotequarry')?.destinations?.threadsHandle,
-    'quotequarry8',
+    'strongerbymorning',
     'quotequarry must carry its Threads handle so the social page can drop the literal',
   );
 });
