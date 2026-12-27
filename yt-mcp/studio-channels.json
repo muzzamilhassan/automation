@@ -330,11 +330,15 @@
         "theme": "Motivation",
         "keyword": "motivational speech",
         "kwShort": "motivation",
-        "authority": "Motivational Speeches"
+        "authority": "Motivational Speeches",
+        "destinations": {
+          "fbPageId": "114550268199751",
+          "threadsHandle": "strongerbymorning"
+        }
       },
       "destinations": {
         "fbPageId": "114550268199751",
-        "threadsHandle": "quotequarry8"
+        "threadsHandle": "strongerbymorning"
       },
       "ownerEmail": "",
       "channelId": "",
