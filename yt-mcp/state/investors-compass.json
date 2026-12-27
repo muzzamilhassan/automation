@@ -280,7 +280,8 @@
     "Remembering the life and legacy of billionaire investor Warren Buffett",
     "Can you last 150 seconds? 📱 #Shorts",
     "Market Talk - SNL",
-    "Quotex | Quotex Compounding Secret Strategy | Quotex Trading Strategy"
+    "Quotex | Quotex Compounding Secret Strategy | Quotex Trading Strategy",
+    "How Do Nifty 50 Index Funds Work? | Understanding Index Investing"
   ],
   "todayTopic": {
     "at": "2026-11-18",
@@ -337,8 +338,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-27T03:07:16.864Z"
-  },
-  "docFailures": 1,
-  "docFailedDate": "2026-12-27"
+    "checkedAt": "2026-12-27T03:37:05.395Z"
+  }
 }
