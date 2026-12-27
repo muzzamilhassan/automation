@@ -15,4 +15,4 @@
 | 11 | Every listed thumbnail photo | contact sheet | face clear of the words | PASS: 47 photos (one with lettering on a cap removed) |
 | 12 | Template in the panel and assigned, ready check | browser | all ready | PASS 27 Dec 01:44 PKT, ready 7 of 7 |
 | 13 | Shorts source "made fresh" for this channel only | panel + repo | only quotequarry changed | PASS: only quotequarry changed (ba008f26, 7d810179, 21c87ec0) |
-| 14 | First real Short and long video | YouTube | looks right | OPEN: first Short is made about 07:13 PKT 27 Dec; first long video Wed 30 Dec |
+| 14 | First real Short and long video | YouTube | looks right | SHORT PASS 27 Dec: run 52045213866, "LET THEM LEAVE - Motivational Speech" (GrT5qqL1HHk), Christopher voice, 28.4 s, 17 cuts, 17 different clips, no black, -15.3 LUFS, own thumbnail on YouTube, public 23:35 PKT 27 Dec. LONG OPEN: first long video Wed 30 Dec |
