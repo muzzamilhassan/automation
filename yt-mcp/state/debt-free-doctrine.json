@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "AErzM7uzt04",
-      "publishAt": "2026-12-26T21:20:00Z",
-      "title": "The Empire of China Collapsed After 101 Days"
+      "videoId": "1N4Q8Tm0DUQ",
+      "publishAt": "2026-12-27T21:20:00Z",
+      "title": "When Outside Creditors Dismantle Family Holdings"
     }
   ],
   "imageDate": "2026-10-20",
@@ -257,6 +257,11 @@
       "t": "The Empire of China Collapsed After 101 Days",
       "at": "2026-12-26T21:20:00Z",
       "v": "AErzM7uzt04"
+    },
+    {
+      "t": "When Outside Creditors Dismantle Family Holdings",
+      "at": "2026-12-27T21:20:00Z",
+      "v": "1N4Q8Tm0DUQ"
     }
   ],
   "usedLongSeeds": [
@@ -316,7 +321,8 @@
         "asset": "clip-02.mp4",
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944380328",
         "startSec": 120.3,
-        "durSec": 23.3
+        "durSec": 23.3,
+        "postedAt": "2026-12-27T04:07:35.567Z"
       },
       {
         "part": 3,
@@ -328,14 +334,14 @@
       }
     ]
   },
-  "clipLastPostDate": "2026-12-26",
+  "clipLastPostDate": "2026-12-27",
   "uploadsToday": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-26T04:07:23.050Z"
+    "checkedAt": "2026-12-27T04:07:27.118Z"
   }
 }
