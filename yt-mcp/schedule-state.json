@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "_jZN6Hpqm7Q",
-        "publishAt": "2026-12-26T23:35:00Z",
-        "title": "Fake app zero returns after quick profit promise"
+        "videoId": "xlbTIcTPiyI",
+        "publishAt": "2026-12-27T23:35:00Z",
+        "title": "Munger 19.8% annual returns outpace market"
       }
     ],
     "imageDate": "2026-10-17",
@@ -253,6 +253,11 @@
         "t": "Fake app zero returns after quick profit promise",
         "at": "2026-12-26T23:35:00Z",
         "v": "_jZN6Hpqm7Q"
+      },
+      {
+        "t": "Munger 19.8% annual returns outpace market",
+        "at": "2026-12-27T23:35:00Z",
+        "v": "xlbTIcTPiyI"
       }
     ],
     "cooldownSeeds": [
@@ -260,7 +265,7 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-25",
+      "date": "2026-12-26",
       "count": 1
     },
     "usedLongSeeds": [
@@ -316,7 +321,8 @@
           "asset": "clip-02.mp4",
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944272244",
           "startSec": 143.7,
-          "durSec": 21.3
+          "durSec": 21.3,
+          "postedAt": "2026-12-27T03:07:21.413Z"
         },
         {
           "part": 3,
@@ -328,12 +334,14 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-26",
+    "clipLastPostDate": "2026-12-27",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-26T03:37:18.401Z"
-    }
+      "checkedAt": "2026-12-27T03:07:16.864Z"
+    },
+    "docFailures": 1,
+    "docFailedDate": "2026-12-27"
   },
   "money-rulebook": {
     "lastRunDate": "2026-10-20",
