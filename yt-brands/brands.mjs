@@ -13,13 +13,13 @@ export const COUNTRY = 'US';
 export const BRANDS = [
   {
     slug: 'quotequarry',
-    label: 'QUOTE QUARRY',
-    handle: '@quotequarry302',
+    label: 'STRONGER BY MORNING',
+    handle: '@strongerbymorning',
     niche: 'Timeless wisdom, self-mastery & human psychology',
     cpmTier: 'main channel',
     accent: '#F5E31C', bg: '#0A0A0A', ink: '#FFFFFF',
-    eyebrow: 'DAILY WISDOM // QUOTE QUARRY',
-    tagline: 'Quarry your best self.',
+    eyebrow: 'MOTIVATIONAL SPEECHES',
+    tagline: 'Speeches that get you back up.',
     keyword: 'timeless wisdom', kwShort: 'daily wisdom', theme: 'Wisdom',
     niches: [
       'human psychology & respect',

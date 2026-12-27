@@ -343,7 +343,7 @@ test('what the phone actually shows for a pipeline problem: channel name, plain 
     message: 'Generation stopped before it started. Nothing was uploaded.',
     action: 'Open Studio, Templates and fix the match.',
   });
-  assert.equal(p.title, 'Quote Quarry: nothing was made today - the template does not fit this channel');
+  assert.equal(p.title, 'Stronger By Morning: nothing was made today - the template does not fit this…');
   assert.equal(p.body, 'Generation stopped before it started. Nothing was uploaded.\n\nWhat to do: Open Studio, Templates and fix the match.');
   assert.ok(!/\[action_required\]|severity:|evidence:|quotequarry/.test(p.title + p.body), 'no developer vocabulary, no slug');
 });

@@ -59,7 +59,7 @@ test('owner 2026-11-15: legacy channels keep their hand-written authority/keywor
   const want = {
     'investors-compass': { authority: 'Market Wisdom', kwShort: 'investing wisdom', theme: 'Investing' },
     'money-rulebook': { authority: 'Money Rules', kwShort: 'money rules', keyword: 'money rules' },
-    quotequarry: { authority: 'Timeless Wisdom', kwShort: 'daily wisdom' },
+    quotequarry: { authority: 'Motivational Speeches', kwShort: 'motivation' },
     'debt-free-doctrine': { authority: 'Old Money Philosophy', theme: 'Quiet Wealth' },
   };
   for (const [slug, fields] of Object.entries(want)) {

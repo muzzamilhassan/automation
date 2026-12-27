@@ -33,7 +33,7 @@ const HASHTAG_FALLBACKS = {
   'investors-compass': '#InvestingPsychology #StockMarket #WealthBuilding',
   'money-rulebook': '#MoneyRules #PersonalFinance #FinancialFreedom',
   'debt-free-doctrine': '#DebtFree #MoneyTips #FinancialFreedom',
-  'quotequarry': '#Stoicism #DailyWisdom #Mindset'
+  'quotequarry': '#MotivationalSpeech #Motivation #Discipline'
 };
 
 function llmJSON(prompt) {

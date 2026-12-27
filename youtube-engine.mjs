@@ -255,7 +255,7 @@ async function renderOverlay(pageId, brand, hook, bodyLines, takeaway, withNarra
   ${hlEls}
   ${bodyEls}
   ${takeawayEl}
-  <text ${anchor} y="1798" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="500" font-size="30" letter-spacing="4" fill="#9A9A9A">${escapeXml(brand.handle || '@quotequarry302')} • DAILY ${escapeXml(brand.kwShort.toUpperCase())}</text>
+  <text ${anchor} y="1798" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="500" font-size="30" letter-spacing="4" fill="#9A9A9A">${escapeXml(brand.handle || '@strongerbymorning')} • DAILY ${escapeXml(brand.kwShort.toUpperCase())}</text>
 </svg>`;
   const file = `${POOL_DIR}/yt-overlay-${pageId}.png`;
   await sharp(Buffer.from(svg)).png().toFile(file);
@@ -1210,7 +1210,7 @@ async function renderSectionCard(pageId, accent, section, handle, kwShort) {
     subLines.forEach((l, i) => els.push(
       `<text ${anchor} y="${y + i * 64}" font-family="'Oswald', 'Arial Narrow', sans-serif" font-size="46" fill="#E8E8E8">${escapeXml(l)}</text>`));
   }
-  els.push(`<text ${anchor} y="1798" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="500" font-size="30" letter-spacing="4" fill="#9A9A9A">${escapeXml(handle || '@quotequarry302')} • DAILY ${escapeXml((kwShort || 'WISDOM').toUpperCase())}</text>`);
+  els.push(`<text ${anchor} y="1798" font-family="'Oswald', 'Arial Narrow', sans-serif" font-weight="500" font-size="30" letter-spacing="4" fill="#9A9A9A">${escapeXml(handle || '@strongerbymorning')} • DAILY ${escapeXml((kwShort || 'WISDOM').toUpperCase())}</text>`);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
   <defs><style>${EMBEDDED_FONTS_CSS}</style></defs>
   ${els.join('\n  ')}

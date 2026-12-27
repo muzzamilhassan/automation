@@ -23,7 +23,7 @@ const PAGE_MAP = new Proxy({}, { get: (_t, slug) => registryFbPageId(String(slug
 // one; these legacy defaults keep the seeded channels byte-identical (their
 // registry kits carry no custom hashtags); the generic set is the last resort.
 const HASHTAGS = {
-  'quotequarry': '#stoicism #dailymotivation #mindset #wisdom #selfimprovement',
+  'quotequarry': '#motivationalspeech #motivation #discipline #mindset #nevergiveup',
   'investors-compass': '#investingpsychology #stockmarket #wealthbuilding #investing #moneymindset',
   'money-rulebook': '#moneyrules #personalfinance #financialfreedom #moneytips #wealth',
   'debt-free-doctrine': '#debtfree #moneytips #financialfreedom #debtpayoff #moneymindset'

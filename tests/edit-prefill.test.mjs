@@ -59,7 +59,7 @@ test('E2 the live Quote Quarry row no longer pre-fills empty slots/tags', () => 
   assert.equal(f.slots, '22:35', 'kit.slots, not the empty registry slots');
   assert.ok(csv(f.tags).length > 0, 'tags come from the brand kit');
   assert.equal(f.voice, 'am_michael');
-  assert.equal(f.eyebrow, 'DAILY WISDOM // QUOTE QUARRY');
+  assert.equal(f.eyebrow, 'MOTIVATIONAL SPEECHES // QUOTE QUARRY');
 });
 
 test('E3 without any brand file the registry kit still wins over the empty top-level fields', () => {

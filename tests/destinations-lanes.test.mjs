@@ -149,7 +149,7 @@ test('T4c ig-crosspost: hashtags resolve registry-first with the existing defaul
   assert.ok(/#motivation #mindset #success/.test(igCrosspostSrc), 'the generic default set stays for channels without any hashtags');
   assert.match(
     igCrosspostSrc,
-    /#stoicism #dailymotivation #mindset #wisdom #selfimprovement/,
+    /#motivationalspeech #motivation #discipline #mindset #nevergiveup/,
     'the legacy-4 caption defaults must stay byte-identical while no custom registry hashtag exists',
   );
 });

@@ -37,7 +37,7 @@ test('T4b reportChannels: the legacy 4 keep byte-identical labels/handles/fbPage
   for (const slug of ['quotequarry', 'investors-compass', 'money-rulebook', 'debt-free-doctrine']) {
     assert.ok(bySlug[slug], `${slug} (live fleet) still reports`);
   }
-  assert.deepEqual([bySlug['quotequarry'].label, bySlug['quotequarry'].handle, bySlug['quotequarry'].fbPageId], ['Quote Quarry', '@quotequarry302', '114550268199751']);
+  assert.deepEqual([bySlug['quotequarry'].label, bySlug['quotequarry'].handle, bySlug['quotequarry'].fbPageId], ['Stronger By Morning', '@strongerbymorning', '114550268199751']);
   assert.deepEqual([bySlug['investors-compass'].label, bySlug['investors-compass'].handle, bySlug['investors-compass'].fbPageId], ["Investor's Compass", '@investorscompasshq', '116157974886564']);
   assert.deepEqual([bySlug['money-rulebook'].label, bySlug['money-rulebook'].handle, bySlug['money-rulebook'].fbPageId], ['The Money Rulebook', '@themoneyrulebook-p4y', '1077306835630491']);
   assert.deepEqual([bySlug['debt-free-doctrine'].label, bySlug['debt-free-doctrine'].handle, bySlug['debt-free-doctrine'].fbPageId], ['Debt-Free Doctrine', '@debtfreedoctrine', '106473735839651']);
