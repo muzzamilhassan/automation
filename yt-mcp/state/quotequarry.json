@@ -1,16 +1,17 @@
 {
-  "lastRunDate": "2026-10-23",
+  "lastRunDate": "2026-12-27",
   "todayTopics": [
     {
-      "at": "2026-10-23",
-      "topic": "Ancient Wisdom for Modern Life: 5 Stoic Rules to Conquer Fear"
+      "at": "2026-12-27",
+      "topic": "speech:losing people you thought would stay"
     }
   ],
   "lastVideos": [
     {
-      "videoId": "Gh_wu_Hc3AA",
-      "publishAt": "2026-12-26T18:35:00Z",
-      "title": "Lock eyes, breathe, and let the moment dissolve"
+      "videoId": "GrT5qqL1HHk",
+      "publishAt": "2026-12-27T18:35:00Z",
+      "title": "LET THEM LEAVE - Motivational Speech",
+      "text": "You thought they would be there for all of it.\n\nYou had already given them a place in the years that have not come yet.\n\nAnd they left on an ordinary day.\n\nYou keep asking what you did.\n\nMaybe nothing.\n\nSome people walk with you to the corner, and that is as far as they go.\n\nIt was real.\n\nIt is also over.\n\nYou can still love them and stop waiting.\n\nTake back the chair.\n\nTake back the evenings.\n\nLet them leave."
     }
   ],
   "deepdiveDate": "2026-12-26",
@@ -28,7 +29,8 @@
     "WALK ALONE. BUILD YOURSELF. BECOME UNSTOPPABLE. | STOICISM Philosophy",
     "The power of silence & solitude—knowing your path.🧘‍♀️🦋💕",
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation",
-    "Ancient Wisdom for Modern Life: 5 Stoic Rules to Conquer Fear"
+    "Ancient Wisdom for Modern Life: 5 Stoic Rules to Conquer Fear",
+    "speech:losing people you thought would stay"
   ],
   "imageDate": "2026-10-20",
   "titleHistory": [
@@ -266,14 +268,19 @@
       "t": "Lock eyes, breathe, and let the moment dissolve",
       "at": "2026-12-26T18:35:00Z",
       "v": "Gh_wu_Hc3AA"
+    },
+    {
+      "t": "LET THEM LEAVE - Motivational Speech",
+      "at": "2026-12-27T18:35:00Z",
+      "v": "GrT5qqL1HHk"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-25",
-    "count": 2
+    "date": "2026-12-26",
+    "count": 1
   },
   "clipQueue": {
     "lastRunId": "51871742377",
@@ -365,6 +372,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-26T02:37:25.434Z"
+    "checkedAt": "2026-12-27T02:37:37.118Z"
   }
 }
