@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "r7L8Qhr55kY",
-      "publishAt": "2026-12-26T00:05:00Z",
-      "title": "How Age Can Affect Our Happiness From Money"
+      "videoId": "mKUAcgeSvQs",
+      "publishAt": "2026-12-28T00:05:00Z",
+      "title": "How a Glass Money Box Reinforces the Act of Saving"
     }
   ],
   "imageDate": "2026-10-18",
@@ -273,6 +273,11 @@
       "t": "How Age Can Affect Our Happiness From Money",
       "at": "2026-12-26T00:05:00Z",
       "v": "r7L8Qhr55kY"
+    },
+    {
+      "t": "How a Glass Money Box Reinforces the Act of Saving",
+      "at": "2026-12-28T00:05:00Z",
+      "v": "mKUAcgeSvQs"
     }
   ],
   "cooldownSeeds": [
@@ -280,9 +285,8 @@
     "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed"
   ],
   "clipQueue": {
-    "lastRunId": "50725614741",
+    "lastRunId": "52054470002",
     "doneRuns": [
-      "43365094869",
       "43910110356",
       "44577056736",
       "44751547867",
@@ -293,49 +297,48 @@
       "48247544326",
       "49074899413",
       "49972913296",
-      "50725614741"
+      "50725614741",
+      "52054470002"
     ],
-    "docTitle": "How silent habits grow real wealth | Money Rules",
-    "createdAt": "2026-12-23T00:35:03.576Z",
+    "docTitle": "How a Glass Jar Stops Overspending | Money Rules",
+    "createdAt": "2026-12-27T05:12:22.830Z",
     "clips": [
       {
         "part": 1,
-        "title": "Personal Temperament Drives Your Financial Choices",
+        "title": "How a Glass Money Box Reinforces the Act of Saving",
         "asset": "clip-01.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807650",
-        "startSec": 26.4,
-        "durSec": 21.8,
-        "postedAt": "2026-12-23T00:35:07.822Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447716",
+        "startSec": 233.3,
+        "durSec": 22.7,
+        "postedAt": "2026-12-27T05:12:26.121Z"
       },
       {
         "part": 2,
-        "title": "Managing a Household Budget Like an Investment Fund",
+        "title": "Addictive Design Leverages the Brain's Reward Circuitry",
         "asset": "clip-02.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807745",
-        "startSec": 240.6,
-        "durSec": 23.8,
-        "postedAt": "2026-12-24T03:37:59.083Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447772",
+        "startSec": 276.1,
+        "durSec": 20.1
       },
       {
         "part": 3,
-        "title": "How Age Can Affect Our Happiness From Money",
+        "title": "Digital Wallets and Higher Overspending Compared to Cash",
         "asset": "clip-03.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/924807836",
-        "startSec": 552.1,
-        "durSec": 20.5,
-        "postedAt": "2026-12-25T03:37:20.504Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447840",
+        "startSec": 10.5,
+        "durSec": 21.8
       }
     ]
   },
-  "clipLastPostDate": "2026-12-25",
+  "clipLastPostDate": "2026-12-27",
   "uploadsToday": {
     "date": "2026-12-26",
-    "count": 1
+    "count": 2
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-27T04:47:10.097Z"
+    "checkedAt": "2026-12-27T05:07:18.705Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
