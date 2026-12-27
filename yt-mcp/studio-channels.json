@@ -291,7 +291,7 @@
         ],
         "label": "Stronger By Morning",
         "slots": [
-          "22:35"
+          "21:05"
         ],
         "voice": "am_michael",
         "docDay": "Tue",
@@ -306,7 +306,7 @@
         ],
         "eyebrow": "MOTIVATIONAL SPEECHES",
         "tagline": "Speeches that get you back up",
-        "longSlot": "14:30",
+        "longSlot": "19:00",
         "storyShape": "full",
         "templateId": "dark-speech",
         "description": "Stronger By Morning makes motivational speeches for people who are tired, stuck or starting again. About discipline, pain, losing people, and getting back up when nobody is clapping. New Shorts every day. Longer speeches every week.",
@@ -341,7 +341,7 @@
       "style": "doc",
       "voice": "en-US-ChristopherNeural",
       "slots": [
-        "18:35"
+        "21:05"
       ],
       "ytDescription": "",
       "ytKeywords": "",
