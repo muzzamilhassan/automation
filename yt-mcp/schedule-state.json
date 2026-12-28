@@ -8,9 +8,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "xlbTIcTPiyI",
-        "publishAt": "2026-12-27T23:35:00Z",
-        "title": "Munger 19.8% annual returns outpace market"
+        "videoId": "LXTEWNnzDlg",
+        "publishAt": "2026-12-28T23:35:00Z",
+        "title": "Real earnings versus imagined profits explained"
       }
     ],
     "imageDate": "2026-10-17",
@@ -258,6 +258,11 @@
         "t": "Munger 19.8% annual returns outpace market",
         "at": "2026-12-27T23:35:00Z",
         "v": "xlbTIcTPiyI"
+      },
+      {
+        "t": "Real earnings versus imagined profits explained",
+        "at": "2026-12-28T23:35:00Z",
+        "v": "LXTEWNnzDlg"
       }
     ],
     "cooldownSeeds": [
@@ -265,7 +270,7 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "count": 1
     },
     "usedLongSeeds": [
@@ -331,15 +336,16 @@
           "asset": "clip-03.mp4",
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944272323",
           "startSec": 340.9,
-          "durSec": 20.4
+          "durSec": 20.4,
+          "postedAt": "2026-12-28T03:07:37.764Z"
         }
       ]
     },
-    "clipLastPostDate": "2026-12-27",
+    "clipLastPostDate": "2026-12-28",
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-27T03:37:05.395Z"
+      "checkedAt": "2026-12-28T03:07:31.881Z"
     }
   },
   "money-rulebook": {
