@@ -203,6 +203,8 @@ test('QD6b: a clip must show what the search is about, not only the place', () =
   assert.equal(quietClipFits(v('a-person-chopping-wood'), 'person chopping firewood'), true);
   assert.equal(quietClipFits(v('anything'), 'old hands table'), true);
   assert.equal(quietClipAllowed(v('denim-jacket-with-pride-pins'), 'old jacket'), false);
+  assert.equal(quietClipAllowed('https://www.pexels.com/video/counting-money-close-up-of-hands-handling-bills-34579090/', 'hands counting cash'), false);
+  assert.equal(quietClipAllowed(v('hands-counting-dollar-bills'), 'hands counting cash'), true);
 });
 
 test('QD6c: every AI film search has a second, built-in one; a firm keeps its whole name', () => {
