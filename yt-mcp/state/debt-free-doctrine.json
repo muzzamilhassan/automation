@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "1N4Q8Tm0DUQ",
-      "publishAt": "2026-12-27T21:20:00Z",
-      "title": "When Outside Creditors Dismantle Family Holdings"
+      "videoId": "Wjyz8HwyVp8",
+      "publishAt": "2026-12-28T21:20:00Z",
+      "title": "Real Assets vs Speculative Financial Paper"
     }
   ],
   "imageDate": "2026-10-20",
@@ -262,6 +262,11 @@
       "t": "When Outside Creditors Dismantle Family Holdings",
       "at": "2026-12-27T21:20:00Z",
       "v": "1N4Q8Tm0DUQ"
+    },
+    {
+      "t": "Real Assets vs Speculative Financial Paper",
+      "at": "2026-12-28T21:20:00Z",
+      "v": "Wjyz8HwyVp8"
     }
   ],
   "usedLongSeeds": [
@@ -330,18 +335,21 @@
         "asset": "clip-03.mp4",
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/944380522",
         "startSec": 448.1,
-        "durSec": 22
+        "durSec": 22,
+        "postedAt": "2026-12-28T04:37:49.188Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-27",
+  "clipLastPostDate": "2026-12-28",
   "uploadsToday": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-27T04:07:27.118Z"
-  }
+    "checkedAt": "2026-12-28T04:37:39.147Z"
+  },
+  "docFailures": 1,
+  "docFailedDate": "2026-12-28"
 }
