@@ -608,5 +608,5 @@ test('yt-deepdive: doc lane wires /context + checkDup with kind doc and keeps it
   // 2026-11-25 facts first: the prompt rides through groundedScript, whose writer is the same seam
   assert.ok(/groundedScript\(\{[\s\S]{0,200}LONG_PROMPT\(b, theme, docPlan\)/.test(src) && src.includes('write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId)'), 'the call site passes the prompt (and topic) + the resolved template id through the brain seam (P5-T2e)');
   assert.ok(src.includes("throw new Error('all script providers failed')"), 'exhausted walks still throw (episode retried next doc day)');
-  assert.ok(src.includes('maxAttempts: 3'), 'the 3-walk escalation ceiling stays');
+  assert.ok(src.includes('maxAttempts: half ? 2 : 3'), 'the 3-walk escalation ceiling stays');
 });

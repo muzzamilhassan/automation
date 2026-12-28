@@ -100,8 +100,8 @@ test('R4: researchBrief never throws; a failing API or model gives null', async 
 test('wiring: research runs only when the template sets quality.research, before the script is written; stored with it', async () => {
   const fs = await import('node:fs');
   const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const gate = dd.indexOf("if (resolveQuality(docTemplate).research === 'on')");
-  assert.ok(gate > 0 && gate < dd.indexOf('const grounded = await groundedScript({'));
+  const gate = dd.indexOf("if (resolveQuality(docTemplate).research === 'on' && !quietFinished)");
+  assert.ok(gate > 0 && gate < dd.indexOf('await groundedScript({'));
   assert.match(dd, /brief: DOC_BRIEF \}\);/);
   assert.match(dd, /research: researchRecord \? \{ brief: researchRecord\.brief/);
   const { validateQuality } = await import('../studio/lib/script-style-schema.mjs');

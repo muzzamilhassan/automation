@@ -403,6 +403,15 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
     const { renderSpeechThumb } = await import('./lib/speech-thumb.mjs');
     return renderSpeechThumb(headline, cleanFrameFile, { label: opts.label || '' });
   }
+  if (opts.thumbDesign && opts.thumbDesign.layout === 'quiet') { // QD9: one photo on the right, few big words on the left
+    try {
+      const { renderQuietThumb } = await import('./lib/quiet-render.mjs');
+      return await renderQuietThumb(headline, cleanFrameFile, { text: opts.text || '', accent: opts.accent });
+    } catch (e) { // never lose the upload to a thumbnail: the deck's layout draws the same photo
+      console.log(`      [thumb] quiet layout failed (${String(e.message).slice(0, 80)}) — left-stack instead`);
+      opts = { ...opts, thumbDesign: { ...opts.thumbDesign, layout: 'left-stack', accent_word: 'last', scrim_tint: '#161817' } };
+    }
+  }
   const accent = opts.accent || '#F5E31C';
   const eyebrow = opts.eyebrow || 'QUOTE QUARRY';
   const b64 = await sharp(cleanFrameFile).resize(1280, 720, { fit: 'cover', position: 'attention' }).jpeg({ quality: 95 }).toBuffer();

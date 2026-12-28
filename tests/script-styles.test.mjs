@@ -42,7 +42,9 @@ const STYLED = { ...LIVE, 'cashflow-challenge-storybook': 'finance-explainer', '
   // 2026-12-26: Word by Word, the editorial deck's script side with its own picture side
   'word-by-word': 'explainer-tech',
   // 2026-12-27: Dark Speech, one speaker to one listener
-  'dark-speech': 'speech' };
+  'dark-speech': 'speech',
+  // 2026-12-28: Quiet Documentary, one true story told calmly
+  'quiet-documentary': 'quiet-story' };
 
 test('K5: every registry entry still validates; every assignable template has its style and the low-bar enforcing reviewer', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {
@@ -128,7 +130,7 @@ test('wiring: the doc lane passes its prompt through applyDocStyle with the temp
   assert.match(src, /const LONG_PROMPT = \(b, theme, docPlan = null\) => applyDocStyle\(`You write premium/);
   assert.match(src, /'Exactly 8 chapters\. Every chapter text MUST be 120-150 words\.'\}`, DOC_STYLE, \{ storytellerRules: STORYTELLER_RULES, brief: DOC_BRIEF \}\);/);
   const set = src.indexOf('DOC_STYLE = resolveStyle(docTemplate,');
-  assert.ok(set > 0 && set < src.indexOf('const grounded = await groundedScript({'), 'the style is resolved before the script is written');
+  assert.ok(set > 0 && set < src.indexOf('await groundedScript({'), 'the style is resolved before the script is written');
 });
 
 test('drafts approve route refuses an invalid script_style / quality before committing (§12.3)', async () => {

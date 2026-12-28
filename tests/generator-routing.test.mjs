@@ -559,7 +559,7 @@ test('yt-deepdive: doc brain routes through the registry — zero hand chain con
 
 test('yt-deepdive: 3-walk escalation config is pinned (commit-2 review follow-up)', () => {
   const src = readSrc('yt-deepdive.mjs');
-  assert.ok(src.includes('maxAttempts: 3'), 'doc brain must keep its 3-walk escalation ceiling — dropping it to 1 must fail the suite');
+  assert.ok(src.includes('maxAttempts: half ? 2 : 3'), 'doc brain must keep its 3-walk escalation ceiling — dropping it to 1 must fail the suite');
   // the exact legacy suffix literal (groq attempt 2/3 wording, kept verbatim)
   assert.ok(src.includes("'\\nReply with the raw JSON object ONLY.'"), 'the exact raw-JSON-only escalation suffix must stay verbatim');
 });

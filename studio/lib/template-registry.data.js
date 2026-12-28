@@ -2230,6 +2230,57 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.0.0', date: '2026-12-27', note: 'First version (owner request 2026-12-27: a dark motivational speech style for long videos, Shorts, thumbnails and scripts). Shorts are written from scratch. Reviewer, packaging, research and clip titles as old-verses-storybook 1.8.0.' }],
   },
 
+  // Owner request 2026-12-28: a calm documentary, film and charcoal cards (docs/superpowers/specs/2026-12-28-quiet-documentary-template.md)
+  'quiet-documentary': {
+    template_id: 'quiet-documentary',
+    version: '1.0.0',
+    script_style: { preset: 'quiet-story' },
+    quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on', clip_titles: 'enforce' },
+    display_name: 'Quiet Documentary',
+    family: 'documentary-frames',
+    niches: ['Old money habits & quiet wealth', 'Personal finance rules & money habits', 'Investing psychology & market wisdom'],
+    formats: ['long'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'quiet', photo: 'stock', accent: '#D8F92F' },
+    doc_presentation: { style: 'quiet', voice: 'en-GB-RyanNeural', music_mood: 'calming', accent: '#D8F92F' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['cold open', 'chapters:8', 'outro'], // 8 x 185–215 words + the opening = about 12 minutes at this voice's pace
+      chapter_min_words: 185,
+      chapter_max_words: 215,
+      beats: [
+        'Opening: one real person, by name, in one concrete moment, and the contrast nobody saw.',
+        'Four plain ideas, one at a time: first in that person\'s life, then in the listener\'s own week.',
+        'The honest part: what luck, time and other people did, and what the story does not promise.',
+        'Three small things to do, none of them about buying or selling anything.',
+        'Back to that person, and a calm last line.',
+      ],
+      hook_classes: ['a-real-person', 'the-quiet-contrast'],
+      title_patterns: ['The Janitor Nobody Noticed', 'What Paying It Back Gave Him', 'She Never Told Anyone'],
+      payoff_rule: 'the last chapter returns to the person of the first line',
+      has_chapters: true,
+      narrative_format: 'chapters',
+      format_label: 'Quiet Documentary (one true story, dim film, charcoal cards)',
+      format_description: 'A calm documentary told by one low British voice. About half of the picture is slow, dimmed film; the other half is plain charcoal cards with one short line, one big number, a name, a list, two bars or a hundred dots, in white with one lime accent. Every word on the screen is the one being spoken. Each video tells one true story of a real person. Thumbnails are one photo and two to five big words.',
+      packaging: { title_suffix: false, description: 'plain' },
+    },
+    variation_rules: [
+      'a different true story per video: the people turn through a list of twenty-four (enforced: the story rotation and the duplicate-title gate)',
+      "no repeated hook across the channel's last 5 videos (enforced: the variation gate similarity)",
+      'no film clip twice in one video while fresh ones are left (enforced: the clip picker)',
+      'every fact, name and number is from a fetched source, and a number is shown only while it is spoken (enforced: the claim check and the planner)',
+    ],
+    review_thumb_pick: true,
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+      disclaimers: ['General education, not financial advice.', 'The film is stock footage (Pexels, Pixabay). It goes with the story; it does not show the real people or places.'],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-28', note: 'First version (owner request 2026-12-28: a calm documentary look with true stories, a British voice and a lime accent). Reviewer, packaging, research and clip titles as dark-speech 1.0.0.' }],
+  },
+
   // ---- REMOVED 2026-11-04 (owner-approved catalog cleanup): 'quote-cards-premium'
   // retired WITH its family — the entry WAS the QQ shorts recipe bound to its own
   // family (owner call: retire the recipe with the family). QQ reverts to its

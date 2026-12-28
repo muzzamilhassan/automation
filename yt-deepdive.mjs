@@ -32,6 +32,10 @@ import { bySlug } from './yt-brands/brands.mjs';
 import { docStoryPlan, docStoryPlanLines, docHookSpec, foreignDocFormat, skipForeignDocFormat } from './lib/doc-template.mjs';
 import { resolveStyle, applyDocStyle, resolveQuality } from './lib/script-styles.mjs';
 import { isSpeechTemplate } from './lib/speech-reel.mjs';
+import { isQuietTemplate, quietPhotoTitle, quietThumbText } from './lib/quiet-plan.mjs';
+import { keepToFacts, quietWrite } from './lib/quiet-write.mjs';
+import { QUIET_BANK, finishedPackaging, finishedScript, nextFinished } from './lib/quiet-bank.mjs';
+import { quietPack, quietSubject, quietTheme } from './lib/quiet-subjects.mjs';
 import { speechLongTheme, speechLongTitle } from './lib/speech-short.mjs';
 import { plainEnglishReport } from './lib/plain-english.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
@@ -143,7 +147,8 @@ const docDedupeChunks = (p) => [{
   text: [p.title, p.intro, ...(Array.isArray(p.chapters) ? p.chapters : []).map(c => c?.text || ''), p.outro]
     .filter(Boolean).join('\n'),
 }];
-async function llmScript(prompt, topic, templateId = null) {
+async function llmScript(prompt, topic, templateId = null, half = null) {
+  if (!half && isQuietTemplate(REGISTRY_META[templateId])) return quietWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // QD7b: two halves
   const jobId = `deepdive:${slug}:${today()}`;
   // #105 Task 7 — /context BEFORE prompt assembly (no-op unless the brain is
   // enabled AND reachable; disabled = byte-identical committed prompt).
@@ -163,8 +168,8 @@ async function llmScript(prompt, topic, templateId = null) {
     slug,
     jobId,
     prompt: ctx && ctx.length ? prompt + brainContextSection(ctx) : prompt,
-    isValidJson: validEpisode,
-    maxAttempts: 3,
+    isValidJson: half || validEpisode,
+    maxAttempts: half ? 2 : 3,
     suffix: '\nReply with the raw JSON object ONLY.',
     dedupe: {
       channel: slug,
@@ -950,7 +955,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // assignment on the normal doc day and the APPROVED ROW's template on a
   // resume (same threading as the disclaimers block).
   const thumbDesign = thumbDesignFor(docTemplateId);
-  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}) };
+  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(thumbDesign?.layout === 'quiet' ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
   // TH5 (spec 2026-12-26-thumbnail-and-opening-match.md): a deck's every frame carries words — clean photos instead, when
   // the template asks (thumb_design.photo 'stock'). None found = the frame grab below, as before.
   if (thumbDesign?.layout === 'speech') { // DS12: the checked faces, whatever look the video itself ended up with
@@ -964,7 +969,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
     try {
       const { fetchThumbPhotos } = await import('./lib/thumb-photos.mjs');
       fs.mkdirSync(work, { recursive: true });
-      thumbPhotos = await fetchThumbPhotos({ title: script.title, kit: { theme: b.theme, niches: b.niches || [] }, dir: work, n: Math.max(1, Math.min(6, Number(process.env.REVIEW_THUMB_CANDIDATES) || 1)),
+      thumbPhotos = await fetchThumbPhotos({ title: thumbDesign.layout === 'quiet' ? quietPhotoTitle(script) : script.title, kit: { theme: b.theme, niches: b.niches || [] }, dir: work, n: Math.max(1, Math.min(6, Number(process.env.REVIEW_THUMB_CANDIDATES) || 1)),
         fetchers: [(o) => fetchPhoto({ ...o, key: process.env.PEXELS_API_KEY }), (o) => fetchPhotoPixabay({ ...o, orientation: 'horizontal', key: process.env.PIXABAY_API_KEY })] });
       console.log(`[long] thumbnail photos: ${thumbPhotos.length}`);
     } catch (e) { console.log(`[long] thumbnail photos skipped (${String(e.message).slice(0, 80)}) — using a frame`); }
@@ -1453,6 +1458,8 @@ console.log(`[long] ${b.label} — premium daily episode`);
 // used are skipped so episodes never circle the same subject.
 let theme = null;
 let longSeed = null;
+let quietStory = null;
+let quietFinished = null;
 await resetStations(); // the doc lane starts from a clean strip
 await station('topic', 'running');
 if (FACTORY_DOC_TOPIC) {
@@ -1464,6 +1471,13 @@ if (FACTORY_DOC_TOPIC) {
   // DS7: a speech is about a pain, not about this week's viral video — its own list of subjects, in turn
   theme = speechLongTheme(Math.floor(Date.now() / 86400000));
   console.log(`[long] speech subject: ${theme}`);
+} else if (isQuietTemplate(docTemplate)) {
+  // QD7: one true story per video, from a list of real people with a page that holds the facts
+  // (finished scripts first: QD7d; then the AI writes, skipping the people those told)
+  quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
+  quietStory = quietFinished ? { who: quietFinished.who, idea: quietFinished.topics[0] } : quietSubject(Math.floor(Date.now() / 86400000), QUIET_BANK.map((q) => q.who));
+  theme = quietTheme(quietStory);
+  console.log(`[long] true story: ${theme}`);
 } else try {
   const { researchTrend } = await import('./trend-research.mjs');
   const tokLong = JSON.parse(process.env[`YT_TOKEN_${slug.toUpperCase().replace(/-/g, '_')}`] || fs.readFileSync(path.resolve(HERE, `yt-mcp/channels/${slug}/token.json`), 'utf8'));
@@ -1495,7 +1509,7 @@ DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaSty
 // 2 searches, video details, question comments) steers the ANGLE, never the facts. OFF unless the template sets
 // quality.research. Any failure = no brief, the lane runs exactly as before (R4).
 let researchRecord = null;
-if (resolveQuality(docTemplate).research === 'on') {
+if (resolveQuality(docTemplate).research === 'on' && !quietFinished) {
   try {
     const { researchBrief, youtubeApi, briefBlock } = await import('./lib/research-brief.mjs');
     const { routeAndCall } = await import('./lib/ai-adapter.mjs');
@@ -1519,13 +1533,14 @@ if (resolveQuality(docTemplate).research === 'on') {
 // DS8: short plain titles repeat easily; the writer sees the used ones and the pick below refuses them
 const usedTitles = isSpeechTemplate(docTemplate) ? await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }) : [];
 const { groundedScript, validQueries } = await import('./lib/grounded-script.mjs');
-const grounded = await groundedScript({
+const grounded = quietFinished ? finishedScript(quietFinished) : await groundedScript({
   // P8 R13: a held-line template also asks for each chapter's key_line and footage ('' for every other template)
   prompt: [LONG_PROMPT(b, theme, docPlan), heldLinePrompt(docPresentation(docTemplate, b)), photoSearchPrompt(docPresentation(docTemplate, b)), usedTitles.length ? `Titles already used (choose a different one): ${usedTitles.slice(0, 30).map((t) => String(t).split(/\s[-|]\s/)[0]).join('; ')}.` : ''].filter(Boolean).join('\n'),
   theme,
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
-  minIntroWords: docPlan && docPlan.hook ? Math.round(docPlan.hook.minWords * 0.85) : 0,
+  minIntroWords: docPlan && docPlan.hook ? Math.round(docPlan.hook.minWords * 0.85) : isQuietTemplate(docTemplate) ? 55 : 0,
+  ...(quietStory ? { makePack: quietPack(quietStory, (await import('./lib/fact-pack.mjs')).buildFactPack) } : {}),
   // E45: a template with a chapter word RANGE gets short chapters retried (85% of its floor); else 0 = unchanged
   chapterTarget: docPlan && docPlan.chapterMaxWords ? Math.round(docPlan.chapterMinWords * 0.85) : 0,
   write: (p) => llmScript(p, longSeed?.title || theme, docTemplateId),
@@ -1549,7 +1564,7 @@ if (!GENERATE_ONLY && grounded.factCheck.status !== 'passed') {
 // a fact failure (C6). Any error leaves the script as is.
 const docQuality = resolveQuality(docTemplate);
 let qualityReview = null;
-if (docQuality.mode !== 'off') {
+if (docQuality.mode !== 'off' && !quietFinished) {
   try {
     const { reviewAndRefine, docToSections, applySections } = await import('./lib/script-pipeline.mjs');
     const { routeAndCall } = await import('./lib/ai-adapter.mjs');
@@ -1578,11 +1593,22 @@ if (docQuality.mode !== 'off') {
   }
 }
 
+// QD7c (quiet documentary): the last words before the title. A sentence about the real person that the facts do not hold is rewritten or removed.
+if (quietStory && !quietFinished) {
+  const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+  const kept = await keepToFacts(script, {
+    facts: (grounded.pack?.facts || []).map((f) => f.text), who: quietStory.who, log: (m) => console.log(m),
+    ask: async (p) => { const r = await routeAndCall('script-gen', { slug, jobId: `facts:${slug}:${today()}`, prompt: p, temperature: 0.3 }); if (!r.ok) throw new Error(r.error || 'no provider answered'); return JSON.parse(String(r.content).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); },
+  });
+  script.intro = kept.script.intro; script.chapters = kept.script.chapters; script.outro = kept.script.outro;
+}
+
 // Script Intelligence Phase 4 (spec §10, P1–P5): typed title variants, thumbnail text, description parts and
 // keywords with provenance, all checked in code. OFF unless the template sets quality.packaging. shadow =
 // stored with the script only; on = the chosen title replaces the episode title (thumbnail and upload follow).
 let packagingRecord = null;
-if (docQuality.packaging !== 'off') {
+if (quietFinished) packagingRecord = finishedPackaging(quietFinished, (b.tags || []).slice(0, 12));
+else if (docQuality.packaging !== 'off') {
   try {
     const { packagingFor } = await import('./lib/packaging.mjs');
     const { routeAndCall } = await import('./lib/ai-adapter.mjs');

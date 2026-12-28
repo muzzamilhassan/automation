@@ -13,7 +13,7 @@ on:
         required: true
         default: "money-rulebook"
       template:
-        description: "registry template id (money-flow-diagram | systems-diagram | lecture-notes-paper | living-map-atlas | editorial-deck | word-by-word | dark-speech) or a template JSON file"
+        description: "registry template id (money-flow-diagram | systems-diagram | lecture-notes-paper | living-map-atlas | editorial-deck | word-by-word | dark-speech | quiet-documentary) or a template JSON file"
         required: true
         default: "money-flow-diagram"
       script:
@@ -152,6 +152,8 @@ jobs:
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/props.json
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/storyboard.json
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/speech-plan.json
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/quiet-plan.json
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/thumb.jpg
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/dryrun.log
           retention-days: 7
           if-no-files-found: error

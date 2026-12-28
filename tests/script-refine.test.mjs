@@ -129,7 +129,7 @@ test('qualityRecord: null when off; compact verdict otherwise', async () => {
 test('wiring: the doc lane runs the review only when the template sets quality.mode, and stores the verdict', async () => {
   const fs = await import('node:fs');
   const dd = fs.readFileSync(new URL('../yt-deepdive.mjs', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const gate = dd.indexOf("if (docQuality.mode !== 'off')");
+  const gate = dd.indexOf("if (docQuality.mode !== 'off' && !quietFinished)");
   const factsFail = dd.indexOf('facts could not be verified — not published');
   const save = dd.indexOf('quality: qualityReview ? (await import(\'./lib/script-pipeline.mjs\')).qualityRecord(qualityReview) : null');
   assert.ok(factsFail > 0 && gate > factsFail, 'the review runs after the facts check');

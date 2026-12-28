@@ -404,7 +404,8 @@ describe('doc_presentation.theme — palette selection is DATA, default-inert', 
     // with their own palette AND planner bias — not colour-only copies; spec 2026-12-23-distinct-looks-t2.md)
     // and + word-by-word (owner 2026-12-26: a new look with its own planner and renderer, spec 2026-12-26-word-by-word-template.md)
     // and + dark-speech (owner 2026-12-27: the speech look with its own renderer and Shorts, spec 2026-12-27-dark-speech-template.md)
-    assert.equal(Object.keys(REGISTRY_META).length, 27, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + editorial-deck + editorial-deck-dark + editorial-deck-ledger + editorial-deck-archive + 5 base families');
+    // and + quiet-documentary (owner 2026-12-28: film and charcoal cards, its own renderer, spec 2026-12-28-quiet-documentary-template.md)
+    assert.equal(Object.keys(REGISTRY_META).length, 28, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + editorial-deck + editorial-deck-dark + editorial-deck-ledger + editorial-deck-archive + 5 base families');
   });
 
   test('the engine THEMES registry carries every named palette', () => {

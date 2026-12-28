@@ -105,3 +105,13 @@ console.log(`[dryrun] video   ${res.final} (${(res.total / 60).toFixed(1)} min)`
 console.log(`[dryrun] music   ${res.music ? res.music.title : 'none'}`);
 if (res.credits) console.log(`[dryrun] pictures\n  ${res.credits.join('\n  ')}`);
 console.log(`[dryrun] chapters\n  ${res.chapterLines.join('\n  ')}`);
+if (pres.style === 'quiet') { // the thumbnail too: same photo search and drawing as the doc lane
+  const { renderYouTubeThumbnail } = await import('../youtube-engine.mjs');
+  const { fetchThumbPhotos } = await import('../lib/thumb-photos.mjs');
+  const { fetchPhoto, fetchPhotoPixabay } = await import('../explainer/assets-photos.mjs');
+  const { quietPhotoTitle } = await import('../lib/quiet-plan.mjs');
+  const photos = await fetchThumbPhotos({ title: quietPhotoTitle(script), kit: { theme: kit.theme, niches: kit.niches || [] }, dir: workDir, n: 1,
+    fetchers: [(o) => fetchPhoto({ ...o, key: process.env.PEXELS_API_KEY }), (o) => fetchPhotoPixabay({ ...o, orientation: 'horizontal', key: process.env.PIXABAY_API_KEY })] });
+  if (photos.length) fs.writeFileSync(path.join(workDir, 'thumb.jpg'), await renderYouTubeThumbnail(script.title, photos[0], { thumbDesign: meta.thumb_design, accent: meta.thumb_design.accent, text: script.thumb_text || '' }));
+  console.log(`[dryrun] thumbnail ${photos.length ? 'thumb.jpg' : 'none (no photo found)'}`);
+}
