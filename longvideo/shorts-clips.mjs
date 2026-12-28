@@ -403,6 +403,7 @@ let clipBrief = '';
 let clipPackaging = false; // packaged clip titles (owner 2026-12-19) when the template has quality.packaging on
 let docPackagingRec = null; // the clipped documentary's checked packaging (descriptions + tags for clips, 2026-12-19)
 let clipEnforce = false; // enforced clip titles (owner 2026-12-19): quality.clip_titles 'enforce' — unchecked titles never go out
+let clipAccent = b.accent; // a template with its own accent (doc_presentation.accent) colours its Shorts too
 let templateHint = null; // does this channel's template render captions? (older lf-meta has no captionsBurnt flag)
 try {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
@@ -410,6 +411,7 @@ try {
   const { clipBriefLines, scriptForDoc } = await import('../lib/clipper.mjs');
   const clipTemplateId = await resolveTemplateId(slug);
   templateHint = templateBurnsCaptions(clipTemplateId ? REGISTRY_META[clipTemplateId] : null);
+  clipAccent = REGISTRY_META[clipTemplateId]?.doc_presentation?.accent || clipAccent;
   if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipPackaging = resolveQuality(REGISTRY_META[clipTemplateId]).packaging === 'on';
   if (clipTemplateId && REGISTRY_META[clipTemplateId]) clipEnforce = clipPackaging && resolveQuality(REGISTRY_META[clipTemplateId]).clip_titles === 'enforce';
   const clipResearch = Boolean(clipTemplateId && REGISTRY_META[clipTemplateId]) && resolveQuality(REGISTRY_META[clipTemplateId]).research === 'on';
@@ -470,7 +472,7 @@ for (let n = 0; n < titled.length; n++) {
   const w = windows[p.index];
   const out = path.join(workDir, `clip-${String(n + 1).padStart(2, '0')}.mp4`);
   const cardPng = path.join(workDir, `card-${n + 1}.png`);
-  await sharp(Buffer.from(cardSvg({ title: p.title, brand: b.label, subline: docTitle(meta), accent: b.accent, bg: b.bg || '#0A0A0A' }))).png().toFile(cardPng);
+  await sharp(Buffer.from(cardSvg({ title: p.title, brand: b.label, subline: docTitle(meta), accent: clipAccent, bg: b.bg || '#0A0A0A' }))).png().toFile(cardPng);
   const winCues = cues.filter((c) => c.start >= w.startSec - 0.5 && c.end <= w.endSec + 0.5);
   let assFile = null;
   if (capPlan.burn) {
@@ -481,7 +483,7 @@ for (let n = 0; n < titled.length; n++) {
     } catch (e) { log(`  [warn] captions skipped: ${String(e.message).slice(0, 60)}`); }
   }
   const headerPng = path.join(workDir, `head-${n + 1}.png`);
-  await sharp(Buffer.from(headerSvg({ title: p.title, brand: b.label, accent: b.accent }))).png().toFile(headerPng);
+  await sharp(Buffer.from(headerSvg({ title: p.title, brand: b.label, accent: clipAccent }))).png().toFile(headerPng);
   cutClip(videoFile, out, w.startSec, w.durSec, assFile, cardPng, headerPng);
   clips.push({ part: n + 1, file: out, title: p.title, startSec: w.startSec, durSec: w.durSec, ...(clipPackaging && docPackagingRec ? { seo: clipSeo({ clipText: w.text, docPackaging: docPackagingRec }) } : {}) });
   log(`✓ clip ${n + 1}: "${p.title}" (${w.startSec}s +${w.durSec}s)`);
