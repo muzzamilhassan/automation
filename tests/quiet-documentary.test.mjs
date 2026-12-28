@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { QUIET, cardFor, cleanSearch, askQuiet, namesIn, numbersSaid, quietClipAllowed, quietGap, quietPhotoTitle, quietShots, quietThumbRows, readQuietChoices, wordStarts, isQuietTemplate } from '../lib/quiet-plan.mjs';
+import { QUIET, cardFor, cleanSearch, askQuiet, namesIn, numbersSaid, quietClipAllowed, quietClipFits, quietGap, quietPhotoTitle, quietShots, quietThumbRows, readQuietChoices, wordStarts, isQuietTemplate } from '../lib/quiet-plan.mjs';
 import { quietVoicePlans } from '../lib/quiet-render.mjs';
 import { QUIET_SUBJECTS, quietPack, quietSubject, quietTheme } from '../lib/quiet-subjects.mjs';
 import { personSentences, subjectWords, buildFactPack } from '../lib/fact-pack.mjs';
@@ -84,7 +84,7 @@ test('QD8: a person gets a name card once and is never searched for', () => {
 test('QD4: the British voice twice, then the local British voice', () => {
   const p = quietVoicePlans({ voice: 'am_fenrir' }, { voice: 'en-GB-RyanNeural' });
   assert.deepEqual(p.map((a) => a[3]), ['en-GB-RyanNeural', 'en-GB-RyanNeural', 'bm_george']);
-  assert.ok(p[0].includes('--pitch=-14') && p[0].includes('0.97'));
+  assert.ok(p[0].includes('--pitch=-14') && p[0].includes('0.92'));
 });
 test('word times survive words the voice splits or joins', () => {
   assert.deepEqual(wordStarts('A well-known man — quiet.', [{ w: 'A', t0: 0, t1: 100 }, { w: 'well', t0: 200, t1: 300 }, { w: 'known', t0: 300, t1: 400 }, { w: 'man', t0: 500, t1: 600 }, { w: 'quiet', t0: 800, t1: 900 }]), [0, 200, 500, 650, 800]);
@@ -188,4 +188,27 @@ test('QD10: Shorts cut from it use the template accent; other templates keep the
   const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8');
   assert.match(src, /clipAccent = REGISTRY_META\[clipTemplateId\]\?\.doc_presentation\?\.accent \|\| clipAccent/);
   assert.equal(src.split('accent: clipAccent').length - 1, 2);
+});
+
+test('QD6b: a clip must show what the search is about, not only the place', () => {
+  const v = (s) => `https://www.pexels.com/video/${s}-12345678/`;
+  assert.equal(quietClipFits(v('close-up-of-creme-brulee-on-a-granite-countertop'), 'receipt on countertop'), false);
+  assert.equal(quietClipFits(v('carvings-on-a-dirty-wall'), 'name engraved on wall'), false);
+  assert.equal(quietClipFits(v('person-interacting-with-piggy-bank-at-souvenir-stall'), 'personal keychain'), false);
+  assert.equal(quietClipFits(v('money-and-coins-on-the-table'), 'paycheck on table'), true);
+  assert.equal(quietClipFits(v('a-person-chopping-wood'), 'person chopping firewood'), true);
+  assert.equal(quietClipFits(v('anything'), 'old hands table'), true);
+  assert.equal(quietClipAllowed(v('denim-jacket-with-pride-pins'), 'old jacket'), false);
+});
+
+test('QD6c: every AI film search has a second, built-in one; a firm keeps its whole name', () => {
+  const says = ['He walked past the bank every morning on his way to the old workshop, and he never told a soul.'];
+  const line = { i: 0, si: 0, say: says[0], startMs: 0, ms: 6000, words: [] };
+  const shots = quietShots([line], [{ key: 'intro', says, no: 0 }], 9, { choices: [{ film: 'man walking past bank' }] });
+  const own = shots.find((s) => s.search === 'man walking past bank');
+  assert.ok(own.alt && own.alt !== own.search);
+  assert.deepEqual([...namesIn(['He bought shares in Pacific Gas and Electric.'])].filter((n) => /Pacific/.test(n)), []);
+  const firm = ['On January 13, 1959, he bought shares in Pacific Gas and Electric.'];
+  assert.equal(quietShots([{ ...line, say: firm[0] }], [{ key: 'intro', says: firm, no: 0 }], 9, {}).some((s) => /Pacific/.test(s.label || '')), false);
+  assert.ok([...namesIn(['He owned Charles L. Webster and Company.'])].includes('Charles L. Webster and Company'));
 });
