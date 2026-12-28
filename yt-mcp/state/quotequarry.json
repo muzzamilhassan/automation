@@ -1,17 +1,17 @@
 {
-  "lastRunDate": "2026-12-27",
+  "lastRunDate": "2026-12-28",
   "todayTopics": [
     {
-      "at": "2026-12-27",
-      "topic": "speech:losing people you thought would stay"
+      "at": "2026-12-28",
+      "topic": "speech:nobody owes you anything, so earn it"
     }
   ],
   "lastVideos": [
     {
-      "videoId": "GrT5qqL1HHk",
-      "publishAt": "2026-12-27T18:35:00Z",
-      "title": "LET THEM LEAVE - Motivational Speech",
-      "text": "You thought they would be there for all of it.\n\nYou had already given them a place in the years that have not come yet.\n\nAnd they left on an ordinary day.\n\nYou keep asking what you did.\n\nMaybe nothing.\n\nSome people walk with you to the corner, and that is as far as they go.\n\nIt was real.\n\nIt is also over.\n\nYou can still love them and stop waiting.\n\nTake back the chair.\n\nTake back the evenings.\n\nLet them leave."
+      "videoId": "6QTdubA4sSs",
+      "publishAt": "2026-12-28T21:05:00Z",
+      "title": "GO AND EARN IT - Motivational Speech",
+      "text": "Nobody owes you a thing.\n\nNot a chance, not a hand, not a thank you.\n\nYou want it? Earn it.\n\nYou want respect? Earn it.\n\nYou want to look in the mirror and like who you see?\n\nYou're going to have to earn that too.\n\nEvery day.\n\nStarting with this one."
     }
   ],
   "deepdiveDate": "2026-12-26",
@@ -30,7 +30,8 @@
     "The power of silence & solitude—knowing your path.🧘‍♀️🦋💕",
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation",
     "Ancient Wisdom for Modern Life: 5 Stoic Rules to Conquer Fear",
-    "speech:losing people you thought would stay"
+    "speech:losing people you thought would stay",
+    "speech:nobody owes you anything, so earn it"
   ],
   "imageDate": "2026-10-20",
   "titleHistory": [
@@ -273,13 +274,18 @@
       "t": "LET THEM LEAVE - Motivational Speech",
       "at": "2026-12-27T18:35:00Z",
       "v": "GrT5qqL1HHk"
+    },
+    {
+      "t": "GO AND EARN IT - Motivational Speech",
+      "at": "2026-12-28T21:05:00Z",
+      "v": "6QTdubA4sSs"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-26",
+    "date": "2026-12-27",
     "count": 1
   },
   "clipQueue": {
@@ -372,6 +378,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-28T03:07:14.176Z"
+    "checkedAt": "2026-12-28T03:37:26.971Z"
   }
 }
