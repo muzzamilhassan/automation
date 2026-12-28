@@ -201,3 +201,30 @@ test('DS12: the thumbnail', () => {
   const l = thumbLines('Stop waiting for them');
   assert.ok(l.length >= 1 && l.length <= 4); assert.match(JSON.stringify(l), /STOP/);
 });
+
+// 28 Dec 2026: "Go And Earn It" (51 words, 18.3 s) was made and then refused by a 20 s floor, twice, so the day had no Short.
+test('DS10: a speech Short may be 12-30 s; every other Short keeps the 20 s floor', async () => {
+  const { shortSecondsRange } = await import('../lib/speech-short.mjs');
+  const speech = speechScript({ title: 'Go And Earn It', lines: SPEECH_BANK[0].lines }, 'speech-bank');
+  assert.deepEqual(shortSecondsRange(speech), { min: 10, max: 60 });
+  assert.equal(shortSecondsRange({ hook: 'x', points: [{ title: 'One', line: 'y' }], closing: 'z' }).min, 20);
+  assert.equal(shortSecondsRange(null).min, 20);
+  // the quickest pace heard so far is 0.36 s a word (18.3 s for 51 words): no finished speech may fall under the floor
+  for (const s of SPEECH_BANK) {
+    const secs = s.lines.join(' ').split(/\s+/).length * 0.3;
+    assert.ok(secs >= shortSecondsRange(speechScript(s, 'speech-bank')).min, `${s.title}: ${secs.toFixed(1)} s`);
+  }
+});
+test('DS10: the maker and both upload checks use that one length rule', () => {
+  const daily = fs.readFileSync(new URL('../yt-daily.mjs', import.meta.url), 'utf8');
+  const render = fs.readFileSync(new URL('../lib/speech-render.mjs', import.meta.url), 'utf8');
+  assert.equal((daily.match(/validateUploadOrSkip\(mp4Path, meta\.title, [^\n]*shortSecondsRange\(script\)\.min\)/g) || []).length, 2);
+  assert.match(render, /shortSecondsRange\(script\)/);
+  assert.doesNotMatch(render, /r\.total < 20/);
+});
+test('a Short that fails is recorded, not lost to a second crash (publishAt lives inside the try)', () => {
+  const daily = fs.readFileSync(new URL('../yt-daily.mjs', import.meta.url), 'utf8');
+  const line = daily.split(/\r?\n/).find((l) => l.includes('title: null, slotError: true'));
+  assert.match(line, /publishAt: slotAt,/);
+  assert.ok(daily.indexOf('let slotAt = null') < daily.indexOf('for (let i = 0; i < slotLimit; i++)'));
+});

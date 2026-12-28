@@ -17,7 +17,7 @@ Template id `dark-speech`. Data only, no channel name in code. No other template
 - DS7 THE long script SHALL follow: name the pain, why it is normal, the turn, what you control, the work, a closing command; 8 parts, about 10 minutes, spoken to "you", short sentences. Facts and quotes stay under the existing facts check.
 - DS8 THE long title SHALL be 2-6 words and be uploaded in capitals with " - Motivational Speech"; duplicate checks use the plain title.
 - DS9 WHEN the channel's Shorts are made from scratch and its template has `short_presentation.style = 'speech'`, THE Shorts writer SHALL write 6-12 short lines (28-85 words). THE code SHALL refuse digits, quotation marks, named people, hashtags and a title already used. A finished speech from `lib/speech-bank.mjs` SHALL be used first, each once, until 10 Feb 2027; the writer gets three of them as examples.
-- DS10 THE Short SHALL be about 12-30 s, vertical, same look and voice.
+- DS10 THE Short SHALL be about 12-30 s, vertical, same look and voice. The upload check accepts 10-60 s for a speech Short (every other Short: 20 s or more).
 - DS11 THE Short SHALL NOT wait for approval and SHALL NOT stop or replace the long-video script: a Short has no facts to check (DS9), so it runs beside the long lane exactly as clip Shorts do. An approved long script SHALL never be rendered as a Short.
 - DS12 THE thumbnail SHALL be one close free-licence face (or a lion) on the right half, 2-6 white capitals on the dark left, the strongest line biggest, small channel name. The photo comes from a checked list and does not repeat until the list is used up. No tear, wound or expression is ever added to a person.
 - DS13 Clip and music credits: music credit in the description as today.

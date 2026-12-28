@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { nextSlotISO } from '../lib/schedule.mjs';
 
@@ -50,4 +51,20 @@ test('#37 full tomorrow-coverage suppresses', () => {
     { videoId: 'v3', publishAt: '2026-10-25T22:35:00Z' },
   ];
   assert.equal(shouldSuppressNext(results, 3, '2026-10-25'), true);
+});
+
+// 28 Dec 2026: a run where every Short broke must stay "not done", so the half-hour catch-up tries again
+import { nothingMade } from '../lib/schedule.mjs';
+test('nothingMade: true only when every slot broke part-way', () => {
+  const broke = { videoId: null, slotError: true };
+  assert.equal(nothingMade([broke]), true);
+  assert.equal(nothingMade([broke, broke]), true);
+  assert.equal(nothingMade([broke, { videoId: 'v1' }]), false);
+  assert.equal(nothingMade([broke, { videoId: null, gateRejected: true }]), false);
+  assert.equal(nothingMade([]), false);
+});
+test('yt-daily: a run where nothing was made does not close the day', () => {
+  const src = fs.readFileSync(new URL('../yt-daily.mjs', import.meta.url), 'utf8');
+  assert.match(src, /if \(!EPISODE_ONLY && !nothingMade\(results\)\)/);
+  assert.match(src, /slotErrorAlertDate === today/);
 });

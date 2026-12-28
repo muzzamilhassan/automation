@@ -31,10 +31,10 @@ const { resolveBrand } = await import('./lib/brand-resolve.mjs');
 const { researchTrend } = await import('./trend-research.mjs');
 const { archiveUpload } = await import('./yt-archive.mjs');
 const { recentUploadTitles, findDup } = await import('./lib/dup-gate.mjs');
-const { shouldSuppressNext } = await import('./lib/schedule.mjs');
+const { shouldSuppressNext, nothingMade } = await import('./lib/schedule.mjs');
 import { nextCounter } from './lib/quota-ledger.mjs';
 import { ownSpeechShorts } from './lib/speech-lane.mjs';
-import { speechShortTopic } from './lib/speech-short.mjs';
+import { speechShortTopic, shortSecondsRange } from './lib/speech-short.mjs';
 import { pickShortSlotSeed } from './lib/shorts-seed.mjs';
 // #106 T5b: the review-seam helpers (pure module — no store/DB at import).
 // #106 P5 T2c (D4): the deterministic-disclaimer helpers ride the same module —
@@ -107,7 +107,7 @@ function channelAuth(forSlug) {
 }
 
 // UPLOAD VALIDATION GATE (hard rule 09-18): a broken render must die here,
-// never on YouTube. Shorts < 20s or garbage titles are skipped fail-closed.
+// never on YouTube. Shorts < 20s (a speech Short: 10s, DS10) or garbage titles are skipped fail-closed.
 function ffprobeSeconds(file) {
   try {
     const r = spawnSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8', shell: process.platform === 'win32' });
@@ -115,9 +115,9 @@ function ffprobeSeconds(file) {
     return Number.isFinite(v) ? v : 0;
   } catch { return 0; }
 }
-function validateUploadOrSkip(file, title, log = () => {}) {
+function validateUploadOrSkip(file, title, log = () => {}, minSecs = 20) {
   const secs = ffprobeSeconds(file);
-  if (secs < 20) { log(`  GATE: rejected (${secs.toFixed(1)}s render < 20s) — upload skipped`); return false; }
+  if (secs < minSecs) { log(`  GATE: rejected (${secs.toFixed(1)}s render < ${minSecs}s) — upload skipped`); return false; }
   const t = String(title || '').trim();
   const garbage = /\|\s*#/.test(t) || t.includes('undefined') || /NaN/.test(t); // case-sensitive NaN — /NaN/i poisoned 'FiNANce' titles
   if (t.length < 10 || !/[a-z]/i.test(t) || garbage) { log(`  GATE: rejected (bad title "${t.slice(0, 40)}") — upload skipped`); return false; }
@@ -261,7 +261,7 @@ async function resumeApprovedScript({ slug, jobId, b }) {
   fs.mkdirSync(`fb-outbox/${slug}`, { recursive: true });
   const mp4Path = `fb-outbox/${slug}/${stamp}.mp4`;
   fs.writeFileSync(mp4Path, out.buffer);
-  if (!validateUploadOrSkip(mp4Path, meta.title, (m) => console.log(m))) {
+  if (!validateUploadOrSkip(mp4Path, meta.title, (m) => console.log(m), shortSecondsRange(script).min)) {
     log('resume: the render failed upload validation — the script STAYS approved (not consumed); fix and redispatch');
     await station('upload', 'skipped', 'render failed the upload check (too short or bad title)');
     try { fs.unlinkSync(mp4Path); } catch { }
@@ -554,12 +554,15 @@ if (RUN_SHORTS) {
     }
   }
   let slotErrors = 0; // #35: a mid-loop throw used to kill the whole run silently
+  let slotAt = null; // this slot's time, readable in the catch below (publishAt lives inside the try)
   for (let i = 0; i < slotLimit; i++) { try {
     if (recoveredSlotIdx.has(i)) {
       console.log(`  slot ${i + 1} already produced (recovered upload intent) — skipped (AC-P4-8)`);
       continue;
     }
+    slotAt = null;
     const publishAt = nextSlotOnDays(b.slots[i], b.shortDays);
+    slotAt = publishAt;
     console.log(`\n[${slug}] short ${i + 1}/${b.slots.length} → goes public ${publishAt}`);
     if (!themesToday[i]) {
       console.log('  ✗ no researched topic (trend research failed) — slot skipped (fail-closed, no static fallback)');
@@ -680,7 +683,7 @@ if (RUN_SHORTS) {
     const mp4Path = `fb-outbox/${slug}/${stamp}.mp4`;
     fs.writeFileSync(mp4Path, out.buffer);
 
-    if (!validateUploadOrSkip(mp4Path, meta.title, (m) => console.log(m))) {
+    if (!validateUploadOrSkip(mp4Path, meta.title, (m) => console.log(m), shortSecondsRange(script).min)) {
       await station('upload', 'skipped', 'render failed the upload check (too short or bad title)');
       if (themesToday[i]?.seed) rejectedSeeds.push(themesToday[i].seed); // cool the source (#91)
       results.push({ videoId: null, publishAt, title: meta.title, gateRejected: true });
@@ -811,7 +814,7 @@ if (RUN_SHORTS) {
       slotErrors++;
       console.log(`  ✗ slot ${i + 1} failed: ${String(e.message).slice(0, 140)} — continuing to next slot`);
       await failOpenStations(e); // the station this slot was on closes failed
-      results.push({ videoId: null, publishAt: publishAt || null, title: null, slotError: true });
+      results.push({ videoId: null, publishAt: slotAt, title: null, slotError: true });
     }
   }
   // #106 T5b SEAM 1 (generate-only): the slot is NOT produced — nothing was
@@ -831,7 +834,7 @@ if (RUN_SHORTS) {
     console.log(`[review] generate-only done: ${generated} script(s) saved awaiting_review, 0 renders, 0 uploads — approve at Studio > Review to resume at render`);
     process.exit(0);
   }
-  if (!EPISODE_ONLY) {
+  if (!EPISODE_ONLY && !nothingMade(results)) { // every slot broke = today stays open for the half-hour catch-up
     // Heal run with produced reels covers the next cycle — suppress the morning
     // full run ONLY when tomorrow's slots are actually covered by healed reels
     // (#37: the old any-result rule suppressed after a reel landed TODAY,
@@ -858,7 +861,10 @@ if (RUN_SHORTS) {
   // truthfully, not yesterday's), the owner gets the push, and the pipeline
   // sees a real failure instead of exit 0.
   if (slotErrors) {
-    try {
+    // catch-up may repeat a broken run for 4 hours: one push a day is enough
+    const told = state[slug]?.slotErrorAlertDate === today;
+    if (!told) { state[slug] = { ...(state[slug] || {}), slotErrorAlertDate: today }; saveState(); }
+    if (!told) try {
       const { sendAlert } = await import('./lib/ntfy-alert.mjs');
       await sendAlert({
         kind: 'problem',
