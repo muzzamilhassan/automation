@@ -357,9 +357,9 @@
     ],
     "lastVideos": [
       {
-        "videoId": "mKUAcgeSvQs",
-        "publishAt": "2026-12-28T00:05:00Z",
-        "title": "How a Glass Money Box Reinforces the Act of Saving"
+        "videoId": "6zRwZcK5Pys",
+        "publishAt": "2026-12-29T00:05:00Z",
+        "title": "Addictive Design Leverages the Brain's Reward Circuitry"
       }
     ],
     "imageDate": "2026-10-18",
@@ -628,6 +628,11 @@
         "t": "How a Glass Money Box Reinforces the Act of Saving",
         "at": "2026-12-28T00:05:00Z",
         "v": "mKUAcgeSvQs"
+      },
+      {
+        "t": "Addictive Design Leverages the Brain's Reward Circuitry",
+        "at": "2026-12-29T00:05:00Z",
+        "v": "6zRwZcK5Pys"
       }
     ],
     "cooldownSeeds": [
@@ -668,7 +673,8 @@
           "asset": "clip-02.mp4",
           "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447772",
           "startSec": 276.1,
-          "durSec": 20.1
+          "durSec": 20.1,
+          "postedAt": "2026-12-28T03:38:08.209Z"
         },
         {
           "part": 3,
@@ -680,15 +686,15 @@
         }
       ]
     },
-    "clipLastPostDate": "2026-12-27",
+    "clipLastPostDate": "2026-12-28",
     "uploadsToday": {
-      "date": "2026-12-26",
-      "count": 2
+      "date": "2026-12-27",
+      "count": 1
     },
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-27T05:07:18.705Z"
+      "checkedAt": "2026-12-28T03:37:59.997Z"
     },
     "usedLongSeeds": [
       "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
