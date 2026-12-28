@@ -171,7 +171,7 @@ export function buildAssCaptions(words, opts = {}) {
   const lines = cues.map((c) => {
     const keyword = c.words.map((w) => w.t).reduce((a, b) => (b.length > a.length ? b : a), '');
     const body = c.words.map((w) => (w.t === keyword && w.t.length > 2
-      ? `{\\c${ASS_YELLOW}}${escAss(w.t)}{\\c${ASS_WHITE}}`
+      ? `{\\c${opts.keyColour || ASS_YELLOW}}${escAss(w.t)}{\\c${ASS_WHITE}}`
       : escAss(w.t))).join(' ');
     const pop = `\\fad(30,30)\\t(0,90,\\fscx114\\fscy114)\\t(90,240,\\fscx100\\fscy100)`;
     return `Dialogue: 0,${assTime(c.start)},${assTime(Math.max(c.end, c.start + 0.35))},Hormozi,,0,0,0,,{\\an5\\pos(${CX},${CY})${pop}}${body}`;

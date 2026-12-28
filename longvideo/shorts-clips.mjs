@@ -477,7 +477,7 @@ for (let n = 0; n < titled.length; n++) {
   let assFile = null;
   if (capPlan.burn) {
     try {
-      const ass = buildAssCaptions(cuesToWords(winCues, w.startSec), { w: 1080, h: 1920, y: CLIP_LAYOUT.captionY });
+      const ass = buildAssCaptions(cuesToWords(winCues, w.startSec), { w: 1080, h: 1920, y: CLIP_LAYOUT.captionY, ...(clipAccent !== b.accent && /^#[0-9a-f]{6}$/i.test(clipAccent) ? { keyColour: `&H00${clipAccent.slice(5, 7)}${clipAccent.slice(3, 5)}${clipAccent.slice(1, 3)}&`.toUpperCase() } : {}) });
       assFile = path.join(workDir, `cap-${n + 1}.ass`);
       fs.writeFileSync(assFile, ass, 'utf8');
     } catch (e) { log(`  [warn] captions skipped: ${String(e.message).slice(0, 60)}`); }

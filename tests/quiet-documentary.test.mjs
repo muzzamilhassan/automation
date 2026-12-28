@@ -188,6 +188,10 @@ test('QD10: Shorts cut from it use the template accent; other templates keep the
   const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8');
   assert.match(src, /clipAccent = REGISTRY_META\[clipTemplateId\]\?\.doc_presentation\?\.accent \|\| clipAccent/);
   assert.equal(src.split('accent: clipAccent').length - 1, 2);
+  const { buildAssCaptions } = await import('../youtube-engine.mjs');
+  const w = [{ w: 'nobody', s: 0, d: 0.4 }, { w: 'knew', s: 0.4, d: 0.4 }];
+  assert.match(buildAssCaptions(w, { keyColour: '&H002FF9D8&' }), /\\c&H002FF9D8&\}NOBODY/);
+  assert.doesNotMatch(buildAssCaptions(w), /2FF9D8/);
 });
 
 test('QD6b: a clip must show what the search is about, not only the place', () => {
