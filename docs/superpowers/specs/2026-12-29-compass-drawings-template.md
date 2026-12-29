@@ -1,8 +1,8 @@
 # Compass Drawings: Manim films for Investor's Compass (owner approval 2026-12-29)
 
 Owner, 29 Dec 2026: "you can use manim for some channels", then "yes make the full private test video for Investor's Compass", then "yes" to building
-that look into the channel, with another private test before anything goes live. Template `compass-drawings`, style `compass`. Long videos only;
-the channel's Shorts stay as they are until the owner decides. Reference film (local): "The Stock That Fell by Half Three Times (and Won)", 5:38.
+that look into the channel, with another private test before anything goes live. Template `compass-drawings`, style `compass`. Long videos and
+Shorts (owner, 29 Dec: "build the shorts in this same look also please"). Reference film (local): "The Stock That Fell by Half Three Times (and Won)", 5:38.
 
 ## Rules
 - **CD1** WHERE a template's `doc_presentation.style` is `compass`, the documentary lane SHALL use `lib/compass-render.mjs`; every other channel and template SHALL work exactly as before.
@@ -17,6 +17,11 @@ the channel's Shorts stay as they are until the owner decides. Reference film (l
 - **CD10** Manim SHALL be installed only in a run that needs it, at a fixed version (0.22.1, Python 3.12). Text only, no LaTeX.
 - **CD11** Finished scripts SHALL be used first, each once; then the AI writes (preset `compass`) and plans the scenes; IF a planned scene is refused THEN built-in rules SHALL draw those sentences.
 - **CD12** Scripts: 750 to 950 words, six chapters, very easy words, facts only from opened primary sources with their year, nothing that says what to buy, "for learning, not financial advice" at the end, one question for the comments.
+
+- **CD13** WHERE `short_presentation.style` is `compass` and the channel makes its own Shorts, the Shorts lane SHALL draw them from scratch in this look, never cut them from a long video.
+- **CD14** A Short SHALL be 1080x1920, 30 to 55 seconds, one idea: a question or paradox in the first 2 seconds, one drawing that grows or changes, one plain lesson, and an end that leads back into the start. No title card.
+- **CD15** A Short's title SHALL stay on top (1 or 2 lines), the drawing in the middle, the spoken words under it with the current word in gold. Nothing that matters SHALL be in the top 200 px, the bottom 420 px or the right 130 px, where the app's own buttons are. (In the job: `tall: true`, `title`, `words:[{w,t0,t1}]`.)
+- **CD16** Finished Shorts (`lib/compass-short-bank.mjs`) SHALL be used first, each once; then the AI writes from a note of lasting facts, and a rate, a year, a name or an amount without "say" that is not in the note SHALL be refused. Each Short SHALL have one scene list under CD3 to CD6, a thumbnail in this look, and the same voice; music ducked as in CD7.
 
 ## Contract (file `lib/compass-plan.mjs` writes it, `manim/compass/film.py` draws it)
 Written scene: `{ s:[first,last], kind, ...fields }`; sentences are counted from 1 in their part. A cue (`on`) is one to three words copied from those
