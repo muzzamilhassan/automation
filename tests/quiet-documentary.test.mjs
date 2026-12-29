@@ -75,6 +75,7 @@ test('QD6: AI answers are checked: real words, real amounts, no names', () => {
 });
 test('QD8: a person gets a name card once and is never searched for', () => {
   assert.deepEqual([...namesIn(['Ronald Read lived in New York.', 'Ronald Read was quiet.'])], ['Ronald Read']);
+  assert.deepEqual([...namesIn(['Oseola McCarty washed clothes on Wall Street.'])], ['Oseola McCarty']);
   assert.equal(plan().filter((x) => x.kind === 'name').length, 1);
   assert.equal(quietPhotoTitle({ title: "Ronald Read's Quiet Fortune", intro: 'Ronald Read was a janitor.', chapters: [] }), 'Quiet Fortune');
   assert.match(REGISTRY_META['quiet-documentary'].safety.disclaimers.join(' '), /stock footage/);

@@ -1,5 +1,5 @@
 // Renders the quiet documentary's pieces: node quiet-render.mjs <job.json>. Run inside explainer/ (its own packages).
-// job = { accent, cards: [{ s, out }], labels: [{ s, out }], thumbs: [{ props, out }] } — cards mp4, labels clear png.
+// job = { accent, tall (1080x1920 cards for a Short), cards: [{ s, out }], labels: [{ s, out }], thumbs: [{ props, out }] } — cards mp4, labels clear png.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,7 +25,7 @@ let at = 0;
 const one = async (w) => {
   const inputProps = w.t === 'thumb' ? { ...w.props, accent: job.accent } : { s: w.s, accent: job.accent };
   const base = { serveUrl, inputProps, puppeteerInstance: browser, timeoutInMilliseconds: 120000, logLevel: 'error' };
-  const composition = await selectComposition({ ...base, id: w.t === 'thumb' ? 'QuietThumb' : 'QuietCard' });
+  const composition = await selectComposition({ ...base, id: w.t === 'thumb' ? 'QuietThumb' : job.tall ? 'QuietTall' : 'QuietCard' });
   if (w.t === 'card') await renderMedia({ ...base, composition, codec: 'h264', crf: 16, muted: true, concurrency: Math.max(1, Math.min(4, cpus - 1)), outputLocation: w.out });
   else await renderStill({ ...base, composition, frame: 0, output: w.out, imageFormat: w.t === 'thumb' ? 'jpeg' : 'png', ...(w.t === 'thumb' ? { jpegQuality: 95 } : {}) });
 };

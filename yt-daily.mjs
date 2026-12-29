@@ -33,7 +33,8 @@ const { archiveUpload } = await import('./yt-archive.mjs');
 const { recentUploadTitles, findDup } = await import('./lib/dup-gate.mjs');
 const { shouldSuppressNext, nothingMade } = await import('./lib/schedule.mjs');
 import { nextCounter } from './lib/quota-ledger.mjs';
-import { ownSpeechShorts } from './lib/speech-lane.mjs';
+import { ownShortsLook } from './lib/speech-lane.mjs';
+import { quietShortTopic } from './lib/quiet-short.mjs';
 import { speechShortTopic, shortSecondsRange } from './lib/speech-short.mjs';
 import { pickShortSlotSeed } from './lib/shorts-seed.mjs';
 // #106 T5b: the review-seam helpers (pure module — no store/DB at import).
@@ -410,8 +411,10 @@ if (RUN_SHORTS) {
   await station('topic', 'running');
   // DS9: a speech template has its own subjects; no trend search (its writer needs none)
   const shortsTemplateId = await resolveTemplateId(slug);
-  const speechShorts = ownSpeechShorts({ slug, shortsSource: 'generated', templateId: shortsTemplateId });
-  if (speechShorts) console.log(`[topics] speech Shorts (${shortsTemplateId}) — subjects come from the template's own list`);
+  const ownLook = ownShortsLook({ slug, shortsSource: 'generated', templateId: shortsTemplateId });
+  const speechShorts = ownLook !== null; // 'speech' or 'quiet' (docs/superpowers/specs/2026-12-29-quiet-shorts.md)
+  const ownTopic = ownLook === 'quiet' ? quietShortTopic : speechShortTopic;
+  if (speechShorts) console.log(`[topics] ${ownLook} Shorts (${shortsTemplateId}) — subjects come from the template's own list`);
   else try {
     page.trend = await researchTrend(slug, channelAuth(slug), [...b.niches, ...b.tags.slice(0, 2)]);
     console.log(`[trend] 🔥 hot: ${page.trend.hotKeywords.slice(0, 6).join(', ')}`);
@@ -475,7 +478,7 @@ if (RUN_SHORTS) {
     console.log(`[desk] used ${deskUsed} user-approved topic(s) — ${deskQueue.length} left in the queue`);
   }
   if (speechShorts) {
-    for (let k = themesToday.length; k < b.slots.length; k++) { const t = speechShortTopic(dayIdx * b.slots.length + k); themesToday.push({ seed: `speech:${t}`, topic: t }); }
+    for (let k = themesToday.length; k < b.slots.length; k++) { const t = ownTopic(dayIdx * b.slots.length + k); themesToday.push({ seed: `${ownLook}:${t}`, topic: t }); }
   } else if (waves.length) {
     const subNicheList = Array.isArray(b.niches) && b.niches.length ? b.niches : [b.niche];
     // 2026-12-23 SHORTS TOPIC FIT (docs/superpowers/specs/2026-12-23-shorts-topic-fit.md):
@@ -649,7 +652,7 @@ if (RUN_SHORTS) {
     try {
       const pool = APPROVED_MUSIC[slug];
       music = pool?.length
-        ? await pickApprovedTrack(pool, ...(speechShorts ? ['epic', { own: false }] : []))
+        ? await pickApprovedTrack(pool, ...(speechShorts ? [ownLook === 'quiet' ? 'calming' : 'epic', { own: false }] : []))
         : (b.musicFeels?.length ? await pickMusicTrack(0, { feels: b.musicFeels }) : null);
       if (music) console.log(`  ♫ ${music.title} (${music.feel || 'mood'})`);
       else if (!pool?.length && !b.musicFeels?.length) console.log('  [music] no pool and no musicFeels — rendering without music');

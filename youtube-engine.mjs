@@ -30,6 +30,8 @@ const POOL_DIR = 'pixabay-pool';
 // THROUGH the adapter (routeAndCall -> applyChannelKeys, capability-filtered)
 // at call time — provider selection never reads env directly anymore.
 import { hasSpeechShorts } from './lib/speech-reel.mjs';
+import { hasQuietShorts } from './lib/quiet-plan.mjs';
+import { isQuietShort, nextQuietShort, quietShortMeta, quietShortProblems, quietShortPrompt, quietShortScript, readQuietShort, QUIET_SHORT_TOPICS } from './lib/quiet-short.mjs';
 import { isSpeechScript, speechMeta, speechScript, speechShortProblems, bankSpeech, speechShortPrompt } from './lib/speech-short.mjs';
 import { resolveBrand as resolveBrandKit } from './lib/brand-resolve.mjs';
 import { loadChannelState, saveChannelState } from './lib/state.mjs';
@@ -1098,8 +1100,35 @@ async function generateSpeechShort(page, brand, topic, opts) {
   return { hook: '', points: [], closing: '', thumbHeadline: `no speech ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
 
+// docs/superpowers/specs/2026-12-29-quiet-shorts.md QS3/QS4: the finished stories first; then a text without any fact in it.
+async function generateQuietShort(page, brand, topic, opts) {
+  const slug = page?.ytSlug || page?.slug || page?.id || null;
+  const recentTitles = opts.recentTitles || [];
+  const ready = !topic || QUIET_SHORT_TOPICS.includes(topic) ? nextQuietShort({ recentTitles }) : null; // an owner's topic is written
+  if (ready) { console.log(`      [YT Script] finished quiet Short: "${ready.title}"`); return quietShortScript(ready, 'quiet-bank'); }
+  const prompt = quietShortPrompt({ topic: topic || QUIET_SHORT_TOPICS[0], audience: brand.audience || '', recentTitles });
+  let why = [];
+  try {
+    for (let round = 1; round <= 3; round++) {
+      const res = await callScriptBrain({
+        slug, jobId: `ytquiet:${slug || 'unknown'}:${new Date().toISOString().slice(0, 10)}`,
+        prompt: why.length ? `${prompt}\n\nYour last version was refused: ${why.join('; ')}. Write a new one that fixes this.` : prompt,
+        isValidJson: (p) => { const bad = quietShortProblems(readQuietShort(p), { recentTitles }); if (bad.length) { why = bad; console.log(`      [YT Script] quiet Short refused: ${bad.join('; ')}`); } return !bad.length; },
+        maxAttempts: 1, injected: opts.injected || null,
+        dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: readQuietShort(p).lines.map((l) => l.split('|')[0].trim()).join('\n') }] },
+      });
+      if (res.ok) { console.log(`      [YT Script] ${res.provider} quiet Short OK: "${res.parsed.title}"`); return quietShortScript(readQuietShort(res.parsed), res.provider); }
+      if (!why.length) break; // nobody answered: a new wording will not help
+    }
+  } catch (e) { console.log(`      [YT Script] quiet writer failed (${String(e?.message || e).slice(0, 80)})`); }
+  const spare = nextQuietShort({ recentTitles });
+  if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished quiet Short "${spare.title}"`); return quietShortScript(spare, 'quiet-bank'); }
+  return { hook: '', points: [], closing: '', thumbHeadline: `no quiet short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
+}
+
 export async function generateYouTubeScript(page, forcedTheme = null, opts = {}) {
   const brand = resolveBrand(page);
+  if (hasQuietShorts(REGISTRY_META[opts.templateId])) return generateQuietShort(page, brand, forcedTheme, opts);
   if (hasSpeechShorts(REGISTRY_META[opts.templateId])) return generateSpeechShort(page, brand, forcedTheme, opts);
   const fallback = fallbackScriptFor(brand);
   // The retired `if (!geminiKey()) return fallback` gate died with the chain
@@ -1341,9 +1370,29 @@ async function renderSpeechScriptShort(page, brand, script, music, opts) {
   return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script, music ? `${music.title} — ${music.credit}` : ''), duration: r.total, thumbDesigns: null };
 }
 
+// QS1/QS7: the quiet Short and its thumbnail(s)
+async function renderQuietScriptShort(page, brand, script, music, opts) {
+  const slug = page.ytSlug || page.slug || page.id;
+  const [{ renderQuietShort, renderQuietThumb }, { docPresentation }, { voiceSettingsFor }] = await Promise.all([
+    import('./lib/quiet-render.mjs'), import('./lib/doc-storybook.mjs'), import('./lib/voice-profile.mjs')]);
+  const meta = REGISTRY_META[opts.templateId || await resolveTemplateId(slug)] || null;
+  console.log(`[YouTube Quiet Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
+  const workDir = path.resolve(POOL_DIR, `quiet-short-${page.id}`);
+  const pres = docPresentation(meta, brand);
+  const n = Math.max(1, Math.min(6, Number(opts?.thumbVariants) || 1));
+  const r = await renderQuietShort({ kit: { ...brand, voiceSpeed: voiceSettingsFor(slug).speed }, script, pres, music, workDir, photos: n });
+  const buffer = fs.readFileSync(r.file);
+  const thumbs = [];
+  try { for (const f of r.photos) thumbs.push(await renderQuietThumb(script.thumbHeadline, f, { accent: pres.accent })); } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }
+  if (opts.keepDir) console.log(`      (kept: ${workDir})`); else fs.rmSync(workDir, { recursive: true, force: true });
+  console.log(`      ✓ Quiet Short rendered (${Math.round(buffer.length / 1024)} KB, ${r.total.toFixed(1)}s)`);
+  return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script, music ? `${music.title} — ${music.credit}` : ''), duration: r.total, thumbDesigns: null };
+}
+
 export async function renderYouTubeScriptShort(page, script, musicOverride = null, opts = {}) {
   const brand = resolveBrand(page);
   if (!brand) throw new Error('no YouTube config for page ' + page?.id);
+  if (isQuietShort(script)) return renderQuietScriptShort(page, brand, script, musicOverride, opts);
   if (isSpeechScript(script)) return renderSpeechScriptShort(page, brand, script, musicOverride, opts);
   console.log(`[YouTube Script Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
   const clip = (await getTopicClip(page, { headline: script.thumbHeadline, insight_body: script.hook })) || await ensurePoolClip(page.id);
@@ -1473,6 +1522,7 @@ export async function renderYouTubeScriptShort(page, script, musicOverride = nul
 
 export function buildScriptMeta(page, script, musicLabel = '') {
   const brand = resolveBrand(page);
+  if (isQuietShort(script)) return quietShortMeta(script, brand, musicLabel);
   if (isSpeechScript(script)) return speechMeta(script, brand, musicLabel);
   const authority = brand.authority || `${brand.niche || 'Daily'} Wisdom`;
   const title = `${titleCase(script.thumbHeadline)} | ${authority}`.replace(/\s+/g, ' ').slice(0, 95);

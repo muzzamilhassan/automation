@@ -2239,11 +2239,12 @@ export const REGISTRY_META = {
     display_name: 'Quiet Documentary',
     family: 'documentary-frames',
     niches: ['Old money habits & quiet wealth', 'Personal finance rules & money habits', 'Investing psychology & market wisdom'],
-    formats: ['long'],
+    formats: ['long', 'short'],
     renderer: 'remotion',
     required_capabilities: ['script-gen', 'tts', 'captions'],
     thumb_design: { layout: 'quiet', photo: 'stock', accent: '#D8F92F' },
     doc_presentation: { style: 'quiet', voice: 'en-GB-RyanNeural', music_mood: 'calming', accent: '#D8F92F' },
+    short_presentation: { style: 'quiet' },
     story_structure: {
       doc_render: 'diagram',
       sections: ['cold open', 'chapters:8', 'outro'], // 8 x 185–215 words + the opening = about 12 minutes at this voice's pace
@@ -2262,7 +2263,7 @@ export const REGISTRY_META = {
       has_chapters: true,
       narrative_format: 'chapters',
       format_label: 'Quiet Documentary (one true story, dim film, charcoal cards)',
-      format_description: 'A calm documentary told by one low British voice. About half of the picture is slow, dimmed film; the other half is plain charcoal cards with one short line, one big number, a name, a list, two bars or a hundred dots, in white with one lime accent. Every word on the screen is the one being spoken. Each video tells one true story of a real person. Thumbnails are one photo and two to five big words.',
+      format_description: 'A calm documentary told by one low British voice. About half of the picture is slow, dimmed film; the other half is plain charcoal cards with one short line, one big number, a name, a list, two bars or a hundred dots, in white with one lime accent. Every word on the screen is the one being spoken. Each video tells one true story of a real person. Shorts are written from scratch as their own small story in the same look, never cut from the long video. Thumbnails are one photo and two to five big words.',
       packaging: { title_suffix: false, description: 'plain' },
     },
     variation_rules: [

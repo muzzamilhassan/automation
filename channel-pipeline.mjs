@@ -594,7 +594,7 @@ const SHORTS_STEP = shortsSource === 'clips' ? 'clips' : 'post'; // #106 T2 step
 // scratch and they hold no facts to approve. So the approval gate is about the LONG script only, as on a clips channel:
 // the Short is made beside it, a hold never stops it, and an approved long script is never made as a Short.
 const OWN_SHORTS = (await import('./lib/speech-lane.mjs')).ownSpeechShorts({ slug, shortsSource, templateId: PREFLIGHT_TEMPLATE?.id || null });
-if (OWN_SHORTS) log('[shorts] speech Shorts: made from scratch each day, beside the long video');
+if (OWN_SHORTS) log('[shorts] own Shorts: made from scratch each day, beside the long video');
 if (process.env.FACTORY_LANE === 'short' && process.env.FACTORY_TOPIC && shortsSource === 'clips') {
   log('[factory] WARN this channel\'s Shorts are clips of its documentary — a Shorts-lane topic is not used (ask for a documentary)');
 }
@@ -720,14 +720,14 @@ async function runOwnShort({ verify = false } = {}) {
     await jobCtl?.finishStep(SHORTS_STEP, 'skipped', 'daily quota budget');
     return;
   }
-  log(`Phase 1 — Making today's speech Short for ${b.label}...`);
+  log(`Phase 1 — Making today's own Short for ${b.label}...`);
   await jobCtl?.startStep(SHORTS_STEP);
   // the resume id and the generate-only flag belong to the long script: the Short's child must not see them
   const held = {};
   for (const k of ['PIPELINE_RESUME_JOB_ID', 'REVIEW_GENERATE_ONLY', 'REVIEW_SCRIPT_SLOT_DATE']) if (process.env[k] !== undefined) { held[k] = process.env[k]; delete process.env[k]; }
   let ok = false;
   try { ok = run('yt-daily.mjs', [slug, '--no-episode', ...(TOPUP_N > 0 ? [`--topup=${TOPUP_N}`] : [])]); } finally { Object.assign(process.env, held); }
-  if (ok) { results.shorts = true; log('✓ Speech Short queued'); await jobCtl?.finishStep(SHORTS_STEP, 'succeeded'); }
+  if (ok) { results.shorts = true; log('✓ Own Short queued'); await jobCtl?.finishStep(SHORTS_STEP, 'succeeded'); }
   else { errors.push('Shorts production failed'); log('✗ Shorts failed'); await jobCtl?.failOpenStations('Shorts production failed'); await jobCtl?.finishStep(SHORTS_STEP, 'failed', 'Shorts production failed'); }
   // a held run ends before the normal check of the uploads (Phase 1b)
   if (verify && ok) log(run('verify-run.mjs', [slug]) ? '✓ Uploads verified on YouTube' : '✗ Upload verification failed — check the alert');
