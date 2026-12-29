@@ -80,6 +80,37 @@
       "fromRegistry": true
     },
     {
+      "slug": "fajrofquran",
+      "ownerEmail": "",
+      "label": "FAJR OF QUR’AN",
+      "handle": "@fajrofquran",
+      "channelId": "UCi0Qztn9WEYLvh7uPEEdAZw",
+      "niche": "",
+      "style": "",
+      "voice": "",
+      "accent": "#38BDF8",
+      "slots": [],
+      "docDay": "",
+      "autopilot": false,
+      "kit": {
+        "label": "FAJR OF QUR’AN",
+        "handle": "@fajrofquran"
+      },
+      "destinations": null,
+      "ytDescription": "Fajr of Qur’an is a channel dedicated to spreading the light, peace, and guidance of the Holy Qur’an. Just as Fajr marks a new beginning, this channel aims to awaken hearts with Qur’anic verses, reflections, reminders, and recitations that bring clarity, hope, and strength to daily life.\n\nOur content is designed to help you:\n\n📖 Connect deeply with the Qur’an\n\n🌙 Strengthen your Iman (faith)\n\n🤍 Find peace through Qur’anic guidance\n\n🌱 Reflect and grow spiritually\n\nWhether you are starting your day or seeking calm in difficult times, Fajr of Qur’an is a reminder that the Qur’an is the true light for every soul.\n\n✨ “Indeed, the Qur’an guides to that which is most upright.” (Qur’an 17:9)\n\n📌 Subscribe and begin your journey with the light of the Qur’an.\n",
+      "ytKeywords": "",
+      "tokenSecret": "YT_TOKEN_FAJROFQURAN",
+      "tokenSecretSaved": true,
+      "subs": 1330,
+      "connectedAt": "2026-12-29T10:32:12.080Z",
+      "consentedAt": null,
+      "consent": null,
+      "autopilotStartedAt": null,
+      "status": "connected · automation wiring pending",
+      "active": true,
+      "fromRegistry": true
+    },
+    {
       "slug": "investors-compass",
       "label": "Investor's Compass",
       "handle": "@investorscompasshq",
