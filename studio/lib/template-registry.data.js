@@ -2230,6 +2230,54 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.0.0', date: '2026-12-27', note: 'First version (owner request 2026-12-27: a dark motivational speech style for long videos, Shorts, thumbnails and scripts). Shorts are written from scratch. Reviewer, packaging, research and clip titles as old-verses-storybook 1.8.0.' }],
   },
 
+  // Owner request 2026-12-29: the Urdu channel "Psychology Tested" (docs/superpowers/specs/2026-12-29-urdu-psychology-template.md)
+  'urdu-psychology': {
+    template_id: 'urdu-psychology',
+    version: '1.0.0',
+    script_style: { preset: 'educational' },
+    quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on', clip_titles: 'enforce' },
+    display_name: 'Urdu Psychology',
+    family: 'documentary-frames',
+    niches: ['Science & how things work'],
+    formats: ['long', 'short'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'urdu' },
+    doc_presentation: { style: 'urdu' },
+    short_presentation: { style: 'urdu' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['question', 'scenes:8', 'closing line'],
+      beats: [
+        'Opening: something people do or say every day, and the question.',
+        'Who tested it, when, with how many people, and the source on the screen.',
+        'What they found, as one picture.',
+        'Our verdict: true, half true or a misunderstanding.',
+        'What to do instead, and one closing line.',
+      ],
+      hook_classes: ['the-everyday-belief', 'the-honest-test'],
+      title_patterns: ['کیا ہم صرف 10 فیصد دماغ استعمال کرتے ہیں؟', 'کیا بھڑاس نکالنے سے غصہ اترتا ہے؟'],
+      payoff_rule: 'the verdict stamp answers the question of the first line',
+      has_chapters: false,
+      narrative_format: 'full_story',
+      format_label: 'Urdu Psychology (popular beliefs, tested)',
+      format_description: 'Popular beliefs about the mind, checked against real studies, in easy Urdu. Drawn people and simple pictures in three colour styles, the source card on the screen, and a verdict stamp. One warm Urdu voice with captions. Only finished scripts that were checked against their sources are used, each once; when none is left nothing is made. Shorts have their own upright scenes and are never cut from the long video.',
+      packaging: { title_suffix: false, title_shapes: true, description: 'plain' },
+    },
+    variation_rules: [
+      'at least five different kinds of scene per video (enforced: the script check)',
+      'a video never opens like the one before it, never has its colour style, and its scene order is at most 60% like any of the last five (enforced: the tests)',
+      'every finished script is used once (enforced: the title check)',
+      'every fact, name and number is from a source page that was opened (checked when the script is written)',
+    ],
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-29', note: 'First version (owner request 2026-12-29, after the two approved videos: same drawings, same Lahore voice, same Urdu letters).' }],
+  },
+
   // Owner request 2026-12-29: AI explained in very easy words, light pages (docs/superpowers/specs/2026-12-29-simple-explainer-template.md)
   'simple-explainer': {
     template_id: 'simple-explainer',

@@ -37,6 +37,8 @@ import { keepToFacts, quietWrite } from './lib/quiet-write.mjs';
 import { isSimpleTemplate } from './lib/simple-plan.mjs';
 import { simpleWrite } from './lib/simple-write.mjs';
 import { SIMPLE_LONG_BANK } from './lib/simple-long-bank.mjs';
+import { isUrduTemplate } from './lib/urdu-script.mjs';
+import { nextUrduDoc, tellBankEmpty, urduDocMeta } from './lib/urdu-lane.mjs';
 import { QUIET_BANK, finishedPackaging, finishedScript, nextFinished } from './lib/quiet-bank.mjs';
 import { quietPack, quietSubject, quietTheme } from './lib/quiet-subjects.mjs';
 import { speechLongTheme, speechLongTitle } from './lib/speech-short.mjs';
@@ -380,6 +382,7 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
         await station('render', 'succeeded');
       }
     } catch (e) {
+      if (isUrduTemplate(sbMeta)) throw e; // UP11: no other look can speak or write Urdu
       // deck fallback guard (docs/superpowers/specs/2026-12-24-deck-fallback-guard.md FG2): a plan that is mostly
       // title cards (provider outage) is HELD — no storybook fallback, no upload; the run records the doc as failed
       // and an approved script stays approved (Studio > Review > Redispatch once the AI answers again).
@@ -1065,8 +1068,9 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // Script Intelligence (owner 2026-12-19): with quality.packaging on, the upload uses the script's checked description
   // parts and tags; chapters stay real-timing, disclaimers still append below; no checked opening = today's text.
   const seoDesc = DOC_PACKAGING?.mode === 'on' ? seoDescription({ pkg: DOC_PACKAGING, label: b.label, chapterLines, hashtags: b.hashtags, docDays: docDaysOf(b), musicCredit: music ? `🎵 ${music.credit}` : null, sourceText: [script.title, script.intro, ...(script.chapters || []).map((c) => c.text), script.outro].join(' ') }) : null;
-  const description = seoDesc ? seoDesc.slice(0, descCap) : baseDescription;
-  const uploadTags = DOC_PACKAGING?.mode === 'on' && Array.isArray(DOC_PACKAGING.tags) && DOC_PACKAGING.tags.length >= 3 ? DOC_PACKAGING.tags : b.tags.slice(0, 12);
+  const urdu = isUrduTemplate(REGISTRY_META[docTemplateId]) ? urduDocMeta(script.title) : null; // UP10
+  const description = urdu ? urdu.description : seoDesc ? seoDesc.slice(0, descCap) : baseDescription;
+  const uploadTags = urdu ? urdu.tags : DOC_PACKAGING?.mode === 'on' && Array.isArray(DOC_PACKAGING.tags) && DOC_PACKAGING.tags.length >= 3 ? DOC_PACKAGING.tags : b.tags.slice(0, 12);
   if (seoDesc) console.log(`[packaging] upload uses the checked description (${description.length} chars) and ${uploadTags.length} tags`);
 
   // 10-05 DUPLICATE TITLE GATE — the "Musonius Rufus" doc went out twice in two
@@ -1091,7 +1095,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
     title: docTitle, jobId: process.env.PIPELINE_JOB_ID || null,
     accessToken: await oauthAccessToken(auth),
     resource: {
-      snippet: { title: docTitle, description: appendDisclaimers(description, docDisclaimers), tags: uploadTags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
+      snippet: { title: docTitle, description: appendDisclaimers(description, docDisclaimers), tags: uploadTags, categoryId: '27', defaultLanguage: urdu?.language || 'en', defaultAudioLanguage: urdu?.language || 'en' },
       status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ answers: scriptDisclosureAnswers(reviewScript), kit: b }) }
     },
     bytes: fs.readFileSync(final), mediaPath: final, publishAt,
@@ -1122,7 +1126,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
     if (fs.existsSync(srtPath)) {
       await yt.captions.insert({
         part: ['snippet'],
-        requestBody: { snippet: { videoId, language: 'en', name: 'English' } },
+        requestBody: { snippet: { videoId, language: urdu?.language || 'en', name: urdu?.captions || 'English' } },
         media: { body: Readable.from(fs.readFileSync(srtPath, 'utf8')), mimeType: 'text/plain' },
       });
       console.log(`[long] captions uploaded (CC from episode.srt)`);
@@ -1466,7 +1470,12 @@ let quietStory = null;
 let quietFinished = null;
 await resetStations(); // the doc lane starts from a clean strip
 await station('topic', 'running');
-if (FACTORY_DOC_TOPIC) {
+if (isUrduTemplate(docTemplate)) { // UP5: finished, checked scripts only, each once; an owner's topic cannot be written by the AI here
+  quietFinished = nextUrduDoc(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
+  if (!quietFinished) { await tellBankEmpty(slug, 'doc'); await station('topic', 'skipped', 'no finished script left'); process.exit(0); }
+  theme = quietFinished.title;
+  console.log(`[long] finished Urdu script: ${theme}`);
+} else if (FACTORY_DOC_TOPIC) {
   // the owner chose the topic: no trend pick, no seed (nothing rotates); the
   // script, review gate, render and upload below run exactly as normal
   console.log(`[factory] documentary topic given by the owner: ${FACTORY_DOC_TOPIC}`);
