@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { googleNarration, groupParts, letters, matchWords } from '../lib/google-voice.mjs';
-import { askScenes, chipsFor, coverAll, headOk, isSpoken, numbersIn, planReport, readScenes, SIMPLE_ICONS, thumbFor, timeScenes, withHeads } from '../lib/simple-plan.mjs';
+import { askScenes, chipsFor, coverAll, headOk, isSpoken, numbersIn, planReport, readScenes, ruleScene, SIMPLE_ICONS, thumbFor, timeScenes, withHeads, writtenScenes } from '../lib/simple-plan.mjs';
 import { SIMPLE_SHORTS } from '../lib/simple-short-bank.mjs';
 import { SIMPLE_NOTES, isSimpleShort, nextSimpleShort, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortSays, simpleShortScript } from '../lib/simple-short.mjs';
 import { measureEnglish } from '../lib/plain-english.mjs';
@@ -121,4 +121,42 @@ test('SE7c: the finished long videos are whole, easy and used once', async () =>
     const m = measureEnglish([s.intro, ...s.chapters.map((c) => c.text), s.outro].join(' '), { glossary: ['ai', 'token', 'tokens', 'data center'] }); assert.ok(m.coverage >= 0.97, `${b.title}: ${m.coverage}`); assert.ok(finishedPackaging(b).ok);
   }
   assert.equal(nextFinished([], SIMPLE_LONG_BANK).title, SIMPLE_LONG_BANK[0].title); assert.equal(nextFinished(SIMPLE_LONG_BANK.map((b) => `${b.title} | X`), SIMPLE_LONG_BANK), null);
+});
+
+test('SE3: a year, a month and separate number words are never added together', () => {
+  const f = (s) => numbersIn(s.split(' ')).map((x) => x.text);
+  assert.deepEqual(f('in December 2026 three models cost five times more'), ['2026', '3', '5']);
+  assert.deepEqual(f('OpenAI, in December 2026. For three of its models, one slice out costs five times as much'), ['2026', '3', '5']);
+  assert.deepEqual(f('between one hundred and two hundred pages'), ['100', '200']); assert.deepEqual(f('in nineteen ninety-five and twenty twenty-six'), ['1995', '2026']);
+  assert.deepEqual(f('one million three models'), ['1 million', '3']); assert.deepEqual(f('one thousand two hundred'), ['1,200']); assert.deepEqual(f('two hundred and five pages, 2,026 pages'), ['205', '2,026']);
+});
+test('SE3: the rules draw no year, no day of a month and no number without its thing', async () => {
+  const big = (...says) => { const s = ruleScene(says, 0, says.length - 1); return s.kind === 'big' ? s.items.map((x) => `${x.value} ${x.label}`.trim()) : []; };
+  assert.deepEqual(big('So the price list is different here.', 'We looked at the prices of OpenAI, in December 2026.'), []);
+  assert.deepEqual(big('It opened on December 15 in the city.'), []); assert.deepEqual(big('You sent only ten.'), []);
+  assert.deepEqual(big('Add them all up, and he has read fifty-five pages.', 'You sent only ten.'), ['55 pages']);
+});
+test('SE4b: written scenes are used without the AI, and a fault in them is found', async () => {
+  const says = ['You send ten messages.', 'The AI reads fifty-five pages.', 'That is a lot.'];
+  const good = [{ s: [1, 2], kind: 'big', head: 'It *reads* more', items: [{ on: 'ten', label: 'messages', icon: 'message-2', value: '10' }, { on: 'fifty-five', label: 'pages', icon: 'file-text', value: '55' }] }, { s: [3, 3], kind: 'say', head: '', icon: 'eye', items: [] }];
+  assert.deepEqual(writtenScenes(good, says).problems, []); assert.equal(writtenScenes(good, says).scenes.length, 2);
+  const bad = (f) => { const c = JSON.parse(JSON.stringify(good)); f(c); return writtenScenes(c, says).problems.join('; '); };
+  assert.match(bad((c) => c.pop()), /sentence 3/); assert.match(bad((c) => { c[0].s = [1, 1]; }), /./); assert.match(bad((c) => { c[1].s = [2, 3]; }), /sentence/);
+  assert.match(bad((c) => { c[0].items[1].value = '56'; }), /56/); assert.match(bad((c) => { c[0].head = 'It reads 90 pages'; }), /90/); assert.match(bad((c) => { c[0].items[0].sub = 'very expensive'; }), /expensive/); assert.match(bad((c) => { c[1].icon = 'egg'; }), /egg/);
+  let asked = 0; const parts = [{ key: 'a', title: 'A', says }, { key: 'b', title: 'B', says: ['You go home.'] }];
+  const got = await askScenes(parts, { ready: [writtenScenes(good, says).scenes, null], call: async () => { asked++; return { scenes: [{ s: [1, 1], kind: 'say', icon: 'home' }] }; } });
+  assert.equal(asked, 1); assert.equal(got[0].length, 2); assert.equal(got[1].length, 1);
+});
+test('SE4b: every finished long video brings its own pictures, each sentence covered, nothing still for long', async () => {
+  const { SIMPLE_LONG_BANK, finishedScenes } = await import('../lib/simple-long-bank.mjs'); const { diagramSkeleton } = await import('../lib/diagram-plan.mjs'); const { finishedScript } = await import('../lib/quiet-bank.mjs');
+  for (const b of SIMPLE_LONG_BANK) {
+    const parts = diagramSkeleton(JSON.parse(JSON.stringify(finishedScript(b).script))).map((p) => ({ key: p.key, title: p.title, says: p.sentences }));
+    const log = []; const ready = finishedScenes(parts, (m) => log.push(m)); assert.deepEqual(log, []); assert.equal(ready.length, 9); assert.ok(ready.every(Boolean), b.title);
+    let at = 0.5; const lines = parts.flatMap((p, si) => { const l = speak(p.says, si, at); at = (l.at(-1).startMs + l.at(-1).ms) / 1000 + 1.3; return l; });
+    const scenes = timeScenes(parts, lines, ready, at);
+    assert.ok(planReport(scenes).worst <= 4.2, `${b.title}: ${planReport(scenes).worst}s: ${JSON.stringify(scenes.filter((s) => planReport([s]).worst > 4.2).map((s) => s.toks.map((t) => t.w).join(' ')))}`);
+    for (const s of scenes) if (s.kind === 'flow') s.items.forEach((x, i) => assert.ok(!i || x.t >= s.items[i - 1].t, `${s.head}: ${x.label} comes too early`));
+    for (let i = 2; i < scenes.length; i++) assert.ok(new Set(scenes.slice(i - 2, i + 1).map((s) => s.kind)).size > 1, `three times ${scenes[i].kind}: ${scenes[i].head}`);
+    const other = parts.map((p, i) => (i === 3 ? { ...p, says: [...p.says.slice(0, -1), 'A new sentence.'] } : p)); assert.equal(finishedScenes(other)[3], null); assert.ok(finishedScenes(other)[2]);
+  }
 });

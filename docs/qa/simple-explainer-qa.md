@@ -17,3 +17,4 @@ Spec: docs/superpowers/specs/2026-12-29-simple-explainer-template.md
 | 10 | SE12 | Full test suite | Nothing new fails | |
 | 11 | SE1 to SE11 | Private GitHub run with the real voice: long video, Short, thumbnail | All three made, good picture and sound | |
 | 12 | all | First real long video and first real Short on the channel | Look and sound like the samples | |
+| 13 | SE3b, SE4b | Automatic tests, then draw every picture of "What Happens When You Press Send" and look at all of them | Each picture shows what the voice says at that moment; no made-up or half-counted number; nothing still for more than about 4 seconds | 29 Dec: tests pass; 91 pictures drawn with made-up word times and looked at; longest still moment 3.4 s. Not yet checked with the real voice |
