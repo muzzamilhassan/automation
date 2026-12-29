@@ -10,5 +10,5 @@
 | 6 | The thumbnail is readable when small | looked at 168 px | PASS |
 | 7 | An AI-written one with a number, a name or advice is refused | tests | PASS |
 | 8 | Nothing else changed: Dark Speech, clips, the long video | full test suite | PASS: full suite, 0 failures |
-| 9 | The panel switch: Shorts "Made fresh each day", nothing else moved | `tests/channel-voice-shorts` rehearsal, then for real | |
-| 10 | The first real Short on YouTube before it is public | run log, video, thumbnail, description | |
+| 9 | The panel switch: Shorts "Made fresh each day", nothing else moved | `tests/channel-voice-shorts` rehearsal, then for real | PASS 29 Dec 09:39 PKT: rehearsal, then saved (974b16c8); readiness 7/7, only DFD changed |
+| 10 | The first real Short on YouTube before it is public | run log, video, thumbnail, description | PASS 29 Dec for the video, with two gaps: run 52452007727, awMAOszU1TM "The Man In The Old Jacket", 37.9 s, 1080x1920, -15.8 LUFS, peak -1.8 dB, public 30 Dec 02:20 PKT; the uploaded file was watched as frames. Log says the thumbnail was set. NOT looked at: the thumbnail and description on YouTube itself |
