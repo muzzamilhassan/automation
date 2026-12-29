@@ -32,6 +32,8 @@ const POOL_DIR = 'pixabay-pool';
 import { hasSpeechShorts } from './lib/speech-reel.mjs';
 import { hasQuietShorts } from './lib/quiet-plan.mjs';
 import { hasSimpleShorts } from './lib/simple-plan.mjs';
+import { hasUrduShorts } from './lib/urdu-script.mjs';
+import { findUrduShort, nextUrduShort, tellBankEmpty, urduShortMeta } from './lib/urdu-lane.mjs';
 import { isSimpleShort, nextSimpleShort, noteFor, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortPrompt, simpleShortScript, SIMPLE_SHORT_TOPICS } from './lib/simple-short.mjs';
 import { isQuietShort, nextQuietShort, quietShortMeta, quietShortProblems, quietShortPrompt, quietShortScript, readQuietShort, QUIET_SHORT_TOPICS } from './lib/quiet-short.mjs';
 import { isSpeechScript, speechMeta, speechScript, speechShortProblems, bankSpeech, speechShortPrompt } from './lib/speech-short.mjs';
@@ -407,6 +409,7 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
     const { renderSpeechThumb } = await import('./lib/speech-thumb.mjs');
     return renderSpeechThumb(headline, cleanFrameFile, { label: opts.label || '' });
   }
+  if (opts.thumbDesign && opts.thumbDesign.layout === 'urdu') return (await import('./lib/urdu-render.mjs')).renderUrduThumb(headline); // UP9; no other look can write Urdu
   if (opts.thumbDesign && opts.thumbDesign.layout === 'simple') { // SE10: big words and one icon on the light page; no photo
     try {
       const { renderSimpleThumb } = await import('./lib/simple-render.mjs');
@@ -1162,8 +1165,17 @@ async function generateSimpleShort(page, brand, topic, opts) {
   return { hook: '', points: [], closing: '', thumbHeadline: `no simple short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
 
+// docs/superpowers/specs/2026-12-29-urdu-psychology-template.md UP5: finished scripts only. None left = the caller skips the slot.
+async function generateUrduShort(page, opts) {
+  const ready = nextUrduShort(opts.recentTitles || []);
+  if (ready) { console.log(`      [YT Script] finished Urdu Short: "${ready.thumbHeadline}"`); return ready; }
+  await tellBankEmpty(page?.ytSlug || page?.slug || page?.id, 'short');
+  return { hook: '', points: [], closing: '', thumbHeadline: `no urdu short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' };
+}
+
 export async function generateYouTubeScript(page, forcedTheme = null, opts = {}) {
   const brand = resolveBrand(page);
+  if (hasUrduShorts(REGISTRY_META[opts.templateId])) return generateUrduShort(page, opts);
   if (hasSimpleShorts(REGISTRY_META[opts.templateId])) return generateSimpleShort(page, brand, forcedTheme, opts);
   if (hasQuietShorts(REGISTRY_META[opts.templateId])) return generateQuietShort(page, brand, forcedTheme, opts);
   if (hasSpeechShorts(REGISTRY_META[opts.templateId])) return generateSpeechShort(page, brand, forcedTheme, opts);
@@ -1443,9 +1455,22 @@ async function renderSimpleScriptShort(page, brand, script, opts) {
   return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script), duration: r.total, thumbDesigns: null };
 }
 
+// UP8: the upright Urdu Short; its thumbnail is a picture of the Short itself.
+async function renderUrduScriptShort(page, entry, opts) {
+  const { renderUrduShort, urduShortStill } = await import('./lib/urdu-render.mjs');
+  console.log(`[YouTube Urdu Short] ${entry.slug} ("${entry.title}")...`);
+  const workDir = path.resolve(POOL_DIR, `urdu-short-${page.id}`);
+  const r = await renderUrduShort({ title: entry.title, workDir });
+  const buffer = fs.readFileSync(r.file), thumb = await urduShortStill(r, workDir);
+  if (opts.keepDir) console.log(`      (kept: ${workDir})`); else fs.rmSync(workDir, { recursive: true, force: true });
+  return { buffer, thumb, thumbs: thumb ? [thumb] : [], meta: urduShortMeta(entry), duration: r.total, thumbDesigns: null };
+}
+
 export async function renderYouTubeScriptShort(page, script, musicOverride = null, opts = {}) {
   const brand = resolveBrand(page);
   if (!brand) throw new Error('no YouTube config for page ' + page?.id);
+  const urdu = findUrduShort(script);
+  if (urdu) return renderUrduScriptShort(page, urdu, opts);
   if (isSimpleShort(script)) return renderSimpleScriptShort(page, brand, script, opts);
   if (isQuietShort(script)) return renderQuietScriptShort(page, brand, script, musicOverride, opts);
   if (isSpeechScript(script)) return renderSpeechScriptShort(page, brand, script, musicOverride, opts);
@@ -1577,6 +1602,8 @@ export async function renderYouTubeScriptShort(page, script, musicOverride = nul
 
 export function buildScriptMeta(page, script, musicLabel = '') {
   const brand = resolveBrand(page);
+  const urdu = findUrduShort(script);
+  if (urdu) return urduShortMeta(urdu);
   if (isSimpleShort(script)) return simpleShortMeta(script, brand);
   if (isQuietShort(script)) return quietShortMeta(script, brand, musicLabel);
   if (isSpeechScript(script)) return speechMeta(script, brand, musicLabel);

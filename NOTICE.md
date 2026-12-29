@@ -20,3 +20,8 @@ the level of a word that is on it.
 ## Fonts of the simple explainer template
 
 EB Garamond, Inter and JetBrains Mono (`explainer/public/fonts/`) are used under the SIL Open Font License 1.1.
+
+## Fonts of the Urdu psychology template
+
+Noto Nastaliq Urdu, Atkinson Hyperlegible Next, Barlow Condensed and IBM Plex Mono (`explainer/public/fonts/urdu/`) are
+used under the SIL Open Font License 1.1.

@@ -122,7 +122,7 @@ function validateUploadOrSkip(file, title, log = () => {}, minSecs = 20) {
   if (secs < minSecs) { log(`  GATE: rejected (${secs.toFixed(1)}s render < ${minSecs}s) — upload skipped`); return false; }
   const t = String(title || '').trim();
   const garbage = /\|\s*#/.test(t) || t.includes('undefined') || /NaN/.test(t); // case-sensitive NaN — /NaN/i poisoned 'FiNANce' titles
-  if (t.length < 10 || !/[a-z]/i.test(t) || garbage) { log(`  GATE: rejected (bad title "${t.slice(0, 40)}") — upload skipped`); return false; }
+  if (t.length < 10 || !/\p{L}/u.test(t) || garbage) { log(`  GATE: rejected (bad title "${t.slice(0, 40)}") — upload skipped`); return false; }
   return true;
 }
 
@@ -285,7 +285,7 @@ async function resumeApprovedScript({ slug, jobId, b }) {
     title: meta.title, jobId: process.env.PIPELINE_JOB_ID || null,
     accessToken: await oauthAccessToken(ytAuth),
     resource: {
-      snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), resumeDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
+      snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), resumeDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: meta.language || 'en', defaultAudioLanguage: meta.language || 'en' },
       status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ answers: scriptDisclosureAnswers(found.script), kit: b }) }
     },
     bytes: out.buffer, mediaPath: mp4Path, publishAt,
@@ -326,7 +326,7 @@ async function resumeApprovedScript({ slug, jobId, b }) {
   if (out.thumb) { try { await yt.thumbnails.set({ videoId, media: { body: Readable.from(out.thumb) } }); console.log('  ✓ thumbnail set (candidate 1)'); await station('thumbnail', 'succeeded'); } catch (e) { await station('thumbnail', 'failed', e); } }
   else await station('thumbnail', 'skipped', 'no thumbnail rendered');
   try {
-    await yt.commentThreads.insert({ part: 'snippet', requestBody: { snippet: { videoId, topLevelComment: { snippet: { textOriginal: `Which one hit hardest? 👇 Subscribe for daily ${b.kwShort}.` } } } } });
+    await yt.commentThreads.insert({ part: 'snippet', requestBody: { snippet: { videoId, topLevelComment: { snippet: { textOriginal: meta.comment || `Which one hit hardest? 👇 Subscribe for daily ${b.kwShort}.` } } } } });
   } catch { }
   let archivedOk = false;
   try {
@@ -414,7 +414,7 @@ if (RUN_SHORTS) {
   const shortsTemplateId = await resolveTemplateId(slug);
   const ownLook = ownShortsLook({ slug, shortsSource: 'generated', templateId: shortsTemplateId });
   const speechShorts = ownLook !== null; // 'speech' or 'quiet' (docs/superpowers/specs/2026-12-29-quiet-shorts.md)
-  const ownTopic = ownLook === 'simple' ? simpleShortTopic : ownLook === 'quiet' ? quietShortTopic : speechShortTopic;
+  const ownTopic = ownLook === 'urdu' ? (turn) => `finished Urdu Short ${turn}` : ownLook === 'simple' ? simpleShortTopic : ownLook === 'quiet' ? quietShortTopic : speechShortTopic;
   if (speechShorts) console.log(`[topics] ${ownLook} Shorts (${shortsTemplateId}) — subjects come from the template's own list`);
   else try {
     page.trend = await researchTrend(slug, channelAuth(slug), [...b.niches, ...b.tags.slice(0, 2)]);
@@ -652,7 +652,7 @@ if (RUN_SHORTS) {
     // until the user picks keepers (the original music-engine behavior).
     try {
       const pool = APPROVED_MUSIC[slug];
-      music = ownLook === 'simple' ? null : pool?.length // SE11: this look is voice only
+      music = ownLook === 'simple' || ownLook === 'urdu' ? null : pool?.length // SE11: this look is voice only
         ? await pickApprovedTrack(pool, ...(speechShorts ? [ownLook === 'quiet' ? 'calming' : 'epic', { own: false }] : []))
         : (b.musicFeels?.length ? await pickMusicTrack(0, { feels: b.musicFeels }) : null);
       if (music) console.log(`  ♫ ${music.title} (${music.feel || 'mood'})`);
@@ -718,7 +718,7 @@ if (RUN_SHORTS) {
       title: meta.title, jobId: process.env.PIPELINE_JOB_ID || null,
       accessToken: await oauthAccessToken(ytAuth),
       resource: {
-        snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), templateDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: 'en', defaultAudioLanguage: 'en' },
+        snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), templateDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: meta.language || 'en', defaultAudioLanguage: meta.language || 'en' },
         status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ kit: b }) }
       },
       bytes: out.buffer, mediaPath: mp4Path, publishAt,
@@ -767,7 +767,7 @@ if (RUN_SHORTS) {
     // an unrelated approved script is never retired with this video's id).
     await writeBackVideoIdFor(slug, videoId, 'short', today);
     try {
-      await yt.commentThreads.insert({ part: 'snippet', requestBody: { snippet: { videoId, topLevelComment: { snippet: { textOriginal: `Which one hit hardest? 👇 Subscribe for daily ${b.kwShort}.` } } } } });
+      await yt.commentThreads.insert({ part: 'snippet', requestBody: { snippet: { videoId, topLevelComment: { snippet: { textOriginal: meta.comment || `Which one hit hardest? 👇 Subscribe for daily ${b.kwShort}.` } } } } });
     } catch { }
     // archive the render (GitHub Release asset, <videoId>.mp4) so the recycler
     // never needs to download from YouTube
