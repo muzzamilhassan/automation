@@ -23,3 +23,14 @@ Kept, because something still uses it: `hf-proof/assets/luxury-pad-01.mp3` (move
 | 3 | Every script that a remaining job starts still exists | PASS 29 Dec: none missing, no import points to a removed file |
 | 4 | Test Suite job on GitHub after the push | PASS 29 Dec, run 52529328064 |
 | 5 | The next Channel Autopilot run after the push ends well | PASS 29 Dec, run 52532013749 (and Social publisher 52531251016) |
+
+## Step 2: the 12 channels that were never started (owner yes, 29 Dec)
+
+Removed from `lib/brands.json` and `yt-brands/` (entries, avatars, banners, watermarks), with the old import script, its test and the old 15-channel guide. Restore point: tag `before-parked-channels-removed-2026-12-29`. Not touched: the YouTube channels themselves and their saved sign-ins in GitHub.
+
+| # | Check | Result |
+|---|---|---|
+| 6 | The database holds nothing for these 12 | PASS 29 Dec: no row in any table |
+| 7 | Full test suite | PASS 29 Dec, local: only the 5 known files fail (packages missing in this copy) |
+| 8 | Test Suite job on GitHub | |
+| 9 | The next Channel Autopilot run ends well | |

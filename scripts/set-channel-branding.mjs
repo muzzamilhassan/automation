@@ -21,6 +21,15 @@ export function planBranding({ kit, channel }) {
   return { ok: true, channel: { ...channel.brandingSettings?.channel, description, keywords, country: kit.country } };
 }
 
+/** A kit with only "remove": take these words out of the live description and change nothing else. */
+export function planRemoval({ kit, channel }) {
+  if (!channel || channel.id !== kit.channelId) return { ok: false, reason: 'the sign-in belongs to another channel' };
+  const live = channel.brandingSettings?.channel || {};
+  const description = kit.remove.reduce((d, x) => d.split(x).join(''), live.description || '');
+  if (!description.trim()) return { ok: false, reason: 'nothing would be left of the description' };
+  return { ok: true, changed: description !== live.description, channel: { ...live, description } };
+}
+
 async function main([file, flag]) {
   if (!/^yt-brands\/kits\/[a-z0-9-]+\.json$/.test(file || '')) throw new Error('usage: set-channel-branding.mjs yt-brands/kits/<name>.json [--apply]');
   const kit = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -33,6 +42,15 @@ async function main([file, flag]) {
   const read = async () => (await yt.channels.list({ part: ['snippet', 'brandingSettings', 'status'], mine: true })).data.items?.[0];
   const now = await read();
   console.log(`[branding] now: ${now?.snippet?.title} ${now?.snippet?.customUrl} | country ${now?.snippet?.country} | custom thumbnails need a verified phone: longUploads=${now?.status?.longUploadsStatus}`);
+  if (kit.remove) {
+    const p = planRemoval({ kit, channel: now });
+    if (!p.ok) throw new Error(p.reason);
+    console.log(`[branding] description ${p.changed ? 'will be' : 'is already'}: ${p.channel.description}`);
+    if (!p.changed || flag !== '--apply') return;
+    await yt.channels.update({ part: ['brandingSettings'], requestBody: { id: kit.channelId, brandingSettings: { channel: p.channel } } });
+    for (let i = 0; i < 15; i++) { await new Promise((ok) => setTimeout(ok, 4000)); if ((await read()).brandingSettings.channel.description.trim() === p.channel.description.trim()) return console.log(`::notice::${now.snippet.title}: the words are removed from the description`); }
+    throw new Error('YouTube does not show the new description yet');
+  }
   const plan = planBranding({ kit, channel: now });
   if (!plan.ok) throw new Error(plan.reason);
   if (flag !== '--apply') return console.log(`[branding] ready: description ${plan.channel.description.length}, keywords ${plan.channel.keywords.length} characters (read only, add --apply)`);

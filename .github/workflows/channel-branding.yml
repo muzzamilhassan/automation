@@ -1,9 +1,10 @@
 name: 🎨 Set a channel's description and banner
 
-# Owner request 2026-12-29: texts and banner from yt-brands/kits/psychology-tested.json. By hand only.
+# Owner request 2026-12-29: texts and banner from a kit in yt-brands/kits/. By hand only.
 on:
   workflow_dispatch:
     inputs:
+      kit: { description: 'which kit', required: true, type: choice, default: psychology-tested, options: [psychology-tested, yt-bot-description] }
       apply: { description: 'off = only look', required: true, type: boolean, default: false }
 
 permissions:
@@ -17,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
+      KIT: ${{ inputs.kit }}
       APPLY: ${{ inputs.apply && '--apply' || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -30,4 +32,5 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
           YT_TOKEN_FAJROFQURAN: ${{ secrets.YT_TOKEN_FAJROFQURAN }}
-        run: node scripts/set-channel-branding.mjs yt-brands/kits/psychology-tested.json $APPLY
+          YT_TOKEN_YT_BOT: ${{ secrets.YT_TOKEN_YT_BOT }}
+        run: node scripts/set-channel-branding.mjs "yt-brands/kits/$KIT.json" $APPLY
