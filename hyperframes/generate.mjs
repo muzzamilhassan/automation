@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // HyperFrames generative engine — Phase 2.
 // brief JSON -> TTS beats -> design brain (LLM writes the HTML) -> check-gate retry -> fallback -> render MP4.
-// Usage: node hyperframes/generate.mjs hyperframes/briefs/<slug>.json [--skip-render]
+// Usage: node hyperframes/generate.mjs <brief.json> [--skip-render]
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -131,7 +131,7 @@ else console.log(`[hf] design brain accepted (${provider})`);
 function writeComposition(dir) {
   fs.mkdirSync(dir, { recursive: true });
   fs.cpSync(path.join(work, 'voice'), path.join(dir, 'voice'), { recursive: true });
-  const musicSrc = path.join(ROOT, 'hf-proof', 'assets', 'luxury-pad-01.mp3');
+  const musicSrc = path.join(ROOT, 'hyperframes', 'assets', 'luxury-pad-01.mp3');
   if (fs.existsSync(musicSrc)) { fs.mkdirSync(path.join(dir, 'assets'), { recursive: true }); fs.copyFileSync(musicSrc, path.join(dir, 'assets', 'music.mp3')); }
   fs.writeFileSync(path.join(dir, 'index.html'), html);
 }
@@ -160,7 +160,7 @@ if (!finalDir) {
   html = fallbackHtml();
   fs.mkdirSync(dir, { recursive: true });
   fs.cpSync(path.join(work, 'voice'), path.join(dir, 'voice'), { recursive: true });
-  const musicSrc = path.join(ROOT, 'hf-proof', 'assets', 'luxury-pad-01.mp3');
+  const musicSrc = path.join(ROOT, 'hyperframes', 'assets', 'luxury-pad-01.mp3');
   if (fs.existsSync(musicSrc)) { fs.mkdirSync(path.join(dir, 'assets'), { recursive: true }); fs.copyFileSync(musicSrc, path.join(dir, 'assets', 'music.mp3')); }
   fs.writeFileSync(path.join(dir, 'index.html'), html);
   const c = runCheck(dir);
@@ -218,7 +218,7 @@ if (!SKIP_RENDER) {
               html = fallbackHtml();
               fs.mkdirSync(finalDir, { recursive: true });
               fs.cpSync(path.join(work, 'voice'), path.join(finalDir, 'voice'), { recursive: true });
-              const musicSrc2 = path.join(ROOT, 'hf-proof', 'assets', 'luxury-pad-01.mp3');
+              const musicSrc2 = path.join(ROOT, 'hyperframes', 'assets', 'luxury-pad-01.mp3');
               if (fs.existsSync(musicSrc2)) { fs.mkdirSync(path.join(finalDir, 'assets'), { recursive: true }); fs.copyFileSync(musicSrc2, path.join(finalDir, 'assets', 'music.mp3')); }
               fs.writeFileSync(path.join(finalDir, 'index.html'), html);
               runCheck(finalDir);

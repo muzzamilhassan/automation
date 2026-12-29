@@ -15,7 +15,7 @@ test('FB2: OpenRouter has a free JSON-capable model, so a key makes it usable (m
 });
 
 test('FB3: the AI workflows pass the OpenRouter and Cloudflare secrets', () => {
-  for (const wf of ['channel-autopilot.yml', 'diagram-dryrun.yml', 'daily-sweeper.yml', 'codeberry-video.yml', 'hyperframes-create.yml']) {
+  for (const wf of ['channel-autopilot.yml', 'diagram-dryrun.yml', 'daily-sweeper.yml', 'hyperframes-create.yml']) {
     const y = fs.readFileSync(new URL(`../.github/workflows/${wf}`, import.meta.url), 'utf8');
     for (const k of ['OPENROUTER_API_KEY', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
       assert.match(y, new RegExp(`${k}: \\$\\{\\{ secrets\\.${k} \\}\\}`), `${wf}: ${k}`);

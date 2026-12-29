@@ -41,13 +41,8 @@ node onboard-all.mjs
 or double-click **onboard-all.bat**. For each brand, the browser opens the
 Google consent page — **pick the dummy channel you want for that brand**, click
 Allow, press Enter for the next. Re-run anytime; authorized channels are
-skipped. Picked the wrong channel? `node add-yt-channel.mjs <slug>` fixes it,
+skipped. Picked the wrong channel? Connect it again in the admin panel,
 then `node brand-channels.mjs --apply --only <slug>`.
-
-(Manual equivalent of step 1 only:)
-```
-for s in investors-compass money-rulebook old-money-code ai-observer founders-margin debt-free-doctrine closing-table escrow-estate corner-office tax-shield deep-work-os longevity-code sleep-architect iron-discipline policy-brief; do node add-yt-channel.mjs $s; done
-```
 
 ## Step 2 — Push branding to all channels automatically
 
