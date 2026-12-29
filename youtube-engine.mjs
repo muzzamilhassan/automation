@@ -32,6 +32,8 @@ const POOL_DIR = 'pixabay-pool';
 import { hasSpeechShorts } from './lib/speech-reel.mjs';
 import { hasQuietShorts } from './lib/quiet-plan.mjs';
 import { hasSimpleShorts } from './lib/simple-plan.mjs';
+import { hasPageShorts } from './lib/page-plan.mjs';
+import { isPageShort, nextPageShort, pageNoteFor, pageShortMeta, pageShortProblems, pageShortPrompt, pageShortScript, readPageShort, PAGE_SHORT_TOPICS } from './lib/page-short.mjs';
 import { hasUrduShorts } from './lib/urdu-script.mjs';
 import { findUrduShort, nextUrduShort, tellBankEmpty, urduShortMeta } from './lib/urdu-lane.mjs';
 import { isSimpleShort, nextSimpleShort, noteFor, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortPrompt, simpleShortScript, SIMPLE_SHORT_TOPICS } from './lib/simple-short.mjs';
@@ -415,6 +417,12 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
       const { renderSimpleThumb } = await import('./lib/simple-render.mjs');
       return await renderSimpleThumb(headline, { text: opts.text || '' });
     } catch (e) { console.log(`      [thumb] simple layout failed (${String(e.message).slice(0, 80)}) — left-stack instead`); opts = { ...opts, thumbDesign: { ...opts.thumbDesign, layout: 'left-stack', accent_word: 'last', scrim_tint: '#0F172A' } }; }
+  }
+  if (opts.thumbDesign && opts.thumbDesign.layout === 'page') { // MP6: plain words, boxed words, one photo from the video itself
+    try {
+      const { renderPageThumb } = await import('./lib/page-render.mjs');
+      return await renderPageThumb(headline, cleanFrameFile, { text: opts.text || '' });
+    } catch (e) { console.log(`      [thumb] page layout failed (${String(e.message).slice(0, 80)}) — left-stack instead`); opts = { ...opts, thumbDesign: { ...opts.thumbDesign, layout: 'left-stack', accent_word: 'last', scrim_tint: '#12301F' } }; }
   }
   if (opts.thumbDesign && opts.thumbDesign.layout === 'quiet') { // QD9: one photo on the right, few big words on the left
     try {
@@ -1173,9 +1181,38 @@ async function generateUrduShort(page, opts) {
   return { hook: '', points: [], closing: '', thumbHeadline: `no urdu short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' };
 }
 
+// docs/superpowers/specs/2026-12-29-money-page-template.md MP12, MP17: the finished ones first; then one written from a note of lasting facts.
+async function generatePageShort(page, brand, topic, opts) {
+  const slug = page?.ytSlug || page?.slug || page?.id || null;
+  const recentTitles = opts.recentTitles || [];
+  const ready = !topic || PAGE_SHORT_TOPICS.includes(topic) ? nextPageShort({ recentTitles }) : null; // an owner's topic is written
+  if (ready) { console.log(`      [YT Script] finished page Short: "${ready.title}"`); return pageShortScript(ready, 'page-bank'); }
+  const about = topic || PAGE_SHORT_TOPICS[0];
+  const note = pageNoteFor(about);
+  const prompt = pageShortPrompt({ topic: about, note, recentTitles });
+  let why = [];
+  try {
+    for (let round = 1; round <= 3; round++) {
+      const res = await callScriptBrain({
+        slug, jobId: `ytpage:${slug || 'unknown'}:${new Date().toISOString().slice(0, 10)}`,
+        prompt: why.length ? `${prompt}\n\nYour last version was refused: ${why.join('; ')}. Write a new one that fixes this.` : prompt,
+        isValidJson: (p) => { const bad = pageShortProblems(readPageShort(p), { recentTitles, note }); if (bad.length) { why = bad; console.log(`      [YT Script] page Short refused: ${bad.join('; ')}`); } return !bad.length; },
+        maxAttempts: 1, injected: opts.injected || null,
+        dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: readPageShort(p).says.join('\n') }] },
+      });
+      if (res.ok) { console.log(`      [YT Script] ${res.provider} page Short OK: "${res.parsed.title}"`); return pageShortScript(readPageShort(res.parsed), res.provider); }
+      if (!why.length) break; // nobody answered: a new wording will not help
+    }
+  } catch (e) { console.log(`      [YT Script] page writer failed (${String(e?.message || e).slice(0, 80)})`); }
+  const spare = nextPageShort({ recentTitles });
+  if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished page Short "${spare.title}"`); return pageShortScript(spare, 'page-bank'); }
+  return { hook: '', points: [], closing: '', thumbHeadline: `no page short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
+}
+
 export async function generateYouTubeScript(page, forcedTheme = null, opts = {}) {
   const brand = resolveBrand(page);
   if (hasUrduShorts(REGISTRY_META[opts.templateId])) return generateUrduShort(page, opts);
+  if (hasPageShorts(REGISTRY_META[opts.templateId])) return generatePageShort(page, brand, forcedTheme, opts);
   if (hasSimpleShorts(REGISTRY_META[opts.templateId])) return generateSimpleShort(page, brand, forcedTheme, opts);
   if (hasQuietShorts(REGISTRY_META[opts.templateId])) return generateQuietShort(page, brand, forcedTheme, opts);
   if (hasSpeechShorts(REGISTRY_META[opts.templateId])) return generateSpeechShort(page, brand, forcedTheme, opts);
@@ -1438,6 +1475,23 @@ async function renderQuietScriptShort(page, brand, script, music, opts) {
   return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script, music ? `${music.title} — ${music.credit}` : ''), duration: r.total, thumbDesigns: null };
 }
 
+// MP17: the page Short and its thumbnail(s), with a photo from its own film. No music.
+async function renderPageScriptShort(page, brand, script, opts) {
+  const slug = page.ytSlug || page.slug || page.id;
+  const [{ renderPageShort, renderPageThumb }, { docPresentation }, { isDiagramPlanReply }] = await Promise.all([import('./lib/page-render.mjs'), import('./lib/doc-storybook.mjs'), import('./lib/diagram-episode.mjs')]);
+  const meta = REGISTRY_META[opts.templateId || await resolveTemplateId(slug)] || null;
+  console.log(`[YouTube Page Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
+  const workDir = path.resolve(POOL_DIR, `page-short-${page.id}`);
+  const call = async (prompt) => { const r = await callScriptBrain({ slug, jobId: `page-short:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' }); return r.ok ? r.parsed : null; };
+  const r = await renderPageShort({ kit: brand, script, pres: docPresentation(meta, brand), call, workDir });
+  const buffer = fs.readFileSync(r.file);
+  const thumbs = [];
+  try { for (const f of r.photos.slice(0, Math.max(1, Number(opts?.thumbVariants) || 1))) thumbs.push(await renderPageThumb(script.thumbHeadline, f)); } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }
+  if (opts.keepDir) console.log(`      (kept: ${workDir})`); else fs.rmSync(workDir, { recursive: true, force: true });
+  console.log(`      ✓ Page Short rendered (${Math.round(buffer.length / 1024)} KB, ${r.total.toFixed(1)}s)`);
+  return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script), duration: r.total, thumbDesigns: null };
+}
+
 // SE8/SE10: the simple Short and its thumbnail. No music (SE11).
 async function renderSimpleScriptShort(page, brand, script, opts) {
   const slug = page.ytSlug || page.slug || page.id;
@@ -1471,6 +1525,7 @@ export async function renderYouTubeScriptShort(page, script, musicOverride = nul
   if (!brand) throw new Error('no YouTube config for page ' + page?.id);
   const urdu = findUrduShort(script);
   if (urdu) return renderUrduScriptShort(page, urdu, opts);
+  if (isPageShort(script)) return renderPageScriptShort(page, brand, script, opts);
   if (isSimpleShort(script)) return renderSimpleScriptShort(page, brand, script, opts);
   if (isQuietShort(script)) return renderQuietScriptShort(page, brand, script, musicOverride, opts);
   if (isSpeechScript(script)) return renderSpeechScriptShort(page, brand, script, musicOverride, opts);
@@ -1604,6 +1659,7 @@ export function buildScriptMeta(page, script, musicLabel = '') {
   const brand = resolveBrand(page);
   const urdu = findUrduShort(script);
   if (urdu) return urduShortMeta(urdu);
+  if (isPageShort(script)) return pageShortMeta(script, brand);
   if (isSimpleShort(script)) return simpleShortMeta(script, brand);
   if (isQuietShort(script)) return quietShortMeta(script, brand, musicLabel);
   if (isSpeechScript(script)) return speechMeta(script, brand, musicLabel);

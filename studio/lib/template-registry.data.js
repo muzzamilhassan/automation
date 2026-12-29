@@ -2329,6 +2329,56 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.0.0', date: '2026-12-29', note: 'First version (owner request 2026-12-29, after the two approved samples: light pages, very easy words, the Achird voice, arrows on the lines).' }],
   },
 
+  // Owner request 2026-12-29: everyday money on one page that fills up (docs/superpowers/specs/2026-12-29-money-page-template.md)
+  'money-page': {
+    template_id: 'money-page',
+    version: '1.0.0',
+    script_style: { preset: 'money-page' },
+    quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on', clip_titles: 'enforce' },
+    display_name: 'Money Page',
+    family: 'documentary-frames',
+    niches: ['Personal finance rules & money habits'],
+    formats: ['long', 'short'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'page', accent: '#FFD84D' },
+    doc_presentation: { style: 'page', accent: '#1F7A4D' },
+    short_presentation: { style: 'page' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['hook', 'chapters:6', 'outro'],
+      chapter_min_words: 170,
+      chapter_max_words: 210,
+      beats: [
+        'Opening: a question about their own money that the viewer cannot answer yet, no blame, the promise of one page.',
+        'One line of the page per chapter: a plain truth, an example with round amounts, a small sum, one thing to do today.',
+        'Every line builds on the amount of the line before.',
+        'The end: the full page read back, then one question for the comments.',
+      ],
+      hook_classes: ['the-question-you-cannot-answer', 'the-line-everybody-forgets'],
+      title_patterns: ['Your 2027 Money Plan Fits on One Page', 'How to Save Your First $1,000 When Money Is Tight', 'Which Credit Card Should You Pay Off First in 2027?', 'Over 50, Behind on Savings? What 2027 Still Lets You Do'],
+      payoff_rule: 'the last part reads the finished page back, line by line',
+      has_chapters: true,
+      narrative_format: 'chapters',
+      format_label: 'Money Page (one page that fills up line by line)',
+      format_description: 'Everyday money for people who never got a plan. Cream pages, real film in full or framed, dark green label boxes with yellow words, orange marker on the line that counts, and one sheet of paper that comes back after every chapter with one more line filled in by hand. Every word, row and amount appears when the voice says it. One warm woman\'s voice, no music. Shorts are written from scratch, never cut from the long video. Thumbnails are a few plain words, a dark box with yellow words, and one real photo.',
+      packaging: { title_suffix: false, title_shapes: true, description: 'plain' },
+    },
+    variation_rules: [
+      'at least eight different kinds of picture per finished script, and no film twice in it (enforced: tests/money-page.test.mjs)',
+      "no repeated hook across the channel's last 5 videos (enforced: the variation gate similarity)",
+      'every finished script and Short is used once (enforced: the title check)',
+      'a picture shows only numbers the voice says, and every sum on it is worked out again (enforced: the planner)',
+    ],
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+      disclaimers: ['General education, not financial advice. The amounts in the examples are invented.'],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-29', note: 'First version (owner request and approval 2026-12-29, after a sample Short and a long opening: this look and the Ava voice).' }],
+  },
+
   // Owner request 2026-12-28: a calm documentary, film and charcoal cards (docs/superpowers/specs/2026-12-28-quiet-documentary-template.md)
   'quiet-documentary': {
     template_id: 'quiet-documentary',

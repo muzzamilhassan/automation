@@ -25,3 +25,8 @@ EB Garamond, Inter and JetBrains Mono (`explainer/public/fonts/`) are used under
 
 Noto Nastaliq Urdu, Atkinson Hyperlegible Next, Barlow Condensed and IBM Plex Mono (`explainer/public/fonts/urdu/`) are
 used under the SIL Open Font License 1.1.
+
+## Fonts of the Money Page template
+
+Montserrat and Caveat (`explainer/public/fonts/`) are used under the SIL Open Font License 1.1. Film clips come from Pexels and
+Pixabay under their own licences.

@@ -46,7 +46,7 @@ const STYLED = { ...LIVE, 'cashflow-challenge-storybook': 'finance-explainer', '
   // 2026-12-28: Quiet Documentary, one true story told calmly
   'quiet-documentary': 'quiet-story',
   // 2026-12-29: Simple Explainer, AI in very easy words
-  'simple-explainer': 'easy-words', 'urdu-psychology': 'educational' };
+  'simple-explainer': 'easy-words', 'urdu-psychology': 'educational', 'money-page': 'money-page' };
 
 test('K5: every registry entry still validates; every assignable template has its style and the low-bar enforcing reviewer', () => {
   for (const [id, meta] of Object.entries(REGISTRY_META)) {

@@ -37,6 +37,9 @@ import { keepToFacts, quietWrite } from './lib/quiet-write.mjs';
 import { isSimpleTemplate } from './lib/simple-plan.mjs';
 import { simpleWrite } from './lib/simple-write.mjs';
 import { SIMPLE_LONG_BANK } from './lib/simple-long-bank.mjs';
+import { isPageTemplate } from './lib/page-plan.mjs';
+import { PAGE_LONG_BANK } from './lib/page-long-bank.mjs';
+import { pageWrite } from './lib/page-write.mjs';
 import { isUrduTemplate } from './lib/urdu-script.mjs';
 import { nextUrduDoc, tellBankEmpty, urduDocMeta } from './lib/urdu-lane.mjs';
 import { QUIET_BANK, finishedPackaging, finishedScript, nextFinished } from './lib/quiet-bank.mjs';
@@ -155,6 +158,7 @@ const docDedupeChunks = (p) => [{
 async function llmScript(prompt, topic, templateId = null, half = null) {
   if (!half && isQuietTemplate(REGISTRY_META[templateId])) return quietWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // QD7b: two halves
   if (!half && isSimpleTemplate(REGISTRY_META[templateId])) return simpleWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // SE7b: two turns
+  if (!half && isPageTemplate(REGISTRY_META[templateId])) return pageWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // MP18: two turns
   const jobId = `deepdive:${slug}:${today()}`;
   // #105 Task 7 — /context BEFORE prompt assembly (no-op unless the brain is
   // enabled AND reachable; disabled = byte-identical committed prompt).
@@ -962,7 +966,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // assignment on the normal doc day and the APPROVED ROW's template on a
   // resume (same threading as the disclaimers block).
   const thumbDesign = thumbDesignFor(docTemplateId);
-  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(['quiet', 'simple'].includes(thumbDesign?.layout) ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
+  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(['quiet', 'simple', 'page'].includes(thumbDesign?.layout) ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
   // TH5 (spec 2026-12-26-thumbnail-and-opening-match.md): a deck's every frame carries words — clean photos instead, when
   // the template asks (thumb_design.photo 'stock'). None found = the frame grab below, as before.
   if (thumbDesign?.layout === 'speech') { // DS12: the checked faces, whatever look the video itself ended up with
@@ -1487,8 +1491,8 @@ if (FACTORY_DOC_TOPIC) {
   quietStory = quietFinished ? { who: quietFinished.who, idea: quietFinished.topics[0] } : quietSubject(Math.floor(Date.now() / 86400000), QUIET_BANK.map((q) => q.who));
   theme = quietTheme(quietStory);
   console.log(`[long] true story: ${theme}`);
-} else if (isSimpleTemplate(docTemplate) && (quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }), SIMPLE_LONG_BANK))) {
-  // SE7c: the finished, checked scripts first, each once; when none is left the trend pick below runs as for every other channel
+} else if ((isSimpleTemplate(docTemplate) || isPageTemplate(docTemplate)) && (quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }), isPageTemplate(docTemplate) ? PAGE_LONG_BANK : SIMPLE_LONG_BANK))) {
+  // SE7c, MP12: the finished, checked scripts first, each once; when none is left the trend pick below runs as for every other channel
   theme = `${quietFinished.title}: ${quietFinished.topics.join('; ')}`;
   console.log(`[long] finished script: ${quietFinished.title}`);
 } else try {

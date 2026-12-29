@@ -115,6 +115,16 @@ if (pres.style === 'quiet') { // the thumbnail too: same photo search and drawin
   if (photos.length) fs.writeFileSync(path.join(workDir, 'thumb.jpg'), await renderYouTubeThumbnail(script.title, photos[0], { thumbDesign: meta.thumb_design, accent: meta.thumb_design.accent, text: script.thumb_text || '' }));
   console.log(`[dryrun] thumbnail ${photos.length ? 'thumb.jpg' : 'none (no photo found)'}`);
 }
+if (pres.style === 'page') { // the thumbnail, and one finished Short in the same look
+  const { renderPageShort, renderPageThumb } = await import('../lib/page-render.mjs');
+  const { PAGE_SHORTS } = await import('../lib/page-short-bank.mjs');
+  const { pageShortScript } = await import('../lib/page-short.mjs');
+  fs.writeFileSync(path.join(workDir, 'thumb.jpg'), await renderPageThumb(script.title, res.thumbPhotos[0]));
+  const dir = path.join(workDir, 'short');
+  const r = await renderPageShort({ kit, pres, script: pageShortScript(PAGE_SHORTS[0], 'page-bank'), workDir: dir });
+  fs.copyFileSync(r.file, path.join(workDir, 'page-short.mp4'));
+  console.log(`[dryrun] Short ${r.total.toFixed(1)}s`);
+}
 if (pres.style === 'simple') { // the thumbnail, and one finished Short in the same look
   const { renderSimpleShort, renderSimpleThumb } = await import('../lib/simple-render.mjs');
   const { SIMPLE_SHORTS } = await import('../lib/simple-short-bank.mjs');

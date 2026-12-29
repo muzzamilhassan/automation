@@ -4,9 +4,9 @@
 // Pure, dependency-free, shared by the registry validator (studio) and the pipeline (lib/).
 // Both blocks are optional: absent = today's behaviour, byte for byte. Present = validated fail-closed.
 
-export const STYLE_PRESET_IDS = Object.freeze(['documentary', 'educational', 'explainer-tech', 'finance-explainer', 'motivational', 'storytelling', 'speech', 'quiet-story', 'easy-words']);
-export const NARRATIONS = Object.freeze(['storyteller', 'teacher', 'analyst', 'coach', 'narrator', 'speaker', 'confidant', 'friend']);
-export const STORYTELLING = Object.freeze(['chronological', 'case-study', 'problem-solution', 'myth-buster', 'three-act', 'mechanism', 'struggle-turn-practice', 'pain-turn-work', 'quiet-lesson', 'everyday-first']);
+export const STYLE_PRESET_IDS = Object.freeze(['documentary', 'educational', 'explainer-tech', 'finance-explainer', 'motivational', 'storytelling', 'speech', 'quiet-story', 'easy-words', 'money-page']);
+export const NARRATIONS = Object.freeze(['storyteller', 'teacher', 'analyst', 'coach', 'narrator', 'speaker', 'confidant', 'friend', 'guide']);
+export const STORYTELLING = Object.freeze(['chronological', 'case-study', 'problem-solution', 'myth-buster', 'three-act', 'mechanism', 'struggle-turn-practice', 'pain-turn-work', 'quiet-lesson', 'everyday-first', 'page-lines']);
 export const HOOK_STYLES = Object.freeze(['stakes', 'surprising-fact', 'question', 'story-moment', 'contrast', 'myth', 'mystery', 'problem']);
 export const CTA_STYLES = Object.freeze(['soft', 'question', 'next-video', 'none']);
 export const CTA_PLACEMENTS = Object.freeze(['end', 'mid-and-end']);
