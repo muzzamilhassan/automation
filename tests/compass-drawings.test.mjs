@@ -1,5 +1,6 @@
 // docs/superpowers/specs/2026-12-29-compass-drawings-template.md
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -134,5 +135,9 @@ test('CD9: a failed drawing never falls back to another look', () => {
 });
 test('CD2, CD16: the thumbnail: 2 to 5 big words and one line that falls or climbs', async () => {
   assert.deepEqual(compassThumbWords('The Stock That Fell by Half Three Times (and Won)', 'Down half, 3 times'), { rows: ['Down', 'half', '3 times'], falls: true }); const w = compassThumbWords('What Happens When Your Money Has Forty Quiet Years to Grow'); assert.equal(w.falls, false); assert.ok(w.rows.join(' ').split(' ').length <= 5); assert.equal(compassThumbWords('Patience').rows.length, 2); assert.equal(compassThumbWords('x', '$5.5 million').rows.join(' '), '$5.5 million');
+  const up = []; for (const b of await compassBank()) { const t = compassThumbWords(b.title, b.thumb); assert.equal(t.rows.join(' '), b.thumb, `thumbnail words of "${b.title}" are cut`); up.push(!t.falls); }
+  assert.deepEqual(up, [false, true, true, false, false, true]); // half gone, the lazy bet won, sold too early, 10 years for nothing, the losers, 4 in 100 win
+});
+test('CD2: the thumbnail is a 1280x720 jpeg', { skip: spawnSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-version']).status !== 0 && 'no ffmpeg here' }, async () => {
   const jpg = await renderCompassThumb('Half Down Is Not Half Up', { text: 'Down half' }); const { default: sharp } = await import('sharp'); const m = await sharp(jpg).metadata(); assert.deepEqual([m.format, m.width, m.height], ['jpeg', 1280, 720]);
 });
