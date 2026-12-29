@@ -29,7 +29,7 @@ test('seconds reads YouTube durations, live and unknown count as 0', () => {
   assert.equal(seconds('PT1H2M3S'), 3723); assert.equal(seconds('PT45S'), 45); assert.equal(seconds('P1DT1S'), 86401); assert.equal(seconds('P0D'), 0); assert.equal(seconds(undefined), 0);
 });
 test('RC4 + RC5: strongest first, 6 at most, NEW marks, unread rivals named', () => {
-  const hits = Array.from({ length: 8 }, (_, i) => ({ id: `h${i}`, title: `Hit | ${i}`, views: 6000, usual: 1000, times: i + 3, kind: 'long', days: 1, rival: 'A' }));
+  const hits = Array.from({ length: 8 }, (_, i) => ({ id: `h${i}`, title: `Hit | ${i}`, views: 6000, usual: 1000, times: i + 3, kind: 'long', days: 1, rival: `R${i}` }));
   const md = report([{ label: 'Ours', hits, failed: ['@gone'] }], new Set(['h7']));
   assert.ok(md.indexOf('v=h7') < md.indexOf('v=h6'));
   assert.ok(!md.includes('v=h1)'));
@@ -37,7 +37,11 @@ test('RC4 + RC5: strongest first, 6 at most, NEW marks, unread rivals named', ()
   assert.match(md, /@gone/);
   assert.match(report([{ label: 'Ours', hits: [], failed: [] }], new Set()), /Nothing unusual/);
 });
+test('RC4: at most 2 videos from one rival', () => {
+  const hits = [9, 8, 7].map((t) => ({ id: `h${t}`, title: 'T', views: 6000, usual: 100, times: t, kind: 'long', days: 1, rival: 'A' }));
+  assert.equal((report([{ label: 'Ours', hits, failed: [] }], new Set()).match(/Watch/g) || []).length, 2);
+});
 test('the rival list is well formed', () => {
   const r = JSON.parse(fs.readFileSync('yt-brands/rivals.json', 'utf8'));
-  for (const c of r.channels) { assert.ok(c.label); assert.ok(c.rivals.length >= 3); assert.equal(new Set(c.rivals).size, c.rivals.length); for (const h of c.rivals) assert.match(h, /^@[\w.-]+$/); }
+  for (const c of r.channels) { assert.ok(c.label); assert.ok(c.rivals.length >= 3); assert.equal(new Set(c.rivals).size, c.rivals.length); for (const h of c.rivals) assert.match(h, /^(@[\w.-]+|UC[\w-]{22})$/); }
 });

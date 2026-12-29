@@ -12,7 +12,7 @@ auth.setCredentials({ refresh_token: JSON.parse(raw).refresh_token });
 const yt = google.youtube({ version: 'v3', auth }), opt = { timeout: 30000 };
 
 async function read(handle) {
-  const c = (await yt.channels.list({ part: 'snippet,contentDetails', forHandle: handle }, opt)).data.items?.[0];
+  const c = (await yt.channels.list({ part: 'snippet,contentDetails', ...(handle.startsWith('UC') ? { id: handle } : { forHandle: handle }) }, opt)).data.items?.[0];
   if (!c) throw new Error('no such channel');
   const list = await yt.playlistItems.list({ part: 'contentDetails', playlistId: c.contentDetails.relatedPlaylists.uploads, maxResults: 50 }, opt);
   const ids = list.data.items.map((i) => i.contentDetails.videoId);
