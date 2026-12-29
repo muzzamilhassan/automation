@@ -1,0 +1,34 @@
+name: 🧹 Empty a channel before a restart
+
+# Owner request 2026-12-29: delete the old videos of ONE listed channel (scripts/channel-reset.mjs RESETS). By hand only.
+on:
+  workflow_dispatch:
+    inputs:
+      delete_count: { description: 'empty = only list; to delete, the exact number of old videos the list showed', required: false, type: string, default: '' }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: channel-reset
+
+jobs:
+  reset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DELETE_COUNT: ${{ inputs.delete_count }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 🧹 List or delete the old videos
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          YT_TOKEN_FAJROFQURAN: ${{ secrets.YT_TOKEN_FAJROFQURAN }}
+        run: |
+          if [ -n "$DELETE_COUNT" ]; then node scripts/channel-reset.mjs fajrofquran --delete "$DELETE_COUNT"; else node scripts/channel-reset.mjs fajrofquran; fi
