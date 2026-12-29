@@ -11,6 +11,7 @@ import { Readable } from 'node:stream';
 import { google } from 'googleapis';
 import { loadAllStates, saveChannelState } from './lib/state.mjs';
 import { isDocDay, docDaysOf, isDocDue, mostRecentDocDay } from './lib/doc-days.mjs';
+import { shapeForTurn, styleForTurn, titleShapesOf, turnFor } from './lib/take-turns.mjs';
 // 2026-11-25 (docs/qa/publish-days-qa.md): long videos go public on their own days only
 import { nextSlotOnDays, lastLongDate } from './lib/publish-days.mjs';
 import { cuesFromWords, toSrt } from './lib/srt.mjs';
@@ -1470,6 +1471,10 @@ if (foreignDoc) {
   process.exit(0);
 }
 const docPlan = docStoryPlan(docTemplate);
+// TT1 to TT5: the title shape, the opening and the ending take turns from one video day to the next
+const turn = turnFor(b);
+const titleShapeNow = shapeForTurn(titleShapesOf(docTemplate?.story_structure), turn);
+if (docPlan?.titleShapes?.length) docPlan.titleShapes = titleShapeNow;
 
 console.log(`[long] ${b.label} — premium daily episode`);
 // 09-30: episode topics are RESEARCH-LED too (static banks removed). The
@@ -1536,7 +1541,8 @@ await station('topic', 'succeeded');
 await station('script', 'running');
 // 2026-11-25 FACTS FIRST (docs/qa/facts-first-qa.md): the script may use only numbers,
 // names and quotes found in fetched sources; lib/claim-check.mjs checks every sentence.
-DOC_STYLE = resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases, plainEnglish: b.plainEnglish, glossary: b.glossary, plainEnglishRewrite: b.plainEnglishRewrite });
+DOC_STYLE = styleForTurn(resolveStyle(docTemplate, { audience: b.audience, ctaStyle: b.ctaStyle, bannedPhrases: b.bannedPhrases, plainEnglish: b.plainEnglish, glossary: b.glossary, plainEnglishRewrite: b.plainEnglishRewrite }), turn, { fixedCta: !!b.ctaStyle });
+if (!quietFinished) console.log(`[long] turn ${turn}: title shape ${titleShapeNow[0] || 'free'}; opening ${DOC_STYLE?.hook_styles?.[0] || 'free'}; ending ${DOC_STYLE?.cta?.style || 'free'}`);
 // Script Intelligence Phase 5 (spec §11, R1–R5): an evidence-based audience brief (official YouTube Data API:
 // 2 searches, video details, question comments) steers the ANGLE, never the facts. OFF unless the template sets
 // quality.research. Any failure = no brief, the lane runs exactly as before (R4).
@@ -1647,7 +1653,8 @@ else if (docQuality.packaging !== 'off') {
     const pk = await packagingFor({
       script, channel: b.label, niche: b.niche,
       sources: (grounded.sources || []).map((s) => s.url).filter(Boolean),
-      titleShapes: docTemplate?.story_structure?.packaging?.title_shapes || [],
+      titleShapes: titleShapeNow,
+      recentTitles: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean).slice(-10),
       typeOrder: docTemplate?.story_structure?.packaging?.title_types || [],
       call: async (p) => {
         const r = await routeAndCall('script-gen', { slug, jobId: `packaging:${slug}:${today()}`, prompt: p, temperature: 0.4 });

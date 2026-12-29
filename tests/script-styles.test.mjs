@@ -131,7 +131,7 @@ test('wiring: the doc lane passes its prompt through applyDocStyle with the temp
   const src = dd.replace(/\r\n/g, '\n');
   assert.match(src, /const LONG_PROMPT = \(b, theme, docPlan = null\) => applyDocStyle\(`You write premium/);
   assert.match(src, /'Exactly 8 chapters\. Every chapter text MUST be 120-150 words\.'\}`, DOC_STYLE, \{ storytellerRules: STORYTELLER_RULES, brief: DOC_BRIEF \}\);/);
-  const set = src.indexOf('DOC_STYLE = resolveStyle(docTemplate,');
+  const set = src.indexOf('DOC_STYLE = styleForTurn(resolveStyle(docTemplate,');
   assert.ok(set > 0 && set < src.indexOf('await groundedScript({'), 'the style is resolved before the script is written');
 });
 

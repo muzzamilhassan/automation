@@ -21,6 +21,8 @@ test(`identity of ${SLUG || '<channel>'}${CONFIRM ? '' : ' (rehearsal)'}`, async
     expect(Object.keys(p0.destinations || {}).filter((k) => !(k in want.destinations)), 'no account is left out').toEqual([]);
     expect(want.destinations.fbPageId, 'the Facebook Page stays the same one').toBe(p0.destinations?.fbPageId);
   }
+  const ready = async () => !!(await (await page.request.get(`/api/channels/readiness?slug=${q}`)).json()).readiness?.ready;
+  const wasReady = await ready(); // a channel that is still being set up is not ready before or after
   if (!CONFIRM) return;
   const r = await page.request.post('/api/channels/profile', { data: { slug: SLUG, ...want } });
   expect(r.ok(), `the save answered ${r.status()}`).toBeTruthy();
@@ -32,6 +34,5 @@ test(`identity of ${SLUG || '<channel>'}${CONFIRM ? '' : ' (rehearsal)'}`, async
   expect(moved, 'nothing else moved').toEqual([]);
   if (want.destinations) expect(p1.destinations, 'the accounts').toEqual(want.destinations);
   for (const k of ['voice', 'niche', 'autopilot', 'slots', ...(want.destinations ? [] : ['destinations'])]) expect(JSON.stringify(p1[k]), k).toBe(JSON.stringify(p0[k]));
-  const rd = await (await page.request.get(`/api/channels/readiness?slug=${q}`)).json();
-  expect(rd.readiness?.ready, 'the channel is still ready to publish').toBeTruthy();
+  if (wasReady) expect(await ready(), 'the channel is still ready to publish').toBeTruthy();
 });
