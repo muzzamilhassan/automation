@@ -93,7 +93,7 @@ test('UP10, UP11, UP12: the shared lanes keep their English defaults and never g
   assert.equal(daily.split('meta.comment || `Which one hit hardest?').length, 3);
   assert.ok(doc.includes("defaultLanguage: urdu?.language || 'en'") && doc.includes("name: urdu?.captions || 'English'"));
   assert.ok(doc.indexOf('if (isUrduTemplate(sbMeta)) throw e;') < doc.indexOf("falling back to the storybook look for this episode`"));
-  assert.ok(doc.indexOf('if (isUrduTemplate(docTemplate))') < doc.indexOf('} else if (FACTORY_DOC_TOPIC) {'));
+  assert.ok(doc.indexOf('if (isUrduTemplate(docTemplate)) { // UP5') > doc.indexOf('if (FACTORY_DOC_TOPIC) {') && doc.indexOf('if (isUrduTemplate(docTemplate)) { // UP5') < doc.indexOf('if (!theme) {'));
   assert.ok(eng.indexOf("layout === 'urdu'") > 0);
 });
 

@@ -1470,16 +1470,12 @@ let quietStory = null;
 let quietFinished = null;
 await resetStations(); // the doc lane starts from a clean strip
 await station('topic', 'running');
-if (isUrduTemplate(docTemplate)) { // UP5: finished, checked scripts only, each once; an owner's topic cannot be written by the AI here
-  quietFinished = nextUrduDoc(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
-  if (!quietFinished) { await tellBankEmpty(slug, 'doc'); await station('topic', 'skipped', 'no finished script left'); process.exit(0); }
-  theme = quietFinished.title;
-  console.log(`[long] finished Urdu script: ${theme}`);
-} else if (FACTORY_DOC_TOPIC) {
+if (FACTORY_DOC_TOPIC) {
   // the owner chose the topic: no trend pick, no seed (nothing rotates); the
   // script, review gate, render and upload below run exactly as normal
   console.log(`[factory] documentary topic given by the owner: ${FACTORY_DOC_TOPIC}`);
   theme = `Build today's documentary about this exact topic the channel owner chose: ${FACTORY_DOC_TOPIC}. Make it a deep, original ${b.label} episode with a fresh angle — stay on this topic.`;
+} else if (isUrduTemplate(docTemplate)) { // picked below
 } else if (isSpeechTemplate(docTemplate)) {
   // DS7: a speech is about a pain, not about this week's viral video — its own list of subjects, in turn
   theme = speechLongTheme(Math.floor(Date.now() / 86400000));
@@ -1513,6 +1509,12 @@ if (isUrduTemplate(docTemplate)) { // UP5: finished, checked scripts only, each 
     theme = `Build today's documentary around the THEME of this proven viral video in the niche: "${longSeed.title}" (${longSeed.views.toLocaleString('en-US')} views in the last 14 days). Reimagine it as a deep, original ${b.label} episode — do NOT copy its title or content; go much deeper with a fresh angle. What is working right now: ${trend.hotKeywords.slice(0, 8).join(', ')}.`;
   }
 } catch (e) { console.log(`[long] trend research failed: ${String(e.message).slice(0, 70)} — using evergreen niche angle`); }
+if (isUrduTemplate(docTemplate)) { // UP5: finished, checked scripts only, each once; an owner's topic cannot be written by the AI here
+  quietFinished = nextUrduDoc(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
+  if (!quietFinished) { await tellBankEmpty(slug, 'doc'); await station('topic', 'skipped', 'no finished script left'); process.exit(0); }
+  theme = quietFinished.title;
+  console.log(`[long] finished Urdu script: ${theme}`);
+}
 if (!theme) {
   // Last-resort evergreen angle (not a static list — derived from the niche).
   theme = `The most searched, most argued-about question in ${b.niche} right now, told as a story-driven documentary for ${b.label}.`;
