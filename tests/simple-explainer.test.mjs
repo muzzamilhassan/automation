@@ -160,3 +160,8 @@ test('SE4b: every finished long video brings its own pictures, each sentence cov
     const other = parts.map((p, i) => (i === 3 ? { ...p, says: [...p.says.slice(0, -1), 'A new sentence.'] } : p)); assert.equal(finishedScenes(other)[3], null); assert.ok(finishedScenes(other)[2]);
   }
 });
+test('SE10: a finished long video brings its own thumbnail words and icon', async () => {
+  const { SIMPLE_LONG_BANK } = await import('../lib/simple-long-bank.mjs');
+  for (const b of SIMPLE_LONG_BANK) { const t = thumbFor(b.title, b.thumb, b.thumbIcon); assert.equal(t.icon, b.thumbIcon, b.title); assert.equal(t.rows.map((r) => r.text).join(' ').toLowerCase(), b.thumb.toLowerCase()); assert.ok(t.rows.length <= 3); }
+  assert.equal(thumbFor('Why AI Is Free', 'Not Free', 'no-such-icon').icon, thumbFor('Why AI Is Free', 'Not Free').icon);
+});
