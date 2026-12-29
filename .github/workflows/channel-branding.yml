@@ -1,0 +1,33 @@
+name: 🎨 Set a channel's description and banner
+
+# Owner request 2026-12-29: texts and banner from yt-brands/kits/psychology-tested.json. By hand only.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: channel-branding
+
+jobs:
+  branding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      APPLY: ${{ inputs.apply && '--apply' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 🎨 Set the texts and banner
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          YT_TOKEN_FAJROFQURAN: ${{ secrets.YT_TOKEN_FAJROFQURAN }}
+        run: node scripts/set-channel-branding.mjs yt-brands/kits/psychology-tested.json $APPLY

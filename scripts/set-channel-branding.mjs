@@ -1,0 +1,56 @@
+// Set one channel's description, keywords, country and banner from a kit in yt-brands/kits/.
+//   node scripts/set-channel-branding.mjs <kit file> [--apply]
+// Without --apply it only shows what would change. Name, handle and picture are set by hand in YouTube Studio
+// (the API cannot). QA: docs/qa/channel-branding-qa.md
+import fs from 'node:fs';
+import { pathToFileURL } from 'node:url';
+
+/** YouTube keyword string: phrases with spaces go in quotes. */
+export const keywordString = (list) => list.map((k) => (/\s/.test(k) ? `"${k}"` : k)).join(' ');
+
+/** What to send, or why not. `channel` = channels.list item with snippet + brandingSettings. */
+export function planBranding({ kit, channel }) {
+  if (!channel || channel.id !== kit.channelId) return { ok: false, reason: 'the sign-in belongs to another channel' };
+  if (channel.snippet?.title !== kit.title) return { ok: false, reason: `the channel is called "${channel.snippet?.title}", expected "${kit.title}"` };
+  const description = kit.description.join('\n');
+  const keywords = keywordString(kit.keywords);
+  if (description.length > 1000) return { ok: false, reason: `description has ${description.length} characters, limit 1000` };
+  if (keywords.length > 500) return { ok: false, reason: `keywords have ${keywords.length} characters, limit 500` };
+  if (/[<>]/.test(description)) return { ok: false, reason: 'description may not contain < or >' };
+  // channels.update replaces the whole brandingSettings.channel part: start from what is there
+  return { ok: true, channel: { ...channel.brandingSettings?.channel, description, keywords, country: kit.country } };
+}
+
+async function main([file, flag]) {
+  if (!/^yt-brands\/kits\/[a-z0-9-]+\.json$/.test(file || '')) throw new Error('usage: set-channel-branding.mjs yt-brands/kits/<name>.json [--apply]');
+  const kit = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const { google } = await import('googleapis');
+  const raw = process.env[`YT_TOKEN_${kit.slug.toUpperCase().replace(/-/g, '_')}`];
+  if (!raw) throw new Error(`no sign-in for ${kit.slug}`);
+  const auth = new google.auth.OAuth2(process.env.YOUTUBE_CLIENT_ID, process.env.YOUTUBE_CLIENT_SECRET);
+  auth.setCredentials({ refresh_token: JSON.parse(raw).refresh_token });
+  const yt = google.youtube({ version: 'v3', auth });
+  const read = async () => (await yt.channels.list({ part: ['snippet', 'brandingSettings', 'status'], mine: true })).data.items?.[0];
+  const now = await read();
+  console.log(`[branding] now: ${now?.snippet?.title} ${now?.snippet?.customUrl} | country ${now?.snippet?.country} | custom thumbnails need a verified phone: longUploads=${now?.status?.longUploadsStatus}`);
+  const plan = planBranding({ kit, channel: now });
+  if (!plan.ok) throw new Error(plan.reason);
+  if (flag !== '--apply') return console.log(`[branding] ready: description ${plan.channel.description.length}, keywords ${plan.channel.keywords.length} characters (read only, add --apply)`);
+  await yt.channels.update({ part: ['brandingSettings'], requestBody: { id: kit.channelId, brandingSettings: { channel: plan.channel } } });
+  const url = (await yt.channelBanners.insert({ requestBody: {}, media: { mimeType: 'image/png', body: fs.createReadStream(kit.banner) } })).data.url;
+  await yt.channels.update({ part: ['brandingSettings'], requestBody: { id: kit.channelId, brandingSettings: { channel: plan.channel, image: { bannerExternalUrl: url } } } });
+  let after; // YouTube can answer with the old text for a few seconds
+  let good = false;
+  for (let i = 0; i < 6 && !good; i++) {
+    await new Promise((r) => setTimeout(r, 4000));
+    after = (await read()).brandingSettings;
+    good = after.channel.description === plan.channel.description && after.channel.country === kit.country && !!after.channel.keywords && !!after.image?.bannerExternalUrl;
+  }
+  console.log(`[branding] title ${after.channel.title} | country ${after.channel.country} | keywords ${after.channel.keywords} | banner ${after.image?.bannerExternalUrl}`);
+  if (!good) throw new Error('YouTube does not show all the new settings yet');
+  console.log(`::notice::${kit.title}: description, keywords, country and banner are set`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main(process.argv.slice(2)).catch((e) => { console.error(`::error::${String(e.message || e).slice(0, 300)}`); process.exit(1); });
+}
