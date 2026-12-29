@@ -39,12 +39,13 @@ async function main([file, flag]) {
   await yt.channels.update({ part: ['brandingSettings'], requestBody: { id: kit.channelId, brandingSettings: { channel: plan.channel } } });
   const url = (await yt.channelBanners.insert({ requestBody: {}, media: { mimeType: 'image/png', body: fs.createReadStream(kit.banner) } })).data.url;
   await yt.channels.update({ part: ['brandingSettings'], requestBody: { id: kit.channelId, brandingSettings: { channel: plan.channel, image: { bannerExternalUrl: url } } } });
-  let after; // YouTube can answer with the old text for a few seconds
+  const oldBanner = now.brandingSettings?.image?.bannerExternalUrl; // run 52505701570 read the OLD banner back and called it done
+  let after; // YouTube can answer with the old settings for a while
   let good = false;
-  for (let i = 0; i < 6 && !good; i++) {
+  for (let i = 0; i < 15 && !good; i++) {
     await new Promise((r) => setTimeout(r, 4000));
     after = (await read()).brandingSettings;
-    good = after.channel.description === plan.channel.description && after.channel.country === kit.country && !!after.channel.keywords && !!after.image?.bannerExternalUrl;
+    good = after.channel.description === plan.channel.description && after.channel.country === kit.country && !!after.channel.keywords && !!after.image?.bannerExternalUrl && after.image.bannerExternalUrl !== oldBanner;
   }
   console.log(`[branding] title ${after.channel.title} | country ${after.channel.country} | keywords ${after.channel.keywords} | banner ${after.image?.bannerExternalUrl}`);
   if (!good) throw new Error('YouTube does not show all the new settings yet');
