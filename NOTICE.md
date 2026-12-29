@@ -26,6 +26,12 @@ EB Garamond, Inter and JetBrains Mono (`explainer/public/fonts/`) are used under
 Noto Nastaliq Urdu, Atkinson Hyperlegible Next, Barlow Condensed and IBM Plex Mono (`explainer/public/fonts/urdu/`) are
 used under the SIL Open Font License 1.1.
 
+## Compass Drawings template
+
+The drawings are made with Manim Community (https://www.manim.community), used under the MIT License. It is installed on the machine that
+makes the video and is not part of this repository. Its two fonts, `manim/compass/fonts/CompassBold.ttf` and `CompassText.ttf`, are used under
+the SIL Open Font License 1.1 (`manim/compass/fonts/OFL.txt`).
+
 ## Fonts of the Money Page template
 
 Montserrat and Caveat (`explainer/public/fonts/`) are used under the SIL Open Font License 1.1. Film clips come from Pexels and

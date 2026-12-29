@@ -34,6 +34,8 @@ import { hasQuietShorts } from './lib/quiet-plan.mjs';
 import { hasSimpleShorts } from './lib/simple-plan.mjs';
 import { hasPageShorts } from './lib/page-plan.mjs';
 import { isPageShort, nextPageShort, pageNoteFor, pageShortMeta, pageShortProblems, pageShortPrompt, pageShortScript, readPageShort, PAGE_SHORT_TOPICS } from './lib/page-short.mjs';
+import { hasCompassShorts } from './lib/compass-plan.mjs';
+import { compassNoteFor, compassShortBank, compassShortMeta, compassShortProblems, compassShortPrompt, compassShortScript, isCompassShort, nextCompassShort, readCompassShort, COMPASS_SHORT_TOPICS } from './lib/compass-short.mjs';
 import { hasUrduShorts } from './lib/urdu-script.mjs';
 import { findUrduShort, nextUrduShort, tellBankEmpty, urduShortMeta } from './lib/urdu-lane.mjs';
 import { isSimpleShort, nextSimpleShort, noteFor, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortPrompt, simpleShortScript, SIMPLE_SHORT_TOPICS } from './lib/simple-short.mjs';
@@ -423,6 +425,12 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
       const { renderPageThumb } = await import('./lib/page-render.mjs');
       return await renderPageThumb(headline, cleanFrameFile, { text: opts.text || '' });
     } catch (e) { console.log(`      [thumb] page layout failed (${String(e.message).slice(0, 80)}) — left-stack instead`); opts = { ...opts, thumbDesign: { ...opts.thumbDesign, layout: 'left-stack', accent_word: 'last', scrim_tint: '#12301F' } }; }
+  }
+  if (opts.thumbDesign && opts.thumbDesign.layout === 'compass') { // CD2, CD16: navy, a gold frame, few big words and one drawn line; no photo
+    try {
+      const { renderCompassThumb } = await import('./lib/compass-render.mjs');
+      return await renderCompassThumb(headline, { text: opts.text || '' });
+    } catch (e) { console.log(`      [thumb] compass layout failed (${String(e.message).slice(0, 80)}) — left-stack instead`); opts = { ...opts, thumbDesign: { ...opts.thumbDesign, layout: 'left-stack', accent_word: 'last', scrim_tint: '#0A1128' } }; }
   }
   if (opts.thumbDesign && opts.thumbDesign.layout === 'quiet') { // QD9: one photo on the right, few big words on the left
     try {
@@ -1209,9 +1217,39 @@ async function generatePageShort(page, brand, topic, opts) {
   return { hook: '', points: [], closing: '', thumbHeadline: `no page short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
 
+// docs/superpowers/specs/2026-12-29-compass-drawings-template.md CD16: the finished ones first; then one written from a note of lasting facts.
+async function generateCompassShort(page, brand, topic, opts) {
+  const slug = page?.ytSlug || page?.slug || page?.id || null;
+  const recentTitles = opts.recentTitles || [];
+  const bank = await compassShortBank();
+  const ready = !topic || COMPASS_SHORT_TOPICS.includes(topic) ? nextCompassShort({ recentTitles, bank }) : null; // an owner's topic is written
+  if (ready) { console.log(`      [YT Script] finished compass Short: "${ready.title}"`); return compassShortScript(ready, 'compass-bank'); }
+  const about = topic || COMPASS_SHORT_TOPICS[0];
+  const note = compassNoteFor(about);
+  const prompt = compassShortPrompt({ topic: about, note, recentTitles, bank });
+  let why = [];
+  try {
+    for (let round = 1; round <= 3; round++) {
+      const res = await callScriptBrain({
+        slug, jobId: `ytcompass:${slug || 'unknown'}:${new Date().toISOString().slice(0, 10)}`,
+        prompt: why.length ? `${prompt}\n\nYour last version was refused: ${why.join('; ')}. Write a new one that fixes this.` : prompt,
+        isValidJson: (p) => { const bad = compassShortProblems(readCompassShort(p), { recentTitles, note }); if (bad.length) { why = bad; console.log(`      [YT Script] compass Short refused: ${bad.join('; ')}`); } return !bad.length; },
+        maxAttempts: 1, injected: opts.injected || null,
+        dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: readCompassShort(p).says.join('\n') }] },
+      });
+      if (res.ok) { console.log(`      [YT Script] ${res.provider} compass Short OK: "${res.parsed.title}"`); return compassShortScript(readCompassShort(res.parsed), res.provider); }
+      if (!why.length) break; // nobody answered: a new wording will not help
+    }
+  } catch (e) { console.log(`      [YT Script] compass writer failed (${String(e?.message || e).slice(0, 80)})`); }
+  const spare = nextCompassShort({ recentTitles, bank });
+  if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished compass Short "${spare.title}"`); return compassShortScript(spare, 'compass-bank'); }
+  return { hook: '', points: [], closing: '', thumbHeadline: `no compass short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
+}
+
 export async function generateYouTubeScript(page, forcedTheme = null, opts = {}) {
   const brand = resolveBrand(page);
   if (hasUrduShorts(REGISTRY_META[opts.templateId])) return generateUrduShort(page, opts);
+  if (hasCompassShorts(REGISTRY_META[opts.templateId])) return generateCompassShort(page, brand, forcedTheme, opts);
   if (hasPageShorts(REGISTRY_META[opts.templateId])) return generatePageShort(page, brand, forcedTheme, opts);
   if (hasSimpleShorts(REGISTRY_META[opts.templateId])) return generateSimpleShort(page, brand, forcedTheme, opts);
   if (hasQuietShorts(REGISTRY_META[opts.templateId])) return generateQuietShort(page, brand, forcedTheme, opts);
@@ -1492,6 +1530,23 @@ async function renderPageScriptShort(page, brand, script, opts) {
   return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script), duration: r.total, thumbDesigns: null };
 }
 
+// CD13–CD16: the compass Short, its quiet music and its thumbnail.
+async function renderCompassScriptShort(page, brand, script, music, opts) {
+  const slug = page.ytSlug || page.slug || page.id;
+  const [{ renderCompassShort, renderCompassThumb }, { docPresentation }, { isDiagramPlanReply }] = await Promise.all([import('./lib/compass-render.mjs'), import('./lib/doc-storybook.mjs'), import('./lib/diagram-episode.mjs')]);
+  const meta = REGISTRY_META[opts.templateId || await resolveTemplateId(slug)] || null;
+  console.log(`[YouTube Compass Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
+  const workDir = path.resolve(POOL_DIR, `compass-short-${page.id}`);
+  const call = async (prompt) => { const r = await callScriptBrain({ slug, jobId: `compass-short:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' }); return r.ok ? r.parsed : null; };
+  const r = await renderCompassShort({ kit: brand, script, pres: docPresentation(meta, brand), call, music, workDir });
+  const buffer = fs.readFileSync(r.file);
+  const thumbs = [];
+  try { thumbs.push(await renderCompassThumb(script.thumbHeadline, { text: script.thumbText || '' })); } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }
+  if (opts.keepDir) console.log(`      (kept: ${workDir})`); else fs.rmSync(workDir, { recursive: true, force: true });
+  console.log(`      ✓ Compass Short rendered (${Math.round(buffer.length / 1024)} KB, ${r.total.toFixed(1)}s)`);
+  return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script, music ? `${music.title} — ${music.credit}` : ''), duration: r.total, thumbDesigns: null };
+}
+
 // SE8/SE10: the simple Short and its thumbnail. No music (SE11).
 async function renderSimpleScriptShort(page, brand, script, opts) {
   const slug = page.ytSlug || page.slug || page.id;
@@ -1525,6 +1580,7 @@ export async function renderYouTubeScriptShort(page, script, musicOverride = nul
   if (!brand) throw new Error('no YouTube config for page ' + page?.id);
   const urdu = findUrduShort(script);
   if (urdu) return renderUrduScriptShort(page, urdu, opts);
+  if (isCompassShort(script)) return renderCompassScriptShort(page, brand, script, musicOverride, opts);
   if (isPageShort(script)) return renderPageScriptShort(page, brand, script, opts);
   if (isSimpleShort(script)) return renderSimpleScriptShort(page, brand, script, opts);
   if (isQuietShort(script)) return renderQuietScriptShort(page, brand, script, musicOverride, opts);
@@ -1659,6 +1715,7 @@ export function buildScriptMeta(page, script, musicLabel = '') {
   const brand = resolveBrand(page);
   const urdu = findUrduShort(script);
   if (urdu) return urduShortMeta(urdu);
+  if (isCompassShort(script)) return compassShortMeta(script, brand, musicLabel);
   if (isPageShort(script)) return pageShortMeta(script, brand);
   if (isSimpleShort(script)) return simpleShortMeta(script, brand);
   if (isQuietShort(script)) return quietShortMeta(script, brand, musicLabel);

@@ -1,0 +1,57 @@
+name: 'Setup Manim'
+description: 'Installs Manim (fixed version, its own Python 3.12, text only) for the template compass-drawings and sets COMPASS_PYTHON. Does nothing for every other template.'
+
+# docs/superpowers/specs/2026-12-29-compass-drawings-template.md CD10. Needs a checkout, Node and the env SLUG (or the input template).
+inputs:
+  template:
+    description: 'a registry id or template file; empty = the saved template of the channel SLUG'
+    required: false
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    - name: 🧭 Does this run draw with Manim?
+      id: need
+      shell: bash
+      env:
+        MANIM_TEMPLATE: ${{ inputs.template }}
+      run: |
+        if node -e "import('./lib/speech-lane.mjs').then((m)=>process.exit(m.needsManim({slug:process.env.SLUG||'',template:process.env.MANIM_TEMPLATE||''})?0:7),(e)=>{console.error(e.message);process.exit(1)})"; then
+          echo "yes=1" >> "$GITHUB_OUTPUT"
+        else
+          code=$?
+          [ "$code" = 7 ] || { echo "::error::could not read the template (exit $code)"; exit "$code"; }
+          echo "no Manim needed for '${MANIM_TEMPLATE:-${SLUG:-}}'"
+        fi
+
+    # update-environment false: the voice tools stay with the runner's own python
+    - name: 🐍 Python 3.12 (only for Manim)
+      if: ${{ steps.need.outputs.yes == '1' }}
+      id: py
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        update-environment: false
+
+    - name: 💾 pip cache
+      if: ${{ steps.need.outputs.yes == '1' }}
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/manim-pip
+        key: manim-pip-${{ runner.os }}-3.12-${{ hashFiles('manim/compass/requirements.txt') }}
+
+    - name: 📐 Install Manim
+      if: ${{ steps.need.outputs.yes == '1' }}
+      shell: bash
+      env:
+        PY312: ${{ steps.py.outputs.python-path }}
+      run: |
+        set -e
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq libpango1.0-dev libcairo2-dev pkg-config > /dev/null
+        "$PY312" -m venv "$RUNNER_TEMP/manim-venv"
+        PY="$RUNNER_TEMP/manim-venv/bin/python"
+        "$PY" -m pip install --quiet --cache-dir ~/.cache/manim-pip -r manim/compass/requirements.txt
+        "$PY" -c "import manim; print('manim', manim.__version__)"
+        echo "COMPASS_PYTHON=$PY" >> "$GITHUB_ENV"

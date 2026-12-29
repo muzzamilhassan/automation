@@ -40,6 +40,8 @@ import { SIMPLE_LONG_BANK } from './lib/simple-long-bank.mjs';
 import { isPageTemplate } from './lib/page-plan.mjs';
 import { PAGE_LONG_BANK } from './lib/page-long-bank.mjs';
 import { pageWrite } from './lib/page-write.mjs';
+import { isCompassTemplate } from './lib/compass-plan.mjs';
+import { compassBank, compassWrite } from './lib/compass-write.mjs';
 import { isUrduTemplate } from './lib/urdu-script.mjs';
 import { nextUrduDoc, tellBankEmpty, urduDocMeta } from './lib/urdu-lane.mjs';
 import { QUIET_BANK, finishedPackaging, finishedScript, nextFinished } from './lib/quiet-bank.mjs';
@@ -159,6 +161,7 @@ async function llmScript(prompt, topic, templateId = null, half = null) {
   if (!half && isQuietTemplate(REGISTRY_META[templateId])) return quietWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // QD7b: two halves
   if (!half && isSimpleTemplate(REGISTRY_META[templateId])) return simpleWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // SE7b: two turns
   if (!half && isPageTemplate(REGISTRY_META[templateId])) return pageWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // MP18: two turns
+  if (!half && isCompassTemplate(REGISTRY_META[templateId])) return compassWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // CD12: two turns
   const jobId = `deepdive:${slug}:${today()}`;
   // #105 Task 7 — /context BEFORE prompt assembly (no-op unless the brain is
   // enabled AND reachable; disabled = byte-identical committed prompt).
@@ -387,6 +390,10 @@ async function renderAndShipEpisode(script, { yt, auth, intents, longSeed = null
       }
     } catch (e) {
       if (isUrduTemplate(sbMeta)) throw e; // UP11: no other look can speak or write Urdu
+      if (isCompassTemplate(sbMeta)) { // CD9: nothing half made and no other look; an approved script stays approved
+        const reason = String(e?.message || e).slice(0, 300); console.error(`[compass] FAILED — ${reason} — nothing is published`);
+        await station('voice', 'failed', reason).catch(() => {}); await station('render', 'failed', reason).catch(() => {}); throw e;
+      }
       // deck fallback guard (docs/superpowers/specs/2026-12-24-deck-fallback-guard.md FG2): a plan that is mostly
       // title cards (provider outage) is HELD — no storybook fallback, no upload; the run records the doc as failed
       // and an approved script stays approved (Studio > Review > Redispatch once the AI answers again).
@@ -966,7 +973,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // assignment on the normal doc day and the APPROVED ROW's template on a
   // resume (same threading as the disclaimers block).
   const thumbDesign = thumbDesignFor(docTemplateId);
-  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(['quiet', 'simple', 'page'].includes(thumbDesign?.layout) ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
+  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(['quiet', 'simple', 'page', 'compass'].includes(thumbDesign?.layout) ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
   // TH5 (spec 2026-12-26-thumbnail-and-opening-match.md): a deck's every frame carries words — clean photos instead, when
   // the template asks (thumb_design.photo 'stock'). None found = the frame grab below, as before.
   if (thumbDesign?.layout === 'speech') { // DS12: the checked faces, whatever look the video itself ended up with
@@ -1472,6 +1479,8 @@ let theme = null;
 let longSeed = null;
 let quietStory = null;
 let quietFinished = null;
+// the finished, checked scripts of a look (SE7c, MP12, CD11); null = this look has none
+const finishedBank = isCompassTemplate(docTemplate) ? await compassBank() : isPageTemplate(docTemplate) ? PAGE_LONG_BANK : isSimpleTemplate(docTemplate) ? SIMPLE_LONG_BANK : null;
 await resetStations(); // the doc lane starts from a clean strip
 await station('topic', 'running');
 if (FACTORY_DOC_TOPIC) {
@@ -1491,8 +1500,8 @@ if (FACTORY_DOC_TOPIC) {
   quietStory = quietFinished ? { who: quietFinished.who, idea: quietFinished.topics[0] } : quietSubject(Math.floor(Date.now() / 86400000), QUIET_BANK.map((q) => q.who));
   theme = quietTheme(quietStory);
   console.log(`[long] true story: ${theme}`);
-} else if ((isSimpleTemplate(docTemplate) || isPageTemplate(docTemplate)) && (quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }), isPageTemplate(docTemplate) ? PAGE_LONG_BANK : SIMPLE_LONG_BANK))) {
-  // SE7c, MP12: the finished, checked scripts first, each once; when none is left the trend pick below runs as for every other channel
+} else if (finishedBank && (quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }), finishedBank))) {
+  // the finished, checked scripts first, each once; when none is left the trend pick below runs as for every other channel
   theme = `${quietFinished.title}: ${quietFinished.topics.join('; ')}`;
   console.log(`[long] finished script: ${quietFinished.title}`);
 } else try {

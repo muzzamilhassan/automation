@@ -13,7 +13,7 @@ on:
         required: true
         default: "money-rulebook"
       template:
-        description: "registry template id (money-flow-diagram | systems-diagram | lecture-notes-paper | living-map-atlas | editorial-deck | word-by-word | dark-speech | quiet-documentary | simple-explainer | money-page) or a template JSON file"
+        description: "registry template id (money-flow-diagram | systems-diagram | lecture-notes-paper | living-map-atlas | editorial-deck | word-by-word | dark-speech | quiet-documentary | simple-explainer | money-page | compass-drawings) or a template JSON file"
         required: true
         default: "money-flow-diagram"
       script:
@@ -83,6 +83,11 @@ jobs:
 
       - name: 🎨 Setup render env (fonts, TTS, human voice lane for this slug)
         uses: ./.github/actions/setup-render
+
+      - name: 📐 Setup Manim (only for the template compass-drawings)
+        uses: ./.github/actions/setup-manim
+        with:
+          template: ${{ inputs.template }}
 
       - name: 📦 Install deps (root + explainer)
         run: |
@@ -157,6 +162,8 @@ jobs:
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/simple-short.mp4
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/page-plan.json
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/page-short.mp4
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/compass-plan.json
+            longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/compass-short.mp4
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/thumb.jpg
             longvideo/out/diagram-demo/${{ inputs.slug }}-dryrun/dryrun.log
           retention-days: 7

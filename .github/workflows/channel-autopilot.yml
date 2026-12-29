@@ -235,6 +235,12 @@ jobs:
       - name: 🎨 Setup Render Environment
         uses: ./.github/actions/setup-render
 
+      # Compass Drawings (docs/superpowers/specs/2026-12-29-compass-drawings-template.md CD10): only a channel whose saved
+      # template draws with Manim installs it. A failed install does not stop the job: the maker then says so and uploads nothing (CD9).
+      - name: 📐 Setup Manim (only for the template compass-drawings)
+        continue-on-error: true
+        uses: ./.github/actions/setup-manim
+
       - name: 🔑 Resolve this channel's token
         env:
           DYN_TOKEN: ${{ secrets[format('YT_TOKEN_{0}', matrix.slug.envSlug)] }}

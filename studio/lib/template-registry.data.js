@@ -2379,6 +2379,57 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.0.0', date: '2026-12-29', note: 'First version (owner request and approval 2026-12-29, after a sample Short and a long opening: this look and the Ava voice).' }],
   },
 
+  // Owner request 2026-12-29: investing, drawn by Manim (docs/superpowers/specs/2026-12-29-compass-drawings-template.md)
+  'compass-drawings': {
+    template_id: 'compass-drawings',
+    version: '1.0.0',
+    script_style: { preset: 'compass' },
+    quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on', clip_titles: 'enforce' },
+    display_name: 'Compass Drawings',
+    family: 'documentary-frames',
+    niches: ['Investing psychology & market wisdom'],
+    formats: ['long', 'short'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'compass', accent: '#E8C15A' },
+    doc_presentation: { style: 'compass', music_mood: 'calming', accent: '#E8C15A' },
+    short_presentation: { style: 'compass' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['hook', 'chapters:6', 'outro'],
+      chapter_min_words: 110,
+      chapter_max_words: 135,
+      beats: [
+        'Opening: something true that sounds impossible, and the question it raises.',
+        'The simple number behind it, worked out aloud with $100, then one step further.',
+        'A real case from an opened source, with its year; then a case that went worse.',
+        'Why people do not get through it, and two or three simple ways to stay in the game.',
+        'The end: the answer, "for learning, not financial advice", then one question for the comments.',
+      ],
+      hook_classes: ['the-thing-that-sounds-impossible', 'the-number-that-fools-us'],
+      title_patterns: ['The Stock That Fell by Half Three Times (and Won)', 'Why a 50% Loss Needs a 100% Gain', 'The Crash That Took 25 Years to Forget', 'What Happens When You Invest Borrowed Money'],
+      payoff_rule: 'the last part answers the question of the opening',
+      has_chapters: true,
+      narrative_format: 'chapters',
+      format_label: 'Compass Drawings (animated drawings of money and risk)',
+      format_description: 'Investing for people who want to stay calm. Every picture is drawn by Manim on a navy ground: gold bars that fall and climb, red for a loss, cream words, a thin gold frame and drifting gold dust. Every bar, number and word appears when the voice says it. One calm man\'s voice, quiet music under it. Shorts are drawn from scratch in the same look, never cut from the long video. Thumbnails are a few big words and one drawn line. No stock film and no photo.',
+      packaging: { title_suffix: false, title_shapes: true, description: 'plain' },
+    },
+    variation_rules: [
+      'every sentence has exactly one drawing, and nothing stands still for over 4.5 seconds (reported: the planner)',
+      "no repeated hook across the channel's last 5 videos (enforced: the variation gate similarity)",
+      'every finished script and Short is used once (enforced: the title check)',
+      'a picture shows only numbers the voice says; every percent on it is worked out again (enforced: the planner)',
+    ],
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+      disclaimers: ['For learning, not financial advice. Price lines are sketches, not exact prices.'],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-29', note: 'First version (owner approval 2026-12-29, after a private five-minute test video drawn with Manim).' }],
+  },
+
   // Owner request 2026-12-28: a calm documentary, film and charcoal cards (docs/superpowers/specs/2026-12-28-quiet-documentary-template.md)
   'quiet-documentary': {
     template_id: 'quiet-documentary',

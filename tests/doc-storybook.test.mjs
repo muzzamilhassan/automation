@@ -408,7 +408,8 @@ describe('doc_presentation.theme — palette selection is DATA, default-inert', 
     // and + simple-explainer (owner 2026-12-29: very easy words on light pages, its own renderer, spec 2026-12-29-simple-explainer-template.md)
     // and + urdu-psychology (owner 2026-12-29: the Urdu channel, its own renderer, spec 2026-12-29-urdu-psychology-template.md)
     // and + money-page (owner 2026-12-29: The Money Rulebook's own look, its own renderer, spec 2026-12-29-money-page-template.md)
-    assert.equal(Object.keys(REGISTRY_META).length, 31, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + editorial-deck + editorial-deck-dark + editorial-deck-ledger + editorial-deck-archive + 5 base families');
+    // and + compass-drawings (owner 2026-12-29: Investor's Compass drawn by Manim, its own renderer, spec 2026-12-29-compass-drawings-template.md)
+    assert.equal(Object.keys(REGISTRY_META).length, 32, '14 unique pickable templates + lecture-notes-paper + living-map-atlas + living-images + editorial-deck + editorial-deck-dark + editorial-deck-ledger + editorial-deck-archive + 5 base families');
   });
 
   test('the engine THEMES registry carries every named palette', () => {

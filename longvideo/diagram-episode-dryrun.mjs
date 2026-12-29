@@ -125,6 +125,20 @@ if (pres.style === 'page') { // the thumbnail, and one finished Short in the sam
   fs.copyFileSync(r.file, path.join(workDir, 'page-short.mp4'));
   console.log(`[dryrun] Short ${r.total.toFixed(1)}s`);
 }
+if (pres.style === 'compass') { // the thumbnail, and one finished Short in the same look
+  const { renderCompassShort, renderCompassThumb } = await import('../lib/compass-render.mjs');
+  const { compassShortBank, compassShortScript } = await import('../lib/compass-short.mjs');
+  const { compassBank } = await import('../lib/compass-write.mjs');
+  const own = (await compassBank()).find((b) => b.title === script.title);
+  fs.writeFileSync(path.join(workDir, 'thumb.jpg'), await renderCompassThumb(script.title, { text: own?.thumb || script.thumb_text || '' }));
+  const [first] = await compassShortBank();
+  if (first) {
+    const dir = path.join(workDir, 'short');
+    const r = await renderCompassShort({ kit, pres, script: compassShortScript(first, 'compass-bank'), music: res.music, workDir: dir });
+    fs.copyFileSync(r.file, path.join(workDir, 'compass-short.mp4'));
+    console.log(`[dryrun] Short ${r.total.toFixed(1)}s`);
+  } else console.log('[dryrun] Short skipped: lib/compass-short-bank.mjs is not there yet');
+}
 if (pres.style === 'simple') { // the thumbnail, and one finished Short in the same look
   const { renderSimpleShort, renderSimpleThumb } = await import('../lib/simple-render.mjs');
   const { SIMPLE_SHORTS } = await import('../lib/simple-short-bank.mjs');
