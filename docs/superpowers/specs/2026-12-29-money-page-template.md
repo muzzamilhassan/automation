@@ -44,6 +44,7 @@ this channel has none, so real film clips take that place.
 - **MP19** Film SHALL be a Pexels film chosen by eye when the script was written (`pin`); IF it cannot be fetched THEN the search words SHALL find another one. Film reaches the browser as numbered pictures, because a video tag timed out on the runner.
 - **MP20** WHEN a picture has nothing on it before its first spoken cue THEN the picture before it SHALL stay until just before that cue, so the screen is never empty paper; IF the wait is over 2 s THEN the check SHALL report it. (Found in the first full film, 29 Dec: empty for up to 3.1 s.)
 - **MP24** WHEN an upright film of a person is trimmed to its frame THEN the head SHALL stay in the picture. The trim of the films in the finished Shorts is chosen by eye; other films of people keep a little more of their upper part.
+- **MP25** The thumbnails SHALL take turns between three layouts (photo on the right, dark with the photo on the left, whole photo with a band of words), so two weeks in a row never share one.
 
 ## Ten first scripts
 1. Your 2027 Money Plan Fits on One Page

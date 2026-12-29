@@ -114,3 +114,13 @@ test('MP24: the trim keeps heads: chosen films higher, people a little higher, h
   const { filmCrop } = await import('../lib/page-render.mjs'); const y = (s) => Number(filmCrop(s, 960, 820).split('*').at(-1));
   assert.equal(y({ pin: 7310864, q: 'woman using phone home' }), 0.15); assert.equal(y({ q: 'woman walking' }), 0.42); assert.equal(y({ q: 'woman hands typing' }), 0.5); assert.equal(y({ q: 'red car' }), 0.5); assert.equal(y({}), 0.5);
 });
+test('MP25: two weeks in a row never share a thumbnail layout', async () => {
+  const { PAGE_LONG_BANK, pageThumbLayout: at } = await import('../lib/page-long-bank.mjs'); const week = 6048e5;
+  assert.deepEqual(PAGE_LONG_BANK.slice(0, 4).map((b) => at(b.title)), [0, 1, 2, 0]);
+  for (let i = 0; i < 6; i++) assert.notEqual(at('A new one', i * week + 5), at('A new one', (i + 1) * week + 5));
+});
+test('MP25: every chosen thumbnail photo is a film of that same video; no clip with an old year on it is used', async () => {
+  const { PAGE_LONG_BANK: B } = await import('../lib/page-long-bank.mjs'); const { PAGE_SCENES: S } = await import('../lib/page-scenes/index.mjs');
+  B.forEach((b, i) => { if (b.photo) assert.ok(JSON.stringify(S[i]).includes('"pin":' + b.photo), b.title); });
+  for (const old of [8134590, 6929604, 6962710]) assert.ok(!JSON.stringify(S).includes(String(old)), String(old));
+});
