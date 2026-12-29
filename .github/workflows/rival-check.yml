@@ -1,0 +1,37 @@
+name: 🔭 Rival check (reads only)
+
+# Which videos on similar channels do far better than usual. The result is on the run's summary page.
+on:
+  schedule:
+    - cron: '20 3 * * *' # 08:20 PKT, every day
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rival-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 🗂️ What was listed before
+        uses: actions/cache@v4
+        with:
+          path: rivals-seen.json
+          key: rivals-seen-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: rivals-seen-
+      - name: 🔭 Read the rivals
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          RIVALS_TOKEN: ${{ secrets.YT_TOKEN_MONEY_RULEBOOK }}
+        run: node scripts/rival-check.mjs rivals-seen.json

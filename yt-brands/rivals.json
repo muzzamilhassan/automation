@@ -1,0 +1,10 @@
+{
+  "channels": [
+    { "label": "Money Rulebook", "rivals": ["@HumphreyYang", "@nischa", "@marktilbury", "@GrahamStephan", "@CalebHammer"] },
+    { "label": "Investor's Compass", "rivals": ["@ThePlainBagel", "@BenFelixCSI", "@NewMoneyYouTube", "@WallStreetMillennial", "@InvestorCenter"] },
+    { "label": "Debt-Free Doctrine", "rivals": ["@HowMoneyWorks", "@GeorgeKamel", "@MoneyGuyShow", "@TheRamseyShow"] },
+    { "label": "Behind The AI Bill", "rivals": ["@MachineRoomDev", "@ColdFusion", "@Fireship", "@ByteByteGo", "@aiexplained-official", "@theAIsearch"] },
+    { "label": "Stronger By Morning", "rivals": ["@BenLionelScott", "@motiversity", "@MulliganBrothers", "@AbsoluteMotivation"] },
+    { "label": "Psychology Tested", "rivals": ["@Psych2go", "@BrainyDose", "@sprouts", "@QasimAliShah"] }
+  ]
+}
