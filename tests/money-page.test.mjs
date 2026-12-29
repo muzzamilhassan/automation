@@ -110,3 +110,7 @@ test('MP20: a picture that would start empty waits, and the one before it stays'
   assert.deepEqual(r.problems, []); assert.ok(Math.abs(r.scenes[1].rows[0].t - r.scenes[1].from - 0.15) < 0.02); assert.equal(r.scenes[0].to, r.scenes[1].from);
   assert.match(pageFaults(r.scenes).join('|'), /first word comes .* late/); assert.equal(planPage(parts, [[{ s: [1, 1], kind: 'big', rows: [{ value: '$720', text: 'x', on: 'rent' }] }]], lines, end(lines), {}).scenes[0].from, 0);
 });
+test('MP24: the trim keeps heads: chosen films higher, people a little higher, hands in the middle', async () => {
+  const { filmCrop } = await import('../lib/page-render.mjs'); const y = (s) => Number(filmCrop(s, 960, 820).split('*').at(-1));
+  assert.equal(y({ pin: 7310864, q: 'woman using phone home' }), 0.15); assert.equal(y({ q: 'woman walking' }), 0.42); assert.equal(y({ q: 'woman hands typing' }), 0.5); assert.equal(y({ q: 'red car' }), 0.5); assert.equal(y({}), 0.5);
+});
