@@ -32,5 +32,5 @@ Removed from `lib/brands.json` and `yt-brands/` (entries, avatars, banners, wate
 |---|---|---|
 | 6 | The database holds nothing for these 12 | PASS 29 Dec: no row in any table |
 | 7 | Full test suite | PASS 29 Dec, local: only the 5 known files fail (packages missing in this copy) |
-| 8 | Test Suite job on GitHub | |
+| 8 | Test Suite job on GitHub | PASS 29 Dec, run 52538582411 |
 | 9 | The next Channel Autopilot run ends well | |
