@@ -5,8 +5,8 @@ The owner approved the look and the voice on 29 Dec 2026. Spec: docs/superpowers
 
 | # | Spec | Check | Expected | Result |
 |---|---|---|---|---|
-| 1 | MP1 to MP4 | Draw one picture per scene of all ten long scripts with the real voice and look at every one | Same look as the approved sample; each picture shows what is said at that moment | |
-| 2 | MP5 | Draw one picture per scene of every finished Short and look at every one | Same look; nothing cut off, nothing under the app's buttons | |
+| 1 | MP1 to MP4 | Draw one picture per scene of all ten long scripts with the real voice and look at every one | Same look as the approved sample; each picture shows what is said at that moment | 30 Dec: PASS. All ten looked at, with the real voice. Three clips with an old year on them (2020, 2021) replaced afterwards; the new clip was looked at in script 3, the ones in scripts 5 and 10 only as single clips. |
+| 2 | MP5 | Draw one picture per scene of every finished Short and look at every one | Same look; nothing cut off, nothing under the app's buttons | 30 Dec: PASS. All 24 looked at. Fixed on the way: cut heads, tiny words in two-box cards, sums touching the header, a long web address at the edge. |
 | 3 | MP6 | Draw all thumbnails and look at them small | Words readable, photo fits | 30 Dec: PASS. All ten drawn and looked at small. Three layouts take turns (MP25); weak photos replaced by hand (a tire, a calendar that said 2021). |
 | 4 | MP15 | Automatic tests: a word or number that is not said, a wrong sum | Refused | 30 Dec: PASS, tests/money-page.test.mjs 16 of 16. |
 | 5 | MP12 | Automatic tests: every sentence of every finished script and Short has one picture; all sums worked out again | No fault | 30 Dec: PASS, same test file. |
