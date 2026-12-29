@@ -1,7 +1,7 @@
 // Set the watermark and upload finished videos on a schedule, from a kit in yt-brands/kits/.
 //   node scripts/channel-publish.mjs <kit file> <folder with the videos> [--apply]
 // Videos go up private with a publish time. A video whose title is already on the channel is skipped, so a second
-// run never uploads twice. QA: docs/qa/channel-publish-qa.md
+// run never uploads twice; if it is not public yet, only its thumbnail is set again. QA: docs/qa/channel-publish-qa.md
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -14,7 +14,7 @@ export function planUploads({ kit, ownChannelId, titles, now = Date.now(), exist
   const have = new Set(titles.map(plain));
   const steps = [];
   for (const v of kit.videos) {
-    if (have.has(plain(v.title))) { steps.push({ skip: 'already on the channel', v }); continue; }
+    if (have.has(plain(v.title))) { steps.push({ skip: 'already on the channel', v, newThumb: Date.parse(v.publishAt) > now && exists(v.thumb) }); continue; }
     const text = v.description.join('\n');
     if (!v.title || v.title.length > 100 || /[<>]/.test(v.title + text) || text.length > 5000) return { ok: false, reason: `${v.file}: title or description not allowed` };
     if (!(Date.parse(v.publishAt) > now + 15 * 60e3)) return { ok: false, reason: `${v.file}: the publish time must be at least 15 minutes ahead` };
@@ -38,9 +38,10 @@ async function main([file, dir, flag]) {
   const yt = google.youtube({ version: 'v3', auth });
   const own = (await yt.channels.list({ part: ['id', 'contentDetails'], mine: true })).data.items?.[0];
   const titles = [];
+  const idOf = new Map();
   for (let pageToken; ;) {
     const r = (await yt.playlistItems.list({ part: ['snippet'], playlistId: own.contentDetails.relatedPlaylists.uploads, maxResults: 50, pageToken })).data;
-    titles.push(...(r.items || []).map((i) => i.snippet.title));
+    for (const i of r.items || []) { titles.push(i.snippet.title); idOf.set(plain(i.snippet.title), i.snippet.resourceId.videoId); }
     if (!(pageToken = r.nextPageToken)) break;
   }
   const at = (f) => path.join(dir, f);
@@ -50,6 +51,10 @@ async function main([file, dir, flag]) {
   if (flag !== '--apply') return console.log('[publish] read only (add --apply)');
   await yt.watermarks.set({ channelId: kit.channelId, requestBody: { timing: { type: 'offsetFromStart', offsetMs: '0' } }, media: { mimeType: 'image/png', body: fs.createReadStream(kit.watermark) } });
   console.log('::notice::watermark sent (YouTube has no way to read it back)');
+  for (const { v } of plan.steps.filter((s) => s.newThumb)) {
+    await yt.thumbnails.set({ videoId: idOf.get(plain(v.title)), media: { mimeType: 'image/png', body: fs.createReadStream(at(v.thumb)) } });
+    console.log(`::notice::${idOf.get(plain(v.title))} thumbnail set again`);
+  }
   const bad = [];
   for (const { v, body } of plan.steps.filter((s) => !s.skip)) {
     const id = (await yt.videos.insert({ part: ['snippet', 'status'], requestBody: body, media: { mimeType: 'video/mp4', body: fs.createReadStream(at(v.file)) } })).data.id;

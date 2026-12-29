@@ -19,3 +19,8 @@ test('another channel, a missing file or a past time stops everything', () => {
   assert.equal(planUploads({ ...base, exists: (f) => !f.endsWith('.png') }).ok, false);
   assert.equal(planUploads({ ...base, now: Date.parse('2026-12-30T14:50:00Z') }).ok, false);
 });
+test('a waiting video gets its new thumbnail, a public one is left alone', () => {
+  const titles = kit.videos.map((v) => v.title);
+  assert.ok(planUploads({ ...base, titles }).steps.every((s) => s.skip && s.newThumb));
+  assert.ok(planUploads({ ...base, titles, now: now + 1e10 }).steps.every((s) => s.skip && !s.newThumb));
+});
