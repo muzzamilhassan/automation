@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import manimpango
 import numpy as np
-from manim import DOWN, LEFT, RIGHT, UP, FadeIn, Text, VGroup, VMobject, rate_functions as RF
+from manim import DOWN, LEFT, RIGHT, UP, FadeIn, Text, VGroup, VMobject, rate_functions as RF, tempconfig
 from manim.animation.animation import prepare_animation
 
 HERE = Path(__file__).resolve().parent
@@ -14,8 +14,8 @@ TONES = {'gold': GOLD, 'red': RED, 'ink': INK, 'blue': BLUE2, 'dim': STEEL}
 FONT = {'bold': 'Compass Bold', 'text': 'Compass Text'}
 
 # Where things may stand: left, right, bottom, top of the drawing, and the heights of the fixed lines. One unit is 135 px at full size.
-WIDE = dict(tall=False, fw=1920 / 135, fh=8.0, L=-6.2, R=6.2, B=-3.1, T=2.9, tag=2.6, note=-3.45, note_size=19)
-TALL = dict(tall=True, fw=8.0, fh=1920 / 135, L=-3.0, R=3.0, B=-2.15, T=3.75, tag=3.45, note=-2.55, note_size=22, title=4.75, words=-3.4)
+WIDE = dict(tall=False, fw=1920 / 135, fh=8.0, L=-6.2, R=6.2, B=-3.1, T=2.9, tag=2.68, note=-3.45, note_size=19)
+TALL = dict(tall=True, fw=8.0, fh=1920 / 135, L=-3.0, R=3.0, B=-2.3, T=3.75, tag=3.45, note=-2.55, note_size=22, title=4.85, words=-3.4)
 A = SimpleNamespace(**WIDE)
 
 
@@ -44,11 +44,17 @@ _made = {}
 def clean(s): return re.sub(r'(?<![\w.,])-(?=[$£€]?\d)', '−', s.strip())
 
 
+CAP, LEAD = .00983, .0166  # height of a capital letter, and from line to line, for each point of size
+STANDS = 'HIEFTLMNPRXhiklmnrxz147', 'ABCDGKOSUVWYZabcdeosuvwt0235689'  # letters that end on the line they stand on (the second row dips a hair)
+
+
 def _shape(s, bold):
-    """The outlines of a text at size 48, kept: a list of points, one for each letter."""
+    """The outlines of a text at size 48, kept: a list of points, one for each letter (spaces have none)."""
     if (s, bold) not in _made:
         if len(_made) > 3000: _made.clear()
-        m = Text(s, font=FONT['bold' if bold else 'text'], font_size=48, disable_ligatures=True); _made[s, bold] = [g.points.copy() for g in m.submobjects if len(g.points)]
+        with tempconfig({'pixel_width': 30000}):  # Pango breaks a line at the width of the film: never here
+            m = Text(s, font=FONT['bold' if bold else 'text'], font_size=48, disable_ligatures=True)
+        _made[s, bold] = [g.points.copy() for g in m.submobjects if len(g.points) and np.ptp(g.points[:, :2], axis=0).max() > 1e-6]
     return _made[s, bold]
 
 
@@ -58,10 +64,27 @@ def _put(shapes, k, color):
     return g
 
 
+def _foot(m, s, size):
+    """Remembers how large the letters are and which one stands on the line, for seat() and mid()."""
+    bare = ''.join(s.split()); at = next((bare.index(c) for row in STANDS for c in bare if c in row), None)
+    m.foot = m[at] if at is not None and at < len(m) else None; m.size = size; return m
+
+
 def T(s, size=40, color=INK, bold=True, w=None):
-    m = _put(_shape(clean(s), bold), size / 48, color)
-    if w and m.width > w: m.scale(w / m.width)
-    return m
+    s = clean(s); m = _put(_shape(s, bold), size / 48, color)
+    if w and m.width > w: size *= w / m.width; m.scale(w / m.width)
+    return _foot(m, s, size)
+
+
+def seat(m, x, y, edge=None):
+    """Stands a line of text on the line y, so that words beside each other stand level."""
+    m.move_to([x, m.get_center()[1], 0], aligned_edge=edge) if edge is not None else m.move_to([x, m.get_center()[1], 0])
+    return m.shift(UP * (y - (m if m.foot is None else m.foot).get_bottom()[1]))
+
+
+def mid(m, x, y, edge=None):
+    """The same, with the middle of its capital letters at y (of all its lines, if it has more than one)."""
+    return seat(m, x, y + (LEAD * (len(getattr(m, 'lines', [m])) - 1) - CAP) * m.size / 2, edge)
 
 
 def N(s, size=40, color=INK, w=None):
@@ -71,8 +94,8 @@ def N(s, size=40, color=INK, w=None):
         if c == ' ': x += .5 * zero; continue
         a, b, z = _shape(f'0{c}0', True); at = np.array([first(a) + zero, a[:, 1].min(), 0]); out.append(b - at + np.array([x, 0, 0])); x += first(z) - first(a) - zero
     m = _put(out, size / 48, color); m.move_to([0, 0, 0])
-    if w and m.width > w: m.scale(w / m.width)
-    return m
+    if w and m.width > w: size *= w / m.width; m.scale(w / m.width)
+    return _foot(m, clean(s), size)
 
 
 def wide(s, size, bold=True):
@@ -96,24 +119,31 @@ def para(s, size, w, color=INK, lines=3, least=22, bold=True, left=False, h=None
     if len(out) > 1:  # no single short word alone on the last line
         a = out[-2].split()
         while len(a) > 1 and wide(f'{a[-1]} {out[-1]}', size, bold) < wide(' '.join(a[:-1]), size, bold): out[-1] = f'{a.pop()} {out[-1]}'; out[-2] = ' '.join(a)
-    m = T('\n'.join(out), size, color, bold)
-    if len(out) > 1 and not left:
-        i = 0; mid = m.get_center()[0]
-        for x in out:
-            n = len(x.replace(' ', '')); row = VGroup(*m[i:i + n]); row.shift(RIGHT * (mid - row.get_center()[0])); i += n
-    if m.width > w: m.scale(w / m.width)
-    if h and m.height > h * 1.1: m.scale(h * 1.1 / m.height)
-    m.rows = out
+    if h and size * (CAP + LEAD * (len(out) - 1)) > h: size = h / (CAP + LEAD * (len(out) - 1))
+    size *= min(1, w / max(wide(x, size, bold) for x in out)); m = VGroup(); m.lines = []
+    for i, x in enumerate(out):
+        line = seat(T(x, size, color, bold), 0, -i * LEAD * size, LEFT if left else None); m.lines.append(line); m.add(*line.submobjects)
+    m.rows, m.size, m.foot = out, size, m.lines[0].foot; m.center()
     return m
 
 
+def same(texts, size, w, color=INK, lines=1, least=22, left=False, h=None):
+    """Some texts of one kind, all in one size: the size of the one that needs the smallest."""
+    ws = w if isinstance(w, (list, tuple)) else [w] * len(texts)
+    size = min([size] + [para(x, size, a, lines=lines, least=least, left=left, h=h).size for x, a in zip(texts, ws)])
+    return [para(x, size, a, color, lines=lines, least=least, left=left, h=h) for x, a in zip(texts, ws)]
+
+
 def tag(s):
-    """The line over a drawing."""
-    if A.tall: return para(s, 46, A.W, lines=2, least=34).move_to([0, A.tag, 0], aligned_edge=UP).shift(UP * .3)
-    return T(s, 40, w=A.W).move_to([A.L + .1, A.tag, 0], aligned_edge=LEFT)
+    """The line over a drawing (upright films: one or two lines, from the top of the drawing down)."""
+    if A.tall: return para(s, 44, A.W, lines=2, least=34).move_to([0, A.T - .12, 0], aligned_edge=UP)
+    return mid(T(s, 40, w=A.W), A.L + .1, A.tag, LEFT)
 
 
-def note(s): return (para(s, A.note_size, A.W, DIM, lines=2, least=18, bold=False) if A.tall else T(s, A.note_size, DIM, False, w=A.W)).move_to([0, A.note, 0])
+def note(s):
+    if not A.tall: return mid(T(s, A.note_size, DIM, False, w=A.W), 0, A.note)
+    m = para(s, A.note_size, A.W, DIM, lines=3, least=18, bold=False); m.move_to([0, A.note, 0])
+    return m.shift(UP * max(0, A.words + .42 - m.get_bottom()[1]))  # never into the spoken words
 
 
 # ---------- the numbers inside a text

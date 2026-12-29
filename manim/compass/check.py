@@ -7,7 +7,7 @@ TALL_TITLE = 48
 TALL = {'words.a': 60, 'words.b': 60, 'big.value': 12, 'big.start': 12, 'fall.label': 40, 'falls.label': 40, 'bars.label': 40, 'list.label': 40, 'list.rows.text': 44,
         'quote.text': 130, 'paper.title': 24, 'paper.rows.text': 24, 'paper.rows.value': 10, 'talk.say.text': 40, 'years.big': 10}
 SHAPES = ('three-dips', 'climb', 'crash', 'slow-back', 'bubble', 'flat')
-DRAWS = ('house', 'bank', 'mill', 'man', 'calendar', 'light', 'coins', 'rain', 'road', 'umbrella', 'scale', 'clock')
+DRAWS = ('house', 'bank', 'mill', 'man', 'woman', 'calendar', 'light', 'coins', 'rain', 'road', 'umbrella', 'scale', 'clock')
 HAIR = {'dark': '#3B2E28', 'brown': '#6b4a2a', 'fair': '#C99A4B', 'grey': '#D5D5D5', 'red': '#A6522B'}
 
 
@@ -48,9 +48,9 @@ KINDS = {
     'recover': {'points': Many(1, 4, {'loss': Num(1, 95), 't': T, 'gainT': T}), 'run?': {'t': T, 'to': Num(5, 95)}},
     'path': {'shape': One(*SHAPES), 'marks?': Many(0, 4, {'text': Text(18), 't': T, 'at': Num(0, 1), 'tone?': One('gold', 'red', 'ink')})},
     'list': {'label?': Text(44), 't?': T, 'rows': Many(2, 5, {'text': Text(52), 't': T, 'hl?': FLAG})},
-    'quote': {'text': Text(170), 'by': Text(64), 't': T, 'hot?': Text(40), 'hotT?': T},
+    'quote': {'text': Text(170), 'by': Text(64), 't': T, 'hot?': Text(40), 'hotT?': T, 'tone?': One('gold', 'red')},
     'paper': {'look': One('letter', 'newspaper'), 'title': Text(28), 't': T, 'rows?': Many(0, 5, {'text': Text(30), 'value?': Text(12), 't': T})},
-    'talk': {'people': Many(1, 3, {'hair?': Hair(), 'hat?': FLAG, 'mood': Num(-1, 1)}), 't': T, 'say': Many(1, 3, {'who': Num(0, 2), 'text': Text(44), 't': T})},
+    'talk': {'people': Many(1, 3, {'hair?': Hair(), 'hat?': FLAG, 'woman?': FLAG, 'mood': Num(-1, 1)}), 't': T, 'say': Many(1, 3, {'who': Num(0, 2), 'text': Text(44), 't': T})},
     'years': {'fromYear': Num(1000, 3000), 'toYear': Num(1000, 3000), 't': T, 'big?': Text(14), 'bigT?': T},
     'share': {'parts': Many(2, 3, {'text': Text(24), 'pct': Num(5, 100), 't': T, 'tone?': One('gold', 'blue', 'red', 'dim')}), 'loss?': {'pct': Num(1, 100), 't': T, 'text': Text(30)}},
     'many': {'count': Num(4, 12), 't': T, 'one?': {'t': T, 'text': Text(24)}, 'all?': {'t': T, 'text': Text(30)}},

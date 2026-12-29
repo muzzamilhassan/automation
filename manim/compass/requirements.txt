@@ -1,2 +1,5 @@
+# Python 3.12. Pango and Cairo come as source on Linux: first  sudo apt-get install -y libcairo2-dev libpango1.0-dev pkg-config
 manim==0.22.1
+manimpango==0.7.1
 numpy==2.6.0
+av==19.1.0

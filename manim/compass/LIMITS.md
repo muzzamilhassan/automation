@@ -31,10 +31,31 @@ Every scene also has `from` and `to` in seconds. If the part has a title, no tim
 | `recover` | none | 1 to 4 points; `loss` 1 to 95, at least 8 apart; `run.to` 5 to 95 |
 | `path` | mark `text` 18 | 0 to 4 marks; `at` 0 to 1, at least 0.15 apart; `tone` `gold`, `red` or `ink` |
 | `list` | `label` 44; row `text` 52 | 2 to 5 rows |
-| `quote` | `text` 170, `by` 64, `hot` 40 | `hot` must be a piece of `text`, letter for letter |
+| `quote` | `text` 170, `by` 64, `hot` 40 | `hot` must be a piece of `text`, letter for letter; `tone` (colour of the hot words) `gold` or `red`, red if left out |
 | `paper` | `title` 28; row: `text` 30, `value` 12 | `look` `letter` or `newspaper`; 0 to 5 rows |
-| `talk` | `say.text` 44 | 1 to 3 people, 1 to 3 lines; `who` counts from 0; `mood` -1 to 1; `hair` `#rrggbb` or `dark`, `brown`, `fair`, `grey`, `red`; `hat` true or false |
+| `talk` | `say.text` 44 | 1 to 3 people, 1 to 3 lines; `who` counts from 0; `mood` -1 to 1; `hair` `#rrggbb` or `dark`, `brown`, `fair`, `grey`, `red`; `hat` true or false; `woman` true or false (long hair, no tie; grey hair is put up in a bun) |
 | `years` | `big` 14 | `from` <= `to`, `to` - `from` at most 30 |
 | `share` | part `text` 24, `loss.text` 30 | 2 to 3 parts, each `pct` >= 5, together 100; `tone` `gold`, `blue`, `red` or `dim`; `loss.pct` 1 to 100 |
 | `many` | `one.text` 24, `all.text` 30 | `count` 4 to 12 |
-| `picture` | `label` 22 | 1 to 3 items |
+| `picture` | `label` 22 | 1 to 3 items; `draw`: `house`, `bank`, `mill`, `man`, `woman`, `calendar`, `light`, `coins`, `rain`, `road`, `umbrella`, `scale`, `clock` |
+
+## Upright films (`tall: true`, 1080x1920): the places that take less
+| place | most characters | | place | most characters |
+|---|---|---|---|---|
+| part `title` (must be there) | 48 | | `quote.text` | 130 |
+| `words` `a`, `b` | 60 | | `paper.title` | 24 |
+| `big` `value`, `start` | 12 | | `paper` row `text`, `value` | 24, 10 |
+| `label` of `fall`, `falls`, `bars`, `list` | 40 | | `talk` `say.text` | 40 |
+| `list` row `text` | 44 | | `years.big` | 10 |
+
+All other limits stay the same. In `recover` the losses must be at least 15 apart (wide: 8).
+The job also needs `words: [{w, t0, t1}]`; they show 1 to 4 at a time under the drawing. No title card, so times may start at 0.
+
+## Best results
+- Four `path` marks of 18 characters fit in an upright film only with long dotted lines. Two or three marks of up to 12 read best.
+- Rows of one kind (names under bars, lines of a list or a paper) all get the size of the longest one: one long row makes all of them small.
+- The source `note` is one line in a wide film and up to three small lines in an upright one; keep it under 70 characters there.
+- `path` always shows "a sketch, not the exact price" and `paper` "a drawing"; a `note` is put after it.
+
+## Try it
+`python film.py sample-job.json sample` and `python film.py sample-job-tall.json sample` draw every kind once (into `longvideo/out/`, which git leaves alone).

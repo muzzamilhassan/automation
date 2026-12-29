@@ -33,12 +33,33 @@ def mill(t=0):
 def man(hair='#3B2E28', suit='#22355F', mood=0, skin='#D9B48F', hat=False, tie=RED, blink=0, talk=0):
     body = VMobject(fill_color=suit, fill_opacity=1, stroke_width=0).set_points_smoothly([V(-1.25, -1.5), V(-1.05, -.55), V(-.35, -.28), V(.35, -.28), V(1.05, -.55), V(1.25, -1.5)]); body.add_line_to(V(-1.25, -1.5))
     shirt = fill(Polygon(V(-.24, -.3), V(0, -.85), V(.24, -.3)), INK); knot = fill(Polygon(V(-.07, -.42), V(.07, -.42), V(.1, -1.3), V(0, -1.45), V(-.1, -1.3)), tie)
-    hr = ArcBetweenPoints(V(.64, .42), V(-.64, .42), angle=PI * 1.02, fill_color=hair, fill_opacity=1, stroke_width=0)
+    g = VGroup(body, shirt, knot, fill(Circle(.62), skin).move_to([0, .32, 0]), _cap(hair), *_face(mood, blink, talk))
+    if hat: g.add(*_hat())
+    return g
+
+
+def _cap(hair): return ArcBetweenPoints(V(.64, .42), V(-.64, .42), angle=PI * 1.02, fill_color=hair, fill_opacity=1, stroke_width=0)
+
+
+def _hat(): return box(1.75, .13, 0, .68, '#4a3a2f'), fill(RoundedRectangle(width=1.08, height=.52, corner_radius=.13), '#4a3a2f').move_to([0, .95, 0])
+
+
+def _face(mood, blink, talk, lips='#5a2b22'):
     eyes = VGroup(*[fill(Ellipse(width=.11, height=max(.02, .11 * (1 - blink))), NAVY).move_to([x, .27, 0]) for x in (-.22, .22)])
-    if talk > .05: mouth = fill(Ellipse(width=.26, height=.05 + .13 * talk), '#5a2b22').move_to([0, -.05, 0])
-    else: mouth = ArcBetweenPoints(V(-.2, -.02), V(.2, -.02), angle=.9 * mood if abs(mood) > .02 else .02, color='#5a2b22', stroke_width=5)
-    g = VGroup(body, shirt, knot, fill(Circle(.62), skin).move_to([0, .32, 0]), hr, eyes, mouth)
-    if hat: g.add(box(1.75, .13, 0, .68, '#4a3a2f'), fill(RoundedRectangle(width=1.08, height=.52, corner_radius=.13), '#4a3a2f').move_to([0, .95, 0]))
+    if talk > .05: mouth = fill(Ellipse(width=.26, height=.05 + .13 * talk), lips).move_to([0, -.05, 0])
+    else: mouth = ArcBetweenPoints(V(-.2, -.02), V(.2, -.02), angle=.9 * mood if abs(mood) > .02 else .02, color=lips, stroke_width=5)
+    return eyes, mouth
+
+
+def woman(hair='#3B2E28', suit='#6b2f3a', mood=0, skin='#D9B48F', hat=False, tie=GOLD, blink=0, talk=0):
+    """As man(): hair to the shoulders (grey hair in a bun), a round neckline and a necklace in the colour `tie`."""
+    body = VMobject(fill_color=suit, fill_opacity=1, stroke_width=0).set_points_smoothly([V(-1.12, -1.5), V(-.95, -.62), V(-.34, -.32), V(.34, -.32), V(.95, -.62), V(1.12, -1.5)]); body.add_line_to(V(-1.12, -1.5))
+    shade = '#C2966F'; neck = VGroup(box(.32, .3, 0, -.32, shade), fill(ArcBetweenPoints(V(-.4, -.35), V(.4, -.35), angle=PI * .8), shade)); beads = VGroup(*[fill(Circle(.035), tie).move_to([.29 * np.sin(a), -.32 - .24 * np.cos(a), 0]) for a in np.linspace(-1.25, 1.25, 9)])
+    if hair.upper() == '#D5D5D5': back = VGroup(fill(Circle(.3), hair).move_to([0, 1.12, 0])) if not hat else VGroup()
+    else: back = VGroup(fill(RoundedRectangle(width=1.48, height=1.58, corner_radius=.6), hair).move_to([0, .17, 0]))
+    fringe = fill(Polygon(V(-.62, .44), V(.62, .44), V(.6, .16), V(.42, .4), V(-.42, .4), V(-.6, .16)), hair)  # frames the face
+    g = VGroup(back, body, neck, beads, fill(Circle(.62), skin).move_to([0, .32, 0]), _cap(hair), fringe, *_face(mood, blink, talk, '#a63d3a'))
+    if hat: g.add(*_hat())
     return g
 
 
@@ -46,6 +67,9 @@ def blinks(t, shift=0): return max(0, 1 - abs((t + shift) % 3.1 - .1) / .1)
 
 
 def person(t=0): return man(mood=.6, blink=blinks(t)).scale(1.2, about_point=V(0, 0)).shift(UP * (.1 + .03 * np.sin(2 * t)))
+
+
+def lady(t=0): return woman(mood=.6, blink=blinks(t)).scale(1.2, about_point=V(0, 0)).shift(UP * (.1 + .03 * np.sin(2 * t)))
 
 
 def calendar(t=0):
@@ -118,7 +142,7 @@ def clock(t=0):
     return g.add(hand(t * 1.6 / 12 - 1, .75, 10, NAVY), hand(t * 1.6, 1.1, 6, RED), Dot(V(0, 0), .09, color=NAVY))
 
 
-DRAW = {'house': house, 'bank': bank, 'mill': mill, 'man': person, 'calendar': calendar, 'light': light, 'coins': coins, 'rain': rain, 'road': road, 'umbrella': umbrella, 'scale': scale, 'clock': clock}
+DRAW = {'house': house, 'bank': bank, 'mill': mill, 'man': person, 'woman': lady, 'calendar': calendar, 'light': light, 'coins': coins, 'rain': rain, 'road': road, 'umbrella': umbrella, 'scale': scale, 'clock': clock}
 STILL = {'house', 'bank'}
 
 

@@ -38,13 +38,13 @@ sentences; `"7:word"` means the word in sentence 7, `"7:"` its first word. The p
 | `recover` | the curve of loss against gain needed: `points` (1 to 4) of `{loss, on, gainOn}`, `run`? `{on, to}` |
 | `path` | `shape` (`three-dips`, `climb`, `crash`, `slow-back`, `bubble`, `flat`), `marks` (0 to 4) of `{text, on, at:0..1, tone?}` |
 | `list` | `label`?, `on`?, `rows` (2 to 5) of `{text, on, hl?}` |
-| `quote` | `text`, `by`, `on`, `hot`? + `hotOn`? |
+| `quote` | `text`, `by`, `on`, `hot`? + `hotOn`? + `tone`? |
 | `paper` | `look` (`letter`, `newspaper`), `title`, `on`, `rows` (0 to 5) of `{text, value?, on}` |
-| `talk` | `people` (1 to 3) of `{hair?, hat?, mood:-1..1}`, `on`, `say` (1 to 3) of `{who, text, on}` |
+| `talk` | `people` (1 to 3) of `{hair?, hat?, woman?, mood:-1..1}`, `on`, `say` (1 to 3) of `{who, text, on}` |
 | `years` | `from`, `to` (years, up to 30), `on`, `big`?, `bigOn`? |
 | `share` | one bar cut in parts: `parts` (2 to 3) of `{text, pct, on, tone?}`, `loss`? `{pct, on, text}` |
 | `many` | small bars: `count` (4 to 12), `on`, `one`? `{on, text}` (one falls by half), `all`? `{on, text}` |
-| `picture` | `items` (1 to 3) of `{draw, label?, on}`; draw: `house, bank, mill, man, calendar, light, coins, rain, road, umbrella, scale, clock` |
+| `picture` | `items` (1 to 3) of `{draw, label?, on}`; draw: `house, bank, mill, man, woman, calendar, light, coins, rain, road, umbrella, scale, clock` |
 
 Any scene may have `note` (small source line, no cue). Job file for Python (times in seconds):
 `{ id, fps, width, height, brand, fonts:{bold,text}, out, parts:[{ key, number|null, title|null, dur, scenes:[{ kind, from, to, ...fields with t }] }] }`.

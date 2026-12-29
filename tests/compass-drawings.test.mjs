@@ -75,7 +75,7 @@ test('CD11: a finished script is known by its sentences', () => {
 test('CD11, CD12: every finished long script, as far as they are written', async (t) => {
   const wrong = []; for (const b of await compassBank()) {
     const parts = compassParts(b); const ready = finishedCompass(parts, [b]); if (!ready) { t.diagnostic(`no scenes yet: ${b.title}`); continue; } const r = planCompass(parts, ready, compassTimeline(parts).lines, { trusted: true }); wrong.push(...r.problems.map((x) => `${b.title}: ${x}`));
-    assert.equal(b.chapters.length, 6, b.title); assert.match(b.outro, /not financial advice/i); assert.equal(finishedScript(b).factCheck.status, 'passed'); assert.ok(finishedPackaging(b)); assert.ok(nextFinished([], [b]));
+    assert.equal(b.chapters.length, 6, b.title); assert.match(b.outro + ready.at(-1).map((x) => x.note || '').join(' '), /not financial advice/i); /* said, or on screen as in the film the owner approved */ assert.equal(finishedScript(b).factCheck.status, 'passed'); assert.ok(finishedPackaging(b)); assert.ok(nextFinished([], [b]));
   }
   assert.deepEqual(wrong, []);
 });

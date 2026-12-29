@@ -45,7 +45,7 @@ def draw(job, part, target, media, base):
     import numpy as np
     from manim import DOWN, UP, Create, FadeIn, FadeOut, Line, Rectangle, Scene, VGroup, config, tempconfig
     from kinds import FIRST, KIND
-    from stage import A, DIM, GOLD, INK, Stage, T, load_fonts, note, para, use
+    from stage import A, DIM, GOLD, INK, Stage, T, load_fonts, mid, note, para, use, wide
 
     use(bool(job.get('tall'))); w, h, fps, dur = int(job['width']), int(job['height']), job['fps'], part['dur']; load_fonts(job.get('fonts'), base); media.mkdir(parents=True, exist_ok=True)
     if abs(w / h - A.fw / A.fh) > .01: raise SystemExit(f'{w}x{h} is not the shape of a {"tall" if A.tall else "wide"} film')
@@ -58,7 +58,7 @@ def draw(job, part, target, media, base):
         ground = np.full((h, w, 4), 255, np.uint8); ground[..., :3] = np.clip(np.array([25, 42, 88]) * (1 - r) + np.array([8, 13, 32]) * r + np.random.default_rng(1).uniform(-1.2, 1.2, (h, w, 3)), 0, 255)
         brand = T(job['brand'].upper(), 17 if not A.tall else 22, GOLD); fixed = VGroup(Rectangle(width=A.fw - .52, height=A.fh - .5, stroke_color=GOLD, stroke_width=1.2, stroke_opacity=.28), brand)
         brand.move_to([-A.fw / 2 + .55 + brand.width / 2, A.fh / 2 - .55 - brand.height / 2, 0] if not A.tall else [0, 6.0, 0])
-        if A.tall: fixed.add(para(part['title'], 60, A.W, INK, lines=2, least=34).move_to([0, A.title, 0]))
+        if A.tall: fixed.add(para(part['title'], 54, A.W, INK, lines=2, least=34).move_to([0, A.title, 0]))
         cam.pixel_array[:] = ground; cam.capture_mobjects([fixed]); ground = cam.pixel_array.copy()
 
         # when each scene comes: just before its first spoken part, so the old picture stays until there is something new
@@ -69,7 +69,7 @@ def draw(job, part, target, media, base):
 
         def play_card():
             st = Stage(Scene(), 0, card); num = T(str(part['number']), 150, GOLD).move_to([0, 1.0, 0]) if part.get('number') is not None else None
-            ti = para(part['title'], 60, 11.5, INK, lines=2).move_to([0, -.75 if num else 0, 0]); ln = Line([-1.1, 0, 0], [1.1, 0, 0], color=GOLD, stroke_width=4).move_to([0, ti.get_bottom()[1] - .45, 0]); g = [m for m in (num, ti, ln) if m is not None]
+            ti = para(part['title'], 60, 11.5, INK, lines=2); up = (len(ti.lines) - 1) * .5; ti.move_to([0, -.42 + up if num else .35 + up, 0], aligned_edge=UP); num = num.shift(UP * up) if num else None; ln = Line([-1.1, 0, 0], [1.1, 0, 0], color=GOLD, stroke_width=4).move_to([0, ti.get_bottom()[1] - .45, 0]); g = [m for m in (num, ti, ln) if m is not None]
             st.at(0, lambda: ([FadeIn(num, scale=.7)] if num else []) + [FadeIn(ti, shift=UP * .25), Create(ln)], .45, 0); st.at(card - .3, lambda: [FadeOut(m) for m in g], .28, 0); return st
 
         def scene(i):
@@ -78,7 +78,7 @@ def draw(job, part, target, media, base):
             if words: st.at(starts[i], lambda: FadeIn(note(words)), .4, 0, cue=False)
             late.extend((i + 1, s['kind'], *x) for x in st.late); return st
 
-        says = Captions(part.get('words') or [], A, T, GOLD, INK, VGroup) if A.tall else None; seen = set()
+        says = Captions(part.get('words') or [], A, T, mid, wide, GOLD, INK, VGroup) if A.tall else None
         target.parent.mkdir(parents=True, exist_ok=True); half = target.with_suffix('.part.mp4')
         with av.open(str(half), 'w', options={'movflags': '+faststart'}) as box:
             film = box.add_stream('libx264', rate=Fraction(fps).limit_denominator(1001), options={'crf': '16', 'preset': 'veryfast'}); cc = film.codec_context; cc.width, cc.height, cc.pix_fmt = w, h, 'yuv420p'
@@ -110,11 +110,12 @@ def draw(job, part, target, media, base):
 
 class Captions:
     """The spoken words of an upright film: a few at a time, the current one gold."""
-    def __init__(self, words, A, T, gold, ink, group):
-        self.A, self.T, self.gold, self.ink, self.group, self.made = A, T, gold, ink, group, {}; self.words = words; self.rows = []; row = []
+    def __init__(self, words, A, T, mid, wide, gold, ink, group):
+        self.A, self.T, self.mid, self.gold, self.ink, self.group, self.made = A, T, mid, gold, ink, group, {}; self.words = words; self.rows = []; row = []
         for i, w in enumerate(words):
             row.append(i); text = ' '.join(words[k]['w'] for k in row); ends = w['w'].rstrip('"”’\'')[-1:] in '.?!,;:'; nxt = words[i + 1] if i + 1 < len(words) else None
             if nxt is None or len(text) + 1 + len(nxt['w']) > 18 or len(row) == 4 or (ends and (len(row) > 1 or w['w'][-1:] in '.?!')) or nxt['t0'] - w['t1'] > .5: self.rows.append(row); row = []
+        self.size = max(50, min([62] + [62 * A.W / wide(' '.join(words[k]['w'] for k in r), 62) for r in self.rows]))  # one size in the whole film
 
     def at(self, t):
         for n, row in enumerate(self.rows):
@@ -124,12 +125,12 @@ class Captions:
 
     def mob(self, state):
         if state not in self.made:
-            n, now = state; row = [self.words[i]['w'] for i in self.rows[n]]; m = self.T(' '.join(row), 62, self.ink, w=self.A.W); i = 0
+            n, now = state; row = [self.words[i]['w'] for i in self.rows[n]]; m = self.T(' '.join(row), self.size, self.ink, w=self.A.W); i = 0
             for k, word in enumerate(row):
                 size = len(word.replace(' ', ''))
                 if k == now: self.group(*m[i:i + size]).set_color(self.gold)
                 i += size
-            self.made[state] = m.move_to([0, self.A.words, 0])
+            self.made[state] = self.mid(m, 0, self.A.words)
         return self.made[state]
 
 
