@@ -1,0 +1,25 @@
+name: 🔁 Repetition report (reads only)
+
+# Template fixing step 1 (owner plan 2026-12-29). Changes nothing; the result is on the run's summary page.
+on:
+  schedule:
+    - cron: '30 6 * * 1' # Monday 11:30 PKT
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save postgres
+      - name: 🔁 Compare the newest videos with the ones before
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/variety-report.mjs
