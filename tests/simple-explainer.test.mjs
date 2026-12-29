@@ -101,3 +101,24 @@ test('SE1/SE8/SE12: the template picks the maker, the Shorts look and the easy-w
   const out = applyDocStyle('You write episodes for a US audience. episode title <=60 chars, curiosity gap. 2 sentence cold-open that sets stakes', style);
   assert.match(out, /ten-year-old/); assert.match(out, /What Happens When You Press Send/); assert.match(out, /50 to 80 words/); assert.doesNotMatch(out, /Never open the intro or a chapter with "Imagine"/);
 });
+
+test('SE7b: the script is written in two turns, a short part is asked for again', async () => {
+  const { simpleWrite } = await import('../lib/simple-write.mjs'); const ch = (n) => ({ title: 'T', text: Array(n).fill('word').join(' ') }); const asked = [];
+  const s = await simpleWrite('BASE', async (p, ok) => { asked.push(p); const second = p.includes('chapters 5, 6 and 7'); const short = asked.length === 2; const x = second ? { chapters: [ch(150), ch(150), ch(short ? 35 : 90)], outro: 'o' } : { title: 'A', intro: 'i', chapters: [1, 2, 3, 4].map(() => ch(160)) }; if (!ok(x)) throw new Error('refused'); return x; });
+  assert.equal(asked.length, 3); assert.equal(s.chapters.length, 7); assert.equal(s.outro, 'o'); assert.equal(s.title, 'A');
+});
+test('SE7: hard sentences are made simple even without a warning', async () => {
+  const { rewritePlainEnglish } = await import('../lib/plain-english-rewrite.mjs'); const { plainEnglishReport } = await import('../lib/plain-english.mjs'); let calls = 0;
+  const script = { title: 'T', intro: 'You ask a question. It is a good day.', chapters: [{ title: 'A', text: 'The oven is hot. The bakery avoids infrastructure bottlenecks today. '.concat('You eat the bread and you are happy. '.repeat(30)) }], outro: 'Go home now.' };
+  const report = plainEnglishReport(script, { level: 'B1' }); const run = (always) => rewritePlainEnglish({ script, mode: 'on', report, always, call: async () => { calls++; return '{}'; } });
+  assert.deepEqual(report.warnings, []); await run(false); assert.equal(calls, 0); await run(true); assert.equal(calls, 1);
+});
+test('SE7c: the finished long videos are whole, easy and used once', async () => {
+  const { SIMPLE_LONG_BANK } = await import('../lib/simple-long-bank.mjs'); const { finishedPackaging, finishedScript, nextFinished } = await import('../lib/quiet-bank.mjs');
+  for (const b of SIMPLE_LONG_BANK) {
+    const s = finishedScript(b).script; assert.equal(s.chapters.length, 7, b.title); assert.ok(b.title.length <= 60 && b.sources.length >= 3 && b.sources.every((u) => u.startsWith('https://')));
+    for (const c of s.chapters) { const n = c.text.split(/\s+/).length; assert.ok(n >= 155 && n <= 195, `${b.title}, ${c.title}: ${n} words`); assert.ok(c.title.length <= 40); }
+    const m = measureEnglish([s.intro, ...s.chapters.map((c) => c.text), s.outro].join(' '), { glossary: ['ai', 'token', 'tokens', 'data center'] }); assert.ok(m.coverage >= 0.97, `${b.title}: ${m.coverage}`); assert.ok(finishedPackaging(b).ok);
+  }
+  assert.equal(nextFinished([], SIMPLE_LONG_BANK).title, SIMPLE_LONG_BANK[0].title); assert.equal(nextFinished(SIMPLE_LONG_BANK.map((b) => `${b.title} | X`), SIMPLE_LONG_BANK), null);
+});

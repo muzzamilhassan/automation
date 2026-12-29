@@ -34,6 +34,9 @@ import { resolveStyle, applyDocStyle, resolveQuality } from './lib/script-styles
 import { isSpeechTemplate } from './lib/speech-reel.mjs';
 import { isQuietTemplate, quietPhotoTitle, quietThumbText } from './lib/quiet-plan.mjs';
 import { keepToFacts, quietWrite } from './lib/quiet-write.mjs';
+import { isSimpleTemplate } from './lib/simple-plan.mjs';
+import { simpleWrite } from './lib/simple-write.mjs';
+import { SIMPLE_LONG_BANK } from './lib/simple-long-bank.mjs';
 import { QUIET_BANK, finishedPackaging, finishedScript, nextFinished } from './lib/quiet-bank.mjs';
 import { quietPack, quietSubject, quietTheme } from './lib/quiet-subjects.mjs';
 import { speechLongTheme, speechLongTitle } from './lib/speech-short.mjs';
@@ -149,6 +152,7 @@ const docDedupeChunks = (p) => [{
 }];
 async function llmScript(prompt, topic, templateId = null, half = null) {
   if (!half && isQuietTemplate(REGISTRY_META[templateId])) return quietWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // QD7b: two halves
+  if (!half && isSimpleTemplate(REGISTRY_META[templateId])) return simpleWrite(prompt, (p, ok) => llmScript(p, topic, templateId, ok), { log: console.log }); // SE7b: two turns
   const jobId = `deepdive:${slug}:${today()}`;
   // #105 Task 7 — /context BEFORE prompt assembly (no-op unless the brain is
   // enabled AND reachable; disabled = byte-identical committed prompt).
@@ -1478,6 +1482,10 @@ if (FACTORY_DOC_TOPIC) {
   quietStory = quietFinished ? { who: quietFinished.who, idea: quietFinished.topics[0] } : quietSubject(Math.floor(Date.now() / 86400000), QUIET_BANK.map((q) => q.who));
   theme = quietTheme(quietStory);
   console.log(`[long] true story: ${theme}`);
+} else if (isSimpleTemplate(docTemplate) && (quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }), SIMPLE_LONG_BANK))) {
+  // SE7c: the finished, checked scripts first, each once; when none is left the trend pick below runs as for every other channel
+  theme = `${quietFinished.title}: ${quietFinished.topics.join('; ')}`;
+  console.log(`[long] finished script: ${quietFinished.title}`);
 } else try {
   const { researchTrend } = await import('./trend-research.mjs');
   const tokLong = JSON.parse(process.env[`YT_TOKEN_${slug.toUpperCase().replace(/-/g, '_')}`] || fs.readFileSync(path.resolve(HERE, `yt-mcp/channels/${slug}/token.json`), 'utf8'));
@@ -1650,13 +1658,13 @@ else console.log(`[plain-english] ${plainEnglishRecord.level || 'off'}: known ${
 // shadow = stored, the original words publish; on = the rewritten words publish when the rewrite is kept. ONE call,
 // no retry: any failure (Groq 429, Gemini 503, a bad reply) keeps the script exactly as it is. Absent = nothing runs.
 let plainEnglishStored = plainEnglishRecord;
-if (DOC_STYLE?.plain_english?.rewrite && !plainEnglishRecord.error) {
+if (DOC_STYLE?.plain_english?.rewrite && !plainEnglishRecord.error && !quietFinished) {
   try {
     const { rewritePlainEnglish } = await import('./lib/plain-english-rewrite.mjs');
     const { routeAndCall } = await import('./lib/ai-adapter.mjs');
     const plainRewrite = await rewritePlainEnglish({
       script, mode: DOC_STYLE.plain_english.rewrite, level: DOC_STYLE.plain_english.level, glossary: DOC_STYLE.plain_english.glossary || [],
-      report: plainEnglishRecord,
+      report: plainEnglishRecord, always: isSimpleTemplate(docTemplate),
       call: async (p) => {
         const r = await routeAndCall('script-gen', { slug, jobId: `plain-english:${slug}:${today()}`, prompt: p, temperature: 0.2 });
         if (!r.ok) throw new Error(r.error || 'no provider answered');
