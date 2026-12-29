@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "6zRwZcK5Pys",
-      "publishAt": "2026-12-29T00:05:00Z",
-      "title": "Addictive Design Leverages the Brain's Reward Circuitry"
+      "videoId": "4jlRFS4tITc",
+      "publishAt": "2026-12-30T00:05:00Z",
+      "title": "Digital Wallets and Higher Overspending Compared to Cash"
     }
   ],
   "imageDate": "2026-10-18",
@@ -283,6 +283,11 @@
       "t": "Addictive Design Leverages the Brain's Reward Circuitry",
       "at": "2026-12-29T00:05:00Z",
       "v": "6zRwZcK5Pys"
+    },
+    {
+      "t": "Digital Wallets and Higher Overspending Compared to Cash",
+      "at": "2026-12-30T00:05:00Z",
+      "v": "4jlRFS4tITc"
     }
   ],
   "cooldownSeeds": [
@@ -332,19 +337,20 @@
         "asset": "clip-03.mp4",
         "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447840",
         "startSec": 10.5,
-        "durSec": 21.8
+        "durSec": 21.8,
+        "postedAt": "2026-12-29T03:37:24.895Z"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-28",
+  "clipLastPostDate": "2026-12-29",
   "uploadsToday": {
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-28T03:37:59.997Z"
+    "checkedAt": "2026-12-29T03:37:19.933Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
