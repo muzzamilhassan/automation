@@ -1,17 +1,17 @@
 {
-  "lastRunDate": "2026-12-28",
+  "lastRunDate": "2026-12-29",
   "todayTopics": [
     {
-      "at": "2026-12-28",
-      "topic": "speech:nobody owes you anything, so earn it"
+      "at": "2026-12-29",
+      "topic": "speech:staying in the fight when you are worn out"
     }
   ],
   "lastVideos": [
     {
-      "videoId": "6QTdubA4sSs",
-      "publishAt": "2026-12-28T21:05:00Z",
-      "title": "GO AND EARN IT - Motivational Speech",
-      "text": "Nobody owes you a thing.\n\nNot a chance, not a hand, not a thank you.\n\nYou want it? Earn it.\n\nYou want respect? Earn it.\n\nYou want to look in the mirror and like who you see?\n\nYou're going to have to earn that too.\n\nEvery day.\n\nStarting with this one."
+      "videoId": "DO_R4uUMqYo",
+      "publishAt": "2026-12-29T21:05:00Z",
+      "title": "NEVER QUIT AT NIGHT - Motivational Speech",
+      "text": "You're not losing.\n\nYou're tired, and tired feels the same as losing.\n\nSo don't quit at night.\n\nDon't quit hungry.\n\nDon't quit angry.\n\nEat something, sleep, and get back in there.\n\nYou got more left than you think.\n\nYou always did."
     }
   ],
   "deepdiveDate": "2026-12-26",
@@ -31,7 +31,8 @@
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation",
     "Ancient Wisdom for Modern Life: 5 Stoic Rules to Conquer Fear",
     "speech:losing people you thought would stay",
-    "speech:nobody owes you anything, so earn it"
+    "speech:nobody owes you anything, so earn it",
+    "speech:staying in the fight when you are worn out"
   ],
   "imageDate": "2026-10-20",
   "titleHistory": [
@@ -279,13 +280,18 @@
       "t": "GO AND EARN IT - Motivational Speech",
       "at": "2026-12-28T21:05:00Z",
       "v": "6QTdubA4sSs"
+    },
+    {
+      "t": "NEVER QUIT AT NIGHT - Motivational Speech",
+      "at": "2026-12-29T21:05:00Z",
+      "v": "DO_R4uUMqYo"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-27",
+    "date": "2026-12-28",
     "count": 1
   },
   "clipQueue": {
@@ -378,6 +384,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-28T03:37:26.971Z"
+    "checkedAt": "2026-12-29T02:37:20.129Z"
   }
 }
