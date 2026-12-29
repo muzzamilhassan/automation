@@ -114,7 +114,7 @@ test('#120 B5 pin: every workflow carrying YOUTUBE_CLIENT_SECRET also carries MA
   const dir = '.github/workflows';
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.yml'));
   const carriers = files.filter((f) => fs.readFileSync(path.join(dir, f), 'utf8').includes('YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}'));
-  assert.equal(carriers.length, 17, `expected the 17 known carrier workflows (channel-branding.yml is the 17th, 29 Dec 2026), found ${carriers.length}`);
+  assert.equal(carriers.length, 18, `expected the 18 known carrier workflows (channel-publish.yml is the 18th, 29 Dec 2026), found ${carriers.length}`);
   for (const f of carriers) {
     const src = fs.readFileSync(path.join(dir, f), 'utf8');
     assert.match(src, /MASTER_KEY: \$\{\{ secrets\.MASTER_KEY \}\}/, `${f} must pass MASTER_KEY wherever it passes YOUTUBE_CLIENT_SECRET`);

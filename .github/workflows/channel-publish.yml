@@ -1,0 +1,37 @@
+name: 📤 Schedule finished videos and set the watermark
+
+# Owner request 2026-12-29: videos from the release named in yt-brands/kits/psychology-tested-videos.json. By hand only.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: channel-publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APPLY: ${{ inputs.apply && '--apply' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 📥 Get the finished videos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$(node -p "require('./yt-brands/kits/psychology-tested-videos.json').release")" --dir upload
+      - name: 📤 Watermark and scheduled uploads
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          YT_TOKEN_FAJROFQURAN: ${{ secrets.YT_TOKEN_FAJROFQURAN }}
+        run: node scripts/channel-publish.mjs yt-brands/kits/psychology-tested-videos.json upload $APPLY
