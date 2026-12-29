@@ -1,0 +1,69 @@
+# Private test of the Urdu psychology template (docs/superpowers/specs/2026-12-29-urdu-psychology-template.md UP13).
+# Makes one finished long video or Short with the real voice ON GITHUB and attaches it as a file.
+# NOTHING is uploaded to YouTube, no channel state is read or changed. Manual start only.
+# One run asks Google for one voice take (three at most) out of the free allowance of 10 a day.
+name: 🧪 Urdu psychology dry run
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "long or short"
+        required: true
+        default: "long"
+        type: choice
+        options: [long, short]
+      number:
+        description: "place in the bank, from 0 (long 0 and 1 are the two videos already made)"
+        required: true
+        default: "2"
+      silent:
+        description: "1 = pictures only, made-up word times, no voice allowance used"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      KIND: ${{ inputs.kind }}
+      NUMBER: ${{ inputs.number }}
+      SILENT: ${{ inputs.silent }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: 🔊 Setup FFmpeg
+        uses: ./.github/actions/setup-ffmpeg
+
+      - name: 📦 Install deps (root + explainer)
+        run: |
+          npm install --no-audit --no-fund
+          cd explainer && npm ci --no-audit --no-fund
+
+      - name: 🧪 Make it (no upload)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          set -o pipefail
+          mkdir -p urdu-out
+          ARGS=()
+          if [ "$SILENT" = "1" ]; then ARGS+=(--silent); fi
+          node longvideo/urdu-try.mjs "$KIND" "$NUMBER" urdu-out "${ARGS[@]}" 2>&1 | tee urdu-out/dryrun.log
+
+      - name: ⬆️ Attach the result
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: urdu-dryrun-${{ inputs.kind }}-${{ inputs.number }}-${{ github.run_id }}
+          path: urdu-out/
+          retention-days: 7
+          if-no-files-found: warn
