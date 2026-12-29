@@ -185,7 +185,7 @@ test('QD7d: finished scripts come first, each once, in the episode shape', async
 test('QD10: Shorts cut from it use the template accent; other templates keep the channel accent', async () => {
   const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
   const own = Object.entries(REGISTRY_META).filter(([, m]) => m.doc_presentation?.accent).map(([id]) => id);
-  assert.deepEqual(own, ['quiet-documentary']);
+  assert.deepEqual(own, ['simple-explainer', 'quiet-documentary']);
   const src = fs.readFileSync(new URL('../longvideo/shorts-clips.mjs', import.meta.url), 'utf8');
   assert.match(src, /clipAccent = REGISTRY_META\[clipTemplateId\]\?\.doc_presentation\?\.accent \|\| clipAccent/);
   assert.equal(src.split('accent: clipAccent').length - 1, 2);

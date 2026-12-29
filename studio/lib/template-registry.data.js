@@ -2230,6 +2230,57 @@ export const REGISTRY_META = {
     changelog: [{ version: '1.0.0', date: '2026-12-27', note: 'First version (owner request 2026-12-27: a dark motivational speech style for long videos, Shorts, thumbnails and scripts). Shorts are written from scratch. Reviewer, packaging, research and clip titles as old-verses-storybook 1.8.0.' }],
   },
 
+  // Owner request 2026-12-29: AI explained in very easy words, light pages (docs/superpowers/specs/2026-12-29-simple-explainer-template.md)
+  'simple-explainer': {
+    template_id: 'simple-explainer',
+    version: '1.0.0',
+    script_style: { preset: 'easy-words' },
+    quality: { mode: 'enforce', max_refine_rounds: 1, min_overall: 2.0, min_dimension: { accuracy: 1, hook: 1, human_tone: 1 }, lint_blocks_hold: false, packaging: 'on', research: 'on', clip_titles: 'enforce' },
+    display_name: 'Simple Explainer',
+    family: 'documentary-frames',
+    niches: ['AI & future tech', 'Science & how things work'],
+    formats: ['long', 'short'],
+    renderer: 'remotion',
+    required_capabilities: ['script-gen', 'tts', 'captions'],
+    thumb_design: { layout: 'simple', accent: '#3A7CDC' },
+    doc_presentation: { style: 'simple', accent: '#3A7CDC' },
+    short_presentation: { style: 'simple' },
+    story_structure: {
+      doc_render: 'diagram',
+      sections: ['hook', 'chapters:7', 'outro'], // 7 x 160–190 words + the opening = about 8 to 9 minutes at this voice's pace
+      chapter_min_words: 160,
+      chapter_max_words: 190,
+      beats: [
+        'Opening: something the listener did today, and the question nobody answers.',
+        'One everyday story that explains the whole idea.',
+        'The steps inside, one per chapter, in the order they happen.',
+        'Where the money goes, and who pays.',
+        'Two or three easy rules for the listener.',
+      ],
+      hook_classes: ['the-everyday-question', 'the-hidden-step'],
+      title_patterns: ['What Happens When You Press Send', 'Why Long Chats Eat Your Limit', 'Chatbot Or AI Agent?'],
+      payoff_rule: 'the last chapter answers the question of the first line in one sentence',
+      has_chapters: true,
+      narrative_format: 'chapters',
+      format_label: 'Simple Explainer (very easy words, light pages)',
+      format_description: 'AI explained to somebody who knows nothing about computers. Pale blue pages, white cards, thin icons and slow arrows; dark headings with one coloured word. Each part of a picture appears when its word is spoken, and every word and number in it is one the voice says. One warm, friendly voice, no music. Shorts are written from scratch as their own small explanation, never cut from the long video. Thumbnails are two to five big words and one icon.',
+      packaging: { title_suffix: false, title_shapes: true, description: 'plain' },
+    },
+    variation_rules: [
+      'a different everyday comparison per chapter, and at least four different kinds of picture per part (asked of the planner)',
+      "no repeated hook across the channel's last 5 videos (enforced: the variation gate similarity)",
+      'every finished Short is used once (enforced: the title check)',
+      'every fact, name and number is from a fetched source, and a picture shows only what is spoken over it (enforced: the claim check and the planner)',
+    ],
+    safety: {
+      required_sources: true,
+      review_required: ['all'],
+      disclaimers: ['General education, not financial advice.'],
+    },
+    deprecated: false,
+    changelog: [{ version: '1.0.0', date: '2026-12-29', note: 'First version (owner request 2026-12-29, after the two approved samples: light pages, very easy words, the Achird voice, arrows on the lines).' }],
+  },
+
   // Owner request 2026-12-28: a calm documentary, film and charcoal cards (docs/superpowers/specs/2026-12-28-quiet-documentary-template.md)
   'quiet-documentary': {
     template_id: 'quiet-documentary',

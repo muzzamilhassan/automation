@@ -31,6 +31,8 @@ const POOL_DIR = 'pixabay-pool';
 // at call time — provider selection never reads env directly anymore.
 import { hasSpeechShorts } from './lib/speech-reel.mjs';
 import { hasQuietShorts } from './lib/quiet-plan.mjs';
+import { hasSimpleShorts } from './lib/simple-plan.mjs';
+import { isSimpleShort, nextSimpleShort, noteFor, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortPrompt, simpleShortScript, SIMPLE_SHORT_TOPICS } from './lib/simple-short.mjs';
 import { isQuietShort, nextQuietShort, quietShortMeta, quietShortProblems, quietShortPrompt, quietShortScript, readQuietShort, QUIET_SHORT_TOPICS } from './lib/quiet-short.mjs';
 import { isSpeechScript, speechMeta, speechScript, speechShortProblems, bankSpeech, speechShortPrompt } from './lib/speech-short.mjs';
 import { resolveBrand as resolveBrandKit } from './lib/brand-resolve.mjs';
@@ -404,6 +406,12 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
   if (opts.thumbDesign && opts.thumbDesign.layout === 'speech') { // DS12: a close dark face and white capitals
     const { renderSpeechThumb } = await import('./lib/speech-thumb.mjs');
     return renderSpeechThumb(headline, cleanFrameFile, { label: opts.label || '' });
+  }
+  if (opts.thumbDesign && opts.thumbDesign.layout === 'simple') { // SE10: big words and one icon on the light page; no photo
+    try {
+      const { renderSimpleThumb } = await import('./lib/simple-render.mjs');
+      return await renderSimpleThumb(headline, { text: opts.text || '' });
+    } catch (e) { console.log(`      [thumb] simple layout failed (${String(e.message).slice(0, 80)}) — left-stack instead`); opts = { ...opts, thumbDesign: { ...opts.thumbDesign, layout: 'left-stack', accent_word: 'last', scrim_tint: '#0F172A' } }; }
   }
   if (opts.thumbDesign && opts.thumbDesign.layout === 'quiet') { // QD9: one photo on the right, few big words on the left
     try {
@@ -1126,8 +1134,37 @@ async function generateQuietShort(page, brand, topic, opts) {
   return { hook: '', points: [], closing: '', thumbHeadline: `no quiet short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
 
+// docs/superpowers/specs/2026-12-29-simple-explainer-template.md SE9: the finished ones first; then one written from a note of checked facts.
+async function generateSimpleShort(page, brand, topic, opts) {
+  const slug = page?.ytSlug || page?.slug || page?.id || null;
+  const recentTitles = opts.recentTitles || [];
+  const ready = !topic || SIMPLE_SHORT_TOPICS.includes(topic) ? nextSimpleShort({ recentTitles }) : null; // an owner's topic is written
+  if (ready) { console.log(`      [YT Script] finished simple Short: "${ready.title}"`); return simpleShortScript(ready, 'simple-bank'); }
+  const about = topic || SIMPLE_SHORT_TOPICS[0];
+  const note = noteFor(about);
+  const prompt = simpleShortPrompt({ topic: about, note, recentTitles });
+  let why = [];
+  try {
+    for (let round = 1; round <= 3; round++) {
+      const res = await callScriptBrain({
+        slug, jobId: `ytsimple:${slug || 'unknown'}:${new Date().toISOString().slice(0, 10)}`,
+        prompt: why.length ? `${prompt}\n\nYour last version was refused: ${why.join('; ')}. Write a new one that fixes this.` : prompt,
+        isValidJson: (p) => { const bad = simpleShortProblems(readSimpleShort(p), { recentTitles, note }); if (bad.length) { why = bad; console.log(`      [YT Script] simple Short refused: ${bad.join('; ')}`); } return !bad.length; },
+        maxAttempts: 1, injected: opts.injected || null,
+        dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: readSimpleShort(p).says.join('\n') }] },
+      });
+      if (res.ok) { console.log(`      [YT Script] ${res.provider} simple Short OK: "${res.parsed.title}"`); return simpleShortScript(readSimpleShort({ ...res.parsed, scenes: undefined }), res.provider); }
+      if (!why.length) break; // nobody answered: a new wording will not help
+    }
+  } catch (e) { console.log(`      [YT Script] simple writer failed (${String(e?.message || e).slice(0, 80)})`); }
+  const spare = nextSimpleShort({ recentTitles });
+  if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished simple Short "${spare.title}"`); return simpleShortScript(spare, 'simple-bank'); }
+  return { hook: '', points: [], closing: '', thumbHeadline: `no simple short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
+}
+
 export async function generateYouTubeScript(page, forcedTheme = null, opts = {}) {
   const brand = resolveBrand(page);
+  if (hasSimpleShorts(REGISTRY_META[opts.templateId])) return generateSimpleShort(page, brand, forcedTheme, opts);
   if (hasQuietShorts(REGISTRY_META[opts.templateId])) return generateQuietShort(page, brand, forcedTheme, opts);
   if (hasSpeechShorts(REGISTRY_META[opts.templateId])) return generateSpeechShort(page, brand, forcedTheme, opts);
   const fallback = fallbackScriptFor(brand);
@@ -1389,9 +1426,27 @@ async function renderQuietScriptShort(page, brand, script, music, opts) {
   return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script, music ? `${music.title} — ${music.credit}` : ''), duration: r.total, thumbDesigns: null };
 }
 
+// SE8/SE10: the simple Short and its thumbnail. No music (SE11).
+async function renderSimpleScriptShort(page, brand, script, opts) {
+  const slug = page.ytSlug || page.slug || page.id;
+  const [{ renderSimpleShort, renderSimpleThumb }, { docPresentation }, { isDiagramPlanReply }] = await Promise.all([import('./lib/simple-render.mjs'), import('./lib/doc-storybook.mjs'), import('./lib/diagram-episode.mjs')]);
+  const meta = REGISTRY_META[opts.templateId || await resolveTemplateId(slug)] || null;
+  console.log(`[YouTube Simple Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
+  const workDir = path.resolve(POOL_DIR, `simple-short-${page.id}`);
+  const call = async (prompt) => { const r = await callScriptBrain({ slug, jobId: `simple-short:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' }); return r.ok ? r.parsed : null; };
+  const r = await renderSimpleShort({ kit: brand, script, pres: docPresentation(meta, brand), call, workDir });
+  const buffer = fs.readFileSync(r.file);
+  const thumbs = [];
+  try { thumbs.push(await renderSimpleThumb(script.thumbHeadline, { text: script.thumbText || '' })); } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }
+  if (opts.keepDir) console.log(`      (kept: ${workDir})`); else fs.rmSync(workDir, { recursive: true, force: true });
+  console.log(`      ✓ Simple Short rendered (${Math.round(buffer.length / 1024)} KB, ${r.total.toFixed(1)}s)`);
+  return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script), duration: r.total, thumbDesigns: null };
+}
+
 export async function renderYouTubeScriptShort(page, script, musicOverride = null, opts = {}) {
   const brand = resolveBrand(page);
   if (!brand) throw new Error('no YouTube config for page ' + page?.id);
+  if (isSimpleShort(script)) return renderSimpleScriptShort(page, brand, script, opts);
   if (isQuietShort(script)) return renderQuietScriptShort(page, brand, script, musicOverride, opts);
   if (isSpeechScript(script)) return renderSpeechScriptShort(page, brand, script, musicOverride, opts);
   console.log(`[YouTube Script Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
@@ -1522,6 +1577,7 @@ export async function renderYouTubeScriptShort(page, script, musicOverride = nul
 
 export function buildScriptMeta(page, script, musicLabel = '') {
   const brand = resolveBrand(page);
+  if (isSimpleShort(script)) return simpleShortMeta(script, brand);
   if (isQuietShort(script)) return quietShortMeta(script, brand, musicLabel);
   if (isSpeechScript(script)) return speechMeta(script, brand, musicLabel);
   const authority = brand.authority || `${brand.niche || 'Daily'} Wisdom`;

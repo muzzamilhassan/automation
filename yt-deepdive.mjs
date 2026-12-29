@@ -955,7 +955,7 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // assignment on the normal doc day and the APPROVED ROW's template on a
   // resume (same threading as the disclaimers block).
   const thumbDesign = thumbDesignFor(docTemplateId);
-  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(thumbDesign?.layout === 'quiet' ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
+  const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(['quiet', 'simple'].includes(thumbDesign?.layout) ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
   // TH5 (spec 2026-12-26-thumbnail-and-opening-match.md): a deck's every frame carries words — clean photos instead, when
   // the template asks (thumb_design.photo 'stock'). None found = the frame grab below, as before.
   if (thumbDesign?.layout === 'speech') { // DS12: the checked faces, whatever look the video itself ended up with

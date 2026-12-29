@@ -15,3 +15,8 @@ It is rebuilt with `scripts/build-cefrj-data.mjs`.
 A few everyday words the list does not have (`app`, `smartphone`, `subscribe`) are added by us in
 `lib/plain-english.mjs` (`EVERYDAY_EXTRAS`), each with its reason. They are not part of CEFR-J, and they never change
 the level of a word that is on it.
+
+
+## Fonts of the simple explainer template
+
+EB Garamond, Inter and JetBrains Mono (`explainer/public/fonts/`) are used under the SIL Open Font License 1.1.

@@ -115,3 +115,13 @@ if (pres.style === 'quiet') { // the thumbnail too: same photo search and drawin
   if (photos.length) fs.writeFileSync(path.join(workDir, 'thumb.jpg'), await renderYouTubeThumbnail(script.title, photos[0], { thumbDesign: meta.thumb_design, accent: meta.thumb_design.accent, text: script.thumb_text || '' }));
   console.log(`[dryrun] thumbnail ${photos.length ? 'thumb.jpg' : 'none (no photo found)'}`);
 }
+if (pres.style === 'simple') { // the thumbnail, and one finished Short in the same look
+  const { renderSimpleShort, renderSimpleThumb } = await import('../lib/simple-render.mjs');
+  const { SIMPLE_SHORTS } = await import('../lib/simple-short-bank.mjs');
+  const { simpleShortScript } = await import('../lib/simple-short.mjs');
+  fs.writeFileSync(path.join(workDir, 'thumb.jpg'), await renderSimpleThumb(script.title));
+  const dir = path.join(workDir, 'short');
+  const r = await renderSimpleShort({ kit, pres, script: simpleShortScript(SIMPLE_SHORTS[2], 'simple-bank'), workDir: dir });
+  fs.copyFileSync(r.file, path.join(workDir, 'simple-short.mp4'));
+  console.log(`[dryrun] Short ${r.total.toFixed(1)}s`);
+}

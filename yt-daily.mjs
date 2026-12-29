@@ -35,6 +35,7 @@ const { shouldSuppressNext, nothingMade } = await import('./lib/schedule.mjs');
 import { nextCounter } from './lib/quota-ledger.mjs';
 import { ownShortsLook } from './lib/speech-lane.mjs';
 import { quietShortTopic } from './lib/quiet-short.mjs';
+import { simpleShortTopic } from './lib/simple-short.mjs';
 import { speechShortTopic, shortSecondsRange } from './lib/speech-short.mjs';
 import { pickShortSlotSeed } from './lib/shorts-seed.mjs';
 // #106 T5b: the review-seam helpers (pure module — no store/DB at import).
@@ -413,7 +414,7 @@ if (RUN_SHORTS) {
   const shortsTemplateId = await resolveTemplateId(slug);
   const ownLook = ownShortsLook({ slug, shortsSource: 'generated', templateId: shortsTemplateId });
   const speechShorts = ownLook !== null; // 'speech' or 'quiet' (docs/superpowers/specs/2026-12-29-quiet-shorts.md)
-  const ownTopic = ownLook === 'quiet' ? quietShortTopic : speechShortTopic;
+  const ownTopic = ownLook === 'simple' ? simpleShortTopic : ownLook === 'quiet' ? quietShortTopic : speechShortTopic;
   if (speechShorts) console.log(`[topics] ${ownLook} Shorts (${shortsTemplateId}) — subjects come from the template's own list`);
   else try {
     page.trend = await researchTrend(slug, channelAuth(slug), [...b.niches, ...b.tags.slice(0, 2)]);
@@ -651,7 +652,7 @@ if (RUN_SHORTS) {
     // until the user picks keepers (the original music-engine behavior).
     try {
       const pool = APPROVED_MUSIC[slug];
-      music = pool?.length
+      music = ownLook === 'simple' ? null : pool?.length // SE11: this look is voice only
         ? await pickApprovedTrack(pool, ...(speechShorts ? [ownLook === 'quiet' ? 'calming' : 'epic', { own: false }] : []))
         : (b.musicFeels?.length ? await pickMusicTrack(0, { feels: b.musicFeels }) : null);
       if (music) console.log(`  ♫ ${music.title} (${music.feel || 'mood'})`);

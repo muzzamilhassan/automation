@@ -1,0 +1,103 @@
+// docs/superpowers/specs/2026-12-29-simple-explainer-template.md
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { googleNarration, groupParts, letters, matchWords } from '../lib/google-voice.mjs';
+import { askScenes, chipsFor, coverAll, headOk, isSpoken, numbersIn, planReport, readScenes, SIMPLE_ICONS, thumbFor, timeScenes, withHeads } from '../lib/simple-plan.mjs';
+import { SIMPLE_SHORTS } from '../lib/simple-short-bank.mjs';
+import { SIMPLE_NOTES, isSimpleShort, nextSimpleShort, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortSays, simpleShortScript } from '../lib/simple-short.mjs';
+import { measureEnglish } from '../lib/plain-english.mjs';
+
+const speak = (says, si = 0, start = 0.5) => { let at = start; return says.map((say, i) => { const ws = say.split(/\s+/).map((w, k) => ({ w, t0: k * 380, t1: k * 380 + 340 })); const l = { si, say, i, startMs: Math.round(at * 1000), ms: ws.at(-1).t1, words: ws }; at += ws.at(-1).t1 / 1000 + 0.4; return l; }); };
+
+const stillAt = (scenes) => scenes.filter((s) => planReport([s]).worst > 4.6).map((s) => [s.kind, s.toks.map((t) => t.w).join(' '), s.items.map((i) => i.t - s.from), s.chips.map((c) => c.label)]);
+
+test('SE9: every finished Short passes the rules, and every picture shows only what is said over it', () => {
+  assert.ok(SIMPLE_SHORTS.length >= 12);
+  const wrong = [];
+  const check = (f) => { try { f(); } catch (e) { wrong.push(e.message.split('\n')[0]); } };
+  for (const s of SIMPLE_SHORTS) check(() => {
+    assert.deepEqual(simpleShortProblems(s), [], s.title);
+    const { scenes, bad } = readScenes({ scenes: s.scenes }, s.says, { maxSay: 8, trusted: true });
+    assert.equal(bad, 0, `${s.title}: a scene is refused`);
+    scenes.forEach((x, i) => check(() => { const raw = s.scenes[i]; assert.ok(x.head, `${s.title}, scene ${i + 1}: headline refused "${raw.head}"`); assert.equal(x.items.length, raw.items.length, `${s.title}, scene ${i + 1}: an item is refused`); raw.items.forEach((r, k) => { for (const f of ['sub', 'via', 'icon']) if (r[f]) assert.equal(x.items[k][f], r[f], `${s.title}, scene ${i + 1}: ${f} "${r[f]}"`); }); }));
+    assert.equal(scenes[0].a, 0); assert.equal(scenes.at(-1).b, s.says.length - 1);
+    for (let i = 1; i < scenes.length; i++) assert.equal(scenes[i].a, scenes[i - 1].b + 1, `${s.title}: a sentence without a picture`);
+    assert.match(s.source, /^https:\/\//);
+    const timed = timeScenes([{ key: 'short', title: s.title, says: s.says }], speak(s.says), [scenes], speak(s.says).at(-1).startMs / 1000 + s.says.at(-1).split(' ').length * 0.38 + 1.2);
+    assert.ok(planReport(timed).worst <= 4.6, `${s.title}: still for ${planReport(timed).worst}s: ${JSON.stringify(stillAt(timed))}`);
+  });
+  assert.deepEqual(wrong, []);
+});
+test('SE7: the finished Shorts are easy English', () => { const low = []; for (const s of SIMPLE_SHORTS) { const m = measureEnglish(s.says.join(' '), { glossary: ['ai', 'token', 'tokens', 'chatbot', 'gpu', 'gpt', 'app', 'apps', 'context'] }); const known = m.coverage; if (!(known >= 0.93)) low.push(`${s.title}: ${known}`); } assert.deepEqual(low, []); });
+test('SE9: used once each, then none after the end date', () => {
+  assert.equal(nextSimpleShort({ now: 0 }).title, SIMPLE_SHORTS[0].title);
+  assert.equal(nextSimpleShort({ now: 0, recentTitles: [SIMPLE_SHORTS[0].title] }).title, SIMPLE_SHORTS[1].title);
+  assert.equal(nextSimpleShort({ now: Date.UTC(2027, 5, 1) }), null);
+});
+test('SE9: an AI Short with a number, a name or a sales line that is not in the note is refused', () => {
+  const says = ['Why is the app slow for you today?', 'Think of a shop with one door.', ...Array.from({ length: 14 }, (_, i) => `The person number ${'abcdefghijklmn'[i]} waits for a while at the door.`), 'Then you go in.'];
+  const p = { title: 'Why Is It Slow?', says }; const note = 'Every question makes real computers work.';
+  assert.deepEqual(simpleShortProblems(p, { note }), []);
+  const bad = (line) => simpleShortProblems({ ...p, says: [...says.slice(0, -1), line] }, { note }).join(' ');
+  assert.match(bad('It costs $40 for you.'), /number/); assert.match(bad('Then you ask Nvidia for help.'), /name/); assert.match(bad('Now you should invest in it.'), /sells/); assert.match(bad('A study says you wait.'), /source/);
+  for (const n of SIMPLE_NOTES) assert.ok(n.note.length > 80, n.topic);
+});
+test('the Short keeps its scenes on the way to the maker, and its text is whole', () => {
+  const s = simpleShortScript(SIMPLE_SHORTS[1], 'simple-bank'); assert.ok(isSimpleShort(s)); assert.deepEqual(simpleShortSays(s), SIMPLE_SHORTS[1].says); assert.equal(s.scenes.length, SIMPLE_SHORTS[1].scenes.length);
+  assert.ok(isSimpleShort(JSON.parse(JSON.stringify(s)))); assert.match(simpleShortMeta(s, { label: 'X', tags: ['a b'] }).description, /openai\.com/);
+  assert.deepEqual(readSimpleShort({ title: '"Hi there."', says: ['One. Two.', ''] }), { title: 'Hi there', says: ['One.', 'Two.'] });
+});
+test('SE3: words and numbers that are not spoken are thrown away', () => {
+  const says = ['You sent ten messages, but the AI read fifty-five pages.'];
+  assert.ok(isSpoken('55 pages', says)); assert.ok(!isSpoken('60 pages', says)); assert.ok(!isSpoken('expensive', says)); assert.ok(!isSpoken('no pages', says));
+  const r = readScenes({ scenes: [{ s: [1, 1], kind: 'big', head: 'x', items: [{ on: 'fifty-five', label: 'pages', value: '55' }, { on: 'ten', label: 'messages', value: '12' }] }] }, says);
+  assert.equal(r.scenes[0].items.length, 1); assert.equal(r.scenes[0].items[0].value, '55');
+  assert.equal(readScenes({ scenes: [{ s: [1, 1], kind: 'flow', items: [{ label: 'Rockets' }, { label: 'AI' }] }] }, says).bad, 1);
+  assert.equal(headOk('Nvidia wins 90 times', says), ''); assert.equal(headOk('Ten *messages*', says), 'Ten *messages*');
+});
+test('numbers in words and digits', () => {
+  const f = (s) => numbersIn(s.split(' ')).map((x) => x.text);
+  assert.deepEqual(f('one hundred and seventy-five billion knobs'), ['175 billion']); assert.deepEqual(f('$2.5 billion and 30%'), ['$2.5 billion', '30%']); assert.deepEqual(f('forty dollars, five times'), ['$40', '5']); assert.deepEqual(f('one of them'), []); assert.deepEqual(f('two, three'), ['2', '3']);
+});
+test('SE4: without the AI the rules cover every sentence', async () => {
+  const parts = [{ key: 'intro', title: 'The hidden meter', says: ['You press send.', 'Seventy-five words are about one hundred tokens.', 'Nobody told you.', 'The phone asks a big computer for help and the computer answers.'] }];
+  const got = await askScenes(parts, { call: async () => { throw new Error('down'); } }); assert.deepEqual(got, [[]]);
+  const cover = coverAll(parts[0].says, []); assert.equal(cover.reduce((n, s) => n + s.b - s.a + 1, 0), 4);
+  const scenes = withHeads(timeScenes(parts, speak(parts[0].says), got, 14), parts);
+  assert.equal(scenes[0].from, 0); assert.equal(scenes.at(-1).to, 14); assert.ok(scenes.every((s) => s.head && s.f1 > s.f0));
+  for (const s of scenes) for (const i of s.items) { assert.ok(i.t >= s.from && i.t <= s.to); assert.ok(!i.icon || SIMPLE_ICONS.includes(i.icon)); }
+  assert.ok(planReport(scenes).worst <= 4.5);
+});
+test('SE2: a part appears when its word is said, and a long still moment gets a card', () => {
+  const says = ['The helper writes it down for you.', 'He thinks about the kitchen, the train and the library for a very long time today.']; const lines = speak(says);
+  const [s] = timeScenes([{ key: 'a', title: 'T', says }], lines, [readScenes({ scenes: [{ s: [1, 2], kind: 'flow', head: 'The *helper*', items: [{ on: 'helper', label: 'Helper' }, { on: 'writes', label: 'Down' }] }] }, says).scenes], 12);
+  assert.ok(Math.abs(s.items[1].t - (0.5 + 0.76 - 0.06)) < 0.02); assert.ok(s.chips.length >= 2); assert.deepEqual(chipsFor({ ...s, kind: 'say' }), []);
+});
+test('SE6: the letters of script and voice', () => {
+  assert.equal(letters('$2.5'), 'twopointfivedollars'); assert.equal(letters('2025'), 'twentytwentyfive'); assert.equal(letters('1,000'), 'onethousand');
+  const heard = [['It', 0], ['costs', 0.4], ['$40', 0.9], ['today', 1.8]].map(([word, start]) => ({ word, start, end: start + 0.35 }));
+  const m = matchWords(['It', 'costs', 'forty', 'dollars', 'today.'], heard); assert.equal(m.wrong, 0); assert.equal(m.words[4].s, 1.8); assert.ok(m.words[3].s > m.words[2].s);
+  assert.ok(matchWords('a completely different sentence was spoken'.split(' '), heard).wrong > 0.5);
+});
+test('SE10: the thumbnail has two to five big words and an icon', () => { for (const s of SIMPLE_SHORTS) { const x = thumbFor(s.title); assert.ok(x.rows.length >= 1 && x.rows.length <= 4 && SIMPLE_ICONS.includes(x.icon) && x.badge, s.title); assert.ok(x.rows.map((r) => r.text).join(' ').split(' ').length <= 5); } });
+
+test('SE5: a long video is read in a few takes, never cutting a chapter', () => {
+  const parts = [60, 190, 190, 185, 200, 190, 190, 60].map((n) => ({ says: [Array(n).fill('word').join(' ')] }));
+  const g = groupParts(parts); assert.deepEqual(g.flat(), [0, 1, 2, 3, 4, 5, 6, 7]); assert.equal(g.length, 3); assert.equal(groupParts([parts[0]]).length, 1);
+});
+
+test('SE1/SE8/SE12: the template picks the maker, the Shorts look and the easy-words style; the others keep theirs', async () => {
+  const { REGISTRY_META } = await import('../studio/lib/template-registry.data.js');
+  const { ownShortsLook } = await import('../lib/speech-lane.mjs');
+  const { resolveStyle, applyDocStyle } = await import('../lib/script-styles.mjs');
+  const { isSpeechScript } = await import('../lib/speech-short.mjs');
+  const { isQuietShort } = await import('../lib/quiet-short.mjs');
+  assert.equal(ownShortsLook({ slug: 'x', shortsSource: 'generated', templateId: 'simple-explainer' }), 'simple');
+  assert.equal(ownShortsLook({ slug: 'x', shortsSource: 'clips', templateId: 'simple-explainer' }), null);
+  assert.equal(ownShortsLook({ slug: 'x', shortsSource: 'generated', templateId: 'quiet-documentary' }), 'quiet');
+  const s = simpleShortScript(SIMPLE_SHORTS[0], 'simple-bank'); assert.ok(!isSpeechScript(s) && !isQuietShort(s));
+  const style = resolveStyle(REGISTRY_META['simple-explainer'], { audience: 'curious adults' });
+  assert.equal(style.plain_english.level, 'B1');
+  const out = applyDocStyle('You write episodes for a US audience. episode title <=60 chars, curiosity gap. 2 sentence cold-open that sets stakes', style);
+  assert.match(out, /ten-year-old/); assert.match(out, /What Happens When You Press Send/); assert.match(out, /50 to 80 words/); assert.doesNotMatch(out, /Never open the intro or a chapter with "Imagine"/);
+});

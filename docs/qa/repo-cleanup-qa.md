@@ -21,5 +21,5 @@ Kept, because something still uses it: `hf-proof/assets/luxury-pad-01.mp3` (move
 | 1 | Search the repo for the name of each removed file | PASS 29 Dec: only old notes in docs/ and two .gitignore lines |
 | 2 | Full test suite, before and after | PASS 29 Dec, local: the same 5 test files fail before and after (this copy has no installed packages), nothing new |
 | 3 | Every script that a remaining job starts still exists | PASS 29 Dec: none missing, no import points to a removed file |
-| 4 | Test Suite job on GitHub after the push | |
-| 5 | The next Channel Autopilot run after the push ends well | |
+| 4 | Test Suite job on GitHub after the push | PASS 29 Dec, run 52529328064 |
+| 5 | The next Channel Autopilot run after the push ends well | PASS 29 Dec, run 52532013749 (and Social publisher 52531251016) |

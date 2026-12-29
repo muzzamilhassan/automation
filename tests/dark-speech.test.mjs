@@ -160,7 +160,7 @@ test('DS9/DS11: only made-from-scratch Shorts of a speech template; clips and ev
   assert.equal(ownSpeechShorts({ slug: 'x', shortsSource: 'generated', templateId: 'dark-speech' }), true);
   assert.equal(ownSpeechShorts({ slug: 'x', templateId: 'dark-speech' }), true);
   assert.equal(ownSpeechShorts({ slug: 'x', shortsSource: 'clips', templateId: 'dark-speech' }), false);
-  for (const id of Object.keys(REGISTRY_META)) if (!['dark-speech', 'quiet-documentary'].includes(id)) assert.equal(ownSpeechShorts({ slug: 'x', shortsSource: 'generated', templateId: id }), false, id);
+  for (const id of Object.keys(REGISTRY_META)) if (!['dark-speech', 'quiet-documentary', 'simple-explainer'].includes(id)) assert.equal(ownSpeechShorts({ slug: 'x', shortsSource: 'generated', templateId: id }), false, id);
   const f = path.join(tmp(), 'c.json');
   fs.writeFileSync(f, JSON.stringify({ channels: [{ slug: 'a', kit: { templateId: 'dark-speech' } }, { slug: 'b', kit: { templateId: 'editorial-deck' } }] }));
   assert.equal(ownSpeechShorts({ slug: 'a', shortsSource: 'generated', file: f }), true);

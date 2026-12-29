@@ -1,0 +1,18 @@
+# Simple Explainer template: long videos and Shorts (owner request 2026-12-29)
+
+Owner: "same theme, typography and design as System Sync Explained … most important is his script, totally easy wording, a non-tech
+person can easily understand it", then "use the Achird voice", "arrows instead of circles", "videos are final, build that look into the
+channel". The two approved samples are the reference. First channel: Behind The AI Bill. Template id `simple-explainer`, style `simple`.
+
+- **SE1** WHERE a template's `doc_presentation.style` is `simple`, the system SHALL make the long video as light pages: pale blue moving grid, dark Inter headings with one blue or red word, white cards, thin icons, and slow arrows on every line where something moves.
+- **SE2** Every picture part SHALL appear at the moment its word is spoken, taken from the word times of the voice. No picture may stay without a change for more than about four seconds.
+- **SE3** Every word and number inside a picture SHALL come from the sentences spoken over it. A scene that breaks this is thrown away and the built-in rules draw that part.
+- **SE4** The AI SHALL only choose from fixed scene kinds and icons. IF it does not answer, THEN the built-in rules plan the whole video alone.
+- **SE5** The voice SHALL be Google's Achird, several chapters in one take (the free allowance is 10 takes a day for each of the two voice models; a long video needs about 3, a Short 1), at a relaxed pace. IF the first Google voice model fails, THEN the second one reads the same words with the same voice; IF both fail, THEN one backup voice reads the whole video. Two voices never mix in one video.
+- **SE6** IF a take does not say the script (more than 15% of letters differ), THEN it is made again and never used.
+- **SE7** The script SHALL use very easy words: a question first, an everyday story ("Imagine…"), the same thing in AI, a count, a short rule. Every number, name and quotation still passes the facts check.
+- **SE8** WHERE `short_presentation.style` is `simple` and Shorts are "Made fresh each day", each Short SHALL be its own upright video, 40 to 100 seconds, with small label, serif headline, one growing picture and the spoken words under it.
+- **SE9** The finished Shorts in `lib/simple-short-bank.mjs` SHALL be used first, each once. After them the AI writes one from a checked fact note, and the code SHALL refuse any number or name that is not in the note.
+- **SE10** The thumbnail SHALL have the same light look: two to five big words and one clear icon picture, readable at phone size.
+- **SE11** No music: this channel is voice only (owner, 15 Dec).
+- **SE12** All other templates SHALL work exactly as before.

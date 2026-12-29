@@ -1,0 +1,10 @@
+{
+  "title": "What Happens When You Press Send",
+  "intro": "You type a question. You press send. A few seconds later, you have an answer. But what happened in between? And what did it cost? Let's follow one small question, all the way there and back.",
+  "chapters": [
+    { "title": "Cut into pieces", "text": "Here is a simple question. How do I boil an egg? The AI does not see whole sentences. It sees small pieces, called tokens. Seventy-five words make about one hundred tokens. Imagine a baker who cuts bread into slices. He does not sell the bread. He sells the slices. AI companies do the same with words. They count the pieces, and they sell the pieces. So the first thing that happens to your question is a cut." },
+    { "title": "The taxi with two meters", "text": "Now think of a taxi. The longer the ride, the more you pay. But this taxi has two meters. One is for reading your question. And one is for writing the answer. Reading is the cheap one. The computer can look at all your words at the same time. Writing is the expensive one. The answer comes out one piece at a time. For every new piece, the big computers have to work again. Short answer, small bill. Long answer, bigger bill." },
+    { "title": "The power behind it", "text": "All this needs electricity. Google measured its own AI. A normal text question used less power than nine seconds of TV. And about five drops of water. That is tiny. But millions of people ask, all day long. The computers never sleep. They get hot, and they have to stay cool. So the question is small. The crowd is big." }
+  ],
+  "outro": "So remember this. Your words become pieces. Big computers read them, and write back one by one. And the meter runs the whole time. Next time you press send, ask for the short answer first."
+}
