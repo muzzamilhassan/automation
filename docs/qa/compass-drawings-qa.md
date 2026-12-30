@@ -26,6 +26,6 @@ No channel uses this template yet. The owner has not watched the private test ye
 | 17 | CD16 | Automatic tests: a rate, a year, a name, an amount without "say", buying advice | Each one is refused; a finished Short is used only once | PASS 30 Dec 2026: tests/compass-drawings.test.mjs, 21 pass |
 | 18 | CD2, CD16 | Look at the thumbnails small, as on a phone | 2 to 5 big words readable, one line that falls or climbs, gold frame | PASS 30 Dec: first look found a rising arrow over "10 years for nothing" and cut words; fixed, all six looked at again, now covered by a test |
 | 19 | all | Private GitHub run: long video, Short and thumbnail; note the time it takes | All made inside the time limit, nothing uploaded | PASS 30 Dec, run 52590979951: long 5:30, Short 41.9 s and thumbnail in 9 min 46 s; nothing uploaded |
-| 20 | all | First real long video and first real Short after the owner's OK | Look and sound like the approved film | |
+| 20 | all | First real long video and first real Short after the owner's OK | Look and sound like the approved film | SHORT PASS 30 Dec: run 52668072197, `41CdkDirSs8` "The Worst Day in Stocks Had a Strange Ending", look compass, 41.9 s, -15.0 LUFS, peak -3.8, no black, no still over 4 s, public 30 Dec 23:35Z, one picture per second looked at. Small: the label "57% won back" touches the line. LONG: open, Sun 3 Jan |
 
 Going back: the channel's template before this one is `editorial-deck-ledger`; its Shorts are cut from its long videos (`clips`).

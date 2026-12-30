@@ -16,5 +16,5 @@ Spec: docs/superpowers/specs/2026-12-29-simple-explainer-template.md
 | 9 | SE10 | Draw all 12 thumbnails and look at them small | Words readable, icon fits | 29 Dec: all 12 looked at. 30 Dec: the long video said "Happens Press Send"; it now says "You Ask. Who Pays?" |
 | 10 | SE12 | Full test suite | Nothing new fails | |
 | 11 | SE1 to SE11 | Private GitHub run with the real voice: long video, Short, thumbnail | All three made, good picture and sound | 29 Dec: private GitHub run with the real voice passed (run 52536867551). 30 Dec: the full 7 chapter video on the PC, 7.6 minutes, sound -16.0 LUFS |
-| 12 | all | First real long video and first real Short on the channel | Look and sound like the samples | |
+| 12 | all | First real long video and first real Short on the channel | Look and sound like the samples | SHORT PASS with one flaw 30 Dec: `TzVp6i1LUHo` "Why Long Chats Eat Your Limit", 65.0 s, -15.3 LUFS. Flaw: the card "Ten messages, 55 pages" is empty for about 6 s before the first number. LONG: open, Thu 31 Dec |
 | 13 | SE3b, SE4b | Automatic tests, then draw every picture of "What Happens When You Press Send" and look at all of them | Each picture shows what the voice says at that moment; no made-up or half-counted number; nothing still for more than about 4 seconds | PASS 30 Dec with the real voice: 91 of 91 written pictures used |
