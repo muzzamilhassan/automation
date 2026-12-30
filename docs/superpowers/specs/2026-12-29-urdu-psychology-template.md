@@ -2,7 +2,7 @@
 
 The channel (slug `fajrofquran`) has two finished videos, public 30 and 31 Dec 2026, and nothing after them. The look, the Lahore
 voice and the Urdu text were approved on 29 Dec 2026 in a local studio folder. This moves that scene kit into the repo, so GitHub
-Actions can make the next videos. Template id `urdu-psychology`, style `urdu`. **Built switched off: no channel is assigned to it.**
+Actions can make the next videos. Template id `urdu-psychology`, style `urdu`. **Built switched off; switched on for Psychology Tested on 30 Dec 2026, after the owner approved the voice.**
 
 - **UP1** WHERE a template's `doc_presentation.style` is `urdu`, the system SHALL make the long video with the approved scene kit: same colours, same Nastaliq text, same drawing code, right to left.
 - **UP2** WHEN a word in a script has a cue mark such as `{stamp}غلط`, the picture for that cue SHALL appear when that word is spoken.

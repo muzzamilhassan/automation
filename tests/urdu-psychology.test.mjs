@@ -23,11 +23,11 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const temp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'urdu-test-'));
 const meta = REGISTRY_META['urdu-psychology'];
 
-test('UP12: the template is valid, and no channel uses it', () => {
+test('UP12: the template is valid, and no channel but Psychology Tested uses it', () => {
   assert.deepEqual(validateRegistryMeta(meta), { ok: true });
   assert.ok(isUrduTemplate(meta) && hasUrduShorts(meta));
   for (const [id, m] of Object.entries(REGISTRY_META)) if (id !== 'urdu-psychology') assert.ok(!isUrduTemplate(m) && !hasUrduShorts(m), id);
-  assert.ok(!read('yt-mcp/studio-channels.json').includes('urdu-psychology'));
+  assert.deepEqual(JSON.parse(read('yt-mcp/studio-channels.json')).channels.filter((c) => c.kit?.templateId === 'urdu-psychology').map((c) => c.slug).filter((x) => x !== 'fajrofquran'), []);
   assert.equal(ownShortsLook({ slug: 'x', shortsSource: 'generated', templateId: 'urdu-psychology' }), 'urdu');
 });
 
