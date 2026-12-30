@@ -7,5 +7,5 @@
 | 4 | Real topics for five channels fit the channel | private test on the stored finds | 30 Dec: long topics for all five stay on their source, some are plain (Money Rulebook, AI Bill); the owner decides |
 | 5 | Sample Shorts written from those topics pass their checks | private test | PART 30 Dec: Money Rulebook, AI Bill, Stronger By Morning written; Investor's Compass and Debt Free Doctrine: see row 8 |
 | 7 | A find and a person are used once per channel; "shorts" switches on Shorts only | tests/topic-pick.test.mjs | PASS 30 Dec |
-| 8 | Investor's Compass and Debt Free Doctrine Short samples | private test | open: Compass text was refused twice for repeating itself, a finished script would be used |
+| 8 | Investor's Compass and Debt Free Doctrine Short samples | private test | 30 Dec: both written after a refused try. FOUND: the Debt Free Doctrine text says one signed sheet of paper settles who gets what; that is not a valid will in many countries, so legal subjects must be kept out before it is switched on |
 | 6 | A long script from research passes the facts check on GitHub | first real run | open |

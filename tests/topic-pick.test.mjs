@@ -78,3 +78,8 @@ test('TR2: "shorts" switches on the Shorts only', () => {
   const rows = path.join(dir, 'r.json'); fs.writeFileSync(rows, JSON.stringify({ channels: [{ slug: 'x', topicsFrom: 'shorts' }] }));
   assert.equal(fromResearch('x', { kind: 'short', env: {}, file: rows }), true); assert.equal(fromResearch('x', { env: {}, file: rows }), false);
 });
+test('TR3: a video whose subject the judge cannot hold is taken off the list', async () => {
+  const asked = []; const wide = [h('a', { title: '10 Money Rules Rich People Follow', times: 90 }), h('b')];
+  const r = await pickTopic({ row: { label: 'Ours' }, kind: 'long', look: 'page', wide, log, ask: async (p) => { asked.push(p); return JSON.stringify(good); } });
+  assert.equal(r.from.id, 'b'); assert.equal(asked.length, 2); assert.doesNotMatch(asked[1], /10 Money Rules/);
+});
