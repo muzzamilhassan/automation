@@ -77,3 +77,9 @@ test('P7, P8: the repair job and the daily run use the rule', () => {
   const daily = src('yt-daily.mjs');
   assert.ok(daily.indexOf('shortSlotCovered(state[slug]') < daily.indexOf('const RUN_SHORTS'));
 });
+
+test('P9: a new channel gets no false alert, a channel that has made Shorts is still checked', () => {
+  const v = src('verify-run.mjs');
+  assert.match(v, /!claimed\.length && !st\.lastRunDate && !isPublishDay\(shortDays\)/);
+  assert.ok(v.indexOf('!st.lastRunDate') < v.indexOf('let missing'));
+});

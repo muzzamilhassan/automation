@@ -9,6 +9,8 @@ import { google } from 'googleapis';
 import { loadChannelState } from './lib/state.mjs';
 import { sendAlert } from './lib/ntfy-alert.mjs';
 import { loadEnv } from './lib/env.mjs';
+import { resolveBrand } from './lib/brand-resolve.mjs';
+import { isPublishDay } from './lib/publish-days.mjs';
 
 loadEnv();
 
@@ -42,6 +44,11 @@ async function alert(text, details = null) {
   });
   console.log(`[verify] alert delivered via ${r.channel}${r.ok ? '' : ' — NOT delivered (all channels failed)'}`);
 }
+
+// P9 (docs/qa/publish-days-qa.md): a new channel that never made a Short, on a day that is not a Shorts day
+let shortDays = null;
+try { shortDays = resolveBrand(slug)?.shortDays; } catch { }
+if (!claimed.length && !st.lastRunDate && !isPublishDay(shortDays)) { console.log(`[verify] ${slug}: no Short made yet and today is not a Shorts day — nothing to check`); process.exit(0); }
 
 let missing = [];
 try {
