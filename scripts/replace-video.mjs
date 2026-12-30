@@ -16,8 +16,9 @@ export function refusal({ old, ownChannelId, sameTitle = [], now = Date.now() })
   return null;
 }
 /** The new upload carries everything the old one had. */
-export function copyOf(old) {
-  const { title, description, tags, categoryId, defaultLanguage, defaultAudioLanguage } = old.snippet;
+export function copyOf(old, text = '') {
+  const { title, tags, categoryId, defaultLanguage, defaultAudioLanguage } = old.snippet;
+  const description = text.trim() || old.snippet.description; // new chapter times or music credit come in description.txt
   return {
     snippet: { title, description, tags: tags || [], categoryId, defaultLanguage, defaultAudioLanguage },
     status: { privacyStatus: 'private', publishAt: old.status.publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: old.status.containsSyntheticMedia === true },
@@ -42,8 +43,9 @@ async function main([slug, oldId, dir, flag]) {
   const recent = (await yt.playlistItems.list({ part: ['snippet'], playlistId: own.contentDetails.relatedPlaylists.uploads, maxResults: 50 })).data.items || [];
   const why = refusal({ old, ownChannelId: own.id, sameTitle: recent.filter((i) => i.snippet.title === old?.snippet?.title).map((i) => i.snippet.resourceId.videoId) });
   if (why) throw new Error(why);
-  const body = copyOf(old);
-  console.log(`[replace] ${oldId} ${old.contentDetails.duration} public at ${old.status.publishAt} | ${old.snippet.title}\n${old.snippet.description}\n[replace] tags: ${body.snippet.tags.join(', ')}; AI label ${body.status.containsSyntheticMedia}`);
+  const body = copyOf(old, fs.existsSync(at('description.txt')) ? fs.readFileSync(at('description.txt'), 'utf8') : '');
+  if (body.snippet.description.length > 5000 || /[<>]/.test(body.snippet.description)) throw new Error('the description is not allowed');
+  console.log(`[replace] ${oldId} ${old.contentDetails.duration} public at ${old.status.publishAt} | ${old.snippet.title}\n${body.snippet.description}\n[replace] tags: ${body.snippet.tags.join(', ')}; AI label ${body.status.containsSyntheticMedia}`);
   if (flag !== '--apply') return console.log('[replace] read only (add --apply)');
   const id = (await yt.videos.insert({ part: ['snippet', 'status'], requestBody: body, media: { mimeType: 'video/mp4', body: fs.createReadStream(at('video.mp4')) } })).data.id;
   console.log(`::notice::uploaded ${id}`);

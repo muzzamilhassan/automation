@@ -132,6 +132,21 @@ async def synth_edge(text, mood, voice, out_mp3, speed=1.0, pitch_hz=None):
     return words
 
 
+def letters_of(text):
+    return re.sub(r"[\W_]+", "", str(text)).lower()
+
+
+def edge_whole(words, script):
+    """Did Edge read the whole line? It sometimes ends the sound early without an error (30 Dec 2026: half sentences in
+    Stronger By Morning). True when at least 90% of the letters came back and the line's last word is among the last three."""
+    want, got = letters_of(script), letters_of("".join(w["w"] for w in words))
+    if not want:
+        return True
+    last = next((x for x in (letters_of(w) for w in reversed(script.split())) if x), "")
+    tail = letters_of("".join(w["w"] for w in words[-3:]))
+    return len(got) >= 0.9 * len(want) and last in tail
+
+
 def kokoro_dirs():
     # CI: the daily-sweeper caches the fp32 model in pixabay-pool; dev: ~/.cache/kokoro
     return [d for d in (os.environ.get("KOKORO_DIR"), os.path.join(ROOT, "pixabay-pool"),
@@ -435,14 +450,25 @@ def main():
         if args.engine == "edge":
             raw_mp3 = os.path.join(tmp, "edge.mp3")
             words = None
+            short = []  # answers that miss a part of the line
             # Edge answers "No audio was received" when several channels voice at
             # once (2026-11-24: IC + DFD lost their diagram look to it) — back off
             # for ~2.5 min before giving up; finished lines stay cached for a rerun
             waits = [3, 8, 20, 40, 75]
             for attempt in range(len(waits) + 1):
                 try:
-                    words = asyncio.run(synth_edge(script, mood, args.voice, raw_mp3, args.speed, args.pitch))
-                    break
+                    got = asyncio.run(synth_edge(script, mood, args.voice, raw_mp3, args.speed, args.pitch))
+                    if edge_whole(got, script):
+                        words = got
+                        break
+                    said = [w["w"] for w in got]
+                    print(f"  [voice] line {i:02d}: Edge read only {len(said)} of {len(script.split())} words, asking again", flush=True)
+                    # the same words three times = Edge only writes them another way ("$5"), nothing is missing
+                    if said and short.count(said) >= 2:
+                        words = got
+                        break
+                    short.append(said)
+                    time.sleep(1 + attempt)
                 except Exception as e:
                     print(f"  [voice] edge retry {attempt + 1}: {str(e)[:120]}", flush=True)
                     if attempt < len(waits):

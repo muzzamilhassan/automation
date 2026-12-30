@@ -1,13 +1,15 @@
 // Dark Speech (docs/superpowers/specs/2026-12-27-dark-speech-template.md DS1–DS13).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { matchWords } from '../lib/google-voice.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 import { validateRegistryMeta } from '../studio/lib/template-registry.js';
 import { SPEECH_LIMITS, PHRASE_CHARS, isSpeechTemplate, hasSpeechShorts, splitPhrases, speechTimeline, speechCaptions, speechCuts, searchesFor, assignClips, clipAllowed, speechAss } from '../lib/speech-reel.mjs';
-import { SPEECH_VOICE, speechVoicePlans, speakLines, searchClips, gatherClips } from '../lib/speech-render.mjs';
+import { SPEECH_VOICE, speechVoicePlans, googleVoiceOf, speakLines, searchClips, gatherClips } from '../lib/speech-render.mjs';
 import { addHashtags } from '../lib/review-seams.mjs';
 import { speechShortProblems, speechShortPrompt, speechScript, isSpeechScript, speechTitle, speechMeta, speechLongTheme, speechLongTitle, speechShortTopic, bankSpeech, SPEECH_TOPICS } from '../lib/speech-short.mjs';
 import { thumbLines, pickFaces, facePlace } from '../lib/speech-thumb.mjs';
@@ -73,6 +75,7 @@ test('DS3: every spoken word is on the screen once, in order, never over the nex
 test('DS4: the channel Edge voice wins, a Kokoro name falls to the template; the deep local voice is the backup', async () => {
   const voice = (k) => speechVoicePlans(k, T.doc_presentation)[0][3];
   assert.equal(voice({ voice: 'en-US-GuyNeural' }), 'en-US-GuyNeural');
+  assert.equal(googleVoiceOf(T.doc_presentation), 'Achird'); assert.equal(googleVoiceOf({ voice: 'en-US-GuyNeural' }), null); assert.equal(googleVoiceOf({}), null);
   assert.equal(voice({ voice: 'am_michael' }), 'en-US-ChristopherNeural');
   assert.equal(voice({}), 'en-US-ChristopherNeural');
   const dir = tmp(); const calls = [];
@@ -227,4 +230,17 @@ test('a Short that fails is recorded, not lost to a second crash (publishAt live
   const line = daily.split(/\r?\n/).find((l) => l.includes('title: null, slotError: true'));
   assert.match(line, /publishAt: slotAt,/);
   assert.ok(daily.indexOf('let slotAt = null') < daily.indexOf('for (let i = 0; i < slotLimit; i++)'));
+});
+
+test('DS4c: a line Edge read only in part is asked for again', () => {
+  const py = `import sys\nsys.path.insert(0,'explainer')\nimport voice_lines as v\nW=lambda s:[{'w':x.strip('.,')} for x in s.split()]\ns='Eat something, sleep, and get back in there.'\nprint(v.edge_whole(W(s),s), v.edge_whole(W('Eat something, sleep, and'),s), v.edge_whole(W(s)[:-1],s), v.edge_whole([],s))`;
+  const r = spawnSync(process.platform === 'win32' ? 'python' : 'python3', ['-c', py], { encoding: 'utf8' });
+  assert.equal(String(r.stdout).trim(), 'True False False False', String(r.stderr).slice(-300));
+});
+test('DS4c: a Google reading with a hole is seen even when few letters are missing', () => {
+  const script = Array.from({ length: 200 }, (_, i) => ['stand', 'up', 'and', 'move', 'your', 'feet', 'tonight'][i % 7]);
+  const heard = (list) => list.map((word, i) => ({ word, start: i * 0.3, end: i * 0.3 + 0.25 }));
+  assert.equal(matchWords(script, heard(script)).hole, 0);
+  const cut = matchWords(['do', 'not', 'quit', 'eat', 'something', 'sleep', 'and', 'get', 'back', 'in', 'there', 'you', 'got', 'more', 'left', 'than', 'you', 'think', 'you', 'always', 'did'], heard(['do', 'not', 'quit', 'eat', 'something', 'sleep', 'and', 'you', 'always', 'did']));
+  assert.ok(cut.hole > 5, String(cut.hole));
 });

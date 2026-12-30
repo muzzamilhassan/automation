@@ -2191,7 +2191,7 @@ export const REGISTRY_META = {
     renderer: 'remotion',
     required_capabilities: ['script-gen', 'tts', 'captions'],
     thumb_design: { layout: 'speech' },
-    doc_presentation: { style: 'speech', voice: 'en-US-ChristopherNeural', music_mood: 'mystical' },
+    doc_presentation: { style: 'speech', voice: 'google:Achird', music_mood: 'mystical' },
     short_presentation: { style: 'speech' },
     story_structure: {
       doc_render: 'diagram',
