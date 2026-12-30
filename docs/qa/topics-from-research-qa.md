@@ -1,0 +1,11 @@
+# QA: topics from research
+| # | What | How | Result |
+|---|---|---|---|
+| 1 | The judge's answer is checked (copy, year, link, repeat, wrong number) | tests/topic-pick.test.mjs | PASS 30 Dec |
+| 2 | Finds are stored, old ones are not used, an empty day keeps the last list | same | PASS 30 Dec |
+| 3 | All channels are off until the owner has read sample scripts | same | PASS 30 Dec |
+| 4 | Real topics for five channels fit the channel | private test on the stored finds | 30 Dec: long topics for all five stay on their source, some are plain (Money Rulebook, AI Bill); the owner decides |
+| 5 | Sample Shorts written from those topics pass their checks | private test | PART 30 Dec: Money Rulebook, AI Bill, Stronger By Morning written; Investor's Compass and Debt Free Doctrine: see row 8 |
+| 7 | A find and a person are used once per channel; "shorts" switches on Shorts only | tests/topic-pick.test.mjs | PASS 30 Dec |
+| 8 | Investor's Compass and Debt Free Doctrine Short samples | private test | open: Compass text was refused twice for repeating itself, a finished script would be used |
+| 6 | A long script from research passes the facts check on GitHub | first real run | open |

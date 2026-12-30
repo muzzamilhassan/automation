@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write # the found topics are saved for the video lanes
 
 concurrency:
   group: rival-check
@@ -35,3 +35,12 @@ jobs:
           MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
           RIVALS_TOKEN: ${{ secrets.YT_TOKEN_MONEY_RULEBOOK }}
         run: node scripts/rival-check.mjs rivals-seen.json
+      - name: 💾 Keep the topics for the video lanes
+        run: |
+          git add yt-brands/topic-research.json 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(topics): what YouTube watches now [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash origin main && git push && exit 0; sleep $((i * 5)); done
+          exit 1

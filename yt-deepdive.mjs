@@ -1487,12 +1487,26 @@ let quietFinished = null;
 // the finished, checked scripts of a look (SE7c, MP12, CD11); null = this look has none
 const finishedBank = isCompassTemplate(docTemplate) ? await compassBank() : isPageTemplate(docTemplate) ? PAGE_LONG_BANK : isSimpleTemplate(docTemplate) ? SIMPLE_LONG_BANK : null;
 await resetStations(); // the doc lane starts from a clean strip
+// Topics from research (docs/superpowers/specs/2026-12-30-topics-from-research.md): the day's subject comes from what all of
+// YouTube watches now. No fitting subject, or a script that fails its checks = the channel's own way below, as before.
+const { fromResearch, longTheme, researchTopic, seedOf, usedFinds } = await import('./lib/topic-pick.mjs');
+const docLook = isSpeechTemplate(docTemplate) ? 'speech' : isQuietTemplate(docTemplate) ? 'quiet' : isSimpleTemplate(docTemplate) ? 'simple' : isCompassTemplate(docTemplate) ? 'compass' : 'page';
+const researched = !FACTORY_DOC_TOPIC && !isUrduTemplate(docTemplate) && fromResearch(slug)
+  ? await researchTopic({ slug, kind: 'long', taken: usedFinds(state[slug]), look: docLook, audience: b.audience, used: [...(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) })), ...(docLook === 'quiet' ? QUIET_BANK.map((q) => q.who) : [])] }) : null;
+if (researched && docLook === 'quiet') quietStory = { who: researched.who, page: researched.page, idea: researched.idea };
+async function ownWayInstead(why) { // the same run once more without the research; a finished script or the usual pick takes over
+  if (!researched) return;
+  console.log(`[research] ${why}: this video is made the channel's usual way instead`);
+  const { spawnSync } = await import('node:child_process');
+  process.exit(spawnSync(process.execPath, process.argv.slice(1), { stdio: 'inherit', env: { ...process.env, TOPICS_FROM: 'bank' } }).status ?? 1);
+}
 await station('topic', 'running');
 if (FACTORY_DOC_TOPIC) {
   // the owner chose the topic: no trend pick, no seed (nothing rotates); the
   // script, review gate, render and upload below run exactly as normal
   console.log(`[factory] documentary topic given by the owner: ${FACTORY_DOC_TOPIC}`);
   theme = `Build today's documentary about this exact topic the channel owner chose: ${FACTORY_DOC_TOPIC}. Make it a deep, original ${b.label} episode with a fresh angle — stay on this topic.`;
+} else if (researched) { theme = quietStory ? quietTheme(quietStory) : longTheme(researched, docLook, b.label);
 } else if (isUrduTemplate(docTemplate)) { // picked below
 } else if (isSpeechTemplate(docTemplate)) {
   // DS7: a speech is about a pain, not about this week's viral video — its own list of subjects, in turn
@@ -1555,7 +1569,7 @@ if (resolveQuality(docTemplate).research === 'on' && !quietFinished) {
     const oauthR = new google.auth.OAuth2(process.env.YOUTUBE_CLIENT_ID, process.env.YOUTUBE_CLIENT_SECRET);
     oauthR.setCredentials({ refresh_token: tokR.refresh_token });
     researchRecord = await researchBrief({
-      topic: FACTORY_DOC_TOPIC || longSeed?.title || b.niche,
+      topic: FACTORY_DOC_TOPIC || researched?.topic || longSeed?.title || b.niche,
       api: youtubeApi(google.youtube({ version: 'v3', auth: oauthR })),
       searchBudget: 2,
       call: async (p) => {
@@ -1587,7 +1601,9 @@ const grounded = quietFinished ? finishedScript(quietFinished) : await groundedS
     return r.ok ? r.parsed : null;
   },
   log: (m) => console.log(m),
-}).catch(async (e) => { await station('script', 'failed', e); throw e; }); // station record only — the throw is unchanged
+}).catch(async (e) => { await ownWayInstead(`the script failed (${String(e.message).slice(0, 80)})`); await station('script', 'failed', e); throw e; }); // station record only — the throw is unchanged
+if (grounded.factCheck.status !== 'passed') await ownWayInstead('the facts could not be verified');
+if (researched) longSeed = { title: seedOf(researched) }; // from here on only the state's "used" list reads it
 const script = grounded.script;
 // no review desk on this path: unverified facts must never be rendered or published
 if (!GENERATE_ONLY && grounded.factCheck.status !== 'passed') {
@@ -1625,6 +1641,7 @@ if (docQuality.mode !== 'off' && !quietFinished) {
       script.intro = refined.intro; script.chapters = refined.chapters; script.outro = refined.outro;
     }
   } catch (e) { console.log(`[quality] review failed (${String(e.message).slice(0, 80)}) — script unchanged`); qualityReview = null; }
+  if (qualityReview?.mode === 'enforce' && qualityReview.decision === 'hold') await ownWayInstead('the quality review held the script');
   if (qualityReview?.mode === 'enforce' && qualityReview.decision === 'hold' && !GENERATE_ONLY) {
     await station('script', 'failed', 'the quality review held the script');
     throw new Error(`quality review held the script — not published (score ${qualityReview.final.overall})`);

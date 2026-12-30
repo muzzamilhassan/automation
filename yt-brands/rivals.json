@@ -1,17 +1,17 @@
 {
   "searchNot": "gta|roblox|minecraft|free fire|sebi|epfo|\\bsip\\b|\\brbi\\b|\\bmodi\\b|aadhaar|osho|bollywood|parody|astrolog|status|poetry|shayari|lyrics|full movie|\\bneet\\b|\\bupsc\\b|stocks to buy|\\bbts\\b",
   "channels": [
-    { "label": "Money Rulebook", "rivals": ["@humphrey", "@nischa", "@marktilbury", "@GrahamStephan", "@CalebHammer"],
+    { "label": "Money Rulebook", "slug": "money-rulebook", "topicsFrom": "bank", "rivals": ["@humphrey", "@nischa", "@marktilbury", "@GrahamStephan", "@CalebHammer"],
       "search": { "words": ["personal finance money rules explained", "money mistakes to avoid", "how money works explained"], "lang": "en", "region": "US", "title": "money|financ|debt|sav(e|ing)|budget|retire|econom|bank|salary|tax|rich|wealth|invest|credit|loan" } },
-    { "label": "Investor's Compass", "rivals": ["@ThePlainBagel", "@BenFelixCSI", "@NewMoneyYouTube", "@WallStreetMillennial", "@InvestorCenter"],
+    { "label": "Investor's Compass", "slug": "investors-compass", "topicsFrom": "bank", "rivals": ["@ThePlainBagel", "@BenFelixCSI", "@NewMoneyYouTube", "@WallStreetMillennial", "@InvestorCenter"],
       "search": { "words": ["index fund investing explained", "stock market explained for beginners", "how to invest money long term"], "lang": "en", "region": "US", "title": "invest|stock|index|fund|etf|market|dividend|portfolio|compound|crash|bond|s&p" } },
-    { "label": "Debt-Free Doctrine", "rivals": ["@HowMoneyWorks", "@GeorgeKamel", "@MoneyGuyShow", "@TheRamseyShow"],
+    { "label": "Debt-Free Doctrine", "slug": "debt-free-doctrine", "topicsFrom": "bank", "rivals": ["@HowMoneyWorks", "@GeorgeKamel", "@MoneyGuyShow", "@TheRamseyShow"],
       "search": { "words": ["old money habits", "quiet wealth habits", "how wealthy families keep money"], "lang": "en", "region": "US", "title": "old money|wealth|rich|debt|habit|frugal|millionaire|billionaire|inherit|money" } },
-    { "label": "Behind The AI Bill", "rivals": ["@MachineRoomDev", "@ColdFusion", "@Fireship", "@ByteByteGo", "@aiexplained-official", "@theAIsearch"],
+    { "label": "Behind The AI Bill", "slug": "yt-bot", "topicsFrom": "bank", "rivals": ["@MachineRoomDev", "@ColdFusion", "@Fireship", "@ByteByteGo", "@aiexplained-official", "@theAIsearch"],
       "search": { "words": ["AI cost explained tokens", "how AI works explained simply", "AI agents explained"], "lang": "en", "region": "US", "title": "\\bai\\b|artificial|gpt|claude|gemini|llm|token|agent|model|machine learning|\\brag\\b" } },
-    { "label": "Stronger By Morning", "rivals": ["@BenLionelScott", "@motiversity", "@MulliganBrothers", "@AbsoluteMotivation"],
+    { "label": "Stronger By Morning", "slug": "quotequarry", "topicsFrom": "bank", "rivals": ["@BenLionelScott", "@motiversity", "@MulliganBrothers", "@AbsoluteMotivation"],
       "search": { "words": ["motivational speech", "discipline motivation speech", "motivational speech when you want to give up"], "lang": "en", "region": "US", "title": "motivat|disciplin|speech|mindset|give up|quit|strong|focus|yourself|lazy|excuse" } },
-    { "label": "Psychology Tested", "rivals": ["@Psych2go", "@BrainyDose", "@sprouts", "UCO3TZHlYahBuErqLXW4_8gg"],
+    { "label": "Psychology Tested", "slug": "fajrofquran", "topicsFrom": "bank", "rivals": ["@Psych2go", "@BrainyDose", "@sprouts", "UCO3TZHlYahBuErqLXW4_8gg"],
       "search": { "words": ["psychology facts urdu", "nafsiyat psychology urdu", "dark psychology urdu hindi"], "lang": "ur", "region": "PK", "title": "psycholog|nafsiyat|mind|brain|نفسیات|دماغ|ذہن|मनोविज्ञान|मनोवैज्ञानिक" } }
   ]
 }

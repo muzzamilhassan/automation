@@ -485,6 +485,13 @@ if (RUN_SHORTS) {
     fs.writeFileSync(deskPath, JSON.stringify({ at: Date.now(), queue: deskQueue }, null, 2) + '\n');
     console.log(`[desk] used ${deskUsed} user-approved topic(s) — ${deskQueue.length} left in the queue`);
   }
+  if (speechShorts && ownLook !== 'urdu' && themesToday.length < b.slots.length) {
+    // docs/superpowers/specs/2026-12-30-topics-from-research.md: one Short a day from what all of YouTube watches now; the writer
+    // falls back to a finished one when its text is refused
+    const { fromResearch, researchTopic, seedOf, usedFinds } = await import('./lib/topic-pick.mjs');
+    const r = fromResearch(slug, { kind: 'short' }) ? await researchTopic({ slug, kind: 'short', taken: usedFinds(state[slug]), look: ownLook === 'quiet' ? 'quietShort' : ownLook, audience: b.audience, used: recentTitles.map((t) => (typeof t === 'string' ? t : t?.t)).filter(Boolean) }) : null;
+    if (r) themesToday.push({ seed: seedOf(r), topic: r.topic });
+  }
   if (speechShorts) {
     for (let k = themesToday.length; k < b.slots.length; k++) { const t = ownTopic(dayIdx * b.slots.length + k); themesToday.push({ seed: `${ownLook}:${t}`, topic: t }); }
   } else if (waves.length) {
