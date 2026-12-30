@@ -83,5 +83,17 @@
     "shortsSource": "generated",
     "updated": "2026-12-29T20:06:30.749Z",
     "updatedBy": "muzzamilhassan302@gmail.com"
+  },
+  "fajrofquran": {
+    "docDays": [
+      "Sun"
+    ],
+    "shortDays": [
+      "Tue",
+      "Fri"
+    ],
+    "shortsSource": "generated",
+    "updated": "2026-12-30T03:17:25.785Z",
+    "updatedBy": "muzzamilhassan302@gmail.com"
   }
 }
