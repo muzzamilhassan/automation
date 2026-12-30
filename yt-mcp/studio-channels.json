@@ -130,7 +130,8 @@
           "15:00"
         ],
         "longSlot": "15:00",
-        "autoApproveHours": "now"
+        "autoApproveHours": "now",
+        "gateCron": "10 9 * * *"
       },
       "destinations": null,
       "ytDescription": "Fajr of Qur’an is a channel dedicated to spreading the light, peace, and guidance of the Holy Qur’an. Just as Fajr marks a new beginning, this channel aims to awaken hearts with Qur’anic verses, reflections, reminders, and recitations that bring clarity, hope, and strength to daily life.\n\nOur content is designed to help you:\n\n📖 Connect deeply with the Qur’an\n\n🌙 Strengthen your Iman (faith)\n\n🤍 Find peace through Qur’anic guidance\n\n🌱 Reflect and grow spiritually\n\nWhether you are starting your day or seeking calm in difficult times, Fajr of Qur’an is a reminder that the Qur’an is the true light for every soul.\n\n✨ “Indeed, the Qur’an guides to that which is most upright.” (Qur’an 17:9)\n\n📌 Subscribe and begin your journey with the light of the Qur’an.\n",
@@ -144,7 +145,8 @@
       "autopilotStartedAt": null,
       "status": "connected · automation wiring pending",
       "active": true,
-      "fromRegistry": true
+      "fromRegistry": true,
+      "cron": "10 9 * * *"
     },
     {
       "slug": "investors-compass",
