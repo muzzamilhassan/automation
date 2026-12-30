@@ -22,3 +22,4 @@
 | 18 | DS4b: the voice fits the channel | five Google voices read the same speech | deep and serious | Algenib chosen 30 Dec: lowest and steadiest (middle pitch 121 Hz, highest 143 Hz); the owner has four samples to compare |
 | 19 | DS4c: half-read lines | tests/dark-speech.test.mjs | asked for again, a hole over 5 words refused | PASS (tests) |
 | 20 | DS12: people only on thumbnails (owner, 30 Dec) | tests/dark-speech.test.mjs; three new thumbnails looked at | no animals | PASS: 15 animal photos taken out, 32 people left; waiting Short `yEuz4hufSeA` got a new thumbnail (run 52803467823) |
+| 21 | The waiting long in the Algenib voice | count sound, compare every word, look at frames | whole | PASS 30 Dec: dry run 52798005932, 622 of 622 s with sound, 0.4% letters off, longest hole 0, -16.2 LUFS, no black or frozen part; swapped as `V54nNazPS2E` with a human thumbnail |
