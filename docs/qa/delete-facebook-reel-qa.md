@@ -6,5 +6,5 @@ Spec: WHEN started by hand with ids from our records, the tool SHALL delete only
 |---|---|---|---|
 | 1 | Refuses bad ids, Instagram, creators' posts, unpublished rows | tests/delete-facebook-reel.test.mjs | PASS |
 | 2 | Look-only and wrong-text cases never delete | same | PASS |
-| 3 | Real look-only run on the three broken Reels | workflow, apply off | waiting |
-| 4 | Real delete | workflow, apply on | waiting |
+| 3 | Real look-only run on the three broken Reels | workflow, apply off | PASS 30 Dec, run 52809649614: three right posts found |
+| 4 | Real delete | workflow, apply on | PASS 30 Dec, run 52809766810: three deleted, Facebook no longer shows them |
