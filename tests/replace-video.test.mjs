@@ -23,3 +23,13 @@ test('the old one goes only when the new one is processed with the same time and
   for (const s of [{ uploadStatus: 'uploaded' }, { uploadStatus: 'rejected' }, { publishAt: undefined }, { publishAt: '2027-01-02T16:35:00Z' }]) assert.equal(ready(v(s), old()), false);
   assert.equal(ready(undefined, old()), false);
 });
+test('a public video: a corrected copy with its own time, and only then', () => {
+  const pub = old({ privacyStatus: 'public', publishAt: undefined }); const at = '2026-12-31T13:00:00.000Z';
+  assert.equal(refusal({ old: pub, ownChannelId: 'UC1', sameTitle: ['aaaaaaaaaaa'], publishAt: at, now }), null);
+  assert.match(refusal({ old: old(), ownChannelId: 'UC1', publishAt: at, now }), /only for a video that is public/);
+  for (const bad of ['2026-12-30T17:10:00Z', '2027-02-01T00:00:00Z', 'x']) assert.match(refusal({ old: pub, ownChannelId: 'UC1', publishAt: bad, now }), /30 minutes to 14 days/);
+  assert.match(refusal({ old: pub, ownChannelId: 'UC1', sameTitle: ['bbbbbbbbbbb'], publishAt: at, now }), /another video/);
+  assert.equal(copyOf(pub, '', at).status.publishAt, at);
+  const v = old({ uploadStatus: 'processed', publishAt: '2026-12-31T13:00:00Z' });
+  assert.equal(ready(v, pub, at), true); assert.equal(ready(v, pub), false);
+});
