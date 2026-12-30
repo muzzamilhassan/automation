@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { nextSlotOnDays, nextFutureSlotOnDays, isPublishDay, lastLongDate } from '../lib/publish-days.mjs';
+import { nextSlotOnDays, nextFutureSlotOnDays, isPublishDay, lastLongDate, shortSlotCovered } from '../lib/publish-days.mjs';
 import { docScriptDue } from '../lib/doc-script-due.mjs';
 
 const WED = new Date('2026-11-25T10:00:00Z');
@@ -50,4 +50,30 @@ test('every lane uses the rule', () => {
   assert.match(daily, /nextFutureSlotOnDays\(b\.slots, b\.shortDays/);
   assert.match(daily, /!isPublishDay\(b\.shortDays\)/);
   assert.match(src('channel-pipeline.mjs'), /lastDocDate: lastLongDate\(/);
+});
+
+test('P8: a Short already waiting for the next Shorts day covers it, on every day before it', () => {
+  const at = '2027-01-01T16:35:00Z'; // a Friday
+  const state = { titleHistory: [{ t: 'x', at, v: 'abc' }] };
+  const days = ['Fri', 'Sat', 'Sun'];
+  for (const now of ['2026-12-30T01:20:00Z', '2026-12-31T01:20:00Z', '2027-01-01T05:00:00Z']) assert.equal(shortSlotCovered(state, ['16:35'], days, new Date(now)), true, now);
+  assert.equal(shortSlotCovered(state, ['16:35'], days, new Date('2027-01-02T05:00:00Z')), false, 'Saturday needs its own');
+  assert.equal(shortSlotCovered({ lastVideos: [{ videoId: 'abc', publishAt: at }] }, ['16:35'], days, new Date('2026-12-31T01:20:00Z')), true);
+  assert.equal(shortSlotCovered({ titleHistory: [{ t: 'x', at }] }, ['16:35'], days, new Date('2026-12-31T01:20:00Z')), false, 'never uploaded');
+  assert.equal(shortSlotCovered(state, ['16:35', '20:00'], days, new Date('2026-12-31T01:20:00Z')), false, 'the second time is free');
+});
+
+test('P8: channels that publish every day, or have no days set, work as before', () => {
+  const state = { titleHistory: [{ t: 'x', at: '2027-01-01T16:35:00Z', v: 'abc' }] }, now = new Date('2027-01-01T05:00:00Z');
+  assert.equal(shortSlotCovered(state, ['16:35'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], now), false);
+  assert.equal(shortSlotCovered(state, ['16:35'], [], now), false);
+  assert.equal(shortSlotCovered({}, [], ['Fri'], now), false);
+  assert.equal(shortSlotCovered(undefined, ['16:35'], ['Fri'], now), false);
+});
+
+test('P7, P8: the repair job and the daily run use the rule', () => {
+  const sweep = src('sweeper.mjs');
+  assert.ok(sweep.indexOf('isPublishDay(shortDays') > 0 && sweep.indexOf('isPublishDay(shortDays') < sweep.indexOf('healRouteFor(slug'), 'checked before any repair');
+  const daily = src('yt-daily.mjs');
+  assert.ok(daily.indexOf('shortSlotCovered(state[slug]') < daily.indexOf('const RUN_SHORTS'));
 });

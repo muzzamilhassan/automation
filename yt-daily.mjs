@@ -49,7 +49,7 @@ import { flagOn, addHashtags, appendDisclaimers, declaredDisclaimers } from './l
 // (D5); the two-step resumable upload whose session URI is ours to keep (D6);
 // the run-start open-intent resolution that kills the duplicate class (D7a).
 import { getUploadIntentStore, uploadWithIntent, recoverOpenIntents, makeFindByTitle, oauthAccessToken, slotISOOnDate, nextFutureSlotISO } from './lib/upload-intents.mjs';
-import { nextSlotOnDays, nextFutureSlotOnDays, isPublishDay } from './lib/publish-days.mjs';
+import { nextSlotOnDays, nextFutureSlotOnDays, isPublishDay, shortSlotCovered } from './lib/publish-days.mjs';
 
 const slug = process.argv[2];
 const FORCE = process.argv.includes('--force');
@@ -393,6 +393,11 @@ if (!FORCE && !TOPUP_N && hasShortDays && !isPublishDay(b.shortDays)) {
 }
 if (!FORCE && !TOPUP_N && !hasShortDays && new Date().getUTCDay() === 0) {
   console.log(`[${slug}] Sunday break day — no shorts produced`);
+  process.exit(0);
+}
+// P8: a Short made earlier (a repair run, or the day before) already waits for the next Shorts day: never two for one slot
+if (!FORCE && !EPISODE_ONLY && hasShortDays && shortSlotCovered(state[slug], b.slots, b.shortDays)) {
+  console.log(`[${slug}] the next Shorts day (${b.shortDays.join('/')}) already has its Short — no shorts produced`);
   process.exit(0);
 }
 const shortsDone = state[slug]?.lastRunDate === today || state[slug]?.healedDate === today;

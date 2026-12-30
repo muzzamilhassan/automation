@@ -16,6 +16,7 @@ import { sendAlert } from './lib/ntfy-alert.mjs';
 import { loadEnv, envOf } from './lib/env.mjs';
 import { engineReadiness } from './lib/readiness-gate.mjs';
 import { ownSpeechShorts } from './lib/speech-lane.mjs';
+import { isPublishDay } from './lib/publish-days.mjs';
 
 loadEnv();
 
@@ -134,6 +135,10 @@ for (const slug of CHANNEL_SLUGS) {
   // healed — neither by dispatch nor by the in-process yt-daily top-up below.
   const readiness = engineReadiness(slug);
   if (!readiness.ready) { log(`⛔ ${readiness.line} — not healing`); continue; }
+  // P7 (docs/qa/publish-days-qa.md): a day the owner did not choose for Shorts has nothing to repair
+  let shortDays = null;
+  try { shortDays = resolveBrand(slug)?.shortDays; } catch { }
+  if (!isPublishDay(shortDays, new Date(todayUTC + 'T00:00:00Z'))) { log(`↷ [${slug}] not a Shorts day (${shortDays.join('/')}) — nothing to heal`); continue; }
   // Heal routing: legacy + token-bearing channels heal here in-process; a
   // non-legacy registry channel with no mapped token dispatches to
   // channel-autopilot.yml instead (its matrix resolves the channel's own

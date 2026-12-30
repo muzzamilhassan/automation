@@ -9,6 +9,10 @@ Owner: days and times are set in the panel; "videos just should publish on that 
 - **P4** A long video already scheduled for a day SHALL count for that day (never two).
 - **P5** A channel with no days set SHALL keep the old rule.
 - **P6** The panel SHALL show the same day the engine uses.
+- **P7** (2026-12-30) The nightly repair job SHALL NOT make a Short on a day that is not a Shorts day.
+- **P8** (2026-12-30) WHERE a channel does not publish Shorts every day, IF a Short is already scheduled for the next Shorts slot, THEN no other Short SHALL be made for it.
+
+Why P7 and P8: on 30 Dec 2026 (a Wednesday) the repair job made a Behind The AI Bill Short for Friday; it would have made another on Thursday and on Friday for the same time.
 
 ## QA
 
