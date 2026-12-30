@@ -1,5 +1,5 @@
 {
-  "lastRunDate": "2026-10-24",
+  "lastRunDate": "2026-12-30",
   "usedThemes": [
     "how the rich buy the crash",
     "the 90-year rule that beats day trading",
@@ -7,9 +7,10 @@
   ],
   "lastVideos": [
     {
-      "videoId": "FLLRvQfM4XE",
-      "publishAt": "2026-12-29T23:35:00Z",
-      "title": "1962 to 2026: $7.50 to $859,800 – 4,776,567% gain"
+      "videoId": "41CdkDirSs8",
+      "publishAt": "2026-12-30T23:35:00Z",
+      "title": "The Worst Day in Stocks Had a Strange Ending",
+      "text": "Stocks fell 22.6% in one day, so was it smart to sell?\n\nIt was October 19, 1987, and the Dow has never had a worse day.\n\n$100 in the morning was $77.40 in the evening, so 22.6% was gone.\n\nTraders raced each other to sell.\n\nBut the next two days were strange, because the Dow won back 57% of what it had lost.\n\nLess than two years later, it was higher than before the crash.\n\nNobody could know that on the night itself, and the next crash may go another way.\n\nBut a terrible day tells you how people feel, and not what comes tomorrow.\n\nSo what would you do on a night like that?"
     }
   ],
   "imageDate": "2026-10-17",
@@ -57,12 +58,13 @@
     "We've Never Seen This Stock Market Signal Since the Great Depression",
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain",
     "ยอมตกรถ ดีกว่าติดดอย! ลงทุนสไตล์ VI ในยุคหุ้น AI ยังไงให้รอด? | Money Matters EP.341",
-    "How do Strong Process and Risk Management Help to Manage Investments Better Nippon India Mutual Fund"
+    "How do Strong Process and Risk Management Help to Manage Investments Better Nippon India Mutual Fund",
+    "compass:why red days feel bigger"
   ],
   "todayTopics": [
     {
-      "at": "2026-10-24",
-      "topic": "How do Strong Process and Risk Management Help to Manage Investments Better Nippon India Mutual Fund"
+      "at": "2026-12-30",
+      "topic": "compass:why red days feel bigger"
     }
   ],
   "titleHistory": [
@@ -267,6 +269,11 @@
       "t": "1962 to 2026: $7.50 to $859,800 – 4,776,567% gain",
       "at": "2026-12-29T23:35:00Z",
       "v": "FLLRvQfM4XE"
+    },
+    {
+      "t": "The Worst Day in Stocks Had a Strange Ending",
+      "at": "2026-12-30T23:35:00Z",
+      "v": "41CdkDirSs8"
     }
   ],
   "cooldownSeeds": [
@@ -274,8 +281,8 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-28",
-    "count": 2
+    "date": "2026-12-29",
+    "count": 1
   },
   "usedLongSeeds": [
     "The 3 Secrets to Building Wealth",
@@ -361,6 +368,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-29T05:18:53.745Z"
+    "checkedAt": "2026-12-30T03:07:51.278Z"
   }
 }
