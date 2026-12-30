@@ -62,7 +62,7 @@
   "clipLastPostDate": "2026-12-27",
   "lastVideos": [
     {
-      "videoId": "TzVp6i1LUHo",
+      "videoId": "VXPkmyQeVWs",
       "publishAt": "2027-01-01T16:35:00Z",
       "title": "Why Long Chats Eat Your Limit",
       "text": "Why does one long AI chat use up your limit so fast?\n\nImagine a helper with no memory.\n\nYou ask a question.\n\nThe helper writes it in a notebook, and answers you.\n\nThen you ask again.\n\nBut the helper has forgotten everything.\n\nSo first, he reads the whole notebook, from page one.\n\nAn AI chat works the same way.\n\nWhen you press send, your whole chat goes back to the AI.\n\nNot just your last message.\n\nLet's count it.\n\nSay every message is one page.\n\nFirst message, one page to read.\n\nBy the tenth message, ten pages.\n\nAdd them all up.\n\nYou sent ten messages, but the AI read fifty-five pages.\n\nNow start a new chat after five messages.\n\nSame ten messages, but only thirty pages.\n\nSo remember.\n\nNew topic? New chat.\n\nChat too long? Ask for a short summary, and start fresh with it.\n\nYour AI is reading your whole chat, every single time."
@@ -112,7 +112,7 @@
     {
       "t": "Why Long Chats Eat Your Limit",
       "at": "2027-01-01T16:35:00Z",
-      "v": "TzVp6i1LUHo"
+      "v": "VXPkmyQeVWs"
     }
   ],
   "lastRunDate": "2026-12-30",
