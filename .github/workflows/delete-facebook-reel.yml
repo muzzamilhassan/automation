@@ -1,0 +1,33 @@
+name: 🗑 Delete our Facebook posts
+
+# Owner request 2026-12-30: Reels with missing sound. By hand only. scripts/delete-facebook-reel.mjs
+on:
+  workflow_dispatch:
+    inputs:
+      ids: { description: 'publication ids from our records, separated by commas', required: true, type: string }
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: social-publish
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install
+      - name: 🗑 Delete
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }}
+          IDS: ${{ inputs.ids }}
+          APPLY: ${{ inputs.apply && '--apply' || '' }}
+        run: node scripts/delete-facebook-reel.mjs "$IDS" $APPLY
