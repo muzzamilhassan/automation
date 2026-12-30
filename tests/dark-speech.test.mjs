@@ -198,7 +198,7 @@ test('DS11: the pipeline makes the Short beside the long script', () => {
 });
 
 test('DS12: the thumbnail', () => {
-  assert.ok(SPEECH_FACES.length >= 40); assert.equal(new Set(SPEECH_FACES.map((f) => f.id)).size, SPEECH_FACES.length);
+  assert.ok(SPEECH_FACES.length >= 30); assert.ok(SPEECH_FACES.every((f) => !f.animal), "people only (owner, 30 Dec 2026)"); assert.equal(new Set(SPEECH_FACES.map((f) => f.id)).size, SPEECH_FACES.length);
   assert.equal(new Set(Array.from({ length: SPEECH_FACES.length }, (_, i) => pickFaces(i, 1)[0].id)).size, SPEECH_FACES.length, 'no repeat until all were used');
   for (const f of SPEECH_FACES) { assert.ok(f.by && /^https:\/\/www\.pexels\.com\/photo\//.test(f.url), String(f.id)); assert.ok(facePlace(f)); }
   const l = thumbLines('Stop waiting for them');
