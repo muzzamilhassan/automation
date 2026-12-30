@@ -75,7 +75,7 @@ test('DS3: every spoken word is on the screen once, in order, never over the nex
 test('DS4: the channel Edge voice wins, a Kokoro name falls to the template; the deep local voice is the backup', async () => {
   const voice = (k) => speechVoicePlans(k, T.doc_presentation)[0][3];
   assert.equal(voice({ voice: 'en-US-GuyNeural' }), 'en-US-GuyNeural');
-  assert.equal(googleVoiceOf(T.doc_presentation), 'Achird'); assert.equal(googleVoiceOf({ voice: 'en-US-GuyNeural' }), null); assert.equal(googleVoiceOf({}), null);
+  assert.equal(googleVoiceOf(T.doc_presentation), 'Algenib'); assert.equal(googleVoiceOf({ voice: 'en-US-GuyNeural' }), null); assert.equal(googleVoiceOf({}), null);
   assert.equal(voice({ voice: 'am_michael' }), 'en-US-ChristopherNeural');
   assert.equal(voice({}), 'en-US-ChristopherNeural');
   const dir = tmp(); const calls = [];

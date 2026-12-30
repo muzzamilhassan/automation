@@ -12,7 +12,7 @@ Template id `dark-speech`. Data only, no channel name in code. No other template
 - DS2 THE picture SHALL be free stock clips in black and white, darkened to one level, with a new clip about every 2 seconds (never over 4 s), and no clip repeated within the last 12 cuts.
 - DS3 THE screen SHALL show only the spoken phrase, small, white, centred, from the moment it is spoken, plus a faint channel name. Every spoken word SHALL appear once, in order.
 - DS4 THE voice SHALL be the channel's Edge voice when it has one, else the template's (`en-US-ChristopherNeural`, slower and deeper). IF Edge fails twice THEN a deep Kokoro voice SHALL read the same words.
-- DS4b (owner, 30 Dec: the voice was cutting; use Google's voice) WHERE the template's voice is `google:<name>`, that Google voice SHALL read the whole speech in one style; IF Google gives no usable voice THEN DS4 applies.
+- DS4b (owner, 30 Dec: the voice was cutting; use Google's voice, one that fits motivation: Algenib, the deepest of five tried) WHERE the template's voice is `google:<name>`, that Google voice SHALL read the whole speech in one style; IF Google gives no usable voice THEN DS4 applies.
 - DS4c IF a voice gives back only a part of a line THEN the line SHALL be asked for again, and a reading with more than five script words missing in a row SHALL be refused.
 - DS5 THE clip for a phrase SHALL come from a fixed word-to-search list; IF no word matches THEN a neutral mood search SHALL be used. Clips whose description has a banned word SHALL be skipped.
 - DS6 IF Pexels gives nothing THEN Pixabay SHALL be tried; IF fewer than half the cuts get a clip THEN the render SHALL fail (long: today's storybook fallback; Short: slot fails loudly).
