@@ -16,5 +16,10 @@
       "at": "2026-12-31T15:00:00Z",
       "v": "_J2wojbZVww"
     }
-  ]
+  ],
+  "reviewGate": {
+    "assigned": true,
+    "gated": true,
+    "checkedAt": "2026-12-30T09:37:30.710Z"
+  }
 }

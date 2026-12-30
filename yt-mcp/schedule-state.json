@@ -1528,7 +1528,29 @@
     }
   },
   "fajrofquran": {
-    "pausedUntil": "2099-12-31"
+    "deepdiveDate": "2026-12-29",
+    "deepdiveVideo": {
+      "videoId": "_J2wojbZVww",
+      "publishAt": "2026-12-31T15:00:00Z",
+      "title": "عادت بننے میں اصل میں کتنے دن لگتے ہیں؟ 21 دن کی کہانی"
+    },
+    "titleHistory": [
+      {
+        "t": "کیا آپ جھوٹ پکڑ سکتے ہیں؟ تحقیق کا حیران کن جواب",
+        "at": "2026-12-30T15:00:00Z",
+        "v": "f-FQc2b46mo"
+      },
+      {
+        "t": "عادت بننے میں اصل میں کتنے دن لگتے ہیں؟ 21 دن کی کہانی",
+        "at": "2026-12-31T15:00:00Z",
+        "v": "_J2wojbZVww"
+      }
+    ],
+    "reviewGate": {
+      "assigned": true,
+      "gated": true,
+      "checkedAt": "2026-12-30T09:37:30.710Z"
+    }
   },
   "yt-bot": {
     "reviewGate": {
