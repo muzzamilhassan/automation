@@ -25,6 +25,7 @@ Template id `dark-speech`. Data only, no channel name in code. No other template
 - DS13 Clip and music credits: music credit in the description as today.
 
 - DS14 (owner, 27 Dec: "same scripts, same language, same style") THE words, long and Short, SHALL sound like a coach: spoken English with short forms, the hard truth in the first line, one idea, stacked line starts, a short command to end. Voice a little faster (1.07), shorter breaths. Never a real speaker's words.
+- DS15 (owner, 30 Dec: the voice is cutting) THE sound SHALL be made in its own steps before it is joined to the picture, and the seconds of sound in every step and in the finished file SHALL be counted. IF sound is missing THEN the video SHALL be refused, never uploaded.
 
 ## Not included
 Real speakers' voices, film clips, a second voice in one video, automatic face finding.
