@@ -1120,19 +1120,19 @@
     }
   },
   "quotequarry": {
-    "lastRunDate": "2026-12-29",
+    "lastRunDate": "2026-12-30",
     "todayTopics": [
       {
-        "at": "2026-12-29",
-        "topic": "speech:staying in the fight when you are worn out"
+        "at": "2026-12-30",
+        "topic": "speech:feeling behind everyone your age"
       }
     ],
     "lastVideos": [
       {
-        "videoId": "DO_R4uUMqYo",
-        "publishAt": "2026-12-29T21:05:00Z",
-        "title": "NEVER QUIT AT NIGHT - Motivational Speech",
-        "text": "You're not losing.\n\nYou're tired, and tired feels the same as losing.\n\nSo don't quit at night.\n\nDon't quit hungry.\n\nDon't quit angry.\n\nEat something, sleep, and get back in there.\n\nYou got more left than you think.\n\nYou always did."
+        "videoId": "Le20cMlFzf8",
+        "publishAt": "2026-12-30T21:05:00Z",
+        "title": "WHEN YOU FEEL BEHIND - Motivational Speech",
+        "text": "You look at them, and you feel late.\n\nLate with money. Late with love. Late with your whole life.\n\nBut you're looking sideways, and nobody ever ran well looking sideways.\n\nLook in front of you.\n\nThat's your road.\n\nNobody else can run it for you.\n\nSo run."
       }
     ],
     "deepdiveDate": "2026-12-26",
@@ -1153,7 +1153,8 @@
       "Ancient Wisdom for Modern Life: 5 Stoic Rules to Conquer Fear",
       "speech:losing people you thought would stay",
       "speech:nobody owes you anything, so earn it",
-      "speech:staying in the fight when you are worn out"
+      "speech:staying in the fight when you are worn out",
+      "speech:feeling behind everyone your age"
     ],
     "imageDate": "2026-10-20",
     "titleHistory": [
@@ -1406,13 +1407,18 @@
         "t": "NEVER QUIT AT NIGHT - Motivational Speech",
         "at": "2026-12-29T21:05:00Z",
         "v": "DO_R4uUMqYo"
+      },
+      {
+        "t": "WHEN YOU FEEL BEHIND - Motivational Speech",
+        "at": "2026-12-30T21:05:00Z",
+        "v": "Le20cMlFzf8"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-28",
+      "date": "2026-12-29",
       "count": 1
     },
     "clipQueue": {
@@ -1505,7 +1511,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-29T02:37:20.129Z"
+      "checkedAt": "2026-12-30T01:22:19.903Z"
     }
   },
   "fajrofquran": {
