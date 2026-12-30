@@ -1,5 +1,5 @@
 // Swap a video that is still waiting for its publish time for a corrected file: same title, text, tags and time.
-//   node scripts/replace-video.mjs <slug> <old video id> <folder with video.mp4 and thumb.jpg> [--apply]
+//   node scripts/replace-video.mjs <slug> <old video id> <folder with video.mp4, thumb.jpg, optional description.txt and captions.srt> [--apply]
 // The new one goes up first; the old one is deleted only when YouTube has processed the new one and holds the same publish time.
 // A video that is public, or goes public within 30 minutes, is never touched. Workflow replace-video.yml. QA: docs/qa/replace-video-qa.md
 import fs from 'node:fs';
@@ -56,6 +56,12 @@ async function main([slug, oldId, dir, flag]) {
   if (!ready(v, old)) throw new Error(`${id} is not right yet (${v?.status?.uploadStatus} ${v?.status?.privacyStatus} ${v?.status?.publishAt}); the old video ${oldId} was kept, so one of the two must be removed by hand`);
   await yt.videos.delete({ id: oldId });
   console.log(`::notice::${id} ${v.contentDetails.duration} public at ${v.status.publishAt}; ${oldId} deleted; still there: ${Boolean(await read(oldId))}`);
+  if (fs.existsSync(at('captions.srt'))) { // captions belong to a video, so the old one's are gone; without them YouTube makes its own
+    try {
+      await yt.captions.insert({ part: ['snippet'], requestBody: { snippet: { videoId: id, language: body.snippet.defaultAudioLanguage?.slice(0, 2) || 'en', name: 'English' } }, media: { mimeType: 'text/plain', body: fs.createReadStream(at('captions.srt')) } });
+      console.log('::notice::captions added');
+    } catch (e) { console.log(`::warning::captions not added: ${String(e.message).slice(0, 120)}`); }
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
