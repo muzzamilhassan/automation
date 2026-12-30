@@ -1,0 +1,11 @@
+# QA: swap a waiting video for a corrected one (30 Dec 2026)
+
+WHEN a corrected file is given for a video that is still waiting for its publish time, the system SHALL upload it with the same title, text, tags, AI label and time, and SHALL delete the old one only after YouTube has processed the new one.
+IF the old video is public, goes public within 30 minutes, or belongs to another channel, THEN nothing SHALL change.
+
+| # | Check | How | Result |
+|---|---|---|---|
+| 1 | Wrong channel, public video, too late, a second video with the title: nothing starts | tests/replace-video.test.mjs | PASS 30 Dec |
+| 2 | The old one stays when the new one is not right | tests/replace-video.test.mjs | PASS 30 Dec |
+| 3 | Look-only run | workflow with apply off | |
+| 4 | Real swap: Behind The AI Bill Short "Why Long Chats Eat Your Limit" | workflow with apply on, then read YouTube | |

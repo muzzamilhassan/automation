@@ -1,0 +1,52 @@
+name: 🔁 Swap a waiting video for a corrected one
+
+# Owner request 2026-12-30: scripts/replace-video.mjs. By hand only. The files video.mp4 and thumb.jpg come from a GitHub Release.
+on:
+  workflow_dispatch:
+    inputs:
+      slug: { description: 'channel slug, e.g. yt-bot', required: true, type: string }
+      video_id: { description: 'the waiting video that is swapped', required: true, type: string }
+      release: { description: 'release tag that holds video.mp4 and thumb.jpg', required: true, type: string }
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: replace-video
+  cancel-in-progress: false
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SLUG: ${{ inputs.slug }}
+      VIDEO_ID: ${{ inputs.video_id }}
+      RELEASE: ${{ inputs.release }}
+      APPLY: ${{ inputs.apply && '--apply' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 🔎 Which sign-in secret this channel uses
+        id: env
+        run: |
+          echo "$SLUG" | grep -qE '^[a-z0-9-]+$' || { echo "::error::bad slug"; exit 1; }
+          echo "name=$(echo "$SLUG" | tr '[:lower:]' '[:upper:]' | tr '-' '_')" >> "$GITHUB_OUTPUT"
+      - name: ⬇️ Get the corrected files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$RELEASE" --pattern video.mp4 --pattern thumb.jpg --dir swap
+      - name: 🔁 Swap
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          DYN_TOKEN: ${{ secrets[format('YT_TOKEN_{0}', steps.env.outputs.name)] }}
+          ENV_NAME: ${{ steps.env.outputs.name }}
+        run: |
+          export "YT_TOKEN_${ENV_NAME}=${DYN_TOKEN}"
+          node scripts/replace-video.mjs "$SLUG" "$VIDEO_ID" swap $APPLY

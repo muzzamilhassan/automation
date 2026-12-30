@@ -16,6 +16,7 @@ channel". The two approved samples are the reference. First channel: Behind The 
 - **SE7b** The long script SHALL be written in two turns (chapters 1 to 4, then 5 to 7). IF a part has a chapter under 125 words, THEN it is asked for once more, and a chapter under 80 words is never used.
 - **SE7c** The finished long scripts in `lib/simple-long-bank.mjs` SHALL be used first, each once, without any AI rewriting. After them the AI writes, and it SHALL invent no price, fee, tip or reason.
 - **SE8** WHERE `short_presentation.style` is `simple` and Shorts are "Made fresh each day", each Short SHALL be its own upright video, 40 to 100 seconds, with small label, serif headline, one growing picture and the spoken words under it.
+- **SE8b** IF whole sentences are spoken in a Short before its picture has anything to show, and that would leave the card empty for more than 1.6 seconds, THEN the card SHALL show those sentences word by word under the same headline until the sentence that names the first thing (owner request 30 Dec 2026).
 - **SE9** The finished Shorts in `lib/simple-short-bank.mjs` SHALL be used first, each once. After them the AI writes one from a checked fact note, and the code SHALL refuse any number or name that is not in the note.
 - **SE10** The thumbnail SHALL have the same light look: two to five big words and one clear icon picture, readable at phone size.
 - **SE11** No music: this channel is voice only (owner, 15 Dec).
