@@ -93,7 +93,7 @@
         "15:00"
       ],
       "docDay": "",
-      "autopilot": false,
+      "autopilot": true,
       "kit": {
         "label": "Psychology Tested",
         "handle": "@fajrofquran",
