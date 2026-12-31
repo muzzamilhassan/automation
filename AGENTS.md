@@ -4,11 +4,11 @@
 
 ### GitHub & Account Identity (Strictly Personal)
 
-- **Owner & Personal Account**: `muzzamilhassan` (Email: `muzzamilhassan302@gmail.com`).
+- **Owner & Personal Account**: `muzzamilhassan` (the owner's e-mail is private: never write it into a file, the repository is public).
 - **Remote Origin**: `muzzamilhassan/automation` (`git@github-personal:muzzamilhassan/automation.git` using personal SSH key `~/.ssh/id_ed25519_github_personal`).
 - **NEVER use work account**: This repository must NEVER be associated with, pushed to, or operated under the work account `muzzamil-rx`.
 - **GitHub CLI (`gh`)**: NEVER run `gh auth switch` — the global active account stays `muzzamil-rx` (work) permanently. To run `gh` as the personal account in this repo, use `bash scripts/gh-personal <args>` (injects `GH_TOKEN` from `.env` `GITHUB_PAT`, which belongs to `muzzamilhassan`).
-- **Git Author**: Commits must always use `user.name = "Muzzamil Hassan"` and `user.email = "muzzamilhassan302@gmail.com"`.
+- **Git Author**: Commits must always use `user.name = "Muzzamil Hassan"` and `user.email = "129590453+muzzamilhassan@users.noreply.github.com"` (GitHub's private address, owner's choice 2027-01-01).
 
 ### Issue tracker
 
@@ -44,7 +44,7 @@ The FullStack Agent OS pipeline is installed in `.agents/skills/` + `.claude/ski
 2. One issue at a time; small commits referencing the issue number.
 3. Never break the CI production master (channel-*.yml workflows are production).
 4. This repo's PLAN.md rules (add-only) and the OS rules both apply; where they conflict, PLAN.md wins.
-5. Personal account only: Always verify GitHub operations and git commits use personal account `muzzamilhassan` (`muzzamilhassan302@gmail.com`), never work account `muzzamil-rx`.
+5. Personal account only: Always verify GitHub operations and git commits use personal account `muzzamilhassan`, never work account `muzzamil-rx`.
 
 ### Where things live
 

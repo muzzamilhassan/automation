@@ -75,7 +75,7 @@ Whether you're a beginner investor or rebuilding after a crash, this channel hel
 Subscribe and invest with a clear head.
 
 📱 instagram.com/silentwealth.hq
-📧 Business: muzzamilhassan302@gmail.com
+📧 Business: (business e-mail)
 ```
 
 ### 1c. Channel keywords (Settings → Channel → Basic settings → Channel keywords) — COPY-PASTE
@@ -140,7 +140,7 @@ No hype. No day-trading dreams. Just the boring rules that make people rich slow
 Subscribe and let the rules compound.
 
 📱 instagram.com/moneyrulebook.hq
-📧 Business: muzzamilhassan302@gmail.com
+📧 Business: (business e-mail)
 ```
 
 ### 2c. Channel keywords — COPY-PASTE (386 chars)
@@ -203,7 +203,7 @@ If you're on a debt payoff journey or just want a stronger credit score, this ch
 Subscribe and start owing nothing.
 
 📱 instagram.com/debtfreedoctrine.hq
-📧 Business: muzzamilhassan302@gmail.com
+📧 Business: (business e-mail)
 ```
 
 ### 3c. Channel keywords — COPY-PASTE (372 chars)

@@ -18,7 +18,7 @@
 - No-static-maps: after this plan, adding template #7 = one data block, zero code.
 - No new npm dependencies (hand-rolled validator; `node --test`).
 - Studio work: read the bundled Next docs (`studio/node_modules/next/dist/docs/`) before touching UI — this Next.js version differs from training data.
-- Git identity: Muzzamil Hassan / muzzamilhassan302@gmail.com; commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+- Git identity: Muzzamil Hassan / GitHub's private address (see AGENTS.md); commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - Keep `npm test` under the 10-minute CI budget.
 
 ---

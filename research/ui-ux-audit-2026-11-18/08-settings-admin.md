@@ -103,7 +103,7 @@ Team & roles                                         [ + Invite member ]
 
 ┌───────────────────────────────────────────────────────────────────────┐
 │ MH  Muzzamil Hassan            Owner        Google · active now    ⋯ │
-│     muzzamilhassan302@gmail.com                                       │
+│     owner@example.com                                                 │
 │ SA  Sara A.                    [Staff ▾]    Google · 2 days ago    ⋯ │
 │ CL  client@brand.com           [Client ▾]   Invited · never signed in │
 └───────────────────────────────────────────────────────────────────────┘

@@ -53,7 +53,7 @@ Scores run from 1 (unusable) to 5 (good).
 | social | 4 | 4 | The layout is fine. Copy bugs: "@@quotequarry302" and "@undefined". | `page-social--mobile.png` |
 | music | 3 | 2 | **The play icon is invisible.** Its colour is `transparent` when not playing (`music/page.js:111`), so each row shows an empty 28px square. | `page-music--mobile.png` |
 | production | 4 | 2 | Same as Operations: names cut off and the two dispatch buttons crammed together. | `page-production--tablet.png`, `page-operations--mobile.png` |
-| logs | 3 | 2 | The table shows only When and Platform. Title is off-screen, even on tablet. "Team activity" repeats the cut-off "muzzamilhassan302@g…" 12 times. | `page-logs--mobile.png`, `page-logs--tablet.png` |
+| logs | 3 | 2 | The table shows only When and Platform. Title is off-screen, even on tablet. "Team activity" repeats the cut-off "owner@exam…" 12 times. | `page-logs--mobile.png`, `page-logs--tablet.png` |
 | warnings | 2 | **1** | Stuck spinner plus error. In code, Acknowledge is an 11.5px link and the Resolve note is an 11.5px input 160px wide (iOS zooms on focus). | `page-warnings--mobile.png`, `warnings/page.js:60,83` |
 | channels | 3 | **1** | Sideways overflow (538px). Each card header has 6 unlabelled ~28px icon buttons in a row that cannot wrap. | `page-channels--mobile.png`, `channels/page.js:100-141` |
 | channels-add | 4 | 3 | Channel names and handles are cut off ("Debt-Free Doct…"). A 220-word help paragraph sits above the main button. | `page-channels-add--mobile.png` |
