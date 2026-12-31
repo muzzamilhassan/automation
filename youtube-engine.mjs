@@ -1237,7 +1237,7 @@ async function generateCompassShort(page, brand, topic, opts) {
         maxAttempts: 1, injected: opts.injected || null,
         dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: readCompassShort(p).says.join('\n') }] },
       });
-      if (res.ok) { console.log(`      [YT Script] ${res.provider} compass Short OK: "${res.parsed.title}"`); return compassShortScript(readCompassShort(res.parsed), res.provider); }
+      if (res.ok) { console.log(`      [YT Script] ${res.provider} compass Short OK: "${res.parsed.title}"`); return { ...compassShortScript(readCompassShort(res.parsed), res.provider), spareTitle: nextCompassShort({ recentTitles, bank })?.title || '' }; }
       if (!why.length) break; // nobody answered: a new wording will not help
     }
   } catch (e) { console.log(`      [YT Script] compass writer failed (${String(e?.message || e).slice(0, 80)})`); }
@@ -1538,7 +1538,14 @@ async function renderCompassScriptShort(page, brand, script, music, opts) {
   console.log(`[YouTube Compass Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
   const workDir = path.resolve(POOL_DIR, `compass-short-${page.id}`);
   const call = async (prompt) => { const r = await callScriptBrain({ slug, jobId: `compass-short:${slug}`, prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' }); return r.ok ? r.parsed : null; };
-  const r = await renderCompassShort({ kit: brand, script, pres: docPresentation(meta, brand), call, music, workDir });
+  const make = (s) => renderCompassShort({ kit: brand, script: s, pres: docPresentation(meta, brand), call, music, workDir });
+  let r;
+  try { r = await make(script); } catch (e) {
+    const spare = e?.code === 'NO_DRAWINGS' && script.spareTitle ? (await compassShortBank()).find((x) => x.title === script.spareTitle) : null;
+    if (!spare) throw e;
+    console.log(`      [YT Script] ${e.message}: finished compass Short "${spare.title}" instead`);
+    script = compassShortScript(spare, 'compass-bank'); r = await make(script);
+  }
   const buffer = fs.readFileSync(r.file);
   const thumbs = [];
   try { thumbs.push(await renderCompassThumb(script.thumbHeadline, { text: script.thumbText || '' })); } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }

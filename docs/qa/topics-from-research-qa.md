@@ -3,8 +3,8 @@
 |---|---|---|---|
 | 1 | The judge's answer is checked (copy, year, link, repeat, wrong number) | tests/topic-pick.test.mjs | PASS 30 Dec |
 | 2 | Finds are stored, old ones are not used, an empty day keeps the last list | same | PASS 30 Dec |
-| 3 | Only Stronger By Morning and Investor's Compass are on, Shorts only (owner's yes 30 Dec); the other four are off | node check of the switch | PASS 30 Dec |
-| 9 | First real Short from research on each of the two channels | watch the run log and the video | open |
+| 3 | Only Stronger By Morning is on, Shorts only; the other five are off | check of the switch | PASS 31 Dec |
+| 9 | First real Short from research on each channel | run logs and videos of 31 Dec | Stronger By Morning `RSC7vWulQeo` PASS. Investor's Compass `kLbPw0LKdRg` FAIL: text only, no drawing, and "avoids big loss" is not true. The writer now needs 4 amounts, 3 drawings and no safety promise (else a finished Short); a new test script still held a wrong sum, so this channel is back on finished scripts |
 | 4 | Real topics for five channels fit the channel | private test on the stored finds | 30 Dec: long topics for all five stay on their source, some are plain (Money Rulebook, AI Bill); the owner decides |
 | 5 | Sample Shorts written from those topics pass their checks | private test | PART 30 Dec: Money Rulebook, AI Bill, Stronger By Morning written; Investor's Compass and Debt Free Doctrine: see row 8 |
 | 7 | A find and a person are used once per channel; "shorts" switches on Shorts only | tests/topic-pick.test.mjs | PASS 30 Dec |

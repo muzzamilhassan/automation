@@ -3,7 +3,7 @@
   "channels": [
     { "label": "Money Rulebook", "slug": "money-rulebook", "topicsFrom": "bank", "rivals": ["@humphrey", "@nischa", "@marktilbury", "@GrahamStephan", "@CalebHammer"],
       "search": { "words": ["personal finance money rules explained", "money mistakes to avoid", "how money works explained"], "lang": "en", "region": "US", "title": "money|financ|debt|sav(e|ing)|budget|retire|econom|bank|salary|tax|rich|wealth|invest|credit|loan" } },
-    { "label": "Investor's Compass", "slug": "investors-compass", "topicsFrom": "shorts", "rivals": ["@ThePlainBagel", "@BenFelixCSI", "@NewMoneyYouTube", "@WallStreetMillennial", "@InvestorCenter"],
+    { "label": "Investor's Compass", "slug": "investors-compass", "topicsFrom": "bank", "rivals": ["@ThePlainBagel", "@BenFelixCSI", "@NewMoneyYouTube", "@WallStreetMillennial", "@InvestorCenter"],
       "search": { "words": ["index fund investing explained", "stock market explained for beginners", "how to invest money long term"], "lang": "en", "region": "US", "title": "invest|stock|index|fund|etf|market|dividend|portfolio|compound|crash|bond|s&p" } },
     { "label": "Debt-Free Doctrine", "slug": "debt-free-doctrine", "topicsFrom": "bank", "rivals": ["@HowMoneyWorks", "@GeorgeKamel", "@MoneyGuyShow", "@TheRamseyShow"],
       "search": { "words": ["old money habits", "quiet wealth habits", "how wealthy families keep money"], "lang": "en", "region": "US", "title": "old money|wealth|rich|debt|habit|frugal|millionaire|billionaire|inherit|money" } },

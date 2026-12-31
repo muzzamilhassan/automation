@@ -141,3 +141,12 @@ test('CD2, CD16: the thumbnail: 2 to 5 big words and one line that falls or clim
 test('CD2: the thumbnail is a 1280x720 jpeg', { skip: spawnSync(process.env.FFMPEG_PATH || 'ffmpeg', ['-version']).status !== 0 && 'no ffmpeg here' }, async () => {
   const jpg = await renderCompassThumb('Half Down Is Not Half Up', { text: 'Down half' }); const { default: sharp } = await import('sharp'); const m = await sharp(jpg).metadata(); assert.deepEqual([m.format, m.width, m.height], ['jpeg', 1280, 720]);
 });
+test('CD16: a Short with nothing to draw, or one that says a loss cannot happen, is refused (31 Dec 2026)', async () => {
+  const { compassNoteFor } = await import('../lib/compass-short.mjs'); const { drawnScenes, SHORT_DRAWN } = await import('../lib/compass-render.mjs');
+  const note = compassNoteFor('Why a diversified index fund is the steady compass for long-term investors'); assert.match(note, /ten stocks/); assert.equal(compassNoteFor('something else'), '');
+  const bad = { title: 'Steady Basket Compass', says: ['Can a single basket guide your future?', 'Say you start with one pile of ten coins.', 'Then you add another pile of ten coins next to it.', 'Over many seasons the two piles stay side by side, each growing a little.', 'You watch the lines rise slowly, never jumping wildly.', 'The calm rise shows how sharing risk keeps you steady.', 'Patience lets the small steps add up to a solid hill.', 'If one pile shrinks, the other still holds you upright.', 'That steady compass never promises a win, but it avoids big loss.', 'So, can a single basket guide your future?'] };
+  const why = compassShortProblems(bad, { note }).join(' | '); assert.match(why, /loss cannot happen/); assert.match(why, /at least 4 spoken amounts/);
+  assert.equal(drawnScenes([{ kind: 'words' }, { kind: 'big' }, { kind: 'bars' }]), 1);
+  for (const x of await compassShortBank()) assert.ok(drawnScenes(x.scenes) >= SHORT_DRAWN, x.title);
+  const engine = (await import('node:fs')).readFileSync('youtube-engine.mjs', 'utf8'); assert.match(engine, /NO_DRAWINGS/); assert.match(engine, /spareTitle/);
+});
