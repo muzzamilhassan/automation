@@ -29,8 +29,8 @@ test('QS1: only this template makes quiet Shorts, and only when they are made fr
   for (const f of ['lib/quiet-short.mjs', 'lib/quiet-short-bank.mjs']) assert.doesNotMatch(fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /debt-free doctrine|debt-free-doctrine/i);
 });
 
-test('QS3: 28 finished Shorts, all within the rules, with a source or no real person', () => {
-  assert.equal(QUIET_SHORTS.length, 28);
+test('QS3: 33 finished Shorts, all within the rules, with a source or no real person', () => {
+  assert.equal(QUIET_SHORTS.length, 33);
   const long = QUIET_BANK.map((q) => q.title);
   QUIET_SHORTS.forEach((s) => {
     const others = QUIET_SHORTS.filter((x) => x !== s).map((x) => x.title);

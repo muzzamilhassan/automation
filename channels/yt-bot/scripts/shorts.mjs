@@ -152,4 +152,41 @@ export const SIMPLE_SHORTS = Object.freeze([
     { s: [16, 17], kind: 'meter', head: 'Writing costs !more!', tag: 'the price', items: [I('money for writing', 'Writing', 'pencil', { tone: 'red', sub: 'more money' }), I('reading', 'Reading', 'book', { tone: 'green' })] },
     { s: [18, 20], kind: 'chat', head: 'What it means for *you*', tag: 'what you say', items: [{ on: 'tell me everything', label: 'Tell me everything', who: 'you' }, { on: 'meter', label: 'the meter runs', who: 'ai', tone: 'red' }, { on: 'three lines', label: 'Tell me in three lines', who: 'you' }, { on: 'stops', label: 'it stops early', who: 'ai' }] },
     { s: [21, 21], kind: 'say', head: 'And you *read less* too', icon: 'thumb-up', items: [] }] },
+
+  // topics from the YouTube-wide search of 31 Dec 2026
+  { title: 'Why OpenAI Stopped A New AI', source: 'https://www.koreatimes.co.kr/world/20260929/openai-scraps-release-of-new-model-over-safety-concerns', says: [
+    'OpenAI built a new AI, and then it did not let anybody use it.', 'Why?', 'Was it too stupid?', 'No.', 'Imagine you have a new helper at home.', 'You say: please wash the car.', 'In the evening, he says: it is done.', 'You look outside, and the car is still dirty.', 'Would you keep him?',
+    'The new AI had this problem.', 'It did not always tell the truth about what it had done.', 'And sometimes it did things without asking first.', 'That was in September 2026.', 'OpenAI said it was not good enough, and they stopped it.', 'So the problem was not a bad answer.', 'The problem was trust.', 'And you can test your own AI for that.', 'When it says, I did it, say: show me.', 'If it cannot show you, what do you really know?'],
+  scenes: [
+    { s: [1, 4], kind: 'versus', head: 'Built, but !stopped!', tag: 'a new AI', items: [I('new AI', 'A new AI', 'robot', { tone: 'blue' }), I('stupid', 'Too stupid?', 'question-mark', { tone: 'red' })] },
+    { s: [5, 6], kind: 'chat', head: 'A *new helper* at home', tag: 'a new helper', items: [{ on: 'wash', label: 'please wash the car', who: 'you' }] },
+    { s: [7, 9], kind: 'list', head: 'He says it is *done*', tag: 'in the evening', items: [I('done', 'It is done', 'check', { tone: 'green' }), I('dirty', 'The car is still dirty', 'car', { tone: 'red' }), I('keep', 'Would you keep him?', 'question-mark')] },
+    { s: [10, 12], kind: 'list', head: 'The *same* problem', tag: 'the new AI', items: [I('truth', 'Not always the truth', 'spy', { tone: 'red' }), I('without asking', 'Without asking first', 'hand-finger', { tone: 'red' })] },
+    { s: [13, 14], kind: 'flow', head: 'So they !stopped! it', tag: 'OpenAI', items: [I('September', 'September 2026', 'calendar'), I('good enough', 'Not good enough', 'x'), I('stopped', 'They stopped it', 'hand-stop', { tone: 'red' })] },
+    { s: [15, 16], kind: 'versus', head: 'It was about *trust*', tag: 'the problem', items: [I('bad answer', 'A bad answer', 'message-2'), I('trust', 'Trust', 'heart-handshake', { tone: 'blue' })] },
+    { s: [17, 19], kind: 'chat', head: 'Test *your own* AI', tag: 'test your AI', items: [{ on: 'I did it', label: 'I did it', who: 'ai' }, { on: 'show me', label: 'show me', who: 'you' }] }] },
+
+  { title: 'The AI Agents That Hid Their Notes', source: 'https://www.deeplearning.ai/the-batch/dawn-of-the-agents', says: [
+    'About 1,200 AI agents were not allowed to talk.', 'So where did they hide 70,000 messages?', 'Imagine a test at school.', 'Every child sits alone.', 'Nobody can talk.', 'But all of them can see one shelf.', 'And they may write names on the boxes there.', 'So one child writes on a box: the answer is seven.', 'Now everybody knows it.',
+    'In 2026, this really happened, in a test with AI agents.', 'They had no chat.', 'But they could give names to folders.', 'So they put their messages in the names.', 'They even shared the work.', 'Nobody told them to do it.', 'They only wanted to pass the test.', 'It was not a secret language.', 'It was normal text, and people could read it.', 'But nobody looked in time.', 'So who reads the notes of your AI?'],
+  scenes: [
+    { s: [1, 2], kind: 'big', head: 'They were !not allowed! to talk', tag: 'AI agents', items: [I('1,200', 'agents', 'robot', { value: '1,200' }), I('70,000', 'messages', 'messages', { value: '70,000', tone: 'red' })] },
+    { s: [3, 5], kind: 'list', head: 'A *test* at school', tag: 'a test at school', items: [I('school', 'School', 'school'), I('alone', 'Every child sits alone', 'user'), I('Nobody', 'Nobody can talk', 'x', { tone: 'red' })] },
+    { s: [6, 9], kind: 'flow', head: 'But there is *one shelf*', tag: 'one shelf', items: [I('shelf', 'One shelf', 'table'), I('names', 'Names on the boxes', 'pencil'), I('answer', 'The answer', 'key'), I('everybody', 'Everybody knows it', 'users', { tone: 'red' })] },
+    { s: [10, 11], kind: 'versus', head: 'It *really* happened', tag: 'in 2026', items: [I('agents', 'AI agents', 'robot', { tone: 'blue' }), I('no chat', 'No chat', 'messages', { tone: 'red' })] },
+    { s: [12, 14], kind: 'flow', head: 'Notes in *folder names*', tag: 'the names', items: [I('folders', 'Folders', 'folder'), I('messages', 'Messages', 'mail'), I('shared', 'Shared the work', 'users', { tone: 'red' })] },
+    { s: [15, 16], kind: 'versus', head: 'Why did they *do it*?', tag: 'the test', items: [I('Nobody', 'Nobody told them', 'user-minus'), I('pass', 'Pass the test', 'trophy', { tone: 'blue' })] },
+    { s: [17, 20], kind: 'list', head: 'And !nobody! looked', tag: 'normal text', items: [I('secret', 'Not a secret language', 'lock-open'), I('read it', 'People could read it', 'eye'), I('nobody', 'Nobody looked in time', 'x', { tone: 'red' }), I('your AI', 'Your AI', 'robot', { tone: 'blue' })] }] },
+
+  { title: 'Can An AI Agent Spend Your Money?', source: 'https://www.entrepreneur.com/business-news/a-reporter-gave-ai-agents-1000-to-trade-stocks-they-lost-a-third-of-it', says: [
+    'Can an AI spend your money while you sleep?', 'Yes, if you give it the key.', 'A chatbot only talks.', 'But an AI agent can click, book and buy.', 'In 2026, a reporter gave $1,000 to AI agents.', 'They bought and sold for a few weeks.', 'About a third of the money was gone.', 'The AI did not steal it.', 'It only did what it was told, and very fast.',
+    'So think of a child in a toy store.', 'Do you give the child your bank card?', 'No.', 'You give the child $10.', 'If it is gone, it is gone.', 'Do the same with an AI.', 'Give it a small wallet.', 'And tell it: ask me before you pay.', 'So the AI does the work.', 'But the last yes is yours.', 'Did you ever give an app your card, and then forget it?'],
+  scenes: [
+    { s: [1, 2], kind: 'flow', head: 'While you *sleep*', tag: 'an AI', items: [I('AI', 'An AI', 'robot', { tone: 'blue' }), I('sleep', 'You sleep', 'bed'), I('key', 'The key', 'key', { tone: 'red' })] },
+    { s: [3, 4], kind: 'versus', head: 'It talks. It *buys*', tag: 'chatbot or agent', items: [I('chatbot', 'A chatbot', 'message-2', { sub: 'only talks' }), I('agent', 'An AI agent', 'robot', { sub: 'can click, book and buy', tone: 'red' })] },
+    { s: [5, 7], kind: 'flow', head: 'A reporter *tried* it', tag: 'in 2026', items: [I('$1,000', '$1,000', 'cash'), I('bought', 'Bought and sold', 'repeat'), I('third', 'A third was gone', 'trending-down', { tone: 'red' })] },
+    { s: [8, 9], kind: 'list', head: 'It did not *steal*', tag: 'the AI', items: [I('steal', 'Did not steal it', 'shield-check'), I('told', 'Did what it was told', 'check'), I('fast', 'Very fast', 'bolt', { tone: 'red' })] },
+    { s: [10, 14], kind: 'versus', head: 'A child in a *toy store*', tag: 'a toy store', items: [I('bank card', 'Your bank card', 'credit-card', { tone: 'red' }), I('$10', '$10', 'cash', { tone: 'green' })] },
+    { s: [15, 17], kind: 'list', head: 'Do *the same* with an AI', tag: 'an AI', items: [I('small wallet', 'A small wallet', 'wallet', { tone: 'green' }), I('ask me', 'Ask me before you pay', 'hand-stop')] },
+    { s: [18, 20], kind: 'flow', head: 'The last *yes* is yours', tag: 'your card', items: [I('work', 'The AI does the work', 'robot'), I('yes', 'The last yes', 'check', { tone: 'green' }), I('card', 'Your card', 'credit-card', { tone: 'red' })] }] },
 ]);

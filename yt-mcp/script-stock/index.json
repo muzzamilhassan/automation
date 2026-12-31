@@ -33,6 +33,14 @@
      {
       "id": "long-07",
       "title": "The Writer Who Built a Castle"
+     },
+     {
+      "id": "long-08",
+      "title": "The Family That Spent a Fortune"
+     },
+     {
+      "id": "long-09",
+      "title": "The Heiress Who Lived in a Hospital"
      }
     ]
    },
@@ -178,6 +186,31 @@
      {
       "id": "short-28",
       "title": "The Writer Who Kept Hiding",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-29",
+      "title": "He Could Not Buy The Pearls",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-30",
+      "title": "Three Homes And One Small Room",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-31",
+      "title": "Three Words That Save You Money",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-32",
+      "title": "Give Them This Instead Of Money",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-33",
+      "title": "What A Quiet Rich Person Skips",
       "until": "2027-02-10T00:00:00.000Z"
      }
     ]
@@ -389,6 +422,86 @@
      {
       "id": "short-12",
       "title": "Even a Calm Bond Can Lose Almost 18%"
+     },
+     {
+      "id": "short-13",
+      "title": "What Can $1,000 Really Do in 40 Years?"
+     },
+     {
+      "id": "short-14",
+      "title": "500 Companies? Look Where Your $100 Goes"
+     },
+     {
+      "id": "short-15",
+      "title": "Why Losing 80% Is Four Times Worse Than 50%"
+     },
+     {
+      "id": "short-16",
+      "title": "The $5 Stock That Costs More Than a $500 One"
+     },
+     {
+      "id": "short-17",
+      "title": "The Number 72 Tells You When Money Doubles"
+     },
+     {
+      "id": "short-18",
+      "title": "He Sold at the Right Time. Then He Looked Back"
+     },
+     {
+      "id": "short-19",
+      "title": "96 of 100 Stocks Did Not Really Matter"
+     },
+     {
+      "id": "short-20",
+      "title": "The Shoe Company That Cost Buffett Billions"
+     },
+     {
+      "id": "short-21",
+      "title": "The Fund That Never Thinks Beat Five Experts"
+     },
+     {
+      "id": "short-22",
+      "title": "Two Sisters, $1,000, and a Terrible Decade"
+     },
+     {
+      "id": "short-23",
+      "title": "How a 10% Fall Can Take Everything"
+     },
+     {
+      "id": "short-24",
+      "title": "The Same Money, and You Choose the Opposite"
+     },
+     {
+      "id": "short-25",
+      "title": "Are Dividends Really Free Money?"
+     },
+     {
+      "id": "short-26",
+      "title": "What Waiting Ten Years Really Costs You"
+     },
+     {
+      "id": "short-27",
+      "title": "Your Fund Went Up, and You Still Lost"
+     },
+     {
+      "id": "short-28",
+      "title": "10% a Year on Average, and You Lost Money"
+     },
+     {
+      "id": "short-29",
+      "title": "He Did Nothing for 28 Years and Made $23 Billion"
+     },
+     {
+      "id": "short-30",
+      "title": "A Stock Split Makes You Exactly $0 Richer"
+     },
+     {
+      "id": "short-31",
+      "title": "$100 in 1928: Gold, Bonds, or Stocks?"
+     },
+     {
+      "id": "short-32",
+      "title": "Money You Need in One Year Has a Different Job"
      }
     ]
    }
@@ -716,6 +829,14 @@
      {
       "id": "long-03",
       "title": "Who Pays for All the Power AI Needs?"
+     },
+     {
+      "id": "long-04",
+      "title": "She Gave $1,000 to AI Agents. Guess What Was Left"
+     },
+     {
+      "id": "long-05",
+      "title": "Do AI Agents Have a Secret Language?"
      }
     ]
    },
@@ -781,6 +902,21 @@
      {
       "id": "short-12",
       "title": "Why Long Answers Cost More",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-13",
+      "title": "Why OpenAI Stopped A New AI",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-14",
+      "title": "The AI Agents That Hid Their Notes",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-15",
+      "title": "Can An AI Agent Spend Your Money?",
       "until": "2027-02-12T00:00:00.000Z"
      }
     ]

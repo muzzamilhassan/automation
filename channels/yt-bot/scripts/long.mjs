@@ -5,6 +5,7 @@
 // one, and that every word and number in it is spoken there.
 import { diagramSkeleton } from '../../../lib/diagram-plan.mjs';
 import { writtenScenes } from '../../../lib/simple-plan.mjs';
+import { SIMPLE_LONG_B } from './long-b.mjs';
 
 const I = (on, label, icon, x = {}) => ({ on, label, icon, ...x });
 const S = (a, b, kind, head, items, x = {}) => ({ s: [a, b], kind, head, items, ...x });
@@ -286,7 +287,7 @@ export const SIMPLE_LONG_BANK = Object.freeze([
       { title: 'New rules for giants', text: 'Can you make the giant pay his own part? Some places are trying it now. One of them is Ohio. The idea is easy to understand. Imagine you call a restaurant, and you want a table for one hundred people. The cook buys food for all of them. Then only twenty people come. Who pays for the rest of the food? In Ohio, there has been a rule for this since July 2025. A big new data center must say how much power it wants. Then it must pay for at least 85 percent of that. It pays even if it uses less, and it can go on for up to 12 years. So the other customers do not pay for an empty table. Some companies say it too. In January 2026, Microsoft made a promise. It wants to pay the full cost of the power for its data centers. A promise is nice. A rule is better.' },
       { title: 'What it means for you', text: 'So what can you do with all this? First, do not feel bad about your question. One question is a very small drop. If you ask a little less, your power bill stays the same. Second, look at your bill one time. There is a line for the power you use. And there are other lines, for the wires and for being ready. You can change the first one. You turn off the lights, and it goes down. But you cannot change the others at home. They are made in a room far away. So the third thing is the big one. When a giant wants to come to your town, ask two easy questions. Who pays for the new line? And who pays if he goes away again? These talks are often open to everybody. Most people never go. You do not have to be against it. You only have to ask who pays.' },
     ],
-    outro: 'So here is the bill: the AI company pays for the power it uses, you pay a part of it with your plan, and your neighbor can pay for the new lines. That is why the rules are so important. A giant can be a good neighbor. But only if he pays for his own table.',
+    outro: 'So here is the bill: the AI company pays for the power it uses, you pay a part of it with your plan, and your neighbor can pay for the new lines. That is why the rules are so important. A giant can be a good neighbor. But only if he pays for his own table. Would you want one on your street?',
     scenes: {
       intro: [
         S(1, 2, 'row', 'A *big building*', [I('big building', 'Big building', 'building-warehouse'), I('windows', 'Almost no windows', 'x'), I('few people', 'Only a few people', 'users')]),
@@ -389,9 +390,11 @@ export const SIMPLE_LONG_BANK = Object.freeze([
         S(1, 1, 'list', 'Who *pays* what', [I('AI company', 'The AI company', 'building', { sub: 'the power it uses' }), I('you pay', 'You', 'user', { sub: 'with your plan' }), I('neighbor', 'Your neighbor', 'home', { sub: 'the new lines' })]),
         say(2, 2, 'gavel'),
         S(3, 4, 'versus', 'A *good* neighbor', [I('giant', 'A giant', 'building-warehouse', { sub: 'a good neighbor' }), I('pays', 'Pays his own table', 'cash', { tone: 'green' })]),
+        say(5, 5, 'home'),
       ],
     },
   },
+  ...SIMPLE_LONG_B,
 ]);
 /** The written scenes of each part whose sentences are exactly those of a finished script; null = plan this part as usual. */
 export function finishedScenes(parts, log = () => {}) {

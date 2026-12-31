@@ -465,7 +465,7 @@
    },
    {
     "title": "",
-    "text": "And trust can be there on Wednesday, and gone on Friday."
+    "text": "So could your trust be there on Wednesday, and gone on Friday?"
    }
   ],
   "sources": [
@@ -517,7 +517,7 @@
    },
    {
     "title": "",
-    "text": "So when somebody sounds very sure about tomorrow, think of that permanently high plateau."
+    "text": "So when somebody sounds very sure about tomorrow, will you think of that permanently high plateau?"
    }
   ],
   "sources": [
@@ -737,7 +737,7 @@
    },
    {
     "title": "",
-    "text": "Because one day, everybody will want to sell in the same minute."
+    "text": "Because one day, everybody will want to sell in the same minute, and what will you do?"
    }
   ],
   "sources": [
@@ -801,7 +801,7 @@
    },
    {
     "title": "",
-    "text": "But compare it with your gain, and not with your whole pile, because that is where 1% turns into 20%."
+    "text": "So did you ever compare it with your gain, and not with your whole pile, where 1% turns into 20%?"
    }
   ],
   "sources": [
@@ -961,7 +961,7 @@
    },
    {
     "title": "",
-    "text": "So the promise was fine, but the price of a promise can move."
+    "text": "So the promise was fine, but did you know that the price of a promise can move?"
    }
   ],
   "sources": [
@@ -972,6 +972,1218 @@
    {
     "name": "10-year Treasury yield from the St. Louis Fed (DGS10)",
     "url": "https://fred.stlouisfed.org/series/DGS10"
+   }
+  ]
+ },
+ "short-13": {
+  "title": "What Can $1,000 Really Do in 40 Years?",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "You put away $1,000 today, and then you do nothing for 40 years."
+   },
+   {
+    "title": "",
+    "text": "Guess what is there at the end?"
+   },
+   {
+    "title": "",
+    "text": "Say it grows 7% a year, which nobody can promise."
+   },
+   {
+    "title": "",
+    "text": "After 10 years, you have about $1,970."
+   },
+   {
+    "title": "",
+    "text": "Nice, but it is not a new life."
+   },
+   {
+    "title": "",
+    "text": "After 20 years, it is $3,870."
+   },
+   {
+    "title": "",
+    "text": "After 30 years, $7,600."
+   },
+   {
+    "title": "",
+    "text": "And after 40 years, almost $15,000."
+   },
+   {
+    "title": "",
+    "text": "Now look at that again."
+   },
+   {
+    "title": "",
+    "text": "The first ten years gave you less than $1,000, and the last ten gave you more than $7,000."
+   },
+   {
+    "title": "",
+    "text": "Same money, same 7%."
+   },
+   {
+    "title": "",
+    "text": "So which ten years do most people miss, because they gave up too soon?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Aswath Damodaran, NYU Stern, yearly returns since 1928",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html"
+   }
+  ]
+ },
+ "short-14": {
+  "title": "500 Companies? Look Where Your $100 Goes",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "You buy a fund with 500 companies in it, so your money is spread evenly, right?"
+   },
+   {
+    "title": "",
+    "text": "No."
+   },
+   {
+    "title": "",
+    "text": "The big American index gives more money to the bigger companies."
+   },
+   {
+    "title": "",
+    "text": "And the biggest one is worth $4.8 trillion."
+   },
+   {
+    "title": "",
+    "text": "The smallest one is worth $5.6 billion."
+   },
+   {
+    "title": "",
+    "text": "That is more than 800 times less."
+   },
+   {
+    "title": "",
+    "text": "Now put $100 into all of them."
+   },
+   {
+    "title": "",
+    "text": "The smaller half, about 250 companies, gets $17 at most."
+   },
+   {
+    "title": "",
+    "text": "The bigger half gets $83 or more."
+   },
+   {
+    "title": "",
+    "text": "Is that bad?"
+   },
+   {
+    "title": "",
+    "text": "Not always, because this is how a winner grows inside your fund."
+   },
+   {
+    "title": "",
+    "text": "But when the few giants fall, you will feel it."
+   },
+   {
+    "title": "",
+    "text": "So do you own 500 companies, or a few big ones and a long tail?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "S&P 500, Wikipedia (figures of S&P Dow Jones Indices)",
+    "url": "https://en.wikipedia.org/wiki/S%26P_500"
+   }
+  ]
+ },
+ "short-15": {
+  "title": "Why Losing 80% Is Four Times Worse Than 50%",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "A stock falls 80%, so how much must it climb to get you back?"
+   },
+   {
+    "title": "",
+    "text": "80%? Not even close."
+   },
+   {
+    "title": "",
+    "text": "Say you had $100, and now you have $20."
+   },
+   {
+    "title": "",
+    "text": "To see $100 again, your $20 must become five times as much."
+   },
+   {
+    "title": "",
+    "text": "That is a gain of 400%."
+   },
+   {
+    "title": "",
+    "text": "Now compare that with a smaller fall."
+   },
+   {
+    "title": "",
+    "text": "Lose 50%, and you need 100%."
+   },
+   {
+    "title": "",
+    "text": "Lose 20%, and you need only 25%."
+   },
+   {
+    "title": "",
+    "text": "Do you see what happens?"
+   },
+   {
+    "title": "",
+    "text": "The fall grows step by step, but the way back explodes."
+   },
+   {
+    "title": "",
+    "text": "So already down 80% does not mean cheap, because it can fall by half again."
+   },
+   {
+    "title": "",
+    "text": "At $10, would you still be so sure?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2017",
+    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
+   }
+  ]
+ },
+ "short-16": {
+  "title": "The $5 Stock That Costs More Than a $500 One",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "One stock costs $5 and the other one $500, so which company is cheaper?"
+   },
+   {
+    "title": "",
+    "text": "Most people point at the $5."
+   },
+   {
+    "title": "",
+    "text": "But a share is only a slice, so first ask how many slices there are."
+   },
+   {
+    "title": "",
+    "text": "Say the $5 company has ten billion shares."
+   },
+   {
+    "title": "",
+    "text": "Then the whole company costs $50 billion."
+   },
+   {
+    "title": "",
+    "text": "And say the $500 company has only 20 million shares."
+   },
+   {
+    "title": "",
+    "text": "The whole company costs $10 billion."
+   },
+   {
+    "title": "",
+    "text": "So the \"cheap\" one is five times as expensive."
+   },
+   {
+    "title": "",
+    "text": "It is like a pizza cut into a thousand crumbs."
+   },
+   {
+    "title": "",
+    "text": "One crumb costs almost nothing, but you still do not know the price of the pizza."
+   },
+   {
+    "title": "",
+    "text": "So the next time a stock looks cheap at $5, what will you ask first?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Market capitalization, Wikipedia (price times number of shares)",
+    "url": "https://en.wikipedia.org/wiki/Market_capitalization"
+   }
+  ]
+ },
+ "short-17": {
+  "title": "The Number 72 Tells You When Money Doubles",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "How long until your money doubles?"
+   },
+   {
+    "title": "",
+    "text": "You do not need a computer, only the number 72."
+   },
+   {
+    "title": "",
+    "text": "Divide 72 by the growth in one year."
+   },
+   {
+    "title": "",
+    "text": "Say you get 6%."
+   },
+   {
+    "title": "",
+    "text": "72 divided by 6 is 12, so it takes about 12 years."
+   },
+   {
+    "title": "",
+    "text": "Say you get 3%."
+   },
+   {
+    "title": "",
+    "text": "Then it takes 24 years."
+   },
+   {
+    "title": "",
+    "text": "Half the growth, and you wait twice as long."
+   },
+   {
+    "title": "",
+    "text": "But now turn it around, because it also works against you."
+   },
+   {
+    "title": "",
+    "text": "If you owe money at 24%, what you owe doubles in only 3 years."
+   },
+   {
+    "title": "",
+    "text": "It is the same trick, but this time it is not your friend."
+   },
+   {
+    "title": "",
+    "text": "So what is 72 doing in your life right now, working for you or against you?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Rule of 72, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Rule_of_72"
+   }
+  ]
+ },
+ "short-18": {
+  "title": "He Sold at the Right Time. Then He Looked Back",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "One of the smartest people who ever lived sold a stock with a big profit, and then ruined it."
+   },
+   {
+    "title": "",
+    "text": "It was Isaac Newton, in 1720."
+   },
+   {
+    "title": "",
+    "text": "He owned shares of the South Sea Company, and he sold them for a gain of about £20,000."
+   },
+   {
+    "title": "",
+    "text": "He was out, and he was safe."
+   },
+   {
+    "title": "",
+    "text": "So what went wrong?"
+   },
+   {
+    "title": "",
+    "text": "The price kept climbing without him."
+   },
+   {
+    "title": "",
+    "text": "A few weeks later, he bought the same shares again, at about twice the price."
+   },
+   {
+    "title": "",
+    "text": "Then the bubble broke."
+   },
+   {
+    "title": "",
+    "text": "From about £32,000 to £20,000, that is how one researcher reads his fall."
+   },
+   {
+    "title": "",
+    "text": "He could work out how planets move, but he could not watch other people get rich."
+   },
+   {
+    "title": "",
+    "text": "Could you?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Andrew Odlyzko, Newton's financial misadventures in the South Sea Bubble",
+    "url": "http://www.dtc.umn.edu/~odlyzko/doc/mania13.pdf"
+   }
+  ]
+ },
+ "short-19": {
+  "title": "96 of 100 Stocks Did Not Really Matter",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Take 100 American stocks, and 96 of them did not really matter."
+   },
+   {
+    "title": "",
+    "text": "How can that be true?"
+   },
+   {
+    "title": "",
+    "text": "A professor in Arizona looked at nearly 26,000 stocks, from 1926 to 2016."
+   },
+   {
+    "title": "",
+    "text": "Together they made $35 trillion more than very safe government bills."
+   },
+   {
+    "title": "",
+    "text": "But all of that came from only 4 in every 100 companies."
+   },
+   {
+    "title": "",
+    "text": "The other 96, put together, did no better than the safe bills."
+   },
+   {
+    "title": "",
+    "text": "So picking a stock is like picking one straw out of 100, and only 4 are long."
+   },
+   {
+    "title": "",
+    "text": "And here is the hard part."
+   },
+   {
+    "title": "",
+    "text": "On the first day, nobody can see which ones."
+   },
+   {
+    "title": "",
+    "text": "If you pick ten, what is the chance that you miss all four?"
+   },
+   {
+    "title": "",
+    "text": "About 65%."
+   },
+   {
+    "title": "",
+    "text": "Would you take that bet?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Arizona State University on the study by Hendrik Bessembinder",
+    "url": "https://news.wpcarey.asu.edu/20180917-do-stocks-outperform-treasury-bills"
+   }
+  ]
+ },
+ "short-20": {
+  "title": "The Shoe Company That Cost Buffett Billions",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "What is the worst deal Warren Buffett ever made?"
+   },
+   {
+    "title": "",
+    "text": "It was a company that made shoes."
+   },
+   {
+    "title": "",
+    "text": "In 1993, he paid $433 million for it, and a few years later it was worth nothing."
+   },
+   {
+    "title": "",
+    "text": "Losing $433 million hurts."
+   },
+   {
+    "title": "",
+    "text": "But that is not the real mistake."
+   },
+   {
+    "title": "",
+    "text": "He did not pay with cash."
+   },
+   {
+    "title": "",
+    "text": "He paid with shares of his own company, 1.6% of it."
+   },
+   {
+    "title": "",
+    "text": "And those shares kept growing, year after year."
+   },
+   {
+    "title": "",
+    "text": "So he lost the shoes, and he also gave away everything those shares became."
+   },
+   {
+    "title": "",
+    "text": "\"To date, Dexter is the worst deal that I've made,\" he wrote."
+   },
+   {
+    "title": "",
+    "text": "So the next time you sell something good to buy something new, what are you really giving away?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2007",
+    "url": "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+   }
+  ]
+ },
+ "short-21": {
+  "title": "The Fund That Never Thinks Beat Five Experts",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Five teams of experts against one fund that never thinks, so who wins?"
+   },
+   {
+    "title": "",
+    "text": "It was a real bet, for ten years, starting in 2008."
+   },
+   {
+    "title": "",
+    "text": "The first year looked terrible for the simple fund."
+   },
+   {
+    "title": "",
+    "text": "It lost 37%, and all five teams lost less."
+   },
+   {
+    "title": "",
+    "text": "If you had looked then, you would have laughed at it."
+   },
+   {
+    "title": "",
+    "text": "But after ten years, they counted again."
+   },
+   {
+    "title": "",
+    "text": "The best of the five had made 87.7%."
+   },
+   {
+    "title": "",
+    "text": "And the fund that never thinks had made 125.8%."
+   },
+   {
+    "title": "",
+    "text": "Were the experts stupid?"
+   },
+   {
+    "title": "",
+    "text": "No, but they were expensive, and they were paid every year, good or bad."
+   },
+   {
+    "title": "",
+    "text": "It was one bet, and the next one may end another way."
+   },
+   {
+    "title": "",
+    "text": "But who do you pay every year, good or bad?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2017",
+    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
+   }
+  ]
+ },
+ "short-22": {
+  "title": "Two Sisters, $1,000, and a Terrible Decade",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Two sisters have $1,000 each, and only one of them ends with a gain."
+   },
+   {
+    "title": "",
+    "text": "It is the start of 2000, and the next ten years will be bad for stocks."
+   },
+   {
+    "title": "",
+    "text": "The first sister is brave, and she puts in all $1,000 on day one."
+   },
+   {
+    "title": "",
+    "text": "The second is afraid, so she puts in $100 every year."
+   },
+   {
+    "title": "",
+    "text": "Ten years later, who has more?"
+   },
+   {
+    "title": "",
+    "text": "The brave one has $909."
+   },
+   {
+    "title": "",
+    "text": "The careful one has $1,053."
+   },
+   {
+    "title": "",
+    "text": "Why?"
+   },
+   {
+    "title": "",
+    "text": "Because when prices were low, her $100 bought more."
+   },
+   {
+    "title": "",
+    "text": "But be careful, because in a good decade, the brave one usually wins."
+   },
+   {
+    "title": "",
+    "text": "So it is not a magic trick."
+   },
+   {
+    "title": "",
+    "text": "It is a way to sleep at night."
+   },
+   {
+    "title": "",
+    "text": "Which sister are you?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2024",
+    "url": "https://www.berkshirehathaway.com/letters/2024ltr.pdf"
+   }
+  ]
+ },
+ "short-23": {
+  "title": "How a 10% Fall Can Take Everything",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Stocks fall only 10%, and all of your money is gone."
+   },
+   {
+    "title": "",
+    "text": "How is that possible?"
+   },
+   {
+    "title": "",
+    "text": "In the 1920s, many people bought stocks this way."
+   },
+   {
+    "title": "",
+    "text": "They paid 10% themselves, and they borrowed the rest."
+   },
+   {
+    "title": "",
+    "text": "So with $100, you could hold $1,000 of stocks."
+   },
+   {
+    "title": "",
+    "text": "If they climb 10%, you make $100, and you have doubled your money."
+   },
+   {
+    "title": "",
+    "text": "You feel like a genius."
+   },
+   {
+    "title": "",
+    "text": "But then they fall 10%."
+   },
+   {
+    "title": "",
+    "text": "$1,000 becomes $900, and you owe $900."
+   },
+   {
+    "title": "",
+    "text": "What is left for you?"
+   },
+   {
+    "title": "",
+    "text": "Nothing."
+   },
+   {
+    "title": "",
+    "text": "And from 1929 to 1932, the fall was not 10%, it was 89%."
+   },
+   {
+    "title": "",
+    "text": "So ask of every dream: how much of it is borrowed?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Federal Reserve History, Stock Market Crash of 1929",
+    "url": "https://www.federalreservehistory.org/essays/stock-market-crash-of-1929"
+   }
+  ]
+ },
+ "short-24": {
+  "title": "The Same Money, and You Choose the Opposite",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Two games have the same prizes, but people play them in opposite ways."
+   },
+   {
+    "title": "",
+    "text": "Try it."
+   },
+   {
+    "title": "",
+    "text": "Game one: you get $1,000, plus $500 for sure, or a coin toss for another $1,000."
+   },
+   {
+    "title": "",
+    "text": "84% took the sure $500."
+   },
+   {
+    "title": "",
+    "text": "Game two: you get $2,000, but you lose $500 for sure, or a coin toss decides if you lose $1,000."
+   },
+   {
+    "title": "",
+    "text": "Now 69% took the coin."
+   },
+   {
+    "title": "",
+    "text": "But look at the end of both games."
+   },
+   {
+    "title": "",
+    "text": "The sure way gives you $1,500 in both, and the coin gives you $1,000 or $2,000 in both."
+   },
+   {
+    "title": "",
+    "text": "Nothing changed but one word: lose."
+   },
+   {
+    "title": "",
+    "text": "So where in your own money does that word choose for you?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Kahneman and Tversky, Prospect Theory, Econometrica, March 1979",
+    "url": "https://web.mit.edu/curhan/www/docs/Articles/15341_Readings/Behavioral_Decision_Theory/Kahneman_Tversky_1979_Prospect_theory.pdf"
+   }
+  ]
+ },
+ "short-25": {
+  "title": "Are Dividends Really Free Money?",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "A company sends you $4 for doing nothing, so is that free money?"
+   },
+   {
+    "title": "",
+    "text": "Watch the price on that day."
+   },
+   {
+    "title": "",
+    "text": "Say the stock is at $100 in the evening."
+   },
+   {
+    "title": "",
+    "text": "The next morning, the $4 no longer belongs to the company."
+   },
+   {
+    "title": "",
+    "text": "So the stock is expected to open $4 lower, at $96."
+   },
+   {
+    "title": "",
+    "text": "$96 in the stock, and $4 in your hand."
+   },
+   {
+    "title": "",
+    "text": "Together, that is $100 again."
+   },
+   {
+    "title": "",
+    "text": "Nobody gave you a present."
+   },
+   {
+    "title": "",
+    "text": "They only moved money from your left pocket to your right one."
+   },
+   {
+    "title": "",
+    "text": "So why do people love it?"
+   },
+   {
+    "title": "",
+    "text": "Because a real company must earn that money first, year after year."
+   },
+   {
+    "title": "",
+    "text": "So do not only ask how big the dividend is, but where does the next one come from?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Ex-dividend date, Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ex-dividend_date"
+   }
+  ]
+ },
+ "short-26": {
+  "title": "What Waiting Ten Years Really Costs You",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Two friends save $100 every month until they are 65, and one ends with twice as much."
+   },
+   {
+    "title": "",
+    "text": "What did the richer one do?"
+   },
+   {
+    "title": "",
+    "text": "Only one thing: start at 25, and not at 35."
+   },
+   {
+    "title": "",
+    "text": "The late friend put in $36,000."
+   },
+   {
+    "title": "",
+    "text": "The early friend put in $48,000."
+   },
+   {
+    "title": "",
+    "text": "That is only $12,000 more."
+   },
+   {
+    "title": "",
+    "text": "But say the money grows 7% a year."
+   },
+   {
+    "title": "",
+    "text": "The late friend has about $121,000."
+   },
+   {
+    "title": "",
+    "text": "The early friend has about $256,000."
+   },
+   {
+    "title": "",
+    "text": "So $12,000 more became $135,000 more."
+   },
+   {
+    "title": "",
+    "text": "7% is only an example, and real years go up and down."
+   },
+   {
+    "title": "",
+    "text": "But time does the heavy work."
+   },
+   {
+    "title": "",
+    "text": "And if you are past 25, when is the next best day to start?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Aswath Damodaran, NYU Stern, yearly returns since 1928",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html"
+   }
+  ]
+ },
+ "short-27": {
+  "title": "Your Fund Went Up, and You Still Lost",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Your fund gained, and you lost money in the same fund."
+   },
+   {
+    "title": "",
+    "text": "How does that happen?"
+   },
+   {
+    "title": "",
+    "text": "Say you start with $100."
+   },
+   {
+    "title": "",
+    "text": "In year one, the fund doubles, and you have $200."
+   },
+   {
+    "title": "",
+    "text": "Now you are excited, so you add $1,000 more."
+   },
+   {
+    "title": "",
+    "text": "In year two, it falls 40%."
+   },
+   {
+    "title": "",
+    "text": "The fund can still say: $100 became $120."
+   },
+   {
+    "title": "",
+    "text": "That is a gain of 20%."
+   },
+   {
+    "title": "",
+    "text": "But you had $1,200 in it when it fell, and now you have $720."
+   },
+   {
+    "title": "",
+    "text": "You put in $1,100, so you lost $380."
+   },
+   {
+    "title": "",
+    "text": "The fund was not lying."
+   },
+   {
+    "title": "",
+    "text": "It just did not count when you came."
+   },
+   {
+    "title": "",
+    "text": "So when do you add your money, after a good year or after a bad one?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2017",
+    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
+   }
+  ]
+ },
+ "short-28": {
+  "title": "10% a Year on Average, and You Lost Money",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "An investment made 10% a year on average, and you lost money with it."
+   },
+   {
+    "title": "",
+    "text": "Impossible?"
+   },
+   {
+    "title": "",
+    "text": "Say you put in $100."
+   },
+   {
+    "title": "",
+    "text": "In the first year, it goes up 60%, and you have $160."
+   },
+   {
+    "title": "",
+    "text": "In the second year, it goes down 40%."
+   },
+   {
+    "title": "",
+    "text": "Now the average is easy: 60 minus 40 is 20, and half of that is 10."
+   },
+   {
+    "title": "",
+    "text": "So 10% a year, and that is even true."
+   },
+   {
+    "title": "",
+    "text": "But 40% of $160 is $64."
+   },
+   {
+    "title": "",
+    "text": "So you have $96, and you started with $100."
+   },
+   {
+    "title": "",
+    "text": "The bigger the jumps, the more an average can fool you."
+   },
+   {
+    "title": "",
+    "text": "So when somebody tells you an average, ask only one thing."
+   },
+   {
+    "title": "",
+    "text": "What did $100 become?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2017",
+    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
+   }
+  ]
+ },
+ "short-29": {
+  "title": "He Did Nothing for 28 Years and Made $23 Billion",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "One of the best things Warren Buffett ever did was nothing, for 28 years."
+   },
+   {
+    "title": "",
+    "text": "Until August 1994, he bought Coca-Cola shares for $1.3 billion."
+   },
+   {
+    "title": "",
+    "text": "And then?"
+   },
+   {
+    "title": "",
+    "text": "He never sold them."
+   },
+   {
+    "title": "",
+    "text": "Not when they fell, and not when everybody was excited."
+   },
+   {
+    "title": "",
+    "text": "At the end of 2022, they were worth $25 billion."
+   },
+   {
+    "title": "",
+    "text": "That is about 19 times the money."
+   },
+   {
+    "title": "",
+    "text": "But do not think that waiting always works."
+   },
+   {
+    "title": "",
+    "text": "He also held a shoe company, and that one went to zero."
+   },
+   {
+    "title": "",
+    "text": "The waiting only helped, because the business was good."
+   },
+   {
+    "title": "",
+    "text": "So what is harder for you, finding a good thing or leaving it alone?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2022",
+    "url": "https://www.berkshirehathaway.com/letters/2022ltr.pdf"
+   },
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2007",
+    "url": "https://www.berkshirehathaway.com/letters/2007ltr.pdf"
+   }
+  ]
+ },
+ "short-30": {
+  "title": "A Stock Split Makes You Exactly $0 Richer",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Your one share becomes ten shares overnight, so how much richer are you?"
+   },
+   {
+    "title": "",
+    "text": "Exactly $0."
+   },
+   {
+    "title": "",
+    "text": "Say you own one share at $1,000."
+   },
+   {
+    "title": "",
+    "text": "The company cuts it into ten."
+   },
+   {
+    "title": "",
+    "text": "Now you have ten shares, and each one costs $100."
+   },
+   {
+    "title": "",
+    "text": "Ten times $100 is still $1,000."
+   },
+   {
+    "title": "",
+    "text": "It is the same pizza, just with more slices."
+   },
+   {
+    "title": "",
+    "text": "So why do people get excited?"
+   },
+   {
+    "title": "",
+    "text": "Because $100 feels cheaper than $1,000."
+   },
+   {
+    "title": "",
+    "text": "Warren Buffett laughed about this in 1983."
+   },
+   {
+    "title": "",
+    "text": "He wrote about people who \"feel wealthier with nine $10 bills than with one $100 bill\"."
+   },
+   {
+    "title": "",
+    "text": "Count those nine bills again."
+   },
+   {
+    "title": "",
+    "text": "Did you see it?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 1983",
+    "url": "https://www.berkshirehathaway.com/letters/1983.html"
+   }
+  ]
+ },
+ "short-31": {
+  "title": "$100 in 1928: Gold, Bonds, or Stocks?",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "Somebody puts $100 in five places in 1928, and forgets it."
+   },
+   {
+    "title": "",
+    "text": "Which one wins, and by how much?"
+   },
+   {
+    "title": "",
+    "text": "At the end of 2025, safe government bills have made $2,578."
+   },
+   {
+    "title": "",
+    "text": "Real estate prices, $5,626."
+   },
+   {
+    "title": "",
+    "text": "Ten-year government bonds, $7,753."
+   },
+   {
+    "title": "",
+    "text": "Gold, $21,025."
+   },
+   {
+    "title": "",
+    "text": "And the big American stocks?"
+   },
+   {
+    "title": "",
+    "text": "More than $1.1 million."
+   },
+   {
+    "title": "",
+    "text": "It sounds so easy."
+   },
+   {
+    "title": "",
+    "text": "But that $100 first had to live through a fall of 89%."
+   },
+   {
+    "title": "",
+    "text": "And 98 years is longer than most lives."
+   },
+   {
+    "title": "",
+    "text": "It also counts no taxes and no costs."
+   },
+   {
+    "title": "",
+    "text": "So here is the real question: not which one wins, but which one could you hold when it hurts?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Aswath Damodaran, NYU Stern, yearly returns since 1928",
+    "url": "https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/histretSP.html"
+   },
+   {
+    "name": "Federal Reserve History, Stock Market Crash of 1929",
+    "url": "https://www.federalreservehistory.org/essays/stock-market-crash-of-1929"
+   }
+  ]
+ },
+ "short-32": {
+  "title": "Money You Need in One Year Has a Different Job",
+  "lang": "en",
+  "parts": [
+   {
+    "title": "",
+    "text": "You need $10,000 for a house next year, so where does that money sleep tonight?"
+   },
+   {
+    "title": "",
+    "text": "Imagine it was the start of 2008, and it was all in stocks."
+   },
+   {
+    "title": "",
+    "text": "Stocks had grown for five years in a row, so it felt safe."
+   },
+   {
+    "title": "",
+    "text": "Then the big American stocks lost 37% in one year."
+   },
+   {
+    "title": "",
+    "text": "Your $10,000 is $6,300."
+   },
+   {
+    "title": "",
+    "text": "And the house still costs the same."
+   },
+   {
+    "title": "",
+    "text": "Yes, the stocks did come back, with dividends, in about four years."
+   },
+   {
+    "title": "",
+    "text": "But your year was over."
+   },
+   {
+    "title": "",
+    "text": "Money for later can wait for a storm to end."
+   },
+   {
+    "title": "",
+    "text": "Money for next year cannot."
+   },
+   {
+    "title": "",
+    "text": "So what is the date on your money?"
+   }
+  ],
+  "sources": [
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2017",
+    "url": "https://www.berkshirehathaway.com/letters/2017ltr.pdf"
+   },
+   {
+    "name": "Berkshire Hathaway shareholder letter for 2024",
+    "url": "https://www.berkshirehathaway.com/letters/2024ltr.pdf"
    }
   ]
  }
