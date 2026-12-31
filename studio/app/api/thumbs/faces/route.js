@@ -57,7 +57,7 @@ export async function POST(req) {
   const repoPath = `${ASSET_DIR}/${slug}/${name}`;
   await writeRepoBinary(repoPath, buf, `branding: face added for ${slug} by ${user.email}`);
   const next = [...faces, repoPath];
-  file[slug] = { ...(file[slug] || {}), faces: next, updated: new Date().toISOString(), updatedBy: user.email };
+  file[slug] = { ...(file[slug] || {}), faces: next, updated: new Date().toISOString(), updatedBy: 'owner' };
   await writeRepoJSON(FILE, file, `thumb-branding: face library ${slug} (${next.length})`);
   try { await appendAudit(user.email, 'face library add', `${slug} · ${buf.length} bytes`); } catch { }
   return Response.json({ ok: true, slug, faces: next, bytes: buf.length });
@@ -76,7 +76,7 @@ export async function DELETE(req) {
   if (idx < 0 || idx >= faces.length) return Response.json({ error: 'bad idx' }, { status: 400 });
   const [removed] = faces.splice(idx, 1);
   if (removed) await deleteRepoBinary(removed, `branding: face removed for ${slug} by ${user.email}`).catch(() => { });
-  file[slug] = { ...(file[slug] || {}), faces, updated: new Date().toISOString(), updatedBy: user.email };
+  file[slug] = { ...(file[slug] || {}), faces, updated: new Date().toISOString(), updatedBy: 'owner' };
   await writeRepoJSON(FILE, file, `thumb-branding: face removed ${slug}`);
   try { await appendAudit(user.email, 'face library remove', `${slug} idx ${idx}`); } catch { }
   return Response.json({ ok: true, slug, faces });

@@ -6,7 +6,7 @@
     "eyebrow": "",
     "template": null,
     "updated": "2026-10-12T04:43:58.999Z",
-    "updatedBy": "muzzamilhassan302@gmail.com"
+    "updatedBy": "owner"
   },
   "money-rulebook": {
     "accent": "#C1272D",
@@ -15,14 +15,14 @@
     "eyebrow": "",
     "template": "poster",
     "updated": "2026-10-12T04:48:07.005Z",
-    "updatedBy": "muzzamilhassan302@gmail.com"
+    "updatedBy": "owner"
   },
   "investors-compass": {
     "faces": [
       "yt-mcp/branding-assets/investors-compass/face-1792341528105.jpg"
     ],
     "updated": "2026-10-18T16:38:51.850Z",
-    "updatedBy": "muzzamilhassan302@gmail.com",
+    "updatedBy": "owner",
     "accent": null,
     "shade": null,
     "chip": "",

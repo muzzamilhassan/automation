@@ -4,7 +4,9 @@
 //   { "users": [ { "email": "x@gmail.com", "role": "owner|staff|client", "name": "..." } ] }
 // Adding a teammate = one line in the file (or the Settings → Team screen).
 // Fallback: the bundled lib/access.json (owner) so the owner can always log in
-// even if GitHub is unreachable.
+// even if the database is unreachable. The repository is public, so that file holds
+// only the SHA-256 of the lower-case address (emailHash), never the address.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { ENV } from './data.mjs';
@@ -39,7 +41,8 @@ export async function roleForEmail(email) {
   const e = String(email || '').toLowerCase();
   if (!e) return null;
   const users = await accessList();
-  const u = users.find((u) => String(u.email || '').toLowerCase() === e);
+  const hash = crypto.createHash('sha256').update(e).digest('hex');
+  const u = users.find((u) => String(u.email || '').toLowerCase() === e || (u.emailHash && u.emailHash === hash));
   return u ? (u.role || 'staff') : null;
 }
 

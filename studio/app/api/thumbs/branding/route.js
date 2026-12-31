@@ -63,7 +63,7 @@ export async function POST(req) {
   const { slug, ...branding } = body || {};
   if (!(await canAccessChannelSlug(user, slug))) return Response.json({ error: 'this channel is not linked to your account' }, { status: 403 });
   const file = await loadFile();
-  file[slug] = { ...(file[slug] || {}), ...clean(branding), updated: new Date().toISOString(), updatedBy: user.email };
+  file[slug] = { ...(file[slug] || {}), ...clean(branding), updated: new Date().toISOString(), updatedBy: 'owner' };
   await writeRepoJSON(FILE, file, `thumb-branding: ${slug} updated`);
   try { await appendAudit(user.email, 'thumb branding set', slug); } catch { }
   return Response.json({ ok: true, slug, branding: clean(file[slug]) });

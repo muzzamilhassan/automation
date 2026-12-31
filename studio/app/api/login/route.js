@@ -34,7 +34,7 @@ export async function POST(req) {
   }
   // the owner's REAL email comes from the invite list (sessions/audit show it;
   // the email='owner' placeholder broke the sessions list guard)
-  const ownerUser = (await accessList().catch(() => [])).find((u) => u.role === 'owner') || { email: 'owner', role: 'owner', name: 'Owner' };
+  const ownerUser = (await accessList().catch(() => [])).find((u) => u.role === 'owner' && u.email) || { email: 'owner', role: 'owner', name: 'Owner' };
   const { token } = await createSession({ email: ownerUser.email, role: 'owner', name: ownerUser.name || 'Owner', userAgent: ua, ip });
   console.log(`[audit] password sign-in: ${ownerUser.email} (owner)`);
 

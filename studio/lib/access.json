@@ -1,5 +1,5 @@
 {
   "users": [
-    { "email": "muzzamilhassan302@gmail.com", "role": "owner", "name": "Muzzamil Hassan" }
+    { "emailHash": "61568f60af0fa0edd8e97335df6c700bf84c4a3871b7ec4f0dacff42cdd6e20f", "role": "owner", "name": "Owner" }
   ]
 }

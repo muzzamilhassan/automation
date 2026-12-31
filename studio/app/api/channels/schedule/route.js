@@ -205,7 +205,7 @@ export async function POST(req) {
     ...(file[slug] || {}),
     ...v.clean,
     updated: new Date().toISOString(),
-    updatedBy: user.email,
+    updatedBy: 'owner', // the file is public: never an address
   };
   await writeRepoJSON(FILE, file, `schedule: ${slug} cadence updated (#100)`);
   // Step C1a shadow week: mirror the cadence into Neon (best-effort; the repo

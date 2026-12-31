@@ -122,6 +122,8 @@ if (Number(existing[0].n) === 0) {
 
 console.log('2. seeding users from access.json…');
 const access = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'yt-mcp', 'access.json'), 'utf8'));
+// the repository is public: the owner's address comes from OWNER_EMAIL, never from a file
+if (process.env.OWNER_EMAIL) access.users = [{ email: process.env.OWNER_EMAIL.toLowerCase(), role: 'owner', name: 'Owner' }];
 for (const u of access.users || []) {
   await sql`
     INSERT INTO users (email, role, name) VALUES (${u.email}, ${u.role}, ${u.name || ''})

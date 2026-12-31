@@ -56,7 +56,7 @@ export async function POST(req) {
   file[slug] = {
     enc: encryptKeys({ ...prev, [provider]: String(key).trim() }),
     updated: new Date().toISOString(),
-    updatedBy: user?.email || 'owner',
+    updatedBy: 'owner',
   };
   await writeRepoJSON(FILE, file, `api-keys: ${slug} ${provider} set`);
   try { await appendAudit(user?.email || 'owner', 'api-key set', `${slug} · ${provider} (${maskKey(key)})`); } catch { }
@@ -74,7 +74,7 @@ export async function DELETE(req) {
   const file = await loadFile();
   const prev = file[slug]?.enc ? decryptKeys(file[slug].enc) || {} : {};
   delete prev[provider];
-  file[slug] = { enc: encryptKeys(prev), updated: new Date().toISOString(), updatedBy: user?.email || 'owner' };
+  file[slug] = { enc: encryptKeys(prev), updated: new Date().toISOString(), updatedBy: 'owner' };
   await writeRepoJSON(FILE, file, `api-keys: ${slug} ${provider} removed`);
   try { await appendAudit(user?.email || 'owner', 'api-key removed', `${slug} · ${provider}`); } catch { }
   return Response.json({ ok: true, slug, provider });
