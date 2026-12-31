@@ -15,7 +15,7 @@ The owner approved the look and the voice on 29 Dec 2026. Spec: docs/superpowers
 | 8 | MP11 | The five facts marked "still to confirm" opened at their official page | The page says it | 29 Dec: PASS, with two notes. All five hold; six sentences made more exact. ssa.gov refused automated reading, so that fact rests on usa.gov and opm.gov. No FDIC page we opened says the search is "free". |
 | 9 | MP13 | Full test suite | Nothing new fails | 30 Dec: PASS. 4,581 tests; only the 4 known local ones fail (a package that is not on this PC; they pass on GitHub). |
 | 10 | MP14 to MP19 | Private GitHub run: long video, Short, thumbnail | All made, nothing uploaded, good picture and sound | 30 Dec: PASS, run 52605657802: long video, Short and thumbnail made, nothing uploaded; one picture per second of the long one looked at. |
-| 11 | MP14 | The panel shows the template on The Money Rulebook and Shorts set to "own" | Saved, and the old settings noted for going back | |
+| 11 | MP14 | The panel shows the template on The Money Rulebook and Shorts set to "own" | Saved, and the old settings noted for going back | 31 Dec 20:50 PKT: PASS. Panel shows Money Page and Shorts "generated", readiness 7/7. Going back: `red-flags-explained`, Shorts `clips` |
 | 12 | all | First real Short, first real long video (7 Jan 2027) | Look and sound like the sample | |
 
 Going back: template `red-flags-explained`, Shorts source `clips` (voice setting bm_daniel is untouched).
