@@ -1,8 +1,8 @@
 // Owner feedback round 1, item C — a breadcrumb on every page, every width.
 // Spec + QA: docs/qa/feedback-r1-shell-qa.md (R1-R7, R11).
 //
-// Behavioral: buildBreadcrumbs() from studio/lib/breadcrumbs.mjs, fed the REAL
-// menu from nav.js. Source pins for AppShell (it uses '@/' imports plain node
+// Behavioral: buildBreadcrumbs() from studio/lib/breadcrumbs.mjs, fed a
+// sample menu. Source pins for AppShell (it uses '@/' imports plain node
 // can't resolve); regexes are CRLF-safe and comment-stripped.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,9 +13,18 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STUDIO = path.join(ROOT, 'studio');
 const { buildBreadcrumbs, prettifySegment } = await import(pathToFileURL(path.join(STUDIO, 'lib/breadcrumbs.mjs')).href);
-const { NAV, ALL_NAV_ITEMS } = await import(pathToFileURL(path.join(STUDIO, 'components/shell/nav.js')).href);
 
-const MENU = NAV.flatMap((g) => g.items);
+// A menu with every shape the rules must handle (sections, sub-screens, nested
+// URLs). The panel's own small menu is checked in panel-core.test.mjs.
+const MENU = [['/', 'Today'], ['/tasks', 'Inbox'], ['/channels', 'Channels'], ['/runs', 'Runs'], ['/templates', 'Templates'], ['/settings', 'Settings']]
+  .map(([href, label]) => ({ href, label }));
+const ALL_NAV_ITEMS = [
+  ...MENU.map((i) => ({ ...i, group: 'Menu' })),
+  { href: '/review', label: 'Script approvals', group: 'Inbox' },
+  { href: '/warnings', label: 'Alerts', group: 'Inbox' },
+  { href: '/channels/add', label: 'Add channel', group: 'Channels' },
+  { href: '/providers', label: 'AI services', group: 'Settings' },
+];
 const crumbs = (p, channelNames) => buildBreadcrumbs(p, { items: ALL_NAV_ITEMS, menu: MENU, channelNames });
 const labels = (p, channelNames) => crumbs(p, channelNames).map((c) => c.label).join(' › ');
 
@@ -121,11 +130,3 @@ test('R6: one line on phones — the list clips, earlier parts truncate, the cur
   assert.match(shell, /<li key=\{[^\n]*?className=\{cn\('flex items-center min-w-0', c\.current && 'shrink-0 max-w-\[65%\]/, 'crumbs shrink; the current page keeps up to 65% on phones');
 });
 
-test('R11: the bell is in the topbar at every width and can never be squeezed out', () => {
-  // live fix wave B3: the wrapper carries ref={bellRef} (the popover anchors to it)
-  const bell = shell.match(/<div (?:ref=\{bellRef\} )?className="([^"]*)">\s*<ButtonUtility[\s\S]{0,120}?icon=\{Bell\}/);
-  assert.ok(bell, 'bell wrapper found');
-  assert.doesNotMatch(bell[1], /\bhidden\b/);
-  assert.match(bell[1], /\bshrink-0\b/);
-  assert.match(bell[1], /\brelative\b/);
-});

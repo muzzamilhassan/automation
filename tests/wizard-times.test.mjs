@@ -6,8 +6,6 @@ import { startFromCron, cronFromStart, formTimes, timesBody, timesMissed, leadMi
 import { EMPTY_FORM, reviewSummary, draftSnapshot, parseDraft } from '../studio/lib/wizard-steps.mjs';
 
 const read = (f) => fs.readFileSync(new URL(`../studio/${f}`, import.meta.url), 'utf8');
-const page = read('app/channels/add/page.js');
-const picker = read('components/wizard/SchedulePicker.js');
 
 test('T1: the saved start and long time load; junk loads as unset', () => {
   assert.deepEqual(formTimes({ publish: { long: '17:00' }, gateCron: '0 5 * * *' }), { longSlot: '17:00', startAt: '05:00' });
@@ -50,17 +48,6 @@ test('T6: a start under 3 hours before a video goes public warns', () => {
   assert.match(leadWarning('15:00', ['16:35', '17:00']), /about 1 hour between/);
   assert.match(leadWarning('16:00', ['16:35']), /about 35 minutes/);
   assert.equal(leadWarning('', ['17:00']), '');
-});
-
-test('T2: every time is typeable, and clearing the Short box never wipes it', () => {
-  for (const id of ['wizard-short-time', 'wizard-long-time', 'wizard-start-time']) assert.match(picker, new RegExp(`id="${id}"`));
-  assert.match(picker, /const typeShort = \(utc\) => \{\s*if \(!utc\) return;/);
-});
-
-test('save: times travel with the days, before the profile, and a miss stops it', () => {
-  const save = page.slice(page.indexOf('const saveProfile'), page.indexOf('const ctx ='));
-  assert.match(save, /JSON\.stringify\(\{ \.\.\.body, \.\.\.sentTimes \}\)/);
-  assert.ok(save.indexOf('if (missed) throw') < save.indexOf("fetch('/api/channels/profile'"));
 });
 
 test('review names the times and the draft keeps them', () => {

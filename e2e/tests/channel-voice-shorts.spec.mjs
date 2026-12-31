@@ -1,4 +1,4 @@
-// ACTION (changes a live channel): where a channel's Shorts come from (Schedule drawer, clicked) and its voice (the
+// ACTION (changes a live channel): where a channel's Shorts come from (Upload times drawer, clicked) and its voice (the
 // Edit profile save). Rehearsal unless SET_CONFIRM=1. Leave one out to keep it.
 //   SET_CHANNEL=quotequarry SET_SHORTS=generated SET_VOICE=en-US-ChristopherNeural SET_HUMAN=off [SET_CONFIRM=1] \
 //     npx playwright test -c e2e/playwright.config.mjs --project=chromium tests/channel-voice-shorts
@@ -23,7 +23,7 @@ test(`set ${SLUG || '<channel>'} Shorts ${SHORTS || 'as is'}, voice ${VOICE || '
   if (SHORTS) {
     expect(Object.keys(LABEL)).toContain(SHORTS);
     await page.goto(`/channels/${SLUG}`);
-    await page.getByRole('button', { name: /^Schedule\b/ }).first().click();
+    await page.getByRole('button', { name: /^Upload times/ }).first().click();
     const drawer = page.getByRole('dialog');
     await expect(drawer.getByRole('group', { name: 'Long-form days' })).toBeVisible({ timeout: 30_000 });
     // the drawer shows blank defaults while it loads; saving those would wipe the real settings

@@ -136,20 +136,3 @@ test('route: auth first (401), fail-closed client scope, honest errors, no YouTu
   assert.ok(src.indexOf('getUser(req)') < src.indexOf("load('channel-state'"), 'auth before data');
 });
 
-test('page: live channel labels (never slugs), rowHeader title, honest error + partial states', () => {
-  const src = read('studio/app/videos/page.js');
-  assert.match(src, /fetch\(`\/api\/library\?/);
-  assert.match(src, /useBrands\(\)/);
-  assert.match(src, /BRAND\[slug\]\?\.label/);
-  assert.match(src, /<option key=\{c\.slug\} value=\{c\.slug\}>\{c\.label\}<\/option>/);
-  assert.doesNotMatch(src, /\{(?:l|it|item)\.slug\}<\/span>/, 'slug must never render as text');
-  assert.match(src, /key: 'title',\s*\n\s*label: 'Title',\s*\n\s*rowHeader: true/);
-  assert.match(src, /Couldn't load your videos right now\./);
-  assert.match(src, /This list may be missing videos\./);
-  assert.match(src, /timeAgo\(item\.at\)/);
-  assert.match(src, /<Suspense/);
-  // mobile: the table only at lg+, a stacked list below it
-  assert.match(src, /hidden lg:block/);
-  assert.match(src, /lg:hidden/);
-  assert.doesNotMatch(src, /text-\[\d+px\]|text-t-\d+/);
-});

@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { needsYou, groupRealWarnings } from '../studio/lib/notify-policy.mjs';
-import { deriveVerdict } from '../studio/lib/cockpit-verdict.mjs';
 import { reviewStatusView } from '../studio/lib/review-actions.mjs';
 
 const strip = (src) => src.replace(/\r\n/g, '\n').replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -43,35 +42,6 @@ test('N1: THE needs-you number = real problem groups + scripts awaiting approval
   assert.equal(needsYou({ rows: [w(1, 'advisory', 'a', 'x', 't')], awaiting: 0 }).count, 0, 'quiet rows never count');
 });
 
-test('N2: THE home verdict headline uses the same number; channel states are rows, not counted', () => {
-  const ch = (slug, extra = {}) => ({ slug, label: slug.toUpperCase(), slots: ['22:35'], todayVideos: 1, ...extra });
-  const channels = [ch('a'), ch('b', { todayVideos: 0 }), ch('c', { flowPaused: true, todayVideos: 0 })];
-  const v = deriveVerdict({ now: LATE, channels, warnings: { status: 'ok', rows: groupRealWarnings(ROWS) }, review: { status: 'ok', count: 3 } });
-  assert.equal(v.kind, 'needs_you');
-  assert.equal(v.count, 6);
-  assert.equal(v.headline, '6 things need you');
-  assert.ok(v.items.some((i) => i.key === 'run:b'), 'the not-run channel is still listed');
-  // only channel states: nothing is counted, the line says so plainly
-  const only = deriveVerdict({ now: LATE, channels, warnings: { status: 'ok', rows: [] }, review: { status: 'ok', count: 0 } });
-  assert.equal(only.count, 0);
-  assert.equal(only.kind, 'all_good');
-  assert.equal(only.headline, 'Nothing needs you');
-  assert.match(only.sub, /1 didn't run today/);
-  assert.match(only.sub, /1 paused/);
-});
-
-test('N3: /tasks header and /warnings "Need you" use the shared helper', () => {
-  const tasks = strip(fs.readFileSync('studio/app/tasks/page.js', 'utf8'));
-  assert.match(tasks, /import \{ groupRealWarnings, needsYou \} from '@\/lib\/notify-policy\.mjs';/);
-  assert.match(tasks, /const need = needsYou\(\{ rows: open, awaiting: scripts\.length \}\);/);
-  assert.match(tasks, /\$\{need\.count\} \$\{need\.count === 1 \? 'thing needs' : 'things need'\} you/);
-  const wp = strip(fs.readFileSync('studio/app/warnings/page.js', 'utf8'));
-  assert.match(wp, /needsYou\(\{ rows: open, awaiting: awaitingCount \}\)/);
-  assert.match(wp, /label="Need you" value=\{need\.count\}/);
-  assert.match(wp, /apiFetch\('\/api\/review'\)/, 'the approval count comes from the review queue');
-  assert.match(fs.readFileSync('studio/lib/cockpit-verdict.mjs', 'utf8'), /needsYou\(/);
-});
-
 test('N4: group titles never merge different things under one specific title', () => {
   const groups = groupRealWarnings(ROWS);
   const hold = groups.find((g) => g.code === 'review_hold');
@@ -93,14 +63,6 @@ test('N4: group titles never merge different things under one specific title', (
   // an unknown code with different titles gets a neutral count title
   const other = groupRealWarnings([w(1, 'warning', 'mr', 'odd_code', 'A'), w(2, 'warning', 'mr', 'odd_code', 'B')]);
   assert.equal(other[0].title, '2 odd code alerts');
-});
-
-test('N5: every review alert that carries a script id links to /review?id=', () => {
-  const wp = strip(fs.readFileSync('studio/app/warnings/page.js', 'utf8'));
-  assert.match(wp, /import \{ isRealSeverity, needsYou, scriptIdOf \} from '@\/lib\/notify-policy\.mjs';/);
-  assert.doesNotMatch(wp, /w\.code === 'approval_dispatch_failed' \?/, 'no single-code link rule');
-  assert.match(wp, /const scriptId = scriptIdOf\(w\);/);
-  assert.match(wp, /href=\{`\/review\?id=\$\{encodeURIComponent\(scriptId\)\}`\}/);
 });
 
 test('N6: the review deep-link shows the real status and only the valid actions', () => {

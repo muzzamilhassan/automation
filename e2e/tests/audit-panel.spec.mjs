@@ -1,6 +1,6 @@
 // FULL PANEL AUDIT (owner, 2026-12-13): every page like a real user — 3 sizes x 2 themes — with
 // accessibility (axe), console/page errors, failed + slow requests, phone overflow, tap targets and a
-// design-consistency count; then real clicks (tabs, menus, drawers, palette, theme, sidebar).
+// design-consistency count; then real clicks (tabs, menus, drawers, theme, sidebar).
 // READ-ONLY BY CONSTRUCTION: every non-GET request to the panel is ABORTED and logged.
 //   npm run e2e:audit       (results + screenshots -> C:\Users\hp\Documents\panel-audit, outside the public repo)
 import { test, expect } from '@playwright/test';
@@ -9,8 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const OUT = process.env.AUDIT_OUT || 'C:/Users/hp/Documents/panel-audit';
-const ROUTES = ['/', '/tasks', '/calendar', '/channels', '/channels/yt-bot', '/channels/add', '/runs', '/videos', '/analytics',
-  '/settings', '/review', '/templates', '/warnings', '/thumbs', '/providers'];
+const ROUTES = ['/', '/accounts', '/channels/yt-bot', '/review', '/svc-admin'];
 const SIZES = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024 }, phone: { width: 390, height: 844 } };
 const THEMES = ['dark', 'light'];
 const slug = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '_'));
@@ -136,13 +135,6 @@ test.describe('real-user interactions (dark · desktop)', () => {
         await step(`open "${name}"`, async () => { await el.click({ timeout: 4000 }); await page.keyboard.press('Escape'); });
       }
       if (route === '/') {
-        await step('command palette (Ctrl+K) + search "yt"', async () => {
-          await page.keyboard.press('Control+k');
-          await page.getByRole('dialog').first().waitFor({ timeout: 4000 });
-          await page.keyboard.type('yt');
-          await page.waitForTimeout(500);
-          await page.keyboard.press('Escape');
-        });
         await step('theme toggle', async () => { await page.getByRole('button', { name: /theme|dark|light/i }).first().click({ timeout: 4000 }); await page.waitForTimeout(300); await page.getByRole('button', { name: /theme|dark|light/i }).first().click({ timeout: 4000 }); });
         await step('keyboard: Tab x15 shows a visible focus ring', async () => {
           const rings = [];
@@ -155,7 +147,7 @@ test.describe('real-user interactions (dark · desktop)', () => {
         });
       }
       if (route === '/channels/yt-bot') {
-        for (const name of ['Edit channel', 'Schedule', 'Templates', 'Thumbnails', 'Voice', 'API keys', 'AI routing']) {
+        for (const name of ['Upload times']) {
           await step(`drawer "${name}"`, async () => {
             await page.getByRole('button', { name: new RegExp(`^${name}\\b`) }).first().click({ timeout: 5000 });
             await page.getByRole('dialog').first().waitFor({ timeout: 8000 });

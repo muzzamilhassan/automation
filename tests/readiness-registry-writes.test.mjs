@@ -113,10 +113,6 @@ describe('W3 — template assign / unassign mirror kit.templateId', () => {
     assert.match(fn, /\} catch \(e\) \{/);
   });
 
-  test('the panel shows that warning', () => {
-    const TPL = read('studio/components/TemplateAssignPanel.js');
-    assert.match(TPL, /d\.warning \? ` \$\{d\.warning\}` : ''/);
-  });
 });
 
 describe('W4 — story shape: Template default is a real choice', () => {
@@ -145,13 +141,6 @@ describe('W4 — story shape: Template default is a real choice', () => {
       const r = channelReadiness({ entry: { slug: 's', kit: patch } });
       assert.equal(r.items.find((i) => i.key === 'storyShape').ok, true, `${mode} counts as chosen`);
     }
-  });
-
-  test('the Templates drawer saves both fields and reads the mode with storyModeOf', () => {
-    const TPL = read('studio/components/TemplateAssignPanel.js');
-    assert.match(TPL, /body: JSON\.stringify\(\{ slug, kit: \{ hasChapters: chapterValueFor\(mode\), storyShape: storyShapeFor\(mode\) \} \}\)/);
-    assert.match(TPL, /mode: storyModeOf\(d\.channel\.kit\)/);
-    assert.match(TPL, /unset: 'Not picked yet/);
   });
 
   test('the engine still reads hasChapters only (render behaviour unchanged)', () => {

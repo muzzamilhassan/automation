@@ -1,5 +1,5 @@
 // ACTION (changes live channels): set "Script approval" THROUGH THE ADMIN PANEL —
-// channel page -> Schedule -> "Script approval" -> Save schedule, then reload and
+// channel page -> Upload times -> "Script approval" -> Save schedule, then reload and
 // check it stuck. Spec: docs/superpowers/specs/2026-12-13-approve-right-away-design.md (AR6, AR7).
 // Rehearsal (picks the choice, never saves) unless APPROVE_CONFIRM=1.
 //   APPROVE_CHANNELS=all APPROVE_MODE=now npm run e2e:approval                   # rehearsal on every channel
@@ -34,7 +34,7 @@ test(`script approval -> ${MODE || '<mode>'} on ${WANTED || '<channels>'}${CONFI
   for (const slug of slugs) {
     const shot = async (label) => info.attach(`${slug}-${label}`, { body: await page.screenshot({ fullPage: false }), contentType: 'image/png' });
     await page.goto(`/channels/${slug}`);
-    await page.getByRole('button', { name: /^Schedule\b/ }).first().click();
+    await page.getByRole('button', { name: /^Upload times/ }).first().click();
     const drawer = page.getByRole('dialog');
     const select = drawer.getByRole('combobox', { name: 'Script approval' });
     await expect(select).toBeEnabled({ timeout: 30_000 });
@@ -55,7 +55,7 @@ test(`script approval -> ${MODE || '<mode>'} on ${WANTED || '<channels>'}${CONFI
 
     // AR6: after a reload the drawer still shows the saved choice
     await page.reload();
-    await page.getByRole('button', { name: /^Schedule\b/ }).first().click();
+    await page.getByRole('button', { name: /^Upload times/ }).first().click();
     await expect(page.getByRole('dialog').getByRole('combobox', { name: 'Script approval' })).toHaveValue(MODE, { timeout: 30_000 });
     await shot('2-after-reload.png');
     results.push(`${slug}: ${before} -> ${MODE} (saved, checked after reload)`);

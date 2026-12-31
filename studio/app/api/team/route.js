@@ -1,11 +1,12 @@
 // 10-08 P1 — TEAM management (owner only): the invite list lives in the
-// Neon `users` table (mirrored to yt-mcp/access.json in the repo as the
-// no-DB fallback) and gates Google sign-in roles.
+// Neon `users` table and gates Google sign-in roles. It is NOT copied to the
+// repository any more (PC9): the repository is public. yt-mcp/access.json
+// stays as the no-DB fallback with the owner only.
 import { requireRole, getUser } from '@/lib/route-auth';
 import { appendAudit } from '@/lib/audit';
 import { db, dbReady } from '@/lib/db.mjs';
 import { revokeAllForEmail } from '@/lib/session-db';
-import { readRepoJSON, writeRepoJSON } from '@/lib/channels-registry';
+import { readRepoJSON } from '@/lib/channels-registry';
 import { cleanTeamName, roleChangeError } from '@/lib/team-rules.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -22,12 +23,6 @@ async function readUsers() {
   }
   const repo = await readRepoJSON(REPO_PATH).catch(() => null);
   return repo?.users || [];
-}
-
-async function syncRepoMirror(users) {
-  try {
-    await writeRepoJSON(REPO_PATH, { users }, `team mirror: ${users.length} user(s)`);
-  } catch { }
 }
 
 export async function GET(req) {
@@ -53,7 +48,6 @@ export async function POST(req) {
   }
   await db`INSERT INTO users (email, role, name) VALUES (${email}, ${role}, ${name})`;
   const next = [...users, { email, role, name }];
-  await syncRepoMirror(next);
   await appendAudit(actor.email, 'team-add', `${email} as ${role}`);
   return Response.json({ ok: true, users: next });
 }
@@ -76,7 +70,6 @@ export async function PATCH(req) {
   await db`UPDATE users SET role = ${body.role} WHERE email = ${email}`;
   const revoked = await revokeAllForEmail(email).catch(() => 0);
   const next = users.map((u) => (String(u.email).toLowerCase() === email ? { ...u, role: body.role } : u));
-  await syncRepoMirror(next);
   await appendAudit(actor.email, 'team-role', `${email}: ${target.role} → ${body.role}` + (revoked ? ` · ${revoked} session(s) revoked` : ''));
   return Response.json({ ok: true, users: next });
 }
@@ -98,7 +91,6 @@ export async function DELETE(req) {
   // their frozen login-time role/access until the 30-day session expiry (issue #60)
   const revoked = await revokeAllForEmail(email).catch(() => 0);
   const next = users.filter((u) => String(u.email).toLowerCase() !== email);
-  await syncRepoMirror(next);
   await appendAudit(actor.email, 'team-remove', email + (revoked ? ` · ${revoked} session(s) revoked` : ''));
   return Response.json({ ok: true, users: next });
 }

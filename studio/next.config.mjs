@@ -15,15 +15,15 @@ const nextConfig = {
     // #103 — /keys retired; key operations live inline on /channels now.
     const tab = (value) => [{ type: 'query', key: 'tab', value }];
     return [
-      { source: '/keys', destination: '/channels', permanent: true },
+      { source: '/keys', destination: '/', permanent: false },
       // 31 Dec 2026: the panel keeps only what the owner uses. An old link or
       // bookmark goes to the closest page that stayed (307, so any of them can
-      // come back later). The restore point is the tag before-panel-trim-2026-12-31.
+      // come back later). The restore point is the tag before-panel-core-2026-12-31.
       ...[
-        ['/studio', '/review'], ['/topics', '/channels'], ['/create', '/calendar'],
-        ['/styles', '/templates'], ['/templates/registry', '/templates'], ['/templates/registry/detail', '/templates'], ['/templates/drafts', '/templates'],
-        ['/production', '/runs'], ['/operations', '/runs'], ['/logs', '/videos'], ['/social', '/analytics'], ['/music', '/channels'], ['/content', '/videos'],
-        ['/usage', '/providers'], ['/network', '/channels'], ['/users', '/settings'], ['/sessions', '/settings'], ['/client', '/'], ['/proof', '/'],
+        ['/calendar', '/'], ['/tasks', '/'], ['/runs', '/'], ['/videos', '/'], ['/analytics', '/'], ['/thumbs', '/'], ['/templates', '/'], ['/templates/:rest*', '/'],
+        ['/channels', '/'], ['/warnings', '/'], ['/studio', '/review'], ['/topics', '/'], ['/create', '/'], ['/styles', '/'], ['/production', '/'], ['/operations', '/'],
+        ['/logs', '/'], ['/social', '/'], ['/music', '/'], ['/content', '/'], ['/network', '/'], ['/client', '/'], ['/proof', '/'],
+        ['/channels/add', '/accounts'], ['/settings', '/accounts'], ['/users', '/accounts'], ['/sessions', '/accounts'], ['/providers', '/accounts'], ['/usage', '/accounts'],
       ].map(([source, destination]) => ({ source, destination, permanent: false })),
     ];
   },

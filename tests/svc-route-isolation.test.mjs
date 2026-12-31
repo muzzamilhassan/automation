@@ -77,7 +77,7 @@ const isApi = (p) => p.startsWith('/api/');
 
 test('the enumeration sees the real app: panel routes AND the creator zone', () => {
   assert.ok(ROUTES.length > 100, `found ${ROUTES.length} routes`);
-  for (const p of ['/', '/settings', '/api/me', '/api/accounts', '/login',
+  for (const p of ['/', '/accounts', '/api/me', '/api/accounts', '/login',
     '/app', '/app/sign-in', '/api/svc/me', '/api/svc/logout', '/api/svc/auth/google/start', '/api/svc/auth/google/callback']) {
     assert.ok(ROUTES.includes(p), `${p} is a real route file`);
   }
@@ -95,7 +95,7 @@ test('SVC-1: with ONLY a valid qs_svc, every route outside the creator zone and 
     if (isApi(p)) assert.deepEqual(got, { kind: 'json', status: 401, error: 'locked — sign in at /login first' }, p);
     else assert.deepEqual(got, { kind: 'redirect', status: 307, to: '/login', next: p }, p);
   }
-  assert.ok(checked > 80, `panel routes checked: ${checked}`);
+  assert.ok(checked > 65, `panel routes checked: ${checked}`);
 });
 
 test('SVC-2: with ONLY a panel qs_session (owner, staff or client), every creator-zone route is signed out', async () => {

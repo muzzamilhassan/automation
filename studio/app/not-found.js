@@ -11,7 +11,7 @@ export default function NotFound() {
       <PageMissingMark />
       <h1 className="text-[18px] font-semibold text-ink mb-2">Page not found</h1>
       <p className="t-13 text-muted mb-5">This Studio page doesn&apos;t exist (or moved).</p>
-      <Link className="btn btn-primary" href="/">Back to Today</Link>
+      <Link className="btn btn-primary" href="/">Back to the calendar</Link>
     </div>
   );
 }

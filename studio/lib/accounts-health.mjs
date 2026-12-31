@@ -224,7 +224,7 @@ function youtubeRow(ch, { readiness, ytStatus, openWarnings, gates, checkedAt })
   const reconnect = { label: 'Reconnect', action: 'oauth' };
   if (revoked) return row({ ...base, status: 'needs_relogin', problem: 'Google sign-in was revoked — uploads are stopped', fix: reconnect });
   if (live?.error === 'auth') return row({ ...base, status: 'needs_relogin', problem: 'Google refused the saved sign-in — uploads are stopped', fix: reconnect });
-  if (saved === false) return row({ ...base, status: 'not_connected', problem: 'No YouTube key saved — nothing can upload', fix: { label: 'Connect', action: 'link', href: '/channels/add' } });
+  if (saved === false) return row({ ...base, status: 'not_connected', problem: 'No YouTube key saved — nothing can upload', fix: { label: 'Connect', action: 'oauth' } });
   if (saved === null) return row({ ...base, status: 'unknown', problem: CANT_NOW });
   if (live?.ok) return row({ ...base, status: 'connected' });
   if (live?.error === 'missing') return row({ ...base, status: 'unknown', problem: CANT_PANEL });

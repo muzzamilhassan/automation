@@ -95,10 +95,10 @@ describe('YouTube status rules', () => {
     assert.deepEqual(a.fix, { label: 'Reconnect', action: 'oauth' });
   });
 
-  test('E3: no key saved → not_connected + Connect (the add-channel wizard)', () => {
+  test('E3: no key saved → not_connected + Connect (Google sign-in)', () => {
     const a = yt({ readiness: { 'money-rulebook': ready(false) }, ytStatus: {} });
     assert.equal(a.status, 'not_connected');
-    assert.deepEqual(a.fix, { label: 'Connect', action: 'link', href: '/channels/add' });
+    assert.deepEqual(a.fix, { label: 'Connect', action: 'oauth' });
     assert.ok(a.problem);
   });
 

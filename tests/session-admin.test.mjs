@@ -249,7 +249,6 @@ test('a 401 anywhere sends the device to /login (AC-P4-29 redirect) — via the 
   assert.match(wrapper, /pathname/, 'loop guard: never redirect from /login itself');
 
   // bespoke 401 flows keep their own handlers — the wrapper is opt-in, not retrofitted (no double-fire)
-  assert.doesNotMatch(fs.readFileSync('studio/app/settings/page.js', 'utf8'), /apiFetch/, '/settings keeps its own redirect flow');
 });
 
 test('revoke-by-id passes the raw body id — no Number() coercion (Number(true)=1 would revoke row 1)', () => {

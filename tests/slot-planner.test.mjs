@@ -219,24 +219,16 @@ test('E3: every accessibility behaviour survives the portal', () => {
 });
 
 const SCHED = read('studio/components/SchedulePanel.js');
-const KEYS = read('studio/components/ChannelKeysPanel.js');
-const ROUTING = read('studio/components/ProviderRoutingPanel.js');
 
 test('E4: no help paragraphs under headings in the three drawers', () => {
   assert.doesNotMatch(SCHED, /\bhint=/, 'DayPicker has no hint line');
   assert.doesNotMatch(SCHED, /A daily cron in UTC/);
   assert.doesNotMatch(SCHED, /Cut from this channel’s long videos|A new Short is generated for each slot/);
-  assert.doesNotMatch(KEYS, /A channel key is used <span/);
-  assert.match(KEYS, /Channel keys run before shared keys\. Saved keys are never shown again\./);
-  assert.doesNotMatch(ROUTING, /This channel’s overrides run before the workspace defaults; the built-in local services are always the last resort\./);
-  assert.doesNotMatch(ROUTING, /Empty chains fall through to the workspace default\./);
-  assert.doesNotMatch(ROUTING, /Every covering provider is already in this chain\./);
 });
 
 /* ---------------------------- source pins: F ------------------------------ */
 
 const TIMELINE = read('studio/components/SlotTimeline.js');
-const PICKER = read('studio/components/wizard/SchedulePicker.js');
 const ROUTE = read('studio/app/api/channels/schedule/route.js');
 const PLANNER = read('studio/lib/slot-planner.mjs');
 
@@ -255,9 +247,7 @@ test('F1/F2: SlotTimeline renders the local 24-hour grid, taken + suggested mark
 
 test('F1: both pickers use the ONE shared SlotTimeline', () => {
   assert.match(SCHED, /import SlotTimeline from '@\/components\/SlotTimeline';/);
-  assert.match(PICKER, /import SlotTimeline from '@\/components\/SlotTimeline';/);
   assert.match(SCHED, /<SlotTimeline\b/);
-  assert.match(PICKER, /<SlotTimeline\b/);
 });
 
 test('F5: the drawer computes the cron under the hood; raw cron only inside Advanced', () => {
@@ -268,15 +258,10 @@ test('F5: the drawer computes the cron under the hood; raw cron only inside Adva
 test('F6: schedule GET adds live channel times (owner/staff only) via the shared planner', () => {
   assert.match(ROUTE, /import \{ channelTimes, parsePublishTimes \} from '@\/lib\/slot-planner\.mjs';/);
   assert.match(ROUTE, /\['owner', 'staff'\]\.includes\(user\.role\) \? channelTimes\(reg\.channels \|\| \[\]\) : \[\]/);
-  assert.match(PICKER, /fetch\('\/api\/channels\/registry'\)/);
-  assert.match(PICKER, /channelTimes\(/);
   assert.match(SCHED, /takenHours\(channels, \{ exclude: slug, kind: 'start' \}\)/);
-  assert.match(PICKER, /takenHours\(/);
 });
 
 test('F7: saving still uses the existing paths', () => {
   assert.match(SCHED, /fetch\('\/api\/channels\/schedule', \{\s*method: 'POST'/);
   assert.match(SCHED, /gateCron: gateCron\.trim\(\)/);
-  assert.match(PICKER, /onSlots\(/);
-  assert.doesNotMatch(PICKER, /cron/i, 'no raw cron in the wizard');
 });

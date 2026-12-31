@@ -34,15 +34,6 @@ test('#119 BUG-1: the poll URL contract — slug must parse as "all" on every br
   assert.equal(pollUrl.searchParams.get('fresh'), null, 'non-fresh poll sends NO fresh param (server cache serves)');
 });
 
-test('#119 BUG-1: page.js wires the fixed expression, old shape gone (source)', () => {
-  const src = fs.readFileSync('studio/app/page.js', 'utf8');
-  assert.match(src, /fetch\('\/api\/analytics\?slug=all' \+ \(fresh \? '&fresh=1' : ''\)\)/, 'new expression present');
-  assert.doesNotMatch(src, /: '\?fresh=1'/, 'the second-? branch is gone');
-  // the route's acceptance shape this depends on: slug='all' → aggregate
-  const analytics = fs.readFileSync('studio/app/api/analytics/route.js', 'utf8');
-  assert.match(analytics, /slug === 'all' \? all : channels\[slug\] \|\| null/, "route answers the aggregate for slug='all' and null for unknown slugs — the bug's blast radius");
-});
-
 test('#119 BUG-4: template-previews never builds its own postgres client — a bad URL is the 503 contract (source)', () => {
   // live-fix wave B1 (P8): the per-request postgres(url) constructor is gone —
   // the route uses the shared client (@/lib/db), so BUG-4's raw-500 shape

@@ -5,7 +5,6 @@ import fs from 'node:fs';
 import { dayList, daysText, toggleDay, formDays, daysDirty, daysBody, weekdayFor, daysIssue, daysSentence } from '../studio/lib/wizard-days.mjs';
 import { EMPTY_FORM, stepIssues, reviewSummary, draftSnapshot, parseDraft } from '../studio/lib/wizard-steps.mjs';
 
-const page = fs.readFileSync(new URL('../studio/app/channels/add/page.js', import.meta.url), 'utf8');
 const YT = { docDays: ['Sat'], shortDays: ['Mon', 'Tue', 'Wed', 'Thu'], shortsSource: 'clips' };
 
 test('lists keep week order and drop unknown names; toggle adds and removes', () => {
@@ -51,11 +50,3 @@ test('D9/D10: days survive the draft; review and the saved message name them', (
   assert.equal(daysText(''), '');
 });
 
-test('D3/D4/D5: days POST comes before the profile POST, stops on error, and needs a read schedule', () => {
-  const save = page.slice(page.indexOf('const saveProfile'), page.indexOf('const ctx ='));
-  const days = save.indexOf("fetch('/api/channels/schedule'");
-  assert.ok(days > 0 && days < save.indexOf("fetch('/api/channels/profile'"));
-  assert.match(save, /sched\.status === 'ready' && \(daysDirty\(sched\.saved, form\)/);
-  assert.match(save, /if \(!rs\.ok\) throw new Error/);
-  assert.match(page, /\.catch\(\(\) => setSched\(\{ status: 'error', saved: null \}\)\)/);
-});

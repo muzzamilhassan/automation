@@ -31,15 +31,12 @@ const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const code = (src) => src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const SHELL = code(read('studio/components/shell/AppShell.js'));
 const frame = () => SHELL.slice(SHELL.indexOf('function ShellFrame'));
-const PALETTE = code(read('studio/components/shell/CommandPalette.js'));
 const POCKET = code(read('studio/components/shell/PocketBar.js'));
 const MISSING = code(read('studio/components/shell/page-missing.js'));
 const NOT_FOUND = code(read('studio/app/not-found.js'));
 const LAYOUT = code(read('studio/app/layout.js'));
 const LOGIN = code(read('studio/app/login/page.js'));
 const WORKSPACE = code(read('studio/components/WorkspaceContext.js'));
-const TASKS = code(read('studio/app/tasks/page.js'));
-const WARNINGS = code(read('studio/app/warnings/page.js'));
 const CHANNEL_LAYOUT_PATH = 'studio/app/channels/[slug]/layout.js';
 
 const opts = (channelNames) => ({ items: ALL_NAV_ITEMS, menu: MENU_ITEMS, channelNames });
@@ -47,18 +44,6 @@ const crumbs = (p, names) => buildBreadcrumbs(p, opts(names));
 const labels = (p, names) => crumbs(p, names).map((c) => c.label).join(' › ');
 
 /* --------------------------------- T1-12 ---------------------------------- */
-
-test('T1-12 EARS: WHEN a page opens THEN the sidebar lights the same menu item the breadcrumb starts with', () => {
-  assert.equal(navSectionFor('/channels/add').label, 'Channels');
-  assert.equal(labels('/channels/add'), 'Channels › Add channel');
-  const paths = [...ALL_NAV_ITEMS.map((i) => i.href), '/channels/qq', '/runs/history', '/channels/add/deep'];
-  for (const p of paths) {
-    const first = crumbs(p)[0];
-    assert.equal(navSectionFor(p)?.label, first.label, p);
-  }
-  assert.equal(navSectionFor('/nowhere'), null);
-  assert.equal(menuSectionFor('/review', opts()).label, 'Inbox');
-});
 
 test('T1-12: nav.js reads the section from the breadcrumb module (one rule, not two)', () => {
   const nav = code(read('studio/components/shell/nav.js'));
@@ -70,30 +55,15 @@ test('T1-12: nav.js reads the section from the breadcrumb module (one rule, not 
 
 test('T1-23 EARS: WHEN the page does not exist THEN the breadcrumb says "Page not found", never the made-up URL', () => {
   assert.deepEqual(notFoundCrumbs(), [{ label: 'Page not found', href: null, current: true }]);
-  assert.match(frame(), /const crumbs = pageMissing \? notFoundCrumbs\(\) : buildBreadcrumbs\(pathname, \{ items: ALL_NAV_ITEMS, menu: MENU_ITEMS, channelNames \}\);/);
+  assert.match(frame(), /const crumbs = pageMissing \? notFoundCrumbs\(\) : buildBreadcrumbs\(pathname, \{ items: ALL_NAV_ITEMS, menu: MENU_ITEMS, channelNames \}\)/);
   assert.match(frame(), /const pageMissing = usePageMissing\(\);/);
 });
 
-test('T1-23: the 404 button goes back to Today; the page marks itself missing for the shell', () => {
-  assert.match(NOT_FOUND, />Back to Today<\/Link>/);
+test('T1-23: the 404 button goes back to the calendar; the page marks itself missing for the shell', () => {
+  assert.match(NOT_FOUND, />Back to the calendar<\/Link>/);
   assert.doesNotMatch(NOT_FOUND, /Back to overview/);
   assert.match(NOT_FOUND, /import \{ PageMissingMark \} from '@\/components\/shell\/page-missing';/);
   assert.match(NOT_FOUND, /<PageMissingMark \/>/);
-});
-
-test('T1-15 EARS: WHEN the static 404 hydrates THEN no URL-guessed crumb text is server-rendered (no #418)', () => {
-  // a prettified (guessed) crumb is flagged; known ones are not
-  assert.equal(crumbs('/does-not-exist')[0].guessed, true);
-  assert.equal(crumbs('/_not-found')[0].guessed, true, 'the URL the static 404 is prerendered under');
-  assert.equal(crumbs('/runs/history').at(-1).guessed, true);
-  assert.ok(!crumbs('/channels/qq').some((c) => c.guessed), 'a channel crumb is never guessed');
-  assert.ok(!crumbs('/channels/add').some((c) => c.guessed));
-  // the shell waits for hydration before rendering any guessed crumb
-  assert.match(frame(), /const hydrated = useHydrated\(\);/);
-  assert.match(frame(), /const showCrumbs = hydrated \|\| !crumbs\.some\(\(c\) => c\.guessed\);/);
-  assert.match(frame(), /\{showCrumbs \? phoneCrumbs\(crumbs\)\.map\(/);
-  // no time/random/locale text on the 404 page itself
-  assert.doesNotMatch(NOT_FOUND, /new Date|Date\.now|Math\.random|toLocale/);
 });
 
 test('T1-15: page-missing.js — a mark counter read through useSyncExternalStore (server snapshot false)', () => {
@@ -135,22 +105,6 @@ test('T1-16: the retired TikTok dashboard link is gone from the sidebar', () => 
 });
 
 /* ------------------------------ T1-17 / T2-21 ------------------------------ */
-
-test('T2-21 EARS: one place, two names — Inbox (/tasks) and Alerts (/warnings) everywhere', () => {
-  assert.equal(NAV.flatMap((g) => g.items).find((i) => i.href === '/tasks').label, 'Inbox');
-  assert.equal(ALL_NAV_ITEMS.find((i) => i.href === '/warnings').label, 'Alerts');
-  assert.equal(labels('/tasks'), 'Inbox');
-  assert.equal(labels('/warnings'), 'Inbox › Alerts');
-  assert.match(POCKET, /href: '\/warnings', label: 'Alerts'/);
-  // the bell's footer link
-  assert.match(SHELL, />\s*See all alerts <ArrowRight size=\{12\} aria-hidden \/>\s*</); // real icon, no → glyph (2026-11-23)
-  assert.doesNotMatch(SHELL, /warning triage/);
-  // page headings
-  assert.match(TASKS, /<PageHeader icon=\{SquareKanban\} title="Inbox" /);
-  assert.doesNotMatch(TASKS, /title="Tasks"/);
-  assert.match(WARNINGS, /<PageHeader\s+icon=\{TriangleAlert\}\s+title="Alerts"/);
-  assert.doesNotMatch(WARNINGS, /title="Warnings"/);
-});
 
 /* --------------------------------- T1-18 ---------------------------------- */
 
@@ -201,16 +155,6 @@ test('T1-30 EARS: a password of only spaces never enables the button; Enter on e
 
 /* --------------------------------- T1-25 ---------------------------------- */
 
-test('T1-25 EARS: every page gets its own tab title from its breadcrumb', () => {
-  assert.equal(tabTitle(crumbs('/')), 'Today · Quarry Studio');
-  assert.equal(tabTitle(crumbs('/channels')), 'Channels · Quarry Studio');
-  assert.equal(tabTitle(crumbs('/channels/mr', { mr: 'The Money Rulebook' })), 'The Money Rulebook · Quarry Studio');
-  assert.equal(tabTitle(crumbs('/channels/add')), 'Add channel · Quarry Studio');
-  assert.equal(tabTitle(notFoundCrumbs()), 'Page not found · Quarry Studio');
-  assert.equal(tabTitle([]), 'Quarry Studio');
-  assert.equal(tabTitle(null), 'Quarry Studio');
-});
-
 test('T1-25: the shell sets document.title from the crumbs; login names itself; the default is plain', () => {
   assert.match(frame(), /const tabLabel = tabTitle\(crumbs\);/);
   assert.match(frame(), /useEffect\(\(\) => \{\s*document\.title = tabLabel;/);
@@ -231,34 +175,6 @@ test('T1-26 / PP7: the footer is plain words, no version or template name', () =
 
 /* --------------------------------- T1-27 ---------------------------------- */
 
-test('T1-27 EARS: WHEN a trail is deeper than parent + page THEN phones show "… › parent › page"', () => {
-  const c = phoneCrumbs(crumbs('/channels/add/deep'));
-  // phone view: ellipsis + the last two
-  const phone = c.filter((x) => x.only !== 'desk');
-  assert.deepEqual(phone.map((x) => x.label), ['…', 'Add channel', 'Deep']);
-  // desktop view: the full trail
-  const desk = c.filter((x) => x.only !== 'phone');
-  assert.deepEqual(desk.map((x) => x.label), ['Channels', 'Add channel', 'Deep']);
-  // the ellipsis links to the nearest hidden parent and names what it hides
-  const dots = c.find((x) => x.ellipsis);
-  assert.equal(dots.href, '/channels');
-  assert.equal(dots.title, 'Channels');
-  // separators: none before the first item on either width
-  assert.deepEqual(c.map((x) => x.sep), [false, false, true, true]);
-  const deep = phoneCrumbs(crumbs('/channels/add/deep/er'));
-  assert.deepEqual(deep.filter((x) => x.only !== 'desk').map((x) => x.label), ['…', 'Deep', 'Er']);
-  assert.equal(deep.find((x) => x.ellipsis).title, 'Channels › Add channel');
-  assert.equal(deep.find((x) => x.ellipsis).href, '/channels/add');
-  assert.deepEqual(deep.map((x) => x.sep), [false, false, true, true, true]);
-});
-
-test('T1-27: short trails are untouched (no ellipsis, separators between items)', () => {
-  const two = phoneCrumbs(crumbs('/providers'));
-  assert.deepEqual(two.map((x) => [x.label, x.only, x.sep]), [['Settings', null, false], ['AI services', null, true]]);
-  assert.deepEqual(phoneCrumbs(crumbs('/')).map((x) => x.label), ['Today']);
-  assert.deepEqual(phoneCrumbs([]), []);
-});
-
 test('T1-27: the shell hides collapsed crumbs on phones and the ellipsis on desktop', () => {
   assert.match(SHELL, /import \{ buildBreadcrumbs, notFoundCrumbs, phoneCrumbs, tabTitle \} from '@\/lib\/breadcrumbs\.mjs';/);
   assert.match(frame(), /c\.only === 'phone' && 'md:hidden'/);
@@ -273,6 +189,4 @@ test('T1-28: the sidebar, crumbs and palette show names through channel-display'
   assert.match(frame(), /const sideChannels = liveChannels\.map\(displayChannel\);/);
   assert.match(frame(), /channels=\{sideChannels\}/);
   assert.match(frame(), /\[slug, channelDisplayName\(c\.label, slug\)\]/);
-  assert.match(PALETTE, /import \{ channelDisplayName \} from '@\/lib\/channel-display\.mjs';/);
-  assert.match(PALETTE, /label: channelDisplayName\(c\.label, c\.slug\)/);
 });

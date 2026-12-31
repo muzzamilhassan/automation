@@ -25,7 +25,6 @@ import { TEMPLATES_DATA } from '../studio/lib/templates-catalog.js';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 import { loadRegistryTemplates, validateAssignment } from '../studio/lib/template-registry.js';
 
-const PANEL = fs.readFileSync(new URL('../studio/components/TemplateAssignPanel.js', import.meta.url), 'utf8');
 const { templates } = loadRegistryTemplates(TEMPLATES_DATA, REGISTRY_META);
 
 // channel configs shaped exactly like channelConfigFromRegistryEntry() output
@@ -68,19 +67,3 @@ const sliceBetween = (src, start, end) => {
   return src.slice(a, b);
 };
 
-test('the assign answer renders in the sticky footer, not at the end of the scrolling body', () => {
-  const body = sliceBetween(PANEL, 'const body = (', 'const footer = ');
-  const footer = sliceBetween(PANEL, 'const footer = ', 'return wrap(body, footer, dirty);');
-  assert.doesNotMatch(body, /\{msg \?/, 'the result message must not sit under the card list');
-  assert.match(footer, /\{msg \?/, 'the result message sits next to Assign & pin');
-  assert.match(footer, /role="status"/, 'announced to screen readers');
-  assert.match(footer, /Assign &amp; pin/);
-});
-
-test('niche (and format) mismatches show on the card and in the footer before the click', () => {
-  assert.match(PANEL, /import \{[^}]*pickBlockers[^}]*\} from '@\/lib\/templates-gallery\.mjs'/);
-  assert.match(PANEL, /<Chip tone="warn">niche mismatch<\/Chip>/);
-  assert.match(PANEL, /<Chip tone="warn">format mismatch<\/Chip>/);
-  const footer = sliceBetween(PANEL, 'const footer = ', 'return wrap(body, footer, dirty);');
-  assert.match(footer, /pickedBlockers/, 'the footer warns about the selected template');
-});

@@ -54,12 +54,3 @@ test('upload_failed "Open run" opens its job', () => {
   assert.equal(a.options.find((o) => o.id === 'open').href, `/runs?job=${JOB}&channel=money-rulebook`);
 });
 
-test('/runs page: reads the deep link once after the first load and opens the SAME drawer state a row click uses', () => {
-  const src = fs.readFileSync('studio/app/runs/page.js', 'utf8');
-  assert.match(src, /import \{ runTargetFromSearch \} from '@\/lib\/run-link\.mjs';/);
-  assert.match(src, /runTargetFromSearch\(window\.location\.search\)/);
-  assert.match(src, /deepLinked\.current = true;/, 'once per page load');
-  assert.match(src, /setSteps\(\{\s*\.\.\.link,/);
-  assert.match(src, /<RunStepsDrawer open=\{Boolean\(steps\)\} target=\{drawerTarget\} onClose=\{\(\) => setSteps\(null\)\} \/>/);
-  assert.doesNotMatch(src, /useSearchParams/, 'no Suspense-bound hook on this client page');
-});

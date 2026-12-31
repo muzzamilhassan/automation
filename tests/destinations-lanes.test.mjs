@@ -36,7 +36,6 @@ const fbImagesSrc = code('fb-images.mjs');
 const igCrosspostSrc = code('ig-crosspost.mjs');
 const threadsDailySrc = code('threads-daily.mjs');
 const profileRouteSrc = read('studio/app/api/channels/profile/route.js');
-const addPageSrc = read('studio/app/channels/add/page.js');
 
 const LEGACY_PAGE_IDS = ['116157974886564', '1077306835630491', '106473735839651', '114550268199751'];
 
@@ -386,14 +385,6 @@ test('T4c profile route: destinations are saved via the profile save path, norma
     /\.kit\s*=\s*\{\s*\.\.\.\(entry\.kit \|\| \{\}\),\s*destinations/,
     'destinations must mirror into kit.destinations (T4d durability)',
   );
-});
-
-test('T4c profile editor: the Destinations section exists with the four inputs', () => {
-  for (const field of ['fbPageId', 'igHandle', 'threadsHandle', 'tiktokHandle']) {
-    assert.ok(addPageSrc.includes(field), `the editor form must carry ${field}`);
-  }
-  assert.match(addPageSrc, /destinations:\s*\{/, 'saveProfile must POST the destinations block');
-  assert.match(addPageSrc, /entry\.destinations\?\./, 'prefill must read the saved destinations back');
 });
 
 // ---------------------------------------------------------------------------

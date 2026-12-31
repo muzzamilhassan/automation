@@ -171,40 +171,8 @@ test('levelTone maps unknown to a neutral chip, never green', () => {
 const PAGE = fs.readFileSync(new URL('../studio/app/channels/[slug]/page.js', import.meta.url), 'utf8');
 const LIB = fs.readFileSync(new URL('../studio/lib/channel-health.mjs', import.meta.url), 'utf8');
 
-test('page is a client page that reads the slug from useParams', () => {
-  assert.match(PAGE, /^'use client';/);
-  assert.match(PAGE, /import \{[^}]*\buseParams\b[^}]*\} from 'next\/navigation'/);
-  assert.match(PAGE, /const params = useParams\(\)/);
-});
-
 test('page uses useSearchParams only inside Suspense (it does not use it at all today)', () => {
   if (/\buseSearchParams\s*\(/.test(PAGE)) assert.match(PAGE, /<Suspense\b/);
-});
-
-test('page renders honest error / not-linked / not-found / parked states', () => {
-  assert.match(PAGE, /view\.kind === 'error'/);
-  assert.match(PAGE, /view\.kind === 'not-linked'/);
-  assert.match(PAGE, /view\.kind === 'not-found'/);
-  assert.match(PAGE, /view\.kind === 'parked'/);
-  assert.match(PAGE, /isn't linked to your account/);
-  assert.match(PAGE, /Channel not found/);
-  assert.match(PAGE, /href="\/channels"/);
-});
-
-test('page reads real data sources and the shared health verdict', () => {
-  assert.match(PAGE, /fetch\(fresh \? '\/api\/overview\?fresh=1' : '\/api\/overview'\)/);
-  assert.match(PAGE, /fetch\('\/api\/me'\)/);
-  // feedback round 1 (D5): status tiles + one red-dot line from REAL warnings; no warning-reason list
-  assert.match(PAGE, /channelHasRealProblem\(openWarningRows, slug\)/);
-  assert.match(PAGE, /<ChannelStatus c=\{c\} logs=\{data\.logs\} now=\{now\} hasProblem=\{hasProblem\} \/>/);
-  assert.match(PAGE, /resolveChannelView\(slug, data, role\)/);
-});
-
-test('the rate-limited live upload list is fetched only on request, at most once', () => {
-  assert.match(PAGE, /\/api\/thumbs\/videos\?slug=\$\{encodeURIComponent\(slug\)\}/);
-  assert.match(PAGE, /if \(asked\.current\) return;/);
-  assert.match(PAGE, /realUploads\(d\.videos, slug\)/);
-  assert.match(PAGE, /r\.status === 429/);
 });
 
 test('no hardcoded channel slugs, hex colours or one-off pixel text sizes in the page or lib', () => {

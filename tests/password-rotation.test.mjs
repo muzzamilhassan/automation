@@ -68,7 +68,6 @@ test('#123: the re-protect round trip — legacy row becomes v2 and reads back u
 // ---- route + page pins (source scans) ----
 
 const routeSrc = fs.readFileSync('studio/app/api/settings/rotate-password/route.js', 'utf8');
-const pageSrc = fs.readFileSync('studio/app/settings/page.js', 'utf8');
 const registrySrc = fs.readFileSync('studio/lib/channels-registry.js', 'utf8');
 
 test('#123 R1: owner-only + rate-limited pw-rotate 5/h', () => {
@@ -127,18 +126,3 @@ test('#123 R7: the route NEVER sets the password — env is read-only here', () 
   assert.match(routeSrc, /ROTATION_STEPS/);
 });
 
-test('#123 R8: the Settings Security tab card — fields, endpoint, result panel, deep link', () => {
-  assert.match(pageSrc, /Change panel password/);
-  assert.match(pageSrc, /\/api\/settings\/rotate-password/);
-  assert.match(pageSrc, /placeholder="Current password"/);
-  assert.match(pageSrc, /placeholder="New password \(at least 12 characters\)"/);
-  assert.match(pageSrc, /placeholder="Repeat new password"/);
-  assert.match(pageSrc, /pwResult\.dashboardUrl/);
-  assert.match(pageSrc, /Verify &amp; prepare rotation/);
-});
-
-test('#123 R8b: type="password" on all three inputs (no shoulder-surfing)', () => {
-  const card = pageSrc.slice(pageSrc.indexOf('Change panel password'), pageSrc.indexOf('Security — active sign-ins'));
-  assert.equal((card.match(/type="password"/g) || []).length, 3);
-  assert.equal(card.includes('autoComplete="new-password"'), true);
-});

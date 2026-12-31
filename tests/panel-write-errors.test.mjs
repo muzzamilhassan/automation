@@ -32,9 +32,3 @@ test('disconnect route reports a registry failure after revoking', () => {
   assert.match(r, /status: 502/);
 });
 
-test('Channels pause toggle checks the response, shows errors, reloads fresh', () => {
-  const p = fs.readFileSync('studio/app/channels/page.js', 'utf8');
-  assert.match(p, /if \(!r\.ok\)/);
-  assert.match(p, /setFlowMsg\(/);
-  assert.match(p, /\/api\/overview\?fresh=1/);
-});

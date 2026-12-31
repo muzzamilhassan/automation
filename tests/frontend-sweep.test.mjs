@@ -11,19 +11,10 @@ import fs from 'node:fs';
 
 const FILES = [
   'studio/app/page.js',
-  'studio/app/runs/page.js',
-  'studio/app/videos/page.js',
-  'studio/app/tasks/page.js',
   'studio/app/review/page.js',
-  'studio/app/warnings/page.js',
-  'studio/app/thumbs/page.js',
-  'studio/app/analytics/page.js',
-  'studio/app/providers/page.js',
-  'studio/app/settings/page.js',
   'studio/components/ui.js',
   'studio/components/DataTable.js',
   'studio/components/charts.js',
-  'studio/components/shell/CommandPalette.js',
   'studio/components/shell/PocketBar.js',
 ];
 
@@ -117,8 +108,6 @@ test('icon-only buttons carry an aria-label', () => {
 
 test('destructive confirms are danger-toned dialogs', () => {
   const pins = {
-    'studio/app/settings/page.js': /tone: 'danger'/,
-    'studio/app/thumbs/page.js': /tone: 'danger'/,
     'studio/app/review/page.js': /tone: 'danger'/,
   };
   for (const [f, re] of Object.entries(pins)) {

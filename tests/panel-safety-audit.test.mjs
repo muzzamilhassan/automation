@@ -12,9 +12,7 @@ test('destructive/bulk actions confirm first', () => {
     assert.ok(at > 0, fnStart);
     return /window\.confirm\(|await confirm\(/.test(src.slice(at, at + 600)); // useConfirm() dialog replaced window.confirm
   };
-  assert.ok(fnHasConfirm(read('studio/components/TemplateAssignPanel.js'), 'const unassign = async'), 'template unassign');
   // wave A1 (T3-11): remove only edits the local draft — the Save that writes it confirms
-  assert.ok(fnHasConfirm(read('studio/components/ProviderRoutingPanel.js'), 'const saveChanges ='), 'provider routing save');
 });
 
 test('mutating routes leave an audit row', () => {

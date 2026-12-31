@@ -158,7 +158,7 @@ export async function fbPages() {
   });
 }
 
-async function ytAccessToken(refreshToken) {
+export async function ytAccessToken(refreshToken) {
   const res = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: ENV.YOUTUBE_CLIENT_ID, client_secret: ENV.YOUTUBE_CLIENT_SECRET, refresh_token: refreshToken, grant_type: 'refresh_token' })
@@ -171,22 +171,26 @@ async function ytAccessToken(refreshToken) {
 // 10-08 CHANNEL FACTORY: one token source for any slug — Vercel env (legacy 4)
 // → local gitignored token file (local dev) → encrypted registry token (wizard
 // channels; AES-GCM with the STUDIO_PASSWORD key, private repo only).
+// The server's YT_TOKEN_* values are older than any sign-in made in the panel
+// from this day on, so a newer panel sign-in wins ("Sign in again" must help).
+const PANEL_SIGN_IN_WINS_FROM = Date.parse('2026-12-31T00:00:00Z');
+
 export async function ytTokenRaw(slug) {
+  let saved = '';
+  let signedInAt = 0;
+  try {
+    const { registryChannels, decryptJSON } = await import('./channels-registry.js');
+    const e = (await registryChannels()).find((c) => c.slug === slug);
+    const t = e?.tokenEnc ? decryptJSON(e.tokenEnc) : null;
+    if (t?.refresh_token) saved = JSON.stringify(t);
+    signedInAt = Date.parse(e?.connectedAt || '') || 0;
+  } catch { }
+  if (saved && signedInAt >= PANEL_SIGN_IN_WINS_FROM) return saved;
   let raw = ENV[`YT_TOKEN_${slug.toUpperCase().replace(/-/g, '_')}`] || '';
   if (!raw) {
     try { raw = fs.readFileSync(path.resolve(ROOT, `yt-mcp/channels/${slug}/token.json`), 'utf8'); } catch { }
   }
-  if (!raw) {
-    try {
-      const { registryChannels, decryptJSON } = await import('./channels-registry.js');
-      const e = (await registryChannels()).find((c) => c.slug === slug);
-      if (e?.tokenEnc) {
-        const t = decryptJSON(e.tokenEnc);
-        if (t?.refresh_token) raw = JSON.stringify(t);
-      }
-    } catch { }
-  }
-  return raw || '';
+  return raw || saved;
 }
 
 // T4d (#106): ONE registry-derived loop in cloud mode — every registry

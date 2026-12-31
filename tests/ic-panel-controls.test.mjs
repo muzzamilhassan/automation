@@ -13,7 +13,6 @@ import { topicFit } from '../lib/topic-fit.mjs';
 import { registryToKit, mergeBrand } from '../lib/brand-resolve.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const PANEL = read('studio/components/AudiencePanel.js');
 // IC's real kit shape, read-only (T6)
 const IC_ENTRY = JSON.parse(read('yt-mcp/studio-channels.json')).channels.find((c) => c.slug === 'investors-compass');
 // the channel file now holds IC's real topic words (saved 24 Dec, 8373ace7): the base kit here is IC WITHOUT them
@@ -29,24 +28,12 @@ test('P1 the rewrite choices are Off / Shadow (store only) / On, and anything un
   for (const v of [undefined, null, '', 'ON', 'enforce', true]) assert.equal(rewriteModeOf(v), 'off');
 });
 
-test('P1 the drawer shows the rewrite select only while plain English is ticked', () => {
-  assert.match(PANEL, /PLAIN_ENGLISH_REWRITE_CHOICES/);
-  assert.match(PANEL, /rewriteModeOf\(d\.channel\.kit\?\.plainEnglishRewrite\)/, 'starts at the saved mode');
-  const at = PANEL.indexOf('{draftPe ? (');
-  assert.ok(at > 0, 'the select sits behind the plain-English switch');
-  const block = PANEL.slice(at, at + 1600);
-  assert.match(block, /<select\b[\s\S]*id=\{`\$\{id\}-rewrite`\}/);
-  assert.match(block, /htmlFor=\{`\$\{id\}-rewrite`\}[^>]*>Rewrite hard sentences</);
-  assert.match(block, /PLAIN_ENGLISH_REWRITE_CHOICES\.map\(/);
-});
-
 test('P2 the save sends plainEnglishRewrite only when plain English is ticked and the choice changed', () => {
   const base = { pe: true, rewrite: 'shadow', savedRewrite: 'off', words: null, savedWords: null };
   assert.deepEqual(audienceExtras(base), { plainEnglishRewrite: 'shadow' });
   assert.deepEqual(audienceExtras({ ...base, rewrite: 'off', savedRewrite: 'off' }), {}, 'unchanged');
   assert.deepEqual(audienceExtras({ ...base, pe: false }), {}, 'plain English off: never sent');
   assert.deepEqual(audienceExtras({ ...base, rewrite: 'off', savedRewrite: 'on' }), { plainEnglishRewrite: 'off' });
-  assert.match(PANEL, /kit: \{ audience: value \|\| null, plainEnglish: draftPe \? 'B1' : null, glossary: terms\.value, \.\.\.extras \}/);
   assert.equal(kitOnlySave({ slug: 'investors-compass', kit: { audience: 'x', plainEnglish: 'B1', glossary: null, plainEnglishRewrite: 'shadow', topicWords: ['gold'] } }), true);
 });
 
@@ -93,14 +80,6 @@ test('T3 the save sends topicWords only when the list changed (null when emptied
   assert.deepEqual(audienceExtras({ ...base, words: [...IC_WORDS], savedWords: IC_WORDS }), {}, 'unchanged');
   assert.deepEqual(audienceExtras({ ...base, words: null, savedWords: ['gold'] }), { topicWords: null });
   assert.deepEqual(audienceExtras({ ...base, pe: false, words: ['gold'], savedWords: null }), { topicWords: ['gold'] }, 'topic words do not need plain English');
-});
-
-test('T3 the drawer shows the Topic words box and blocks Save on a bad list', () => {
-  assert.match(PANEL, /topicWordsToText\(d\.channel\.kit\?\.topicWords\)/, 'loads the saved list');
-  assert.match(PANEL, /htmlFor=\{`\$\{id\}-topics`\}[^>]*>Topic words/);
-  assert.match(PANEL, /<textarea\s+id=\{`\$\{id\}-topics`\}/);
-  assert.match(PANEL, /const wordsCheck = topicWordsFromText\(draftWords\);/);
-  assert.match(PANEL, /isDisabled=\{[^}]*!wordsCheck\.ok/);
 });
 
 // ---- T4–T6: the engine side ----------------------------------------------------------------------

@@ -28,6 +28,10 @@ import {
   threadsTokenFrom,
 } from '@/lib/accounts-health.mjs';
 
+import { channelGmails } from '@/lib/google-accounts.mjs';
+import { db, dbReady } from '@/lib/db';
+import { adaptPostgres } from '@/lib/provider-routing';
+
 export const dynamic = 'force-dynamic';
 
 const LIVE_MS = 5_000;
@@ -115,6 +119,9 @@ export async function GET(req) {
     gates: st.ok ? gatesFromState(st.value, channels.map((c) => c.slug)) : null,
     now: new Date(),
   });
+
+  const gmails = await withTimeout(() => channelGmails(dbReady ? adaptPostgres(db) : null), LIVE_MS);
+  for (const a of accounts) if (a.kind === 'youtube') a.gmail = (gmails.ok && gmails.value[a.channel?.slug]) || null;
 
   return Response.json({ ok: true, accounts, fetchedAt: new Date().toISOString() });
 }

@@ -5,10 +5,15 @@
 //   2. identifies the channel via YouTube channels.list (title/handle/subs),
 //   3. saves the token as the YT_TOKEN_<SLUG> GitHub secret (CI + Studio read it),
 //   4. registers the channel in yt-mcp/studio-channels.json (no token in it),
-//   5. redirects back to /channels/add?connected=<slug>.
+//   5. redirects back to /accounts?connected=<slug>.
 import { ENV } from '@/lib/data.mjs';
 import { isAuthed, getUser } from '@/lib/route-auth';
 import { hmacToken } from '@/lib/auth-token';
+import { connectEntry, findExisting } from '@/lib/connect-entry.mjs';
+import { saveChannelGmail } from '@/lib/google-accounts.mjs';
+import { verifyGoogleIdToken } from '@/lib/access';
+import { db, dbReady } from '@/lib/db';
+import { adaptPostgres } from '@/lib/provider-routing';
 import { readRegistry, upsertChannel, writeTokenSecret, writeLocalTokenFile, hasGithubToken, encryptJSON } from '@/lib/channels-registry';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +22,7 @@ const LIVE_SLUGS = ['quotequarry', 'investors-compass', 'money-rulebook', 'debt-
 
 function fail(req, msg) {
   const origin = new URL(req.url).origin;
-  return Response.redirect(`${origin}/channels/add?error=${encodeURIComponent(msg.slice(0, 160))}`, 302);
+  return Response.redirect(`${origin}/accounts?error=${encodeURIComponent(msg.slice(0, 160))}`, 302);
 }
 
 function slugify(text) {
@@ -102,14 +107,14 @@ async function handle(req) {
   const ytKeywords = String(ch.brandingSettings?.channel?.keywords || '').slice(0, 500);
 
   // 3. slug — unique; reconnecting the SAME channel just updates its entry
-  let slug = slugify(handle || title);
   let reg;
   try {
     reg = await readRegistry();
   } catch (e) {
     return fail(req, e.message);
   }
-  const existing = (reg.channels || []).find((c) => c.channelId === channelId);
+  const existing = findExisting(reg.channels, { channelId, handle });
+  let slug = existing?.slug || slugify(handle || title);
   const taken = new Set([...LIVE_SLUGS, ...(reg.channels || []).map((c) => c.slug)]);
   if (!existing) {
     while (taken.has(slug)) slug = `${slugify(handle || title).slice(0, 34)}-${Math.floor(Math.random() * 90 + 10)}`;
@@ -143,9 +148,11 @@ async function handle(req) {
   // minted the link / pressed connect). Client-role users only ever see
   // channels whose ownerEmail matches their own email.
   const connector = await getUser(req);
-  const entry = {
+  const fresh = {
     slug,
-    ownerEmail: connector?.email?.includes('@') ? connector.email : '',
+    // only a client needs their address on the channel: the registry is mirrored
+    // to the public repository, so nobody else's address goes there (PC9)
+    ownerEmail: connector?.role === 'client' && connector.email?.includes('@') ? connector.email : '',
     label: title.toUpperCase(),
     channelId,
     handle,
@@ -159,24 +166,18 @@ async function handle(req) {
     tokenSecretSaved: !secretWarning,
     connectedAt: new Date().toISOString(),
     status: secretWarning ? 'connected · token secret FAILED (see note)' : 'connected · automation wiring pending',
-    // T4d round 1 (#106): a re-connect keeps the brand kit the channel already
-    // has — destinations (FB page / Threads handle), gateCron (T4a) and the
-    // generated niches live there. The kit is overwritten when the WIZARD
-    // saves its fields, never by the OAuth callback. (upsertChannel also
-    // merges field-level, so a partial kit cannot wipe stored keys.)
-    ...(existing?.kit ? { kit: existing.kit } : {}),
     ...(secretWarning ? { tokenSecretError: secretWarning } : {}),
   };
   // 10-08: fetch what the channel ALREADY has on YouTube — description and
   // keywords prefill the wizard so the user doesn't retype their own channel
-  entry.ytDescription = ytDescription;
-  entry.ytKeywords = ytKeywords;
-  // 10-09 ACTIVATION FLOW: connect ≠ publish. New channels start with the
+  fresh.ytDescription = ytDescription;
+  fresh.ytKeywords = ytKeywords;
+  // PC7: a channel we already have keeps its settings and its automatic videos
+  const entry = connectEntry({ existing, fresh });
+  // 10-09 ACTIVATION FLOW (connectEntry): connect ≠ publish. New channels start with the
   // autopilot explicitly OFF — production begins only when the user reviews
   // their setup and presses "Start Autopilot" (YouTube API Developer Policies
   // require express pre-execution consent for automated uploads).
-  entry.autopilot = false;
-  entry.autopilotStartedAt = null;
   // 10-08: encrypted copy of the token (AES-GCM, STUDIO_PASSWORD key) — the
   // ONLY way the dashboard can read wizard-channel stats (GitHub secrets are
   // write-only). Registry stays private-repo-only. Non-fatal: if encryption
@@ -192,9 +193,17 @@ async function handle(req) {
     return fail(req, `Channel connected (secret ${secretWarning ? 'FAILED: ' + secretWarning : 'saved'}) but registry commit failed: ${e.message}`);
   }
 
-  // 5. back to the wizard
+  // which Gmail holds this channel: database only, and never a reason to fail
+  try {
+    const who = await verifyGoogleIdToken(tokens.id_token);
+    if (who?.email && dbReady) await saveChannelGmail(adaptPostgres(db), slug, who.email);
+  } catch (e) {
+    console.error('[oauth/callback] gmail not saved:', String(e.message || e).slice(0, 80));
+  }
+
+  // 5. back to the accounts page
   const origin = url.origin;
   const qs = new URLSearchParams({ connected: slug });
   if (secretWarning) qs.set('secretWarning', secretWarning.slice(0, 140));
-  return Response.redirect(`${origin}/channels/add?${qs}`, 302);
+  return Response.redirect(`${origin}/accounts?${qs}`, 302);
 }

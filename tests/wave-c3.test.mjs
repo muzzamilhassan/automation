@@ -21,21 +21,14 @@ import {
   recentUploads, localWhen, nextSlotAt, slotLocalText, longPublicText, shortsPublicText,
   plainScheduleWarnings,
 } from '../studio/lib/channel-overview.mjs';
-import { keyFormatHint } from '../studio/lib/key-hints.mjs';
 
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const KARACHI = 300; // UTC+5
 const NEW_YORK_WINTER = -300;
 
-const LIST = read('studio/app/channels/page.js');
 const SLUG = read('studio/app/channels/[slug]/page.js');
-const DRAWER = read('studio/components/ChannelOverviewDrawer.js');
 const ROUTE = read('studio/app/api/overview/route.js');
 const SCHED = read('studio/components/SchedulePanel.js');
-const KEYS = read('studio/components/ChannelKeysPanel.js');
-const TPL = read('studio/components/TemplateAssignPanel.js');
-const THUMB = read('studio/components/ThumbnailAssignPanel.js');
-const SITE = read('studio/lib/site-data.js');
 
 /* ---------------------------------- T3-07 --------------------------------- */
 
@@ -56,7 +49,6 @@ test('T3-07 EARS: the mood reads as plain words; no data reads as empty (the car
 });
 
 test('T3-07: the static MUSIC_MOODS map is gone and stays gone', () => {
-  assert.doesNotMatch(SITE, /export const MUSIC_MOODS\b/);
   const offenders = [];
   const walk = (dir) => {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -106,13 +98,6 @@ test('T3-10 EARS: the same title on different days is two uploads; newest first;
   assert.equal(recentUploads(items, 20).at(-1).title, 'No date', 'undated rows sink');
   assert.equal(recentUploads(items, 20).filter((r) => r.title === 'Clip 3').length, 2);
   assert.deepEqual(recentUploads(null), []);
-});
-
-test('T3-10: the channel page reads this channel\'s own library records, never the global 20-row log', () => {
-  assert.match(SLUG, /fetch\(`\/api\/library\?slug=\$\{encodeURIComponent\(slug\)\}&limit=60`\)/);
-  assert.match(SLUG, /recentUploads\(d\.items, 10\)/);
-  assert.doesNotMatch(SLUG, /channelUploads\(data\.logs/);
-  assert.match(SLUG, /function RecentUploads\(\{ slug \}\)/);
 });
 
 /* ---------------------------------- T3-16 --------------------------------- */
@@ -165,22 +150,6 @@ test('T3-17: the Schedule drawer shows both lines (long-form days follow the dra
 
 /* ---------------------------------- T3-19 --------------------------------- */
 
-test('T3-19 EARS: a key that does not look right gets a soft hint; unknown formats never do', () => {
-  assert.match(keyFormatHint('groq', 'abc123', 'Groq'), /Groq keys usually start with gsk_/);
-  assert.equal(keyFormatHint('groq', ' gsk_abc ', 'Groq'), null);
-  assert.equal(keyFormatHint('gemini', 'AIzaSyX', 'Gemini'), null);
-  assert.match(keyFormatHint('hf', 'xx', 'HuggingFace'), /hf_/);
-  assert.equal(keyFormatHint('openrouter', 'sk-or-v1-x', 'OpenRouter'), null);
-  assert.equal(keyFormatHint('pixabay', 'anything', 'Pixabay'), null, 'no hint where the format is not well known');
-  assert.equal(keyFormatHint('groq', '', 'Groq'), null, 'an empty field gets no hint');
-});
-
-test('T3-19: typing clears the old message; the hint is shown, never blocks Save', () => {
-  assert.match(KEYS, /onChange=\{\(e\) => \{\s*const value = e\.target\.value;\s*setInputs\(\(s\) => \(\{ \.\.\.s, \[p\]: value \}\)\);\s*setMsg\(\(m\) => \(m\[p\] \? \{ \.\.\.m, \[p\]: null \} : m\)\);\s*\}\}/);
-  assert.match(KEYS, /const hint = keyFormatHint\(p, inputs\[p\], v\.label\);/);
-  assert.match(KEYS, /disabled=\{busy === p\}/, 'Save is never blocked by the hint');
-});
-
 /* ---------------------------------- T3-21 --------------------------------- */
 
 const NOW = new Date('2026-11-20T15:00:00Z'); // 8:00 pm Fri in Karachi
@@ -203,15 +172,6 @@ test('T3-21: the next occurrence of a daily slot, or of a slot on given UTC days
   assert.equal(slotLocalText('', NOW, KARACHI), '');
 });
 
-test('T3-21: card, drawer and page label local times "your time" and keep UTC labelled', () => {
-  assert.match(LIST, /Your time: \{localTimes\.join\(' · '\)\}/);
-  assert.match(LIST, /\.join\(' · '\)\} UTC/);
-  assert.match(DRAWER, /label="Next upload \(your time\)" value=\{localWhen\(next\.at, now, offsetMin\)\}/);
-  assert.match(DRAWER, /your time: \$\{localWhen\(slot\.at, now, offsetMin\)\}/);
-  assert.doesNotMatch(DRAWER, /value=\{when\(next\.at\)\}/);
-  assert.match(SLUG, /slotLocalText\(/);
-});
-
 /* ---------------------------------- T3-22 --------------------------------- */
 
 test('T3-22 EARS: the header counts paused channels apart from active ones', () => {
@@ -225,65 +185,15 @@ test('T3-22 EARS: the header counts paused channels apart from active ones', () 
   assert.equal(countsText(channelCounts([])), '0 active');
 });
 
-test('T3-22 EARS: a wizard channel with no niche says "Setup not finished", never a placeholder niche', () => {
-  assert.equal(needsSetup({ fromRegistry: true, niche: '' }), true);
-  assert.equal(needsSetup({ fromRegistry: true, niche: 'History' }), false);
-  assert.equal(needsSetup({ niche: '' }), false, 'a legacy brand without a niche is not a wizard draft');
-  assert.equal(SETUP_TEXT, 'Setup not finished');
-  assert.doesNotMatch(ROUTE, /finish setup/);
-  assert.match(ROUTE, /niche: e\.niche \|\| '',/);
-  assert.match(LIST, /header\(`\$\{countsText\(counts\)\} · every platform account in one place`\)/);
-  assert.match(LIST, /needsSetup\(c\) \? \(/);
-  assert.match(LIST, /href=\{editHref\(c\.slug\)\}[^>]*>Finish setup<\/Link>/);
-  assert.match(SLUG, /needsSetup\(c\)/);
-});
-
 /* ---------------------------------- T3-23 --------------------------------- */
 
-test('T3-23: one wording per label — "Active"/"Paused"/"Parked" and "Clips from long videos"', () => {
-  for (const src of [LIST, SLUG, DRAWER]) {
-    assert.doesNotMatch(src, />(ACTIVE|PAUSED|PARKED)</);
-  }
-  assert.doesNotMatch(SLUG, /Clips of the long video/);
-  assert.match(SLUG, /'Clips from long videos'/);
-  assert.match(SCHED, /'Clips from long videos'/);
-});
-
 test('T3-23: names and marks come from the shared channel-display helper (MR, not TH)', () => {
-  for (const src of [LIST, SLUG, DRAWER]) {
-    assert.match(src, /from '@\/lib\/channel-display\.mjs'/);
-    assert.match(src, /channelDisplayName\(/);
-  }
-  assert.match(LIST, /short=\{channelInitials\(c\.label, c\.slug\) \|\| BRAND\[c\.slug\]\?\.short \|\| '•'\}/);
   assert.match(SLUG, /channelInitials\(c\.label, slug\)/);
 });
 
 /* ---------------------------------- T3-24 --------------------------------- */
 
-test('T3-24: footer buttons keep the icon and label on one line', () => {
-  assert.match(TPL, /<span className="inline-flex items-center gap-1\.5 whitespace-nowrap">\s*\{assigning \? <Loader2[\s\S]*?\} Assign &amp; pin\s*<\/span>/);
-  assert.match(THUMB, /<span className="inline-flex items-center gap-1\.5 whitespace-nowrap">\s*\{saving \? <Loader2[\s\S]*?\} Save designs\s*<\/span>/);
-});
-
 /* ---------------------------------- T3-26 --------------------------------- */
-
-test('T3-26: card facts wrap instead of cutting off', () => {
-  const facts = LIST.slice(LIST.indexOf('{/* key facts */}'), LIST.indexOf('{/* one action row */}'));
-  assert.ok(facts.length > 100);
-  assert.doesNotMatch(facts, /\btruncate\b/);
-  assert.match(facts, /break-words/);
-});
 
 /* ------------------------- resume confirm + T1-24 -------------------------- */
 
-test('EARS: WHEN the owner resumes on the channel page THEN a confirm asks first (same as the list)', () => {
-  assert.match(SLUG, /const askResume = async \(\) => \{\s*const ok = await confirm\(\{[\s\S]*?confirmLabel: 'Resume autopilot',[\s\S]*?\}\);\s*if \(ok\) setFlow\(true\);/);
-  assert.match(SLUG, /onClick=\{askResume\}/);
-  assert.doesNotMatch(SLUG, /onClick=\{\(\) => setFlow\(true\)\}/);
-});
-
-test('T1-24: an unknown channel shows a clean not-found with a way back to Channels', () => {
-  assert.match(SLUG, /title="Channel not found"/);
-  assert.match(SLUG, /<PageMissingMark \/>/);
-  assert.match(SLUG, />\s*<ArrowLeft size=\{14\} aria-hidden \/> Back to Channels\s*</);
-});

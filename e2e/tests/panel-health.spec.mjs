@@ -2,7 +2,7 @@
 // no failed API call, and every channel's 7-item readiness is reported. Changes nothing.
 import { test, expect } from '@playwright/test';
 
-const PAGES = ['/', '/channels', '/templates', '/review', '/warnings', '/videos', '/calendar', '/thumbs', '/analytics', '/tasks', '/runs', '/providers', '/settings'];
+const PAGES = ['/', '/accounts', '/review', '/svc-admin'];
 
 for (const p of PAGES) {
   test(`page ${p} opens signed in, without errors`, async ({ page }, info) => {
@@ -41,33 +41,35 @@ test('every channel: the 7 things it needs before it may publish', async ({ page
   expect(rows.length, 'at least one channel').toBeGreaterThan(0);
 });
 
-test('the template list offers Editorial Deck (deployed + synced)', async ({ page }, info) => {
-  const r = await page.request.get('/api/templates');
-  expect(r.ok(), 'templates API').toBeTruthy();
-  const body = await r.json();
-  const list = JSON.stringify(body);
-  await info.attach('templates.json', { body: JSON.stringify(body, null, 2).slice(0, 200_000), contentType: 'application/json' });
-  expect(list, 'editorial-deck is in the live template list').toContain('editorial-deck');
-  await page.goto('/templates');
-  await expect(page.getByText('Editorial Deck').first()).toBeVisible();
-  await info.attach('templates-page.png', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+test('the calendar shows every channel, straight from YouTube', async ({ page }) => {
+  const cal = await (await page.request.get('/api/calendar')).json();
+  const kinds = {};
+  for (const it of cal.items || []) kinds[it.kind] = (kinds[it.kind] || 0) + 1;
+  console.log(`[calendar] ${cal.channels?.length} channels, ${JSON.stringify(kinds)}, YouTube silent for: ${(cal.offline || []).join(', ') || 'none'}`);
+  expect(cal.channels?.length, 'channels').toBeGreaterThan(0);
+  expect(cal.offline || [], 'channels YouTube did not answer for').toEqual([]);
+  expect((cal.items || []).filter((i) => i.kind === 'published').every((i) => i.url && i.studioUrl), 'every video has its links').toBeTruthy();
 });
 
-test('Editorial Deck has its gallery preview (poster + video)', async ({ page }, info) => {
-  const r = await page.request.get('/api/template-previews');
-  expect(r.ok(), 'previews API').toBeTruthy();
-  const body = JSON.stringify(await r.json());
-  expect(body, 'a stored preview for editorial-deck').toContain('editorial-deck');
-  await page.goto('/channels/yt-bot');
-  await page.getByRole('button', { name: /^Templates\b/ }).first().click();
-  const card = page.getByRole('dialog').locator('article').filter({ hasText: 'Editorial Deck' }).first();
-  await expect(card).toBeVisible({ timeout: 30_000 });
-  await expect(card.getByText('Preview not rendered yet')).toHaveCount(0);
-  await expect(card.locator('img, video').first()).toBeVisible();
-  await info.attach('editorial-card.png', { body: await card.screenshot(), contentType: 'image/png' });
+test('every channel page opens with its platforms, calendar and upload times', async ({ page }) => {
+  test.setTimeout(150_000);
+  const { channels } = await (await page.request.get('/api/calendar')).json();
+  for (const c of channels) {
+    await page.goto(`/channels/${c.slug}`);
+    await expect(page.getByRole('list', { name: 'Platforms' }).getByRole('listitem'), c.slug).toHaveCount(5, { timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /^Today/ }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Upload times' })).toBeVisible();
+  }
 });
 
-test('Today never says "Waiting for your OK" unless a script really waits at Review', async ({ page }, info) => {
+test('old addresses land on a page that stayed', async ({ page }) => {
+  for (const [from, to] of [['/calendar', '/'], ['/channels', '/'], ['/videos', '/'], ['/settings', '/accounts'], ['/channels/add', '/accounts'], ['/studio', '/review']]) {
+    await page.goto(from, { waitUntil: 'domcontentloaded' });
+    expect(new URL(page.url()).pathname, from).toBe(to);
+  }
+});
+
+test('the daily status never says "Waiting for your OK" unless a script really waits at Review', async ({ page }, info) => {
   const st = await (await page.request.get('/api/stations')).json();
   const review = await (await page.request.get('/api/review')).json();
   const waiting = new Set((review.scripts || []).map((s) => s.channel_id));

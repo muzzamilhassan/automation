@@ -119,62 +119,7 @@ describe('P4 — Resume is refused while not ready (server)', () => {
     assert.match(start, /if \(startCheck\.ready\) \{\n\s*entry\.autopilot = true;/);
     assert.match(start, /autopilotBlocked = \{ done: startCheck\.done, total: startCheck\.total, missing: missingLabels\(startCheck\) \};/);
     assert.match(PROFILE, /\.\.\.\(autopilotBlocked \? \{ autopilotBlocked \} : \{\}\)/);
-    const PAGE = read('studio/app/channels/add/page.js');
-    assert.match(PAGE, /setStarted\(start === true && !d\.autopilotBlocked\);/);
-    assert.match(PAGE, /Not ready to publish yet/);
   });
-});
-
-describe('P5 — the panel shows it and blocks Resume (client)', () => {
-  const LIST = read('studio/app/channels/page.js');
-  const PAGE = read('studio/app/channels/[slug]/page.js');
-  const DRAWER = read('studio/components/ChannelOverviewDrawer.js');
-  const CHECK = read('studio/components/ReadinessChecklist.js');
-  const HOOK = read('studio/components/use-readiness.js');
-
-  test('one hook reads /api/channels/readiness (all channels or one)', () => {
-    assert.match(HOOK, /fetch\(slug \? `\/api\/channels\/readiness\?slug=\$\{encodeURIComponent\(slug\)\}` : '\/api\/channels\/readiness'\)/);
-    assert.match(HOOK, /export function useReadiness\(slug\)/);
-  });
-
-  test('the checklist: "Ready to publish: N/7", ✓/✗ items, fixes open the right drawer or Edit profile', () => {
-    assert.match(CHECK, /Ready to publish: \{r\.done\}\/\{r\.total\}/);
-    assert.match(CHECK, /item\.href \? \(\n?\s*<Link href=\{item\.href\}/);
-    assert.match(CHECK, /canOpen\(item\.place\) \? \(\n?\s*<button type="button"[^>]*onClick=\{\(\) => onOpen\(item\.place\)\}/);
-    assert.match(CHECK, /Nothing publishes until all \{r\.total\} are done\./);
-    assert.match(CHECK, /export function ReadyChip\(/);
-    assert.match(CHECK, /`Ready \$\{r\.done\}\/\$\{r\.total\}`/);
-  });
-
-  test('Channels cards: a "Ready N/7" chip; Resume on a not-ready card opens the checklist instead', () => {
-    assert.match(LIST, /import \{ ReadyChip \} from '@\/components\/ReadinessChecklist';/);
-    assert.match(LIST, /import \{ useReadiness \} from '@\/components\/use-readiness';/);
-    assert.match(LIST, /const \{ bySlug: readiness, status: readinessStatus, reload: reloadReadiness \} = useReadiness\(\);/);
-    assert.match(LIST, /<ReadyChip r=\{readiness\[c\.slug\]\} className="shrink-0" \/>/);
-    assert.match(LIST, /const closeDrawer = useCallback\(\(\) => \{ setDrawer\(null\); reloadReadiness\(\); \}, \[reloadReadiness\]\);/);
-    assert.match(LIST, /notReady\n?\s*\? \{ key: 'flow', label: 'Resume autopilot — not ready', icon: Play, onSelect: blockedResume \}/);
-    assert.match(LIST, /if \(r\.status === 409\)/);
-  });
-
-  test('the overview drawer shows the checklist and opens drawers from it', () => {
-    assert.match(DRAWER, /import ReadinessChecklist from '@\/components\/ReadinessChecklist';/);
-    assert.match(DRAWER, /<ReadinessChecklist slug=\{channel\.slug\} r=\{readiness\}[^>]*onOpen=\{onManage\}/);
-    assert.match(LIST, /readiness=\{overviewRow \? readiness\[overviewRow\.slug\] : null\}/);
-  });
-
-  test('the channel page: checklist card + Resume locked until 7/7', () => {
-    assert.match(PAGE, /const \{ bySlug: readinessBySlug, status: readinessStatus, reload: reloadReadiness \} = useReadiness\(slug\);/);
-    assert.ok(PAGE.indexOf('useReadiness(slug)') < PAGE.indexOf('if (data === null || !meDone) return <PageSkeleton />;'), 'the hook runs before any early return');
-    assert.match(PAGE, /<ReadinessChecklist slug=\{slug\} r=\{readiness\}/);
-    assert.match(PAGE, /disabled=\{busy \|\| resumeLocked\}/);
-    assert.match(PAGE, /const resumeLocked = Boolean\(readiness && !readiness\.ready\);/);
-  });
-
-  test('hooks and state are declared before anything reads them (build safety)', () => {
-    assert.ok(PAGE.indexOf('useReadiness(slug)') < PAGE.indexOf('const resumeLocked'));
-    assert.ok(LIST.indexOf('useReadiness()') < LIST.indexOf('const toggleFlow'));
-  });
-
 });
 
 describe('P6 — the Schedule drawer edits the go-public times', () => {

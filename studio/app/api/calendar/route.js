@@ -20,6 +20,8 @@ import { brands, state, longformUploads } from '@/lib/data.mjs';
 import { db, dbReady } from '@/lib/db';
 import { deriveBrandList } from '@/lib/brand-list.mjs';
 import { buildLibrary } from '@/lib/library-view.mjs';
+import { channelVideos } from '@/lib/youtube-live';
+import { withYoutubeFacts } from '@/lib/youtube-videos.mjs';
 import { validateRange, addDays, dayOf, scheduleFor, expandSlots, mergeItems, laneOf } from '@/lib/calendar-view.mjs';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +54,7 @@ export async function GET(req) {
   const range = validateRange(sp.get('from') || monthStart, sp.get('to') || monthEnd);
   if (!range.ok) return Response.json({ ok: false, error: range.error }, { status: 400 });
   const { from, to } = range;
+  const only = sp.get('channel') || null; // one channel's own calendar
 
   const [regR, cadR, stR, lfR, intentsR, scriptsR] = await Promise.all([
     load(async () => {
@@ -83,7 +86,9 @@ export async function GET(req) {
   let legacy = {};
   try { legacy = brands() || {}; } catch { legacy = {}; }
   const registry = regR.ok && Array.isArray(regR.val) ? regR.val : [];
-  const channels = deriveBrandList(legacy, registry).map((c) => ({ slug: c.slug, name: c.label, accent: c.accent, short: c.short }));
+  const channels = deriveBrandList(legacy, registry)
+    .map((c) => ({ slug: c.slug, name: c.label, accent: c.accent, short: c.short }))
+    .filter((c) => !only || c.slug === only);
   const known = new Set(channels.map((c) => c.slug));
 
   const partial = [];
@@ -98,6 +103,14 @@ export async function GET(req) {
   if (!channels.length || nothing) {
     return Response.json({ ok: false, error: "Couldn't read the calendar right now.", partial }, { status: 503 });
   }
+
+  // 0. YouTube itself, channel by channel (PC1): the truth about what is public,
+  //    private or scheduled. A channel that doesn't answer keeps our own records
+  //    (PC3) and is named in `offline`.
+  const live = await Promise.all(channels.map((c) => load(() => channelVideos(c.slug), { emptyIsFailure: false })));
+  const liveRows = channels.flatMap((c, i) => (live[i].ok ? live[i].val.map((v) => ({ ...v, channel: c.slug })) : []));
+  const offline = channels.filter((_, i) => !live[i].ok).map((c) => c.slug);
+  const useRecords = new Set(offline);
 
   // 1. videos the Library knows (titles + go-public times)
   const library = buildLibrary({ state: stR.val || {}, longform: lfR.val || {}, now: now.getTime() });
@@ -136,10 +149,13 @@ export async function GET(req) {
     }
   }
 
-  const items = mergeItems(
-    { published: [...videoRows, ...scriptRows, ...intentRows], waiting, slots },
+  // a script whose video is already on YouTube isn't waiting any more
+  const uploadedTitles = new Set(liveRows.map((v) => `${v.channel}|${v.title.trim().toLowerCase()}`));
+  const stillWaiting = waiting.filter((w) => !w.title || !uploadedTitles.has(`${w.channel}|${w.title.trim().toLowerCase()}`));
+  const items = withYoutubeFacts(mergeItems(
+    { published: [...liveRows, ...[...videoRows, ...scriptRows, ...intentRows].filter((r) => useRecords.has(r.channel))], waiting: stillWaiting, slots },
     { now: now.getTime() },
-  ).filter((it) => known.has(it.channel) && it.date >= from && it.date <= to);
+  ), liveRows, now.getTime()).filter((it) => known.has(it.channel) && it.date >= from && it.date <= to);
 
   return Response.json({
     ok: true,
@@ -148,6 +164,7 @@ export async function GET(req) {
     channels,
     items,
     fetchedAt: now.toISOString(),
+    ...(offline.length ? { offline } : {}),
     ...(partial.length ? { partial } : {}),
   });
 }

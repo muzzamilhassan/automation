@@ -65,18 +65,7 @@ test('N4: templateDisplayName is THE rule — data first, family name only for t
 test('N5: every surface shows the ONE name — no family-name or raw-id titles', () => {
   const gallery = read('studio/lib/templates-gallery.mjs');
   assert.match(gallery, /name: str\(t\.name\) \|\| humanizeId\(t\.templateId\)/, 'the gallery uses the loader name');
-  const panel = read('studio/components/TemplateAssignPanel.js');
-  const picker = read('studio/components/wizard/TemplatePicker.js');
-  const page = read('studio/app/templates/page.js');
-  for (const [file, src] of [['TemplateAssignPanel', panel], ['TemplatePicker', picker], ['gallery page', page]]) {
-    assert.doesNotMatch(src, /catalog\??\.name/, `${file}: never the family (catalog) name as a template title`);
-  }
-  assert.doesNotMatch(panel, /sharedNames/, 'the raw-id disambiguator is gone (names are unique)');
-  assert.doesNotMatch(panel, /— \$\{t\.templateId\}/, 'no raw ids in card titles');
-  assert.doesNotMatch(panel, /title: `Unassign "\$\{tid\}"\?`/, 'the unassign confirm names the template, not its id');
   // wizard + drawer render t.name
-  assert.match(picker, /\{t\.name\}/);
-  assert.match(panel, /\{t\.name\}/);
 });
 
 test('N6: the Assigned box shows the exact template name and the version the next video uses (T3-13)', () => {
@@ -99,8 +88,4 @@ test('N6: the Assigned box shows the exact template name and the version the nex
     { name: 'X', registry: { version: '2.0.0', changelog: [{ version: '1.0.0' }, { version: '1.4.0' }, { version: '2.0.0' }] } });
   assert.equal(m.version, '1.4.0');
   assert.equal(m.majorUpdate, 2);
-  const panel = read('studio/components/TemplateAssignPanel.js');
-  assert.match(panel, /assignmentSummary\(a, t\)/, 'the drawer uses the tested summary');
-  assert.match(panel, /v\{s\.version\}/);
-  assert.doesNotMatch(panel, /v\{a\.pinned_version\} · major/, 'the stale assign-time version is no longer the headline');
 });

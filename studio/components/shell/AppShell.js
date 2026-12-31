@@ -4,45 +4,22 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import {
-  Menu,
-  X,
-  Search,
-  Bell,
-  Sun,
-  Moon,
-  ChevronsLeft,
-  ChevronsRight,
-  ChevronRight,
-  AlertTriangle,
-  Info,
-  OctagonAlert,
-  LogOut,
-  ArrowRight,
-  CircleHelp,
-} from 'lucide-react';
+import { Menu, X, Sun, Moon, ChevronsLeft, ChevronsRight, ChevronRight, LogOut } from 'lucide-react';
+import { UserSwitch } from '@phosphor-icons/react';
 import { NAV, ALL_NAV_ITEMS, MENU_ITEMS, navSectionFor } from './nav';
-import CommandPalette from './CommandPalette';
 import PocketBar from './PocketBar';
 import NavProgress from './NavProgress';
 import { ConfirmProvider } from '@/components/ConfirmDialog';
 import { useBrands } from '@/components/use-brands';
-import { useOpenWarnings } from '@/components/use-open-warnings';
-import { needsYou } from '@/lib/notify-policy.mjs';
 import { useMe, initialsOf } from '@/components/use-me';
-// #126 (S-2): the bell's alert rows come from /api/warnings — the static
-// hand-written September alerts are deleted from site-data.
 import { cn } from '@/lib/utils';
 import { buildBreadcrumbs, notFoundCrumbs, phoneCrumbs, tabTitle } from '@/lib/breadcrumbs.mjs';
 // Live fix wave C1 (T1-28): one display rule for channel names + initials.
 import { channelDisplayName, displayChannel } from '@/lib/channel-display.mjs';
-import { severityWord } from '@/lib/severity-words.mjs';
 import { usePageMissing, useHydrated } from './page-missing';
 import { isBarePath, signedOutLoginUrl } from '@/lib/safe-next.mjs';
 import { placePopover } from '@/lib/popover-place.mjs';
-import { shortcutLabel } from '@/lib/palette-rank.mjs';
 import { ButtonUtility } from '@/components/untitledui/base/buttons/button-utility';
-import { Badge, } from '@/components/untitledui/base/badges/badges';
 import { BrandMark } from '@/components/ui';
 import QuarryMark from './QuarryMark';
 
@@ -62,17 +39,6 @@ function ThemeToggle() {
       aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}
     />
   );
-}
-
-// Live fix wave B3 (T1-22): "Ctrl K" on Windows/Linux, "⌘K" on Mac. Starts
-// as Ctrl K on the server and the first client render, then reads the device.
-function ShortcutHint() {
-  const [label, setLabel] = useState('Ctrl K');
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setLabel(shortcutLabel(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)));
-    return () => cancelAnimationFrame(id);
-  }, []);
-  return <span className="ml-auto font-mono t-10 text-fg-quaternary border border-border-tertiary rounded px-1 py-px">{label}</span>;
 }
 
 // Live fix wave B3 (T1-04/T1-05): the topbar's popovers render in a portal on
@@ -139,88 +105,19 @@ function HeaderPopover({ open, anchorRef, onClose, width, label, children }) {
   );
 }
 
-function Notifications({ open, onClose, warnings }) {
-  const SEV_ICON = { blocking: OctagonAlert, action_required: AlertTriangle, warning: AlertTriangle, advisory: Info, informational: Info };
-  const SEV_COLOR = { blocking: 'text-error-primary', action_required: 'text-warning-primary', warning: 'text-warning-primary', advisory: 'text-fg-tertiary', informational: 'text-fg-tertiary' };
-  if (!open) return null;
-  const ICONS = { bad: OctagonAlert, warn: AlertTriangle, info: Info };
-  const COLOR = { bad: 'text-error-primary', warn: 'text-warning-primary', info: 'text-fg-tertiary' };
-  // #126 (S-2): real open warnings from /api/warnings — never hand-written rows
-  const rows = warnings.rows || [];
-  // Live fix wave A4 (T2-02): THE one count — alerts + scripts awaiting
-  // approval (needsYou), the same number as home, /tasks and /warnings.
-  const need = needsYou({ rows, awaiting: warnings.awaiting || 0 });
-  const shown = need.approvals ? rows.filter((g) => !['review_hold', 'review_timeout'].includes(g.code)) : rows;
-  // the frame (border, shadow, placement, click-away, Escape) is HeaderPopover's
-  return (
-    <>
-        <div className="flex items-center justify-between px-4 py-3 border-b border-border-tertiary">
-          <span className="text-sm font-semibold text-fg-primary">Alerts</span>
-          {warnings.canSee ? <Badge color={need.count ? 'warning' : 'success'} size="sm">{need.count} need you</Badge> : null}
-        </div>
-        <div className="max-h-[320px] overflow-y-auto">
-          {/* Live fix wave A1 (T1-02): only a SUCCESSFUL check may say "nothing
-              needs attention" — a failed check is "status unknown" + Retry. */}
-          {warnings.status === 'error' ? (
-            <div className="px-4 py-6 text-center">
-              <p className="t-12 font-semibold text-fg-primary">Can&apos;t check alerts right now — status unknown</p>
-              <button type="button" className="btn btn-outline btn-sm mt-3" onClick={() => warnings.retry?.()}>
-                Retry
-              </button>
-            </div>
-          ) : warnings.status === 'loading' ? (
-            <div className="px-4 py-6 text-center">
-              <p className="t-12 text-fg-tertiary">Checking alerts…</p>
-            </div>
-          ) : warnings.status === 'forbidden' ? (
-            <div className="px-4 py-6 text-center">
-              <p className="t-12 text-fg-tertiary">Alerts are an owner/staff surface.</p>
-            </div>
-          ) : need.count === 0 ? (
-            <div className="px-4 py-6 text-center">
-              <p className="t-12 font-semibold text-fg-primary">Nothing needs attention</p>
-              <p className="t-11 text-fg-tertiary mt-1">All checks are quiet — no open alerts.</p>
-            </div>
-          ) : [need.approvals ? (
-            <Link key="approvals" href="/review" onClick={onClose} className="flex gap-3 px-4 py-3 border-b border-border-tertiary hover:bg-bg-secondary transition-colors">
-              <Info size={15} className="shrink-0 mt-0.5 text-accent" />
-              <span className="block t-12 font-semibold text-fg-primary">{need.approvals} script{need.approvals === 1 ? '' : 's'} waiting for your approval</span>
-            </Link>
-          ) : null, ...shown.map((w) => {
-            const Icon = SEV_ICON[w.severity] || Info;
-            return (
-              <Link key={w.id} href="/warnings" onClick={onClose} className="flex gap-3 px-4 py-3 border-b border-border-tertiary last:border-0 hover:bg-bg-secondary transition-colors">
-                <Icon size={15} className={cn('shrink-0 mt-0.5', SEV_COLOR[w.severity] || COLOR.info)} />
-                <span className="min-w-0">
-                  <span className="block t-12 font-semibold text-fg-primary">{w.title}</span>
-                  <span className="block t-11 text-fg-tertiary mt-0.5 truncate">{severityWord(w.severity)}{w.channel_id ? `, ${warnings.names?.[w.channel_id] || w.channel_id}` : ''}</span>
-                </span>
-              </Link>
-            );
-          })]}
-        </div>
-        {warnings.canSee ? (
-          <Link href="/warnings" onClick={onClose} className="flex items-center gap-1 px-4 py-2.5 border-t border-border-tertiary t-11 text-accent hover:underline">
-            See all alerts <ArrowRight size={12} aria-hidden />
-          </Link>
-        ) : null}
-    </>
-  );
-}
-
 /* 10-15 DREAMS CONVERSION: dark sidebar with custom links (replaces the UUI
    NavList so the always-dark palette is fully controlled). */
-function NavGroups({ collapsed, onNavigate, channels }) {
+function NavGroups({ collapsed, onNavigate, channels, role }) {
   const pathname = usePathname();
+  // Gmail accounts is the owner's page (the server refuses anyone else)
+  const groups = NAV.map((g) => ({ ...g, items: g.items.filter((i) => !i.ownerOnly || role !== 'staff') }));
   return (
     <nav className="flex-1 overflow-y-auto pb-4 px-2.5">
-      {NAV.map((g) => (
+      {groups.map((g) => (
         <div key={g.group} className="mb-2">
           {collapsed ? (
             <div className="mx-2 my-2 h-px bg-white/10" />
-          ) : (
-            <div className="qs-side-group">{g.group}</div>
-          )}
+          ) : null}
           <div className={cn('space-y-0.5', collapsed && 'qs-rail')}>
             {g.items.map((i) => {
               const active = navSectionFor(pathname)?.href === i.href;
@@ -245,12 +142,7 @@ function NavGroups({ collapsed, onNavigate, channels }) {
       {/* Channels Section — live from /api/brands (#125 S-11) */}
       <div className="mt-3 pt-3 border-t border-white/10">
         {!collapsed ? (
-          <div className="qs-side-group flex items-center justify-between">
-            <span>Channels</span>
-            <Link href="/channels" className="text-[#83999d] hover:text-white inline-flex items-center">
-              See all
-            </Link>
-          </div>
+          <div className="qs-side-group">Channels</div>
         ) : null}
         <div className={cn('space-y-1', collapsed && 'flex flex-col items-center gap-1.5')}>
           {channels.map((p) => (
@@ -302,11 +194,6 @@ export default function AppShell({ children }) {
 function ShellFrame({ children }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  // #126 (S-2): real open warnings — badge hides for clients/failures, never a fake number.
-  // Owner rule (feedback round 1): the bell is the ONLY shell surface that shows them.
-  const { rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry } = useOpenWarnings();
   const me = useMe();
   // #125 (S-11): the sidebar's channel list is LIVE — /api/brands replaces
   // the old hardcoded list; nothing renders until it loads. The same names
@@ -324,24 +211,9 @@ function ShellFrame({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   // Live fix wave B3: triggers the popovers anchor to + where focus returns
-  const bellRef = useRef(null);
   const avatarRef = useRef(null);
   const menuBtnRef = useRef(null);
   const drawerRef = useRef(null);
-  // Live fix wave A4 (T2-02): scripts awaiting approval join the bell's count
-  // (needsYou) so the badge, home, /tasks and /warnings show ONE number.
-  const [awaiting, setAwaiting] = useState(0);
-  useEffect(() => {
-    if (!warningsCanSee) return undefined;
-    let alive = true;
-    fetch('/api/review')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => { if (alive && d) setAwaiting(Array.isArray(d.scripts) ? d.scripts.length : 0); })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [warningsCanSee, pathname]);
-  const bellCount = needsYou({ rows: openWarningRows, awaiting }).count;
-
   useEffect(() => {
     try {
       setCollapsed(localStorage.getItem('qs-sidebar') === '1');
@@ -352,16 +224,6 @@ function ShellFrame({ children }) {
       localStorage.setItem('qs-sidebar', collapsed ? '1' : '0');
     } catch {}
   }, [collapsed]);
-  useEffect(() => {
-    const onKey = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setPaletteOpen((o) => !o);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
   useEffect(() => setMobileOpen(false), [pathname]);
 
   // Live fix wave B3 (T1-21): Escape closes the phone menu and focus goes back
@@ -403,6 +265,12 @@ function ShellFrame({ children }) {
   // Bare pages — no sidebar, no topbar: login, the public /proof sales page,
   // and the DFY client workspace (it has its own minimal chrome).
 
+  // Another Gmail in the same panel (PC6): Google's own account chooser.
+  const switchGmail = async () => {
+    const d = await fetch('/api/auth/google/start').then((r) => r.json()).catch(() => null);
+    if (d?.url) window.location.assign(d.url);
+  };
+
   const logout = async () => {
     setLoggingOut(true);
     try {
@@ -413,7 +281,9 @@ function ShellFrame({ children }) {
 
   // Feedback round 1 (C): full, clickable trail on every page at every width.
   const channelNames = Object.fromEntries(Object.entries(bySlug).map(([slug, c]) => [slug, channelDisplayName(c.label, slug)]));
-  const crumbs = pageMissing ? notFoundCrumbs() : buildBreadcrumbs(pathname, { items: ALL_NAV_ITEMS, menu: MENU_ITEMS, channelNames });
+  const crumbs = pageMissing ? notFoundCrumbs() : buildBreadcrumbs(pathname, { items: ALL_NAV_ITEMS, menu: MENU_ITEMS, channelNames })
+    // a channel page sits under the calendar: there is no list page any more
+    .map((c) => (c.href === '/channels' ? { label: 'Calendar', href: '/', current: false } : c));
   const showCrumbs = hydrated || !crumbs.some((c) => c.guessed);
   // Live fix wave C1 (T1-25): every page its own tab title, from its crumb.
   const tabLabel = tabTitle(crumbs);
@@ -434,7 +304,7 @@ function ShellFrame({ children }) {
   const sidebarInner = (collapsedState, isMobile = false) => (
     <>
       <Brand collapsed={collapsedState && !isMobile} />
-      <NavGroups collapsed={collapsedState && !isMobile} onNavigate={() => setMobileOpen(false)} channels={sideChannels} />
+      <NavGroups collapsed={collapsedState && !isMobile} onNavigate={() => setMobileOpen(false)} channels={sideChannels} role={me?.role} />
       <div className={cn('qs-side-foot p-3 shrink-0', collapsedState && !isMobile ? 'flex flex-col items-center gap-2' : 'flex items-center justify-between')}>
 
         {!isMobile ? (
@@ -503,41 +373,6 @@ function ShellFrame({ children }) {
               </ol>
             </nav>
 
-            <button
-              onClick={() => setPaletteOpen(true)}
-              className="hidden sm:flex shrink-0 items-center gap-2 h-9 pl-3 pr-2 rounded-lg border border-line bg-surface text-fg-quaternary hover:text-fg-tertiary transition-colors"
-              style={{ width: 230 }}
-            >
-              <Search size={14} />
-              <span className="t-12">Search</span>
-              <ShortcutHint />
-            </button>
-            <button className="sm:hidden icon-btn shrink-0" onClick={() => setPaletteOpen(true)} aria-label="Search">
-              <Search size={15.5} />
-            </button>
-
-            {/* The bell: one of the only two places real problems show (the other is /warnings). Never hidden, never squeezed. */}
-            <div ref={bellRef} className="relative shrink-0">
-              <ButtonUtility
-                size="sm"
-                color="tertiary"
-                tooltip="Alerts"
-                icon={Bell}
-                onClick={() => setNotifOpen((o) => !o)}
-                aria-label="Alerts"
-              />
-              {warnStatus === 'error' ? (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold flex items-center justify-center bg-bg-tertiary text-fg-tertiary pointer-events-none" title="Can't check alerts — status unknown"><CircleHelp size={10} aria-label="Alerts status unknown" /></span>
-              ) : warningsCanSee && bellCount ? (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9.5px] font-bold flex items-center justify-center bg-error-solid text-white pointer-events-none">
-                  {bellCount}
-                </span>
-              ) : null}
-              <HeaderPopover open={notifOpen} anchorRef={bellRef} onClose={() => setNotifOpen(false)} width={340} label="Alerts">
-                <Notifications open={notifOpen} onClose={() => setNotifOpen(false)} warnings={{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry, awaiting, names: channelNames }} />
-              </HeaderPopover>
-            </div>
-
             <div className="shrink-0">
               <ThemeToggle />
             </div>
@@ -550,15 +385,18 @@ function ShellFrame({ children }) {
                 onClick={() => setUserOpen((o) => !o)}
                 aria-label="Account menu"
                 aria-expanded={userOpen}
-                title={me ? `${me.name || me.email} — ${me.role}` : "Account menu"}
+                title={me ? `${me.name || me.email}` : "Account menu"}
               >
                 {me ? initialsOf(me.name, me.email) : '··'}
               </button>
               <HeaderPopover open={userOpen} anchorRef={avatarRef} onClose={() => setUserOpen(false)} width={220} label="Account">
                 <div className="px-4 py-3 border-b border-border-tertiary">
                   <p className="t-12 font-semibold text-fg-primary break-words">{me?.name || me?.email || 'Signed in'}</p>
-                  <p className="t-11 text-fg-quaternary mt-0.5 break-words">{me?.email || ''}{me?.role ? ` · ${me.role}` : ''}</p>
+                  <p className="t-11 text-fg-quaternary mt-0.5 break-words">{me?.email || ''}</p>
                 </div>
+                <button onClick={switchGmail} className="w-full flex items-center gap-2.5 px-4 py-2.5 t-12 font-semibold text-ink transition-colors hover:bg-bg-secondary">
+                  <UserSwitch size={15} weight="bold" aria-hidden /> Switch Gmail
+                </button>
                 <button
                   onClick={logout}
                   disabled={loggingOut}
@@ -582,8 +420,7 @@ function ShellFrame({ children }) {
         </main>
       </div>
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
-      <PocketBar onMore={() => setMobileOpen(true)} />
+      <PocketBar onMore={() => setMobileOpen(true)} role={me?.role} />
     </div>
     </ConfirmProvider>
   );

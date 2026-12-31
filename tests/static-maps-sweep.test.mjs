@@ -75,14 +75,6 @@ test('#125 R4: sidebar is live — PINNED_CHANNELS symbol gone from the shell', 
 
 // ---- R5: thumbs ----
 
-test('#125 R5: thumbs page — no DEFAULT_CHANNELS, no invented title, honest empty state', () => {
-  const src = read('studio/app/thumbs/page.js');
-  assert.ok(!src.includes('DEFAULT_CHANNELS'), 'the 16-brand fallback list is deleted');
-  assert.ok(!src.includes('Why Your Budget Is Secretly Killing Your Wealth'), 'the invented sample title is gone');
-  assert.match(src, /const \[channels, setChannels\] = useState\(\[\]\)/);
-  assert.match(src, /setChannels\(\[\]\).*never fake channels/s, 'error path keeps the honest empty state');
-});
-
 // ---- R6: BRAND_META is extinct repo-wide ----
 
 test('#125 R6: zero BRAND_META references anywhere in studio/ (sentinel)', () => {
@@ -98,19 +90,6 @@ test('#125 R6: zero BRAND_META references anywhere in studio/ (sentinel)', () =>
   walk('studio/components');
   walk('studio/lib');
   assert.deepEqual(offenders, [], 'BRAND_META must stay extinct (pages use useBrands now)');
-});
-
-test('#125: the 8 pages + shell use the live hook; thumbs reads overview directly (by design)', () => {
-  for (const p of [
-    'studio/app/analytics/page.js', 'studio/app/channels/page.js',
-    'studio/app/videos/page.js', 'studio/app/page.js',
-  ]) {
-    const src = read(p);
-    assert.match(src, /useBrands/, p);
-    // every swapped page kept a sane fallback in its mark lookups
-    if (src.includes('BRAND[')) assert.match(src, /\|\| ['"]•['"]|var\(--faint\)|var\(--accent\)/, p);
-  }
-  assert.match(read('studio/app/thumbs/page.js'), /\/api\/overview/);
 });
 
 // ---- hook SCOPE guard (2026-11-18 regression: the home page crashed with
@@ -173,8 +152,8 @@ test('#125/#126 hook-scope guard SELF-TEST: it catches the exact home-page bug s
 
 test('#125/#126 hook scope: every live hook is declared in the SAME component that uses it', () => {
   const files = [
-    'studio/app/page.js', 'studio/app/analytics/page.js', 'studio/app/channels/page.js',
-    'studio/app/videos/page.js', 'studio/components/shell/AppShell.js',
+    'studio/app/page.js', 
+    'studio/components/shell/AppShell.js',
   ];
   const problems = files.flatMap((p) => hookScopeProblems(read(p), p));
   assert.deepEqual(problems, [], problems.join('\n'));

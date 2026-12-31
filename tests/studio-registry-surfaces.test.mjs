@@ -25,9 +25,6 @@ const dataSrc = read('studio/lib/data.mjs');
 const termsSrc = read('studio/app/api/terms/route.js');
 const overviewSrc = read('studio/app/api/overview/route.js');
 const usersSrc = read('studio/app/api/users/route.js');
-const paletteSrc = read('studio/components/shell/CommandPalette.js');
-const channelsPageSrc = read('studio/app/channels/page.js');
-const siteDataSrc = read('studio/lib/site-data.js');
 const doctorSrc = read('ci-doctor.mjs');
 const studioRegistrySrc = read('studio/lib/channels-registry.js');
 const oauthCallbackSrc = read('studio/app/api/oauth/callback/route.js');
@@ -154,25 +151,6 @@ test('T4d: the registry feed gives every legacy channel its FB destination — m
 // social handle, and the retired TikTok lane copy.
 // ---------------------------------------------------------------------------
 
-test('T4d: command-palette quick runs are registry-driven — the 4 hardcoded entries and the retired tiktok entry are gone', () => {
-  for (const dead of ["'run-qq'", "'run-ic'", "'run-mr'", "'run-dfd'", 'Run QQ Shorts now', "'run-tiktok'"]) {
-    assert.equal(paletteSrc.includes(dead), false, `the hardcoded palette entry ${dead} must be replaced by registry data`);
-  }
-  assert.ok(/api\/overview/.test(paletteSrc), 'palette run entries must derive from the overview payload');
-  assert.ok(/'yt-daily'/.test(paletteSrc), 'per-channel runs keep dispatching yt-daily (the route accepts every channel)');
-});
-
-test('T4d: the investors-compass TikTok special case is removed from the channels page — the generic path stands', () => {
-  assert.equal(channelsPageSrc.includes('via Zernio · @arzo22345'), false, 'the hardcoded TikTok platform row must go');
-  assert.equal(channelsPageSrc.includes("c.slug === 'investors-compass'"), false, 'no per-slug special case may remain');
-});
-
-test('T4d: site-data retires the TikTok lane copy — no dead workflow ad, no retired action button', () => {
-  assert.equal(siteDataSrc.includes('tiktok-post.yml'), false, 'the retired workflow must not be advertised');
-  assert.equal(/action:\s*'tiktok'/.test(siteDataSrc), false, "the dead 'tiktok' action button must be retired (the route answers 'workflow retired')");
-  assert.ok(/id:\s*'tiktok'/.test(siteDataSrc), 'the lane entry may stay as honest placeholder copy');
-});
-
 // ---------------------------------------------------------------------------
 // G12 — ci-doctor: the same discovery the nightlies use, no LEGACY_SLUGS gate.
 // ---------------------------------------------------------------------------
@@ -192,7 +170,7 @@ test('T4d round 1: the OAuth re-connect carries the existing kit — upsert cann
   // the reviewer-confirmed clobber: the callback built a kit-less entry and
   // upsertChannel blind-SET kit = EXCLUDED.kit — one re-connect wiped
   // destinations, gateCron (T4a) and the generated niches in Neon
-  assert.match(oauthCallbackSrc, /existing\?\.kit/, 'the callback must carry the existing entry kit into the new entry');
+  assert.match(oauthCallbackSrc, /const entry = connectEntry\(\{ existing, fresh \}\);/, 'an existing entry is kept (behaviour: panel-core.test.mjs)');
   assert.equal(/kit = EXCLUDED\.kit/.test(studioRegistrySrc), false, 'the blind kit SET must be gone');
   assert.match(
     studioRegistrySrc,
@@ -209,10 +187,6 @@ test('T4d round 1: overview exposes controlChannels — unfiltered by the produc
     'controlChannels must be built from the UNFILTERED channels array (pre producing-filter), scoped for clients',
   );
   assert.match(overviewSrc, /\{ channels: visible, controlChannels,/, 'the payload must include controlChannels');
-});
-
-test('T4d round 1: palette and music consume controlChannels so an erroring channel keeps its controls', () => {
-  assert.match(paletteSrc, /controlChannels \|\| d\?\.channels/, 'palette run entries must prefer the control list');
 });
 
 test('T4d round 1: state-file reads memoize negative results — no cloud 404 storm per dashboard request', () => {
@@ -241,7 +215,6 @@ test('T4d round 1: ci-doctor gates passive discovery on the active registry+bran
 
 const templatesApiSrc = read('studio/app/api/templates/route.js');
 const assignRouteSrc = read('studio/app/api/templates/assign/route.js');
-const assignPanelSrc = read('studio/components/TemplateAssignPanel.js');
 
 const onlyLoaderInvalidLookup = (src, label) => {
   for (const line of src.split('\n').filter((l) => l.includes('familyId'))) {
@@ -268,16 +241,6 @@ test('T2f: the GET templates route reads ?template= and answers templateId for t
   assert.match(templatesApiSrc, /\{ role, templateId, templates: view\.templates, invalid: view\.invalid, usage/, 'the family-branch response names templateId');
   assert.equal(templatesApiSrc.includes('familyId'), false, 'no familyId may remain in the GET route');
   assert.equal(templatesApiSrc.includes("params.get('family')"), false, 'the old ?family= param must be gone');
-});
-
-test('T2f: the assignment panel speaks templateId — picker state and POST/DELETE bodies carry the registry key', () => {
-  assert.match(assignPanelSrc, /const \[templateId, setTemplateId\]/, 'the picker state is templateId');
-  assert.match(assignPanelSrc, /byTemplate = useMemo/, 'the lookup map is named byTemplate');
-  assert.match(assignPanelSrc, /new Map\(templates\.map\(\(t\) => \[t\.templateId, t\]\)\)/, 'the map keys on the identity');
-  assert.match(assignPanelSrc, /body: JSON\.stringify\(\{ channelId: slug, templateId, pinnedMajor: Number\(pinnedMajor\) \}\)/, 'the assign body sends templateId');
-  assert.match(assignPanelSrc, /body: JSON\.stringify\(\{ channelId: slug, templateId: tid \}\)/, 'the unassign body sends templateId');
-  assert.match(assignPanelSrc, /body: JSON\.stringify\(\{ channelId: slug, templateId: tid, pinnedMajor: newMajor \}\)/, 'the re-pin body sends templateId');
-  assert.equal(assignPanelSrc.includes('familyId'), false, 'the panel must not carry the old surface name anywhere');
 });
 
 test('T2f: the loader view the gallery renders carries templateId and family as DISTINCT fields (v2 block)', () => {

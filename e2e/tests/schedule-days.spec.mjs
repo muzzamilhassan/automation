@@ -1,5 +1,5 @@
 // ACTION (changes a live channel): set a channel's long-video and/or Shorts days THROUGH THE ADMIN
-// PANEL — channel page -> Schedule -> "Long-form days" / "Shorts days" toggles -> Save schedule.
+// PANEL — channel page -> Upload times -> "Long-form days" / "Shorts days" toggles -> Save schedule.
 // Rehearsal unless SCHED_CONFIRM=1. Either day list may be left out to keep it as it is.
 //   SCHED_CHANNEL=yt-bot SCHED_LONG_DAYS=Thu,Sun npm run e2e:schedule                 # rehearsal: toggles, stops before Save
 //   SCHED_CHANNEL=yt-bot SCHED_LONG_DAYS=Thu SCHED_SHORT_DAYS=Fri,Sat,Sun npm run e2e:schedule
@@ -26,7 +26,7 @@ test(`set ${SLUG || '<channel>'} ${label || '<days>'}${CONFIRM ? '' : ' (rehears
   expect(before.schedule, 'could not read the current schedule').toBeTruthy();
 
   await page.goto(`/channels/${SLUG}`);
-  await page.getByRole('button', { name: /^Schedule\b/ }).first().click();
+  await page.getByRole('button', { name: /^Upload times/ }).first().click();
   const drawer = page.getByRole('dialog');
   await expect(drawer.getByRole('group', { name: 'Long-form days' })).toBeVisible({ timeout: 30_000 });
   // 2026-12-15: the drawer first renders BLANK DEFAULTS ("Made fresh each day", no days) while it

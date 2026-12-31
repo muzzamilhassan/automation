@@ -17,39 +17,21 @@ const { NAV, ALL_NAV_ITEMS, navItemFor, navSectionFor } = await import(pathToFil
 const nextConfig = (await import(pathToFileURL(path.join(STUDIO, 'next.config.mjs')).href)).default;
 const REDIRECTS = await nextConfig.redirects();
 
-// Routes another Phase 2 agent is building right now; tolerated as missing
-// until that page lands, never otherwise.
-const PENDING_ROUTES = new Set(['/runs']);
+// Pages allowed to be missing (none).
+const PENDING_ROUTES = new Set();
 const pageExists = (href) => fs.existsSync(path.join(STUDIO, 'app', ...href.split('/').filter(Boolean), 'page.js'));
 
-test('NAV is the job-named menu (decision #3): labels and hrefs in order', () => {
-  const flat = NAV.flatMap((g) => g.items).map((i) => [i.label, i.href]);
-  assert.deepEqual(flat, [
-    ['Today', '/'],
-    ['Inbox', '/tasks'],
-    ['Calendar', '/calendar'],
-    ['Channels', '/channels'],
-    ['Runs', '/runs'],
-    ['Library', '/videos'],
-    ['Analytics', '/analytics'],
-    ['Thumbnails', '/thumbs'],
-    ['Templates', '/templates'],
-    ['Settings', '/settings'],
-  ]);
+test('NAV: the calendar and the Gmail accounts, nothing else (owner order 31 Dec 2026)', () => {
+  assert.deepEqual(NAV.flatMap((g) => g.items).map((i) => [i.label, i.href]), [['Calendar', '/'], ['Gmail accounts', '/accounts']]);
 });
 
-test('Analytics is in the sidebar (audit 01: it was palette-only)', () => {
-  assert.ok(NAV.some((g) => g.items.some((i) => i.href === '/analytics' && i.label === 'Analytics')));
-});
-
-test('NAV shape stays what AppShell/CommandPalette read: group + items{href,label,icon,desc}', () => {
+test('NAV shape stays what AppShell/CommandPalette read: group + items{href,label,icon}', () => {
   for (const g of NAV) {
     assert.equal(typeof g.group, 'string');
     for (const i of g.items) {
       assert.equal(typeof i.href, 'string');
       assert.equal(typeof i.label, 'string');
       assert.ok(i.icon, `${i.href} has an icon`);
-      assert.equal(typeof i.desc, 'string');
     }
   }
 });
@@ -72,7 +54,7 @@ test('every legacy route is still findable (palette entry) or redirects somewher
   const LEGACY = ['/', '/studio', '/content', '/operations', '/network', '/settings', '/review', '/topics', '/create',
     '/thumbs', '/templates', '/videos', '/social', '/music', '/production', '/logs', '/warnings', '/channels',
     '/providers', '/usage', '/analytics', '/tasks', '/users', '/sessions',
-    '/styles', '/templates/registry', '/templates/registry/detail', '/templates/drafts', '/client', '/proof'];
+    '/styles', '/templates/:rest*', '/client', '/proof', '/calendar', '/channels/add'];
   const listed = new Set(ALL_NAV_ITEMS.map((i) => i.href));
   for (const href of LEGACY) {
     const r = REDIRECTS.find((x) => x.source === href && !x.has);
@@ -117,44 +99,29 @@ test('every menu/palette href resolves to a real page (no dead links)', () => {
   }
 });
 
-test('hub redirects are temporary (decision #10), land on real pages, and never shadow a menu item', () => {
-  const navHrefs = new Set(ALL_NAV_ITEMS.map((i) => i.href));
-  const hubRules = REDIRECTS.filter((r) => r.source !== '/keys');
-  assert.ok(hubRules.length > 0, 'hub redirects exist');
-  for (const r of hubRules) {
-    assert.equal(r.permanent, false, `${r.source} → ${r.destination} must be a 307 for the first week`);
+test('old links are temporary redirects to real pages, and never shadow a page', () => {
+  const listed = new Set(ALL_NAV_ITEMS.map((i) => i.href));
+  for (const r of REDIRECTS) {
+    assert.equal(r.permanent, false, `${r.source} is a 307`);
     assert.ok(pageExists(r.destination), `${r.destination} is a real page`);
-    assert.ok(!navHrefs.has(r.source), `${r.source} is redirected but still listed in the menu/palette`);
-  }
-  // the already-shipped /keys rule is untouched
-  assert.deepEqual(REDIRECTS.find((r) => r.source === '/keys'), { source: '/keys', destination: '/channels', permanent: true });
-});
-
-test('PP10: an old link to a removed page lands on the closest page that stayed, with or without its tab', () => {
-  const resolve = (source, tab) => REDIRECTS.find((r) => r.source === source
-    && (!r.has || r.has.some((h) => h.type === 'query' && h.key === 'tab' && h.value === tab)))?.destination;
-  assert.equal(resolve('/content', 'videos'), '/videos');
-  assert.equal(resolve('/content'), '/videos');
-  assert.equal(resolve('/operations', 'pipelines'), '/runs');
-  assert.equal(resolve('/production'), '/runs');
-  assert.equal(resolve('/usage'), '/providers');
-  assert.equal(resolve('/users'), '/settings');
-  assert.equal(resolve('/create'), '/calendar');
-  assert.equal(resolve('/network', 'channels'), '/channels');
-  assert.equal(resolve('/studio'), '/review');
-  // the public and TikTok pages are never redirected
-  for (const p of ['/welcome', '/privacy', '/terms', '/data-deletion', '/app', '/svc-admin']) {
-    assert.ok(!REDIRECTS.some((r) => r.source === p || r.source.startsWith('/app')), `${p} stays`);
+    assert.ok(!listed.has(r.source) && !pageExists(r.source), `${r.source} is redirected but still a page`);
+    assert.ok(!REDIRECTS.some((x) => x.source === r.destination), `${r.source} takes one step, no chain`);
   }
 });
 
-test('navItemFor: breadcrumb title by pathname (exact, then longest prefix, never the brand name)', () => {
-  assert.equal(navItemFor('/').label, 'Today');
-  assert.equal(navItemFor('/tasks').label, 'Inbox');
+test('PC10: an old link lands on the closest page that stayed; public and TikTok pages are never redirected', () => {
+  const to = (p) => REDIRECTS.find((r) => r.source === p)?.destination;
+  for (const p of ['/calendar', '/channels', '/videos', '/analytics', '/tasks', '/runs', '/warnings', '/templates', '/thumbs']) assert.equal(to(p), '/', p);
+  for (const p of ['/settings', '/channels/add', '/users', '/providers']) assert.equal(to(p), '/accounts', p);
+  assert.equal(to('/studio'), '/review');
+  for (const p of ['/welcome', '/privacy', '/terms', '/data-deletion', '/svc-admin']) assert.equal(to(p), undefined, `${p} stays`);
+  assert.ok(!REDIRECTS.some((r) => r.source.startsWith('/app')), 'the TikTok app stays');
+});
+
+test('navItemFor: title by pathname (exact, then longest prefix)', () => {
+  assert.equal(navItemFor('/').label, 'Calendar');
   assert.equal(navItemFor('/review').label, 'Script approvals');
-  assert.equal(navItemFor('/channels/add').label, 'Add channel');
-  assert.equal(navItemFor('/channels/some-channel').label, 'Channels');
-  assert.equal(navItemFor('/templates/anything').label, 'Templates');
+  assert.equal(navItemFor('/accounts/x').label, 'Gmail accounts');
   assert.equal(navItemFor('/nowhere'), null);
   assert.equal(navItemFor(''), null);
 });
@@ -167,14 +134,9 @@ test('navSectionFor: every screen lights exactly the menu item it lives under', 
     assert.ok(labels.has(i.group), `${i.href} group "${i.group}" is not a menu item`);
   }
   const at = (p) => navSectionFor(p)?.label ?? null;
-  assert.equal(at('/'), 'Today');
-  assert.equal(at('/review'), 'Inbox');
-  assert.equal(at('/warnings'), 'Inbox');
-  assert.equal(at('/templates'), 'Templates');
-  assert.equal(at('/thumbs'), 'Thumbnails');
-  assert.equal(at('/runs/history'), 'Runs');
-  assert.equal(at('/channels/some-channel'), 'Channels');
-  assert.equal(at('/providers'), 'Settings');
+  assert.equal(at('/'), 'Calendar');
+  assert.equal(at('/review'), 'Calendar');
+  assert.equal(at('/svc-admin'), 'Gmail accounts');
   assert.equal(at('/nowhere'), null);
 });
 

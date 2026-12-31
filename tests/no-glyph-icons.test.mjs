@@ -27,12 +27,6 @@ const UI_LIBS = ['lib/slot-planner.mjs'];
 
 // Deliberate keeps. file is relative to studio/; pattern must match the line.
 const ALLOW = [
-  { file: 'components/TemplateAssignPanel.js', pattern: /→/, reason: 'flow notation inside a sentence ("Manage → API keys") — not an icon' },
-  { file: 'app/thumbs/page.js', pattern: /Video 1 → first, video 2 → second/, reason: 'mapping notation inside a sentence' },
-  { file: 'components/wizard/GoogleSetupDrawer.js', pattern: /console\.cloud\.google\.com → APIs &amp; Services → Credentials/, reason: 'menu path notation (Google Console breadcrumb), not an icon' },
-  { file: 'components/wizard/ConnectStep.js', pattern: /logged in → choose/, reason: 'step notation inside a note string prop (plain text)' },
-  { file: 'components/wizard/ConnectedChannels.js', pattern: /logged in → choose/, reason: 'step notation inside a note string prop (plain text)' },
-  { file: 'components/shell/CommandPalette.js', pattern: /<span className="kbd">↑<\/span><span className="kbd">↓<\/span>/, reason: 'keyboard key legends inside <kbd> caps, not decorative icons' },
 ];
 
 const read = (p) => fs.readFileSync(p, 'utf8');
@@ -96,15 +90,6 @@ test('the sentinel actually sees glyphs (self-check on a synthetic line)', () =>
   for (const ok of ['3× faster', 'Ctrl K', '—', '·', '…']) assert.ok(!GLYPH.test(ok), ok);
   assert.ok(!GLYPH.test(code('<span>ok</span> // was ✓')), 'trailing comments are stripped');
   assert.ok(!GLYPH.test(code('{/* ⭐ */}<b/>')), 'JSX comments are stripped');
-});
-
-test('fake letter icons are real icons: bell "status unknown" badge and the custom-colour "+"', () => {
-  const shell = code(read(path.join(STUDIO, 'components/shell/AppShell.js')));
-  assert.match(shell, /status unknown"><CircleHelp size=\{10\} aria-label="Alerts status unknown" \/><\/span>/);
-  assert.doesNotMatch(shell, /status unknown">\?<\/span>/);
-  const accent = code(read(path.join(STUDIO, 'components/wizard/AccentPicker.js')));
-  assert.match(accent, /<Plus size=\{14\} aria-hidden \/>/);
-  assert.doesNotMatch(accent, /pointer-events-none">\+<\/span>/);
 });
 
 test('lib/slot-planner reasons are plain words — the star is a real icon in SlotTimeline', () => {

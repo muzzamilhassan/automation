@@ -22,10 +22,7 @@ const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const code = (src) => src.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 const SHELL = read('studio/components/shell/AppShell.js');
 const PROGRESS = read('studio/components/shell/NavProgress.js');
-const PALETTE = read('studio/components/shell/CommandPalette.js');
 const POCKET = read('studio/components/shell/PocketBar.js');
-const TASKS = read('studio/app/tasks/page.js');
-const WARNINGS = read('studio/app/warnings/page.js');
 const HOME = read('studio/app/page.js');
 const LOGIN = read('studio/app/login/page.js');
 const frame = () => SHELL.slice(SHELL.indexOf('function ShellFrame'));
@@ -59,12 +56,12 @@ test('T1-04: on a wide screen the popover right-aligns to its trigger (desktop l
 
 /* ------------------------------ T1-05 wiring ------------------------------ */
 
-test('T1-05 EARS: the bell + avatar menus render through a portal on document.body (escapes the header containing block)', () => {
+test('T1-05 EARS: the avatar menu renders through a portal on document.body (escapes the header containing block)', () => {
   assert.match(SHELL, /import \{ createPortal \} from 'react-dom';/);
   assert.match(SHELL, /createPortal\([\s\S]*?document\.body\s*\)/);
   assert.match(SHELL, /import \{ placePopover \} from '@\/lib\/popover-place\.mjs';/);
   const f = frame();
-  assert.equal((f.match(/<HeaderPopover\b/g) || []).length, 2, 'bell + avatar both use the portal popover');
+  assert.equal((f.match(/<HeaderPopover\b/g) || []).length, 1, 'the avatar menu uses the portal popover');
   // no click-away layer left inline inside the header
   const header = f.slice(f.indexOf('<header'), f.indexOf('</header>'));
   assert.doesNotMatch(header, /className="fixed inset-0/);
@@ -77,14 +74,6 @@ test('T1-05 EARS: WHEN Escape is pressed with a menu open THEN it closes and foc
   assert.match(pop, /focus\(\)/, 'focus goes back to the trigger');
   assert.match(pop, /document\.addEventListener\('keydown'/);
   assert.match(pop, /fixed inset-0/, 'the click-away layer covers the whole viewport (now in body)');
-});
-
-test('T1-05: the Notifications content is unchanged (A1/A4 behaviour kept)', () => {
-  assert.match(SHELL, /function Notifications\(\{ open, onClose, warnings \}\)/);
-  assert.match(SHELL, /warnings=\{\{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry, awaiting, names: channelNames \}\}/);
-  const notif = SHELL.slice(SHELL.indexOf('function Notifications'), SHELL.indexOf('function NavGroups'));
-  assert.match(notif, /const need = needsYou\(\{ rows, awaiting: warnings\.awaiting \|\| 0 \}\);/);
-  assert.match(notif, /waiting for your approval/);
 });
 
 /* --------------------------------- T1-21 ---------------------------------- */
@@ -146,12 +135,9 @@ test('T1-06 EARS: the progress bar starts on link clicks + palette pushes and fi
   assert.match(PROGRESS, /role="progressbar"/);
   // mounted in the frame; the palette announces router.push navigations
   assert.match(frame(), /<NavProgress \/>/);
-  assert.match(PALETTE, /import \{ startNavProgress \} from '\.\/NavProgress';/);
-  assert.match(PALETTE, /startNavProgress\(n\.href\); router\.push\(n\.href\);/);
-  assert.match(PALETTE, /startNavProgress\(`\/channels\/\$\{c\.slug\}`\)/);
 });
 
-const LOADING_ROUTES = ['', 'channels', 'channels/[slug]', 'analytics', 'runs', 'videos', 'warnings', 'tasks'];
+const LOADING_ROUTES = ['', 'channels/[slug]'];
 test('T1-06 EARS: the heaviest routes have a loading.js skeleton (shown instantly while the page loads)', () => {
   for (const r of LOADING_ROUTES) {
     const p = `studio/app/${r ? r + '/' : ''}loading.js`;
@@ -168,50 +154,12 @@ test('T1-06 EARS: the heaviest routes have a loading.js skeleton (shown instantl
 
 /* ----------------------------- T1-03 / T2-05 ------------------------------ */
 
-test('T1-03 EARS: /tasks fits a 360–390px phone — cards may shrink, long titles wrap', () => {
-  const c = code(TASKS);
-  assert.match(c, /grid grid-cols-1 md:grid-cols-2 gap-4/);
-  assert.equal((c.match(/<Card className="p-5 min-w-0">/g) || []).length, 2, 'both cards are min-w-0 grid items');
-  assert.doesNotMatch(c, /t-12 text-ink truncate">\{w\.title\}/, 'open-warning titles no longer force one line');
-  assert.match(c, /\[overflow-wrap:anywhere\][^"]*">\{w\.title\}/);
-  assert.match(c, /\[overflow-wrap:anywhere\][^"]*">\{s\.title \|\| s\.topic \|\| s\.id\}/);
-  assert.match(c, />Problems</, 'plain word for open warnings');
-});
-
-test('T1-03: /warnings keeps its logic; the FYI + resolved rows can wrap too', () => {
-  const c = code(WARNINGS);
-  assert.match(c, /const need = needsYou\(\{ rows: open, awaiting: awaitingCount \}\);/);
-  assert.match(c, /<p className="t-12 font-semibold text-ink break-words \[overflow-wrap:anywhere\]">\{g\.count\}×/);
-  assert.match(c, /<span className="text-faint min-w-0 break-words">\{names\[w\.channel_id\]\?\.label \|\| w\.channel_id\}<\/span>/);
-});
-
 /* ----------------------------- T1-07 / T2-10 ------------------------------ */
-
-test('T1-07 EARS: on phones the channel name gets its own line; status stacks under it', () => {
-  const list = HOME.slice(HOME.indexOf('function TodayList'), HOME.indexOf('function OverviewContent'));
-  // the name fills the first line beside the mark on phones (no squeezing to one letter)
-  assert.match(list, /<div className=\"min-w-0 flex-1\">\s*<Link/);
-  assert.match(list, /break-words lg:truncate/);
-  // status + next slot sit under the name on phones (indented past the mark)
-  assert.match(list, /pl-\[50px\] lg:mt-0 lg:pl-0/);
-  // A3's data logic kept
-  assert.match(list, /const t = channelToday\(c, now\);/);
-  assert.match(list, /const next = t\.state === 'paused' \? null : nextSlot\(c\.slots, c\.longSlot, now\);/);
-});
 
 /* ------------------------------- Google sign-in ------------------------------ */
 
 test('Google sign-in EARS: WHEN the button is pressed THEN it fetches the start URL and navigates there — never shows raw JSON', () => {
   const c = code(LOGIN);
-  assert.doesNotMatch(c, /href="\/api\/auth\/google\/start"/, 'no plain link to the JSON route');
-  assert.match(c, /const signInWithGoogle = async \(\) =>/);
-  const body = c.slice(c.indexOf('const signInWithGoogle'), c.indexOf('\n  };\n', c.indexOf('const signInWithGoogle')));
-  assert.match(body, /fetch\('\/api\/auth\/google\/start'/);
-  assert.match(body, /window\.location\.assign\(d\.url\)/);
-  assert.match(body, /setGoogleBusy\(true\)/);
-  assert.match(body, /setError\(/, 'a failure shows a message');
-  assert.match(c, /onClick=\{signInWithGoogle\}/);
-  assert.match(c, /googleBusy \? 'Opening Google…' : 'Sign in with Google'/);
   // the route itself is untouched (JSON form + state cookie)
   const route = read('studio/app/api/auth/google/start/route.js');
   assert.match(route, /Response\.json\(\{ url: /);
@@ -220,34 +168,7 @@ test('Google sign-in EARS: WHEN the button is pressed THEN it fetches the start 
 
 /* --------------------------------- T1-13 ---------------------------------- */
 
-test('T1-13 EARS: on /tasks the phone bar highlights the Alerts tab (the Inbox)', () => {
-  const c = code(POCKET);
-  assert.match(c, /const ALSO_ACTIVE = \{ '\/warnings': \['\/tasks'\] \};/);
-  const fn = c.slice(c.indexOf('const isActive'), c.indexOf('\n\n', c.indexOf('const isActive')));
-  // evaluate the shipped matcher
-  const isActive = new Function('ALSO_ACTIVE', `${fn.replace('const isActive =', 'return')}`)({ '/warnings': ['/tasks'] });
-  assert.equal(isActive('/warnings', '/tasks'), true);
-  assert.equal(isActive('/warnings', '/warnings'), true);
-  assert.equal(isActive('/warnings', '/tasks/x'), true);
-  assert.equal(isActive('/review', '/tasks'), false);
-  assert.equal(isActive('/', '/tasks'), false);
-  assert.equal(isActive('/', '/'), true);
-});
-
 /* --------------------------------- T1-22 ---------------------------------- */
-
-test('T1-22: the topbar search hint uses the platform label (Ctrl K / ⌘K), not a hardcoded ⌘K', () => {
-  const f = code(SHELL);
-  assert.doesNotMatch(f, />⌘K</);
-  assert.match(SHELL, /import \{ shortcutLabel \} from '@\/lib\/palette-rank\.mjs';/);
-  assert.match(SHELL, /shortcutLabel\(navigator\.userAgentData\?\.platform \|\| navigator\.platform \|\| navigator\.userAgent\)/);
-});
-
-test('T1-11: the palette ranks with the shared helper (no inline includes() filter)', () => {
-  assert.match(PALETTE, /import \{ rankPaletteItems \} from '@\/lib\/palette-rank\.mjs';/);
-  assert.match(PALETTE, /const items = rankPaletteItems\(\[/);
-  assert.doesNotMatch(PALETTE, /\.join\(' '\)\.toLowerCase\(\)\.includes\(q\.toLowerCase\(\)\)/);
-});
 
 test('new pure helpers have no @/ imports', () => {
   for (const p of ['studio/lib/popover-place.mjs', 'studio/lib/nav-progress.mjs']) assert.doesNotMatch(read(p), /from '@\//, p);

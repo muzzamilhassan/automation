@@ -9,7 +9,6 @@ import fs from 'node:fs';
 const read = (p) => fs.readFileSync(p, 'utf8');
 const bar = read('studio/components/shell/PocketBar.js');
 const review = read('studio/app/review/page.js');
-const warnings = read('studio/app/warnings/page.js');
 
 // strip comments so a pin can't be satisfied by prose
 const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
@@ -25,63 +24,15 @@ const buttonClassFor = (src, label) => {
   return m ? m[1] : null;
 };
 
-test('PocketBar is phones-only, fixed to the bottom, safe-area padded', () => {
-  const c = code(bar);
-  assert.match(c, /^'use client';/);
-  assert.match(c, /className="md:hidden fixed inset-x-0 bottom-0/);
-  assert.match(c, /paddingBottom: 'env\(safe-area-inset-bottom\)'/);
-  assert.match(c, /export default function PocketBar\(\{ onMore \}\)/);
-});
-
-test('PocketBar has exactly the four tabs: Today /, Approve /review, Alerts /warnings, More (drawer)', () => {
-  const c = code(bar);
-  assert.match(c, /href: '\/', label: 'Today'/);
-  assert.match(c, /href: '\/review', label: 'Approve'/);
-  assert.match(c, /href: '\/warnings', label: 'Alerts'/);
-  assert.match(c, /onClick=\{\(\) => onMore\?\.\(\)\}/, 'More opens the existing drawer via the onMore prop');
-  assert.match(c, /<span>More<\/span>/);
-  assert.match(c, /grid grid-cols-4/);
-});
-
 test('PocketBar tap targets are >=44px in px (root font is 14px, so rem sizes would undershoot)', () => {
   const c = code(bar);
   assert.match(c, /min-h-\[56px\] min-w-\[44px\]/);
   assert.doesNotMatch(c, /\bmin-h-(?:10|11|12)\b/, 'no rem-based min-h utilities');
 });
 
-test('PocketBar active state comes from usePathname()', () => {
-  const c = code(bar);
-  assert.match(c, /const pathname = usePathname\(\)/);
-  assert.match(c, /const active = isActive\(t\.href, pathname\)/);
-  assert.match(c, /aria-current=\{active \? 'page' : undefined\}/);
-});
-
-test('PocketBar: the Approve badge is a live count — never hardcoded, hidden when unknown', () => {
-  const c = code(bar);
-  // Approve: one /api/review fetch; non-OK (401/403/503) -> null -> no badge
-  assert.equal((c.match(/fetch\('\/api\/review'\)/g) || []).length, 1);
-  assert.match(c, /r\.ok \? r\.json\(\) : null/);
-  assert.match(c, /Array\.isArray\(d\?\.scripts\) \? d\.scripts\.length : null/);
-  assert.match(c, /if \(key === 'approve'\) return <CountBadge n=\{reviewCount\} \/>;/);
-  // the badge renders nothing for a non-positive / non-number count
-  assert.match(c, /if \(typeof n !== 'number' \|\| !\(n > 0\)\) return null;/);
-  // no literal number is ever passed as a badge count
-  assert.doesNotMatch(c, /<CountBadge n=\{\d/);
-  assert.doesNotMatch(c, /useState\(\d+\)/);
-});
-
 // Owner rule (feedback round 1, D): real problems show ONLY in the topbar bell
 // and on the Inbox page. The phone bar keeps its Alerts tab as a plain link to
 // that page, but shows no warning count and no "status unknown" dot.
-test('PocketBar shows no warnings: no warnings hook, no alert count, no "?" dot', () => {
-  const c = code(bar);
-  assert.doesNotMatch(c, /useOpenWarnings|warnRows|warnCanSee|warnStatus/);
-  assert.doesNotMatch(c, /UnknownDot/);
-  assert.doesNotMatch(c, /--bad/, 'no alarm-red badge tone left');
-  assert.equal((c.match(/<CountBadge\b/g) || []).length, 1, 'only the Approve badge renders');
-  assert.match(c, /color: active \? 'var\(--accent\)' : 'var\(--muted\)'/);
-});
-
 test('PocketBar uses the design kit: t-NN type, CSS vars, no hex text colors', () => {
   const c = code(bar);
   assert.doesNotMatch(c, /text-\[\d/);
@@ -119,27 +70,3 @@ test('review: the Phase 0 error card survives', () => {
   assert.match(review, /<button className="btn btn-outline mt-3" onClick=\{load\}>Try again<\/button>/);
 });
 
-test('warnings: Acknowledge / Re-check / Resolve are >=44px kit buttons on phones', () => {
-  for (const label of ['Acknowledge', 'Re-check', 'Resolve', 'Re-check all parked channels']) {
-    const cls = buttonClassFor(warnings, label);
-    assert.ok(cls, `${label} button found`);
-    assert.match(cls, /\bbtn\b/, `${label} uses the kit button`);
-    assert.match(cls, /min-h-\[44px\] md:min-h-0/, `${label} is 44px tall on phones`);
-  }
-  // resolve still requires a note
-  assert.match(warnings, /disabled=\{busy === `resolve-\$\{w\.id\}` \|\| !note\.trim\(\)\}/);
-});
-
-test('warnings: no horizontal overflow — rows wrap, actions drop below on phones', () => {
-  const c = code(warnings);
-  assert.match(c, /className="flex flex-col gap-3 md:flex-row md:items-start"/);
-  assert.match(c, /className="flex flex-wrap items-center gap-2 md:shrink-0"/);
-  assert.doesNotMatch(c, /className="w-40 /, 'the fixed-width resolve input is gone');
-  assert.match(c, /grid grid-cols-1 sm:grid-cols-3/);
-  assert.match(c, /t-12 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted/);
-});
-
-test('warnings: the Phase 0 error card survives', () => {
-  assert.match(warnings, /Can&apos;t load warnings/);
-  assert.match(warnings, /\['blocking', 'action_required', 'warning', 'advisory', 'informational'\]/);
-});

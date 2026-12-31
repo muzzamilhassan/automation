@@ -14,7 +14,6 @@ import { groupChannelRows, failureSummary, errorReason } from '../studio/lib/usa
 
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const CREATE_ROUTE = read('studio/app/api/create-video/route.js');
-const SETTINGS = read('studio/app/settings/page.js');
 const SESSION_DB = read('studio/lib/session-db.js');
 const USERS_ROUTE = read('studio/app/api/users/route.js');
 const TEAM_ROUTE = read('studio/app/api/team/route.js');
@@ -128,18 +127,6 @@ describe('T5-07 / T5-08 — one local time format; all sign-ins counted; readabl
     assert.match(SESSION_DB, /import \{ deviceLabel \} from '\.\/session-view\.mjs'/);
   });
 
-  test('S5: Settings › Security and /sessions both use localTime; no raw UTC slices', () => {
-    assert.match(SETTINGS, /last used \{localTime\(s\.lastUsed\)\}/);
-    assert.match(SETTINGS, /signed in \{localTime\(s\.created\)\}/);
-    assert.doesNotMatch(SETTINGS, /toLocaleString\(\)/);
-  });
-
-  test('S6: Settings shows "Showing 20 of 40" with a See all button', () => {
-    assert.match(SETTINGS, /capList\(sessions, showAllSessions\)/);
-    assert.match(SETTINGS, /\{signins\.note\} — /);
-    assert.match(SETTINGS, /onClick=\{\(\) => setShowAllSessions\(true\)\}[^>]*>See all<\/button>/);
-  });
-
 });
 
 describe('T5-09 / T5-10 / T5-11 — team roles, names and fresh counts', () => {
@@ -173,20 +160,6 @@ describe('T5-09 / T5-10 / T5-11 — team roles, names and fresh counts', () => {
     assert.match(TEAM_ROUTE, /appendAudit\(actor\.email, 'team-role'/);
     // the DELETE last-owner guard stays
     assert.match(TEAM_ROUTE, /cannot remove the last owner/);
-  });
-
-  test('T4: the team form has an optional Name (max 60) and a confirmed role select per non-owner', () => {
-    assert.match(SETTINGS, /id="team-name"[\s\S]{0,200}maxLength=\{60\}/);
-    assert.match(SETTINGS, /body: JSON\.stringify\(\{ email: newEmail, role: newRole, name: newName \}\)/);
-    assert.match(SETTINGS, /aria-label=\{`Role for \$\{u\.email\}`\}/);
-    assert.match(SETTINGS, /const changeRole = async \(email, role\) =>/);
-    assert.match(SETTINGS, /method: 'PATCH'/);
-    assert.match(SETTINGS, /title: `Make \$\{email\} \$\{role\}\?`/);
-  });
-
-  test('T5: the help text says the truth (database, ask Claude for owners)', () => {
-    assert.doesNotMatch(SETTINGS, /editing the invite file in the repo/);
-    assert.match(SETTINGS, /Ask Claude to add another owner\./);
   });
 
 });

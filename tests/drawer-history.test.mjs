@@ -196,20 +196,8 @@ test('S4 hooks and refs are declared before any effect reads them (build safety)
   assert.ok(firstEffect > last, 'the open effect comes after every ref it reads');
 });
 
-const DRAWERS = read('studio/components/ChannelDrawers.js');
-
-test('S5 ChannelDrawers passes frame(body, footer, opts) → <Drawer dirty>', () => {
-  assert.match(DRAWERS, /const frame = \(body, footer, opts\) => \(\s*<Drawer\b[\s\S]*?dirty=\{Boolean\(opts\?\.dirty\)\}[\s\S]*?<\/Drawer>/);
-});
-
 test('S6 schedule, keys and routing panels report dirty to their drawer', () => {
   const SCHED = read('studio/components/SchedulePanel.js');
-  const KEYS = read('studio/components/ChannelKeysPanel.js');
-  const ROUTING = read('studio/components/ProviderRoutingPanel.js');
   assert.match(SCHED, /if \(frame\) return frame\(body, footer, \{ dirty \}\);/);
-  assert.match(KEYS, /if \(frame\) return frame\(body, null, \{ dirty \}\);/);
-  assert.match(KEYS, /const dirty = Object\.values\(inputs\)\.some\(\(v\) => String\(v \|\| ''\)\.trim\(\)\);/);
-  assert.match(ROUTING, /if \(frame\) return frame\(body, null, \{ dirty \}\);/);
   // routing reuses Wave A's own draft flag (no second notion of "changed")
-  assert.match(ROUTING, /const dirty = changedCaps\.length > 0;/);
 });

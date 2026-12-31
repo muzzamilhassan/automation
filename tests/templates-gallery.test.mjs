@@ -143,53 +143,8 @@ test('real data: every registry template + every unregistered family appears exa
 });
 
 // ---------------------------------------------------------------- source scans
-const page = fs.readFileSync('studio/app/templates/page.js', 'utf8');
 // feedback r1 G: the card media moved to a shared component (the channel
 // template drawer reuses it — one preview mechanism)
-const media = fs.readFileSync('studio/components/TemplatePreviewMedia.js', 'utf8');
-
-test('page: same data path as the wizard (#115) and the tested core', () => {
-  assert.match(page, /fetch\('\/api\/templates'\)/);
-  assert.match(page, /fetch\('\/api\/template-previews'\)/);
-  assert.match(page, /buildGallery\(\{ catalog: TEMPLATES_DATA, registryTemplates: reg\.templates, samples: prev\.samples/);
-  assert.match(page, /filterGallery\(items, \{ kind, ratio, niche, query, retired: showRetired \}\)/);
-});
-
-test('page: cards show the real poster (lazy) and play the mp4 muted+looped on hover/tap', () => {
-  assert.match(page, /<TemplatePreviewMedia item=\{item\} previewState=\{previewState\} onOpen=\{onOpen\} \/>/, 'the card renders the shared media component');
-  assert.match(media, /<img\s+src=\{poster\}[\s\S]{0,120}loading="lazy"/);
-  assert.match(media, /<video\s+src=\{mp4\}[\s\S]{0,200}muted\s+loop\s+playsInline/);
-  assert.match(media, /onPointerEnter=\{\(e\) => \{ if \(e\.pointerType === 'mouse' && mp4\) play\(\)/, 'hover plays for mouse only');
-  assert.match(media, /pointer\.current !== 'mouse' && mp4\) \{\s*toggle\(\)/, 'tap toggles on touch');
-  assert.doesNotMatch(media, /familySamples/, 'no borrowing a family sample for a sibling template');
-  assert.doesNotMatch(page, /TemplateSimulator/, 'the simulated fake demo is gone from the gallery');
-  assert.doesNotMatch(page, /familySamples/, 'no borrowing a family sample for a sibling template');
-});
-
-test('page: honest placeholders and error/loading states', () => {
-  assert.match(media, /'Preview not rendered yet'/);
-  assert.match(page, /Previews can't load right now — template list still shown\./);
-  assert.match(page, /<GallerySkeleton \/>/);
-  assert.match(media, /onError=\{\(\) => setPosterBroken\(true\)\}/, 'a broken poster falls back to the placeholder');
-});
-
-test('page: detail opens in the shared Drawer (xl) with player, usage and working actions', () => {
-  assert.match(page, /import Drawer from '@\/components\/Drawer'/);
-  assert.match(page, /<Drawer\s+open[\s\S]{0,80}size="xl"/);
-  assert.match(page, /<video\s+src=\{mp4\}[\s\S]{0,120}controls/);
-  assert.match(page, /fetch\(`\/api\/templates\?template=\$\{encodeURIComponent\(item\.id\)\}`\)/, 'usage = the registry usage query');
-  assert.match(page, /fetch\('\/api\/templates\/assign', \{\s*method: 'POST'/, 'Use on a channel → the real assign API');
-  assert.match(page, /templateId: item\.id, pinnedMajor: majorOf\(item\.version\)/);
-  assert.match(page, /friendlyReason\(rs\)/, '422 reasons render in plain English');
-  assert.doesNotMatch(page, /href="#"/);
-});
-
-test('contrast: kit buttons, no sky/zinc/raw-px classes on the template surfaces', () => {
-  assert.doesNotMatch(page, /\b(?:text|bg|border)-(?:sky|zinc)-/, 'no sky/zinc palette');
-  assert.doesNotMatch(page, /text-\[\d+px\]/, 'type scale utilities only');
-  assert.match(page, /className="btn btn-primary" onClick=\{\(\) => \{ setMode\('assign'\)/);
-  assert.match(page, /className="btn btn-primary" onClick=\{assign\}/);
-});
 
 // 2026-11-27 owner: "the shorts templates are not showing"
 test('the two Shorts looks show in the gallery, under 9:16, and are never assigned like a long-video template', async () => {

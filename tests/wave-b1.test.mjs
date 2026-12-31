@@ -18,11 +18,6 @@ import { GET as getDemo } from '../studio/app/api/thumbs/demo/route.js';
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const MEDIA_ROUTE = read('studio/app/api/template-previews/media/route.js');
 const PREVIEWS_ROUTE = read('studio/app/api/template-previews/route.js');
-const MEDIA = read('studio/components/TemplatePreviewMedia.js');
-const TPL = read('studio/components/TemplateAssignPanel.js');
-const THUMB_PICKER = read('studio/components/ThumbnailDesignPicker.js');
-const THUMB_PANEL = read('studio/components/ThumbnailAssignPanel.js');
-const GALLERY = read('studio/app/templates/page.js');
 
 describe('P8 — preview media is cacheable, ranged and cheap', () => {
   test('M1: a content-addressed URL is cached for a year at the CDN and in the browser', () => {
@@ -76,16 +71,6 @@ describe('P8 — preview media is cacheable, ranged and cheap', () => {
     assert.doesNotMatch(PREVIEWS_ROUTE, /import\('postgres'\)/);
   });
 
-  test('M7: one <video> per card, preload="none" until hover/tap, then play() — never re-created per hover', () => {
-    assert.match(MEDIA, /preload=\{armed \? 'auto' : 'none'\}/);
-    assert.doesNotMatch(MEDIA, /\{mp4 && playing \? \(\s*<video/, 'the element is not mounted per hover');
-    assert.match(MEDIA, /\{mp4 && near \? \(\s*<video/, 'one element per on-screen card, kept between hovers');
-    assert.match(MEDIA, /const play = \(\) => \{\s*setArmed\(true\);\s*setPlaying\(true\);/, 'the first hover/tap arms the download');
-    assert.match(MEDIA, /v\.play\(\)/);
-    assert.match(MEDIA, /v\.pause\(\)/);
-    assert.match(MEDIA, /new IntersectionObserver\(/, 'posters load only near the screen');
-    assert.match(MEDIA, /loading="lazy"/);
-  });
 });
 
 describe('T3-04 — the Templates drawer never spins forever', () => {
@@ -103,56 +88,9 @@ describe('T3-04 — the Templates drawer never spins forever', () => {
     assert.deepEqual(await fetchJsonWithTimeout('/api/x', { timeoutMs: 1000, fetchImpl: ok }), { a: 1 });
   });
 
-  test('L3: the cards come from /api/templates first; the assignment loads on its own with a timeout and Retry', () => {
-    assert.match(TPL, /fetchJsonWithTimeout\('\/api\/templates', \{ timeoutMs: LOAD_TIMEOUT_MS \}\)/);
-    assert.match(TPL, /fetchJsonWithTimeout\(`\/api\/templates\?channel=\$\{encodeURIComponent\(slug\)\}`, \{ timeoutMs: LOAD_TIMEOUT_MS \}\)/);
-    assert.match(TPL, /Couldn&apos;t load this channel&apos;s template/);
-    assert.match(TPL, /Couldn&apos;t load the templates/);
-    assert.doesNotMatch(TPL, /Loading template assignment…/, 'no single blocking spinner');
-    // the demos only start once the card list is on screen
-    assert.match(TPL, /if \(tpl\.status === 'ready'\) loadSamples\(\)/);
-  });
-});
-
-describe('B4 contract — drawers report unsaved changes', () => {
-  test('D1: both panels pass { dirty } to frame()', () => {
-    assert.match(TPL, /frame\(body, footer, \{ dirty \}\)/);
-    assert.match(THUMB_PANEL, /frame\(body, footer, \{ dirty \}\)/);
-    assert.match(TPL, /const dirty = Boolean\(templateId\) && !assignedIds\.has\(templateId\)/);
-    assert.match(THUMB_PANEL, /const dirty = loaded && !sameSet\(picked, saved\)/);
-  });
-});
-
-describe('T3-14 — the selected template and its version sit in the sticky footer', () => {
-  test('S1: the version select and the selected name render in the footer, not above the grid', () => {
-    const footerAt = TPL.indexOf('const footer = isOwner && templates.length ? (');
-    assert.ok(footerAt > 0);
-    const footerSrc = TPL.slice(footerAt);
-    assert.match(footerSrc, /id=\{`tpl-major-\$\{slug\}`\}/);
-    assert.match(footerSrc, /picked\.name/);
-    assert.doesNotMatch(TPL.slice(0, footerAt), /Pinned major version/, 'the off-screen box above the grid is gone');
-  });
-});
-
-describe('T3-20 — Story shape is a setting with a confirm', () => {
-  test('R1: radio-group semantics, confirm before saving, a saved state after', () => {
-    assert.match(TPL, /role="radiogroup"/);
-    assert.match(TPL, /role="radio"/);
-    assert.match(TPL, /aria-checked=\{on\}/);
-    assert.doesNotMatch(TPL, /<Segmented options=\{CHAPTER_OPTIONS\}/, 'no tab-look control for a saving setting');
-    const save = TPL.slice(TPL.indexOf('const saveChapters = async'));
-    assert.match(save, /await confirm\(\{\s*title: `Change story shape for \$\{channelLabel\} to \$\{label\}\?`/);
-    assert.match(save, /body: 'Next long video uses it\.'/);
-    assert.match(TPL, /Saved\. The next long video uses this\./);
-  });
 });
 
 describe('T3-12 — Thumbnails drawer shows a skeleton per tile and is CDN-cached', () => {
-  test('T1: each tile shimmers until its image has loaded; images are lazy', () => {
-    assert.match(THUMB_PICKER, /onLoad=\{\(\) => markLoaded\(d\.id\)\}/);
-    assert.match(THUMB_PICKER, /!loadedIds\.has\(d\.id\) \? <span aria-hidden="true" className="absolute inset-0 animate-pulse"/);
-    assert.match(THUMB_PICKER, /<img\s+src=\{thumbDemoUrl\(d\.id, accent\)\}[\s\S]{0,200}loading="lazy"/);
-  });
 
   test('T2: /api/thumbs/demo answers public + long s-maxage (deterministic per id + accent)', async () => {
     const res = await getDemo(new Request('http://localhost:3000/api/thumbs/demo?id=v2/blackout&accent=%23F5E31C'));

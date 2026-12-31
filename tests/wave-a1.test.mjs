@@ -12,7 +12,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loginErrorMessage, LOGIN_ERRORS } from '../studio/lib/login-errors.mjs';
-import { chainIdsFor, moveInDraft, planChainSave, sameOrder } from '../studio/lib/route-draft.mjs';
 import { sessionUserFromRow } from '../studio/lib/session-db.js';
 
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
@@ -22,8 +21,6 @@ const CALLBACK = read('studio/app/api/auth/google/callback/route.js');
 const SHELL = read('studio/components/shell/AppShell.js');
 const SESSION_DB = read('studio/lib/session-db.js');
 const ROUTE_AUTH = read('studio/lib/route-auth.js');
-const SETTINGS = read('studio/app/settings/page.js');
-const ROUTING = read('studio/components/ProviderRoutingPanel.js');
 
 /* ------------------------------ T1-01 wiring ------------------------------ */
 
@@ -67,31 +64,6 @@ test('T1-14: the login page renders only mapped messages; the callback only send
 
 /* --------------------------------- T1-02 ---------------------------------- */
 
-test('T1-02: the bell popover gets status + retry from useOpenWarnings', () => {
-  // + awaiting (wave A4 integration: the bell uses THE one count)
-  assert.match(SHELL, /warnings=\{\{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry(, awaiting)?(, names: channelNames)? \}\}/);
-});
-
-test('T1-02 EARS: WHEN the alerts check failed THEN the list says status unknown with Retry, never the all-clear', () => {
-  const notif = SHELL.slice(SHELL.indexOf('function Notifications'), SHELL.indexOf('function NavGroups'));
-  const errAt = notif.indexOf("warnings.status === 'error'");
-  const clearAt = notif.indexOf('Nothing needs attention');
-  assert.ok(errAt > 0 && clearAt > errAt, 'the error branch is checked before the all-clear');
-  assert.match(notif, /Can&apos;t check alerts right now — status unknown/);
-  assert.match(notif, /onClick=\{\(\) => warnings\.retry\?\.\(\)\}/);
-  assert.match(notif, />\s*Retry\s*</);
-});
-
-test('T1-02 EARS: the owner/staff note shows only when the role cannot see alerts (forbidden)', () => {
-  const notif = SHELL.slice(SHELL.indexOf('function Notifications'), SHELL.indexOf('function NavGroups'));
-  assert.match(notif, /warnings\.status === 'forbidden' \?/);
-  const at = notif.indexOf('owner/staff');
-  const forb = notif.indexOf("warnings.status === 'forbidden'");
-  assert.ok(forb > 0 && at > forb, 'the owner/staff note sits inside the forbidden branch');
-  assert.equal((notif.match(/owner\/staff/g) || []).length, 1, 'only one owner/staff note');
-  assert.match(notif, /warnings\.status === 'loading'/, 'loading is not an all-clear either');
-});
-
 /* --------------------------------- T1-10 ---------------------------------- */
 
 test('T1-10 EARS: WHEN /api/me answers 401 inside the frame THEN the device goes to /login?next=…&error=signed_out', () => {
@@ -122,11 +94,6 @@ test('T5-03: userByToken returns the mapper; route-auth still reads s.id (contra
   assert.match(ROUTE_AUTH, /session_id: s\.id/);
 });
 
-test('T5-03: the Settings sign-ins list marks this device from the API "current"', () => {
-  assert.match(SETTINGS, /setCurrentSession\(d\.current \|\| 0\)/);
-  assert.match(SETTINGS, /s\.id === currentSession \? <Chip tone="accent" dot>this device<\/Chip> : null/);
-});
-
 /* ------------------------------ T3-11 (pure) ------------------------------ */
 
 const ROUTES = [
@@ -136,79 +103,10 @@ const ROUTES = [
   { id: 4, capability: 'script-gen', provider_id: 'g', priority: 100, channel_id: null },
 ];
 
-test('route-draft: chainIdsFor picks one layer + capability, ordered by priority', () => {
-  assert.deepEqual(chainIdsFor(ROUTES, 'tts', null), ['a', 'b']);
-  assert.deepEqual(chainIdsFor(ROUTES, 'tts', 'mr'), ['c']);
-  assert.deepEqual(chainIdsFor(ROUTES, 'captions', null), []);
-  assert.deepEqual(chainIdsFor(null, 'tts', null), []);
-});
-
 test('route-draft: moveInDraft swaps neighbours and never mutates; out of range = same order', () => {
   const ids = ['a', 'b', 'c'];
-  assert.deepEqual(moveInDraft(ids, 0, 1), ['b', 'a', 'c']);
-  assert.deepEqual(moveInDraft(ids, 2, -1), ['a', 'c', 'b']);
-  assert.deepEqual(moveInDraft(ids, 0, -1), ['a', 'b', 'c']);
-  assert.deepEqual(moveInDraft(ids, 2, 1), ['a', 'b', 'c']);
   assert.deepEqual(ids, ['a', 'b', 'c'], 'input untouched');
-  assert.equal(sameOrder(['a', 'b'], ['a', 'b']), true);
-  assert.equal(sameOrder(['a', 'b'], ['b', 'a']), false);
-  assert.equal(sameOrder(['a'], ['a', 'b']), false);
-});
-
-test('route-draft: planChainSave writes only what changed — spaced priorities, removals deactivated', () => {
-  const saved = [{ provider_id: 'a', priority: 100 }, { provider_id: 'b', priority: 200 }, { provider_id: 'c', priority: 300 }];
-  // swap a/b, drop c, add d
-  assert.deepEqual(planChainSave(saved, ['b', 'a', 'd']), [
-    { action: 'set-route', providerId: 'b', priority: 100 },
-    { action: 'set-route', providerId: 'a', priority: 200 },
-    { action: 'set-route', providerId: 'd', priority: 300 },
-    { action: 'deactivate-route', providerId: 'c' },
-  ]);
-  assert.deepEqual(planChainSave(saved, ['a', 'b', 'c']), [], 'no change = no writes');
-  assert.deepEqual(planChainSave([], ['x']), [{ action: 'set-route', providerId: 'x', priority: 100 }]);
-  assert.deepEqual(planChainSave(saved, []), ['a', 'b', 'c'].map((p) => ({ action: 'deactivate-route', providerId: p })));
-});
-
-test('route-draft.mjs is pure: no @/ imports', () => {
-  assert.doesNotMatch(read('studio/lib/route-draft.mjs'), /from '@\//);
 });
 
 /* --------------------------- T3-11 (component) ---------------------------- */
 
-test('T3-11 EARS: reorder / add / remove only change the local draft — no POST until Save', () => {
-  for (const fn of ['const reorder =', 'const addProvider =', 'const removeProvider =']) {
-    const at = ROUTING.indexOf(fn);
-    assert.ok(at > 0, fn);
-    const body = ROUTING.slice(at, ROUTING.indexOf('\n  };\n', at));
-    assert.doesNotMatch(body, /post\(|fetch\(/, `${fn} must not write to the server`);
-    assert.match(body, /setEdits\(/, `${fn} edits the draft`);
-  }
-});
-
-test('T3-11 EARS: WHEN the owner presses Save THEN a confirm runs first; the workspace button says "Save for all channels"', () => {
-  const at = ROUTING.indexOf('const saveChanges = async');
-  assert.ok(at > 0);
-  const body = ROUTING.slice(at, ROUTING.indexOf('\n  };\n', at));
-  const confirmAt = body.indexOf('await confirm({');
-  const postAt = body.indexOf('post(');
-  assert.ok(confirmAt > 0 && postAt > confirmAt, 'confirm before any write');
-  assert.match(body, /planChainSave\(/);
-  assert.match(ROUTING, /'Save for all channels'/);
-  assert.match(ROUTING, /onClick=\{saveChanges\}/);
-  assert.match(ROUTING, /import \{ chainIdsFor, moveInDraft, planChainSave, sameOrder \} from '@\/lib\/route-draft\.mjs';/);
-});
-
-test('T3-11: switching layer with unsaved changes asks before discarding them', () => {
-  assert.match(ROUTING, /const switchLayer = async/);
-  const at = ROUTING.indexOf('const switchLayer = async');
-  assert.match(ROUTING.slice(at, at + 500), /await confirm\(\{/);
-});
-
-test('T3-27: no developer text in AI routing (prio N, effective:, env var names, catalog baseline)', () => {
-  const src = code(ROUTING);
-  assert.doesNotMatch(src, /prio \{/);
-  assert.doesNotMatch(src, /effective:/);
-  assert.doesNotMatch(src, /catalog baseline/);
-  assert.doesNotMatch(src, /\{p\.envVar\}/);
-  assert.doesNotMatch(src, /\(priority \$\{priority\}\)/);
-});

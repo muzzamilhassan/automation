@@ -12,6 +12,7 @@ import { hmacToken } from '@/lib/auth-token';
 export const dynamic = 'force-dynamic';
 
 export const YT_SCOPES = [
+  'openid', 'email', // which Gmail this is (PC6)
   'https://www.googleapis.com/auth/youtube.upload',
   'https://www.googleapis.com/auth/youtube.readonly',
   'https://www.googleapis.com/auth/youtube.force-ssl',

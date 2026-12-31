@@ -242,30 +242,3 @@ test('route: GitHub failure answers 502 ok:false — never an empty all-good lis
 
 /* ------------------------------- page wiring ------------------------------ */
 
-const PAGE = read('studio/app/runs/page.js');
-
-test('page: error card with Retry, empty state, loading skeleton', () => {
-  // wave C2 (T2-16): no "didn't answer" for a reply that came back 403
-  assert.match(PAGE, /Can&apos;t load run history right now\./);
-  assert.match(PAGE, /onClick=\{refresh\}[^>]*>[\s\S]{0,200}Retry/);
-  assert.match(PAGE, /<EmptyState icon=\{History\} title="No runs yet"/);
-  assert.match(PAGE, /<Skeleton /);
-  assert.match(PAGE, /apiFetch\('\/api\/runs'\)/);
-});
-
-test('page: a failed refresh keeps old data but says it is stale', () => {
-  assert.match(PAGE, /Couldn't refresh — showing runs from/);
-});
-
-test('page: design kit only — t-NN scale, no arbitrary px text, no hex text colors', () => {
-  assert.doesNotMatch(PAGE, /text-\[\d+px\]/);
-  assert.doesNotMatch(PAGE, /text-t-\d+/);
-  assert.doesNotMatch(PAGE, /color: '#[0-9a-fA-F]{3,6}'/);
-  assert.match(PAGE, /<DataTable/);
-  assert.match(PAGE, /<Segmented/);
-});
-
-test('page: channels come from data (useBrands), not a hardcoded list', () => {
-  assert.match(PAGE, /const \{ bySlug, channels: brandList \} = useBrands\(\);/);
-  for (const c of CHANNELS) assert.ok(!PAGE.includes(c.slug), `page hardcodes ${c.slug}`);
-});

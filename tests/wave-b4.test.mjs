@@ -213,10 +213,6 @@ test('D4 sameForm ignores untouched optional fields; any edit differs', () => {
 
 const SCHED = read('studio/components/SchedulePanel.js');
 const TIMELINE = read('studio/components/SlotTimeline.js');
-const PICKER = read('studio/components/wizard/SchedulePicker.js');
-const PAGE = read('studio/app/channels/add/page.js');
-const ACCENT = read('studio/components/wizard/AccentPicker.js');
-const THUMB = read('studio/components/wizard/ThumbnailStep.js');
 
 test('X1 (T3-18) Save schedule is disabled until dirty; the baseline resets after a save', () => {
   // 2026-11-21: the go-public times joined the dirty check and the baseline
@@ -236,55 +232,5 @@ test('X2 (T3-09/T4-13) both pickers pass their own saved hour(s) and the loading
   assert.doesNotMatch(TIMELINE, /yours · shared/);
   assert.match(SCHED, /own=\{savedAt \? \[savedAt\.hour\] : \[\]\}/);
   assert.match(SCHED, /loading=\{loading\}/);
-  assert.match(PICKER, /own=\{ownHours\}/);
-  assert.match(PICKER, /const ownHours = editing \?/, 'only an existing channel has saved hours');
-  assert.match(PICKER, /loading=\{!loaded\}/);
 });
 
-test('X3 (T4-09/T4-10) new channels default to a free hour, "Add a short" too, and zero shorts warn', () => {
-  // "Add a short": nearest free hour (other channels + this channel's other shorts)
-  assert.match(PICKER, /const free = freeSlotTime\(\{ prefer, taken, own: rows\.map\(\(r\) => r\.utc\)\.filter\(Boolean\) \}\);/);
-  assert.match(PICKER, /At least one daily short is needed\./);
-  // the default 22:35 of a NEW channel moves to a free hour once the registry is known
-  assert.match(PAGE, /if \(!editSlug\) applyFreeDefault\(slug, r\.channels\);/);
-  assert.match(PAGE, /if \(f\.slots !== EMPTY_FORM\.slots\) return f;/, 'only the untouched default moves');
-  assert.match(PAGE, /freeSlotTime\(\{ prefer: EMPTY_FORM\.slots, taken: takenHours\(channelTimes\(channels\), \{ exclude: slug, kind: 'publish' \}\) \}\)/);
-  // the picker knows which channel it edits (in-page "Edit" has no ?edit= in the URL)
-  assert.match(PAGE, /<SchedulePicker[\s\S]*?slug=\{connectedSlug\}[\s\S]*?editing=\{editing\}/);
-});
-
-test('X4 (T4-08) the wizard saves a draft to sessionStorage, restores it with a note, warns on unload', () => {
-  assert.match(PAGE, /import \{[^}]*draftKey[^}]*\} from '@\/lib\/wizard-steps\.mjs';/);
-  assert.match(PAGE, /window\.sessionStorage\.setItem\(/);
-  assert.match(PAGE, /window\.sessionStorage\.removeItem\(/);
-  assert.match(PAGE, /parseDraft\(window\.sessionStorage\.getItem\(/);
-  assert.match(PAGE, /Restored your unsaved setup/);
-  assert.match(PAGE, /Start over/);
-  assert.match(PAGE, /window\.addEventListener\('beforeunload', /);
-  // cleared after a successful save
-  const save = PAGE.slice(PAGE.indexOf('const saveProfile = async'), PAGE.indexOf('const ctx = {'));
-  assert.match(save, /forgetDraft\(\);/);
-  // wave A2 behaviour is untouched
-  assert.match(PAGE, /const payload = editing && savedForm\.current \? editPayload\(full, profileBody\(savedForm\.current\)\) : full;/);
-  assert.match(PAGE, /savedForm\.current = next;/);
-});
-
-test('X5 refs/state used by the draft effects are declared before the effects', () => {
-  for (const s of ['const draftReady = useRef(false);', 'const cleanForm = useRef(null);', 'const [draftNote, setDraftNote] = useState(false);']) {
-    const at = PAGE.indexOf(s);
-    assert.ok(at > 0, s);
-    assert.ok(at < PAGE.indexOf('// T4-08: keep the in-progress setup'), `${s} before the draft effect`);
-  }
-});
-
-test('X6 (T4-14/T4-15/T4-16/T4-17) wizard wiring', () => {
-  // a bad hex reaches the form so the look step blocks
-  assert.match(ACCENT, /onChange\(HEX_RE\.test\(v\) \? v\.toUpperCase\(\) : v\)/);
-  // label goes through withField (60 cap + eyebrow rename)
-  assert.match(PAGE, /const setField = useCallback\(\(key, value\) => setForm\(\(f\) => withField\(f, key, value\)\), \[\]\);/);
-  // AI / template eyebrow is fitted to the current name
-  assert.match(PAGE, /eyebrowFor\(/);
-  // Review gets the design names + the audience label
-  assert.match(PAGE, /audience: suggestionFor\(audience\)\?\.label/);
-  assert.match(THUMB, /onDesigns/);
-});

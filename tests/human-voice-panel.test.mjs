@@ -215,9 +215,6 @@ describe('HV-S: saving the setting', () => {
     const base = { slug: 's', kit: { voiceProfile: vp } };
     assert.equal(editPayload({ slug: 's', kit: { voiceProfile: { ...vp } } }, base).kit, undefined);
     assert.deepEqual(editPayload({ slug: 's', kit: { voiceProfile: { ...vp, human: false } } }, base).kit, { voiceProfile: { ...vp, human: false } });
-    const page = read('studio/app/channels/add/page.js');
-    assert.match(page, /\.\.\.\(form\.voiceProfile \? \{ voiceProfile: form\.voiceProfile \} : \{\}\)/);
-    assert.match(page, /voiceProfile: entry\.kit\?\.voiceProfile \? voiceSettingsOf\(entry\.kit\.voiceProfile\) : undefined/);
   });
 
   test('HV-S5 Review lists human pacing only once it is set', () => {
@@ -298,60 +295,6 @@ describe('HV-M: migration (scripts/migrate-voice-profile.mjs)', () => {
     const already = reg.channels.find((e) => e.slug === 'money-rulebook')?.kit?.voiceProfile;
     if (already) assert.deepEqual(already, { human: true, mood: 'calm', speed: 0.95 });
     else assert.deepEqual(mr, { slug: 'money-rulebook', voiceProfile: { human: true, mood: 'calm', speed: 0.95 } });
-  });
-});
-
-describe('HV-P: the panel', () => {
-  const DRAWERS = read('studio/components/ChannelDrawers.js');
-  const PANEL = read('studio/components/VoicePanel.js');
-  const SECTION = read('studio/components/HumanVoiceSection.js');
-  const PAGE = read('studio/app/channels/add/page.js');
-
-  test('HV-P1 a staff-only "Voice" drawer, wired like the other panels', () => {
-    assert.match(DRAWERS, /\bvoice: \{ label: 'Voice', title: 'Voice', description: '[^']+', icon: Mic, size: 'md', staffOnly: true \}/);
-    const desc = /\bvoice: \{[^}]*description: '([^']+)'/.exec(DRAWERS)[1];
-    assert.ok(desc.split(/\s+/).length <= 5, 'drawer descriptions stay at five words or fewer');
-    assert.match(DRAWERS, /import VoicePanel from '@\/components\/VoicePanel'/);
-    assert.match(DRAWERS, /if \(open === 'voice'\) return <VoicePanel key=\{k\} slug=\{slug\} frame=\{frame\} \/>;/);
-  });
-
-  test('HV-P2 VoicePanel: same frame(body, footer, { dirty }) contract, owner saves only voiceProfile', () => {
-    assert.match(PANEL, /export default function VoicePanel\(\{ slug, frame \}\)/);
-    assert.match(PANEL, /if \(frame\) return frame\(body, footer, \{ dirty \}\);/);
-    assert.match(PANEL, /fetch\(`\/api\/channels\/profile\?slug=\$\{encodeURIComponent\(slug\)\}`\)/);
-    assert.match(PANEL, /body: JSON\.stringify\(\{ slug, kit: \{ voiceProfile: draft \} \}\)/);
-    assert.match(PANEL, /const dirty = loaded && !sameVoiceSettings\(draft, saved\);/);
-    assert.match(PANEL, /const isOwner = me\?\.role === 'owner';/);
-    assert.match(PANEL, /<HumanVoiceSection\b[^>]*readOnly=\{!isOwner\}/);
-    // declared before any hook/effect uses them
-    assert.ok(PANEL.indexOf('const [saved, setSaved]') < PANEL.indexOf('useEffect('));
-    assert.ok(PANEL.indexOf('const [draft, setDraft]') < PANEL.indexOf('useEffect('));
-  });
-
-  test('HV-P3 the section: switch + one-line hint, 7 plain-word moods, 0.8-1.2 slider with Slower/Normal/Faster', () => {
-    assert.match(SECTION, /Human pacing/);
-    assert.match(SECTION, /\{HUMAN_PACING_HINT\}/);
-    assert.match(SECTION, /<Switch\b/);
-    assert.match(SECTION, /role="radiogroup" aria-label="Mood"/);
-    assert.match(SECTION, /HUMAN_MOODS\.map\(/);
-    assert.match(SECTION, /MOOD_LABEL\[m\]/);
-    assert.match(SECTION, /type="range"[\s\S]{0,200}min=\{SPEED_MIN\}[\s\S]{0,80}max=\{SPEED_MAX\}[\s\S]{0,80}step=\{SPEED_STEP\}/);
-    for (const w of ['Slower', 'Normal', 'Faster']) assert.match(SECTION, new RegExp(String.raw`>${w}<`));
-  });
-
-  test('HV-P4 Preview plays THIS voice + mood; speed is applied as playbackRate; no clip = no fake', () => {
-    assert.match(SECTION, /previewUrl\(voice, value\.mood, PREVIEW_VOICE_IDS\)/);
-    assert.match(SECTION, /const PREVIEW_VOICE_IDS = VOICES\.map\(\(v\) => v\.id\);/);
-    assert.match(SECTION, /el\.playbackRate = value\.speed/);
-    assert.match(SECTION, /No preview for this voice/);
-    assert.match(SECTION, /useEffect\(\(\) => \(\) => audio\.current\?\.pause\(\), \[\]\)/, 'closing stops the preview');
-  });
-
-  test('HV-P5 the Edit profile wizard shows the same section in Look & sound', () => {
-    assert.match(PAGE, /import HumanVoiceSection from '@\/components\/HumanVoiceSection'/);
-    assert.match(PAGE, /<HumanVoiceSection voice=\{form\.voice\} value=\{voiceSettingsOf\(form\.voiceProfile\)\} onChange=\{\(v\) => setField\('voiceProfile', v\)\} \/>/);
-    const look = PAGE.slice(PAGE.indexOf("current.id === 'look'"), PAGE.indexOf("current.id === 'thumbnails'"));
-    assert.ok(look.indexOf('<VoicePicker') < look.indexOf('<HumanVoiceSection'), 'right under the voice picker');
   });
 });
 
