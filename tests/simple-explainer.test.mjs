@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { googleNarration, groupParts, letters, matchWords } from '../lib/google-voice.mjs';
-import { askScenes, chipsFor, coverAll, headOk, isSpoken, leadIn, numbersIn, planReport, readScenes, ruleScene, SIMPLE_ICONS, thumbFor, timeScenes, withHeads, writtenScenes } from '../lib/simple-plan.mjs';
+import { askScenes, chipsFor, coverAll, headOk, isSpoken, leadIn, numbersIn, planReport, readScenes, ruleScene, SIMPLE_ICONS, timeScenes, withHeads, writtenScenes } from '../lib/simple-plan.mjs';
+import { SIMPLE_THUMBS, THUMB_TOOLS, headFor, thumbFor } from '../lib/simple-thumbs.mjs';
 import { SIMPLE_SHORTS } from '../lib/simple-short-bank.mjs';
 import { SIMPLE_NOTES, isSimpleShort, nextSimpleShort, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortSays, simpleShortScript } from '../lib/simple-short.mjs';
 import { measureEnglish } from '../lib/plain-english.mjs';
@@ -80,10 +81,20 @@ test('SE6: the letters of script and voice', () => {
   const m = matchWords(['It', 'costs', 'forty', 'dollars', 'today.'], heard); assert.equal(m.wrong, 0); assert.equal(m.words[4].s, 1.8); assert.ok(m.words[3].s > m.words[2].s);
   assert.ok(matchWords('a completely different sentence was spoken'.split(' '), heard).wrong > 0.5);
 });
-test('SE10: the thumbnail says the topic, in two or three lines under four different AI tools', () => {
-  for (const s of SIMPLE_SHORTS) { const x = thumbFor(s.title); assert.equal(x.lines.join(' '), s.title); assert.ok(x.lines.length >= 2 && x.lines.length <= 3, s.title); assert.equal(new Set(x.tools).size, 4); for (const k of x.tools) assert.ok(fs.existsSync(`explainer/public/tools/${k}.svg`), k); }
-  assert.equal(thumbFor('Why Claude Is Slow Today').tools[0], 'claude'); assert.equal(thumbFor('Why AI Costs So Much').tone, 'red');
-  assert.deepEqual(thumbFor('Tokens').lines, ['Tokens']); assert.ok(new Set(SIMPLE_SHORTS.map((s) => thumbFor(s.title).tools.join())).size >= 3);
+const iconsOf = (o) => [...JSON.stringify(o).matchAll(/"(?:icon|logo)":"([^"]+)"/g)].map((m) => m[1]);
+const haveIcon = (n) => THUMB_TOOLS.includes(n) ? fs.existsSync(`explainer/public/tools/${n}.svg`) : ['explainer/remotion/word-icons.json', 'explainer/remotion/simple/thumb-icons.json'].some((f) => JSON.parse(fs.readFileSync(f, 'utf8'))[n]);
+test('SE10: every finished video has its own thumbnail diagram, with icons that exist and one coloured part in the headline', async () => {
+  const { SIMPLE_LONG_BANK } = await import('../lib/simple-long-bank.mjs');
+  for (const { title } of [...SIMPLE_LONG_BANK, ...SIMPLE_SHORTS]) { const x = SIMPLE_THUMBS[title]; assert.ok(x, title); assert.equal((x.head.match(/\*[^*]+\*|![^!]+!/g) || []).length, 1, title); assert.ok(x.head.length <= 34, x.head); for (const n of iconsOf(x)) assert.ok(haveIcon(n), `${title}: ${n}`); }
+  assert.equal(new Set(Object.values(SIMPLE_THUMBS).map((x) => JSON.stringify(x))).size, SIMPLE_LONG_BANK.length + SIMPLE_SHORTS.length);
+});
+test('SE10: a new video gets a diagram from its own pictures, without people or animals; else the AI tools', () => {
+  const flow = { kind: 'flow', items: [{ label: 'You', icon: 'user' }, { label: 'Big computers', icon: 'server' }, { label: 'Somebody paid', icon: 'cash', tone: 'red' }] };
+  const x = thumbFor('Who Paid For This Price', [{ kind: 'say', items: [] }, flow]); assert.equal(x.kind, 'path'); assert.deepEqual(x.items.map((i) => i.icon), ['message-2', 'server', 'cash']); assert.equal(x.items[1].label, 'BIG\nCOMPUTERS'); assert.match(x.head, /!.*PRICE!/);
+  assert.equal(thumbFor('The Hidden Price', [{ ...flow, items: ['Baker', 'Bread', 'Knife'].map((label, i) => ({ label, icon: ['bread', 'apple', 'coffee'][i] })) }]).plain, true, 'a story picture is not the topic');
+  assert.equal(thumbFor('Which Chip Is Fast', [{ kind: 'versus', items: [{ label: 'Chip', icon: 'cpu', sub: 'fast' }, { label: 'Cook', icon: 'book', sub: 'slow' }] }]).kind, 'versus');
+  assert.equal(thumbFor('Why Claude Is Slow Today').items[0].icon, 'claude'); assert.equal(thumbFor('Any Title', [{ kind: 'flow', items: [{ label: 'A very long label that never fits', icon: 'cpu' }] }]).items.length, 4);
+  assert.equal(headFor('Tokens'), '*TOKENS*');
 });
 
 test('SE5: a long video is read in a few takes, never cutting a chapter', () => {
@@ -164,10 +175,6 @@ test('SE4b: every finished long video brings its own pictures, each sentence cov
     for (let i = 2; i < scenes.length; i++) assert.ok(new Set(scenes.slice(i - 2, i + 1).map((s) => s.kind)).size > 1, `three times ${scenes[i].kind}: ${scenes[i].head}`);
     const other = parts.map((p, i) => (i === 3 ? { ...p, says: [...p.says.slice(0, -1), 'A new sentence.'] } : p)); assert.equal(finishedScenes(other)[3], null); assert.ok(finishedScenes(other)[2]);
   }
-});
-test('SE10: a finished long video brings its own thumbnail words', async () => {
-  const { SIMPLE_LONG_BANK } = await import('../lib/simple-long-bank.mjs');
-  for (const b of SIMPLE_LONG_BANK) { const x = thumbFor(b.title, b.thumb); assert.equal(x.lines.length, 2, b.title); assert.match(x.lines.join(' '), /\bAI\b/); }
 });
 test('SE8b: no finished Short shows an empty card while whole sentences are spoken', () => {
   for (const s of SIMPLE_SHORTS) {

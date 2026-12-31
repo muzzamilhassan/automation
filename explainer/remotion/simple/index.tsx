@@ -1,8 +1,9 @@
 // The simple explainer: the wide video, the Short and the thumbnail (docs/superpowers/specs/2026-12-29-simple-explainer-template.md).
 import React from "react";
-import { AbsoluteFill, Composition, Img, cancelRender, continueRender, delayRender, registerRoot, staticFile } from "remotion";
+import { AbsoluteFill, Composition, registerRoot } from "remotion";
 import { C, Card, Grid, Icon, Mono, Sans, T, box, fit, mix, p, rich, useT, type Tone } from "./kit";
 import { Chips, KINDS, type Scene } from "./scenes";
+import { Thumb } from "./thumb";
 
 type Props = { tall: boolean; frames: number; title: string; brand: string; parts: string[]; scenes: Scene[]; captions: { t: number; words: string[]; key: number }[] };
 const now = (scenes: Scene[], t: number) => { let i = 0; scenes.forEach((s, k) => { if (t >= s.from) i = k; }); return i; };
@@ -28,15 +29,6 @@ const Tall: React.FC<Props> = ({ frames, brand, scenes, captions }) => {
     <Card x={70} y={586} w={940} h={760}><div style={{ position: "absolute", left: 32, right: 32, top: 0, height: 68, display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: `2px solid ${C.line}` }}><Mono s={27} c={C.grey} w={600} ls={0.09}>{(s.tag || s.items[0]?.label || "").toUpperCase()}</Mono><div style={{ display: "flex", alignItems: "center", gap: 12 }}>{s.items.length > 1 && <Mono s={27} c={tone}>{step} / {s.items.length}</Mono>}<div style={{ width: 16, height: 16, borderRadius: 8, background: tone, opacity: 0.6 + 0.4 * Math.sin(t * 6) }} /></div></div>
       <Fade s={s} t={t} first={i === 0}><K s={s} a={{ x: 48, y: s.chips.length ? 96 : 110, w: 840, h: s.chips.length ? 540 : 600, tall: true }} t={t} /></Fade><Chips s={s} t={t} cx={468} y={694} size={27} /></Card>
     <div style={{ ...box(70, 1384, 940), display: "flex", justifyContent: "center" }}><div style={{ background: "#fff", border: `2px solid ${C.line}`, borderRadius: 20, boxShadow: "0 10px 26px #2A4A8016", padding: "14px 38px 20px", fontFamily: "Gar", fontWeight: 600, fontSize: fit(cap.words.join(" "), 860, 62, 0.45), lineHeight: 1.1, color: C.ink, whiteSpace: "nowrap", opacity: mix(0.35, 1, ck), transform: `scale(${mix(0.97, 1, ck)})` }}>{cap.words.map((w, k) => <span key={k} style={k === cap.key ? { color: C.blueD, fontStyle: "italic" } : undefined}>{w}{k < cap.words.length - 1 ? " " : ""}</span>)}</div></div></Grid>;
-};
-// SE10: four AI tool icons, then the topic; the last line is boxed (owner's choice, 31 Dec 2026).
-const TILE: Record<string, [string, boolean]> = { chatgpt: ["linear-gradient(145deg,#19c39a,#0a7f63)", true], grok: ["#111", true], claude: ["#fbeee6", false], perplexity: ["#e9f8f8", false] }; // background, white icon
-const Thumb: React.FC<{ lines: string[]; tools: string[]; tone: "red" | "navy" }> = ({ lines, tools, tone }) => {
-  const [h] = React.useState(() => delayRender("thumbnail font"));
-  React.useEffect(() => { new FontFace("Arch", `url(${staticFile("fonts/archivo-black.ttf")})`).load().then((f) => { (document.fonts as any).add(f); continueRender(h); }).catch(cancelRender); }, [h]);
-  const S = 220; const size = Math.min(132, 310 / (lines.length * 1.17), ...lines.map((l) => fit(l, 1130, 132, 0.6)));
-  return <AbsoluteFill style={{ background: "#f4f7ff" }}>{tools.map((n, i) => { const [bg, white] = TILE[n] || ["#fff", false]; return <div key={n} style={{ ...box(80 + i * 300, 58, S, S), borderRadius: S * 0.23, background: bg, display: "grid", placeItems: "center", transform: `rotate(${[-6, 4, -4, 6][i]}deg)`, boxShadow: "inset 0 7px 7px rgba(255,255,255,.55), inset 0 -11px 11px rgba(0,0,0,.22), 0 26px 44px rgba(0,0,0,.4)" }}><Img src={staticFile(`tools/${n}.svg`)} style={{ width: S * 0.62, height: S * 0.62, filter: white ? "invert(1)" : undefined }} /></div>; })}
-    <div style={{ ...box(0, 316, 1280, 384), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", fontFamily: "Arch", fontSize: size, lineHeight: 1.12, letterSpacing: size * -0.05, color: "#0c1230", whiteSpace: "nowrap" }}>{lines.map((l, i) => i < lines.length - 1 ? <div key={i}>{l}</div> : <div key={i} style={{ background: tone === "red" ? "#e5132b" : "#0c1230", color: tone === "red" ? "#fff" : "#ffe14a", padding: "0 34px 14px", marginTop: 10, borderRadius: 18 }}>{l}</div>)}</div></AbsoluteFill>;
 };
 const meta = ({ props }: any) => ({ durationInFrames: Math.max(1, props.frames || 1) });
 registerRoot(() => <><Composition id="SimpleWide" component={Wide as any} width={1920} height={1080} fps={30} durationInFrames={30} defaultProps={{} as any} calculateMetadata={meta} /><Composition id="SimpleTall" component={Tall as any} width={1080} height={1920} fps={30} durationInFrames={30} defaultProps={{} as any} calculateMetadata={meta} /><Composition id="SimpleThumb" component={Thumb as any} width={1280} height={720} fps={30} durationInFrames={1} defaultProps={{} as any} /></>);
