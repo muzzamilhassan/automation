@@ -7,9 +7,9 @@
   ],
   "lastVideos": [
     {
-      "videoId": "4jlRFS4tITc",
-      "publishAt": "2026-12-30T00:05:00Z",
-      "title": "Digital Wallets and Higher Overspending Compared to Cash"
+      "videoId": "RQDABYxIFrI",
+      "publishAt": "2027-01-01T00:05:00Z",
+      "title": "Avoid the Loss-Aversion Trap"
     }
   ],
   "imageDate": "2026-10-18",
@@ -22,7 +22,7 @@
       "title": "Pay Yourself First | Personal Finance"
     }
   ],
-  "deepdiveDate": "2026-12-27",
+  "deepdiveDate": "2026-12-31",
   "healedDate": "2026-09-19",
   "healedCount": 3,
   "usedTrendSeeds": [
@@ -288,6 +288,11 @@
       "t": "Digital Wallets and Higher Overspending Compared to Cash",
       "at": "2026-12-30T00:05:00Z",
       "v": "4jlRFS4tITc"
+    },
+    {
+      "t": "Avoid the Loss-Aversion Trap",
+      "at": "2027-01-01T00:05:00Z",
+      "v": "RQDABYxIFrI"
     }
   ],
   "cooldownSeeds": [
@@ -295,9 +300,8 @@
     "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed"
   ],
   "clipQueue": {
-    "lastRunId": "52054470002",
+    "lastRunId": "52879794737",
     "doneRuns": [
-      "43910110356",
       "44577056736",
       "44751547867",
       "45218841443",
@@ -308,49 +312,61 @@
       "49074899413",
       "49972913296",
       "50725614741",
-      "52054470002"
+      "52054470002",
+      "52879794737"
     ],
-    "docTitle": "How a Glass Jar Stops Overspending | Money Rules",
-    "createdAt": "2026-12-27T05:12:22.830Z",
+    "docTitle": "How Framing Tricks Your Wallet | Money Rules",
+    "createdAt": "2026-12-31T02:16:04.279Z",
+    "local": true,
     "clips": [
       {
         "part": 1,
-        "title": "How a Glass Money Box Reinforces the Act of Saving",
+        "title": "Avoid the Loss-Aversion Trap",
         "asset": "clip-01.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447716",
-        "startSec": 233.3,
-        "durSec": 22.7,
-        "postedAt": "2026-12-27T05:12:26.121Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/975403466",
+        "startSec": 27.1,
+        "durSec": 20.7,
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-01.mp4",
+        "postedAt": "2026-12-31T02:16:09.430Z"
       },
       {
         "part": 2,
-        "title": "Addictive Design Leverages the Brain's Reward Circuitry",
+        "title": "In 1979 Kahneman and Tversky on Choices",
         "asset": "clip-02.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447772",
-        "startSec": 276.1,
-        "durSec": 20.1,
-        "postedAt": "2026-12-28T03:38:08.209Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/975403529",
+        "startSec": 5.2,
+        "durSec": 21.3,
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-02.mp4"
       },
       {
         "part": 3,
-        "title": "Digital Wallets and Higher Overspending Compared to Cash",
+        "title": "Before a Big Purchase, Dig Deeper",
         "asset": "clip-03.mp4",
-        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/950447840",
-        "startSec": 10.5,
-        "durSec": 21.8,
-        "postedAt": "2026-12-29T03:37:24.895Z"
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/975403579",
+        "startSec": 161.5,
+        "durSec": 20.5,
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-03.mp4"
+      },
+      {
+        "part": 4,
+        "title": "Calculate an Anchor for Expenses",
+        "asset": "clip-04.mp4",
+        "url": "https://api.github.com/repos/muzzamilhassan/automation/releases/assets/975403685",
+        "startSec": 340.8,
+        "durSec": 22.6,
+        "file": "tt-lf/clipfeed-money-rulebook/clips/clip-04.mp4"
       }
     ]
   },
-  "clipLastPostDate": "2026-12-29",
+  "clipLastPostDate": "2026-12-31",
   "uploadsToday": {
-    "date": "2026-12-28",
-    "count": 1
+    "date": "2026-12-30",
+    "count": 2
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-31T01:04:50.900Z"
+    "checkedAt": "2026-12-31T01:37:42.485Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
@@ -386,9 +402,9 @@
     "Once You Understand Economics, You Can't Be Fooled Again"
   ],
   "deepdiveVideo": {
-    "videoId": "eJaAbBvU6ug",
-    "publishAt": "2026-12-27T22:30:00Z",
-    "title": "How a Glass Jar Stops Overspending | Money Rules",
-    "text": "The hidden math behind that movement explains why many cash‑free tools leave you poorer.\n\nDigital wallets hide the moment cash leaves your hand. When you tap your phone, the transaction disappears from sight, and you feel less of the loss. Studies link that reduced visibility to higher overspending compared to cash. The brain registers a smaller pain signal, so you treat the purchase like free money. That is the whole trick. When the loss isn’t seen, the mental brake weakens, and you keep spending. The consequence is a growing gap between income and expenses, often unnoticed until the credit card bill arrives. Knowing the mechanism lets you spot the leak before it drains your budget.\n\nPeople mentally sort money into buckets—rent, entertainment, shopping—and treat each pile differently. That mental accounting works when the buckets are real, like separate bank accounts. When the money lives in a single digital pool, the brain still tries to apply the bucket rule, but the boundaries blur. You may think a “fun” bucket can afford a new gadget, yet the actual cash sits alongside rent money, ready to be spent. The result is a hidden overdraw on the rent bucket, leading to missed payments or emergency fund depletion. Recognizing the illusion of separate buckets helps you rebuild true partitions, either by moving money into distinct accounts or by using a physical container that forces you to see each portion.\n\nA prize‑linked savings account gives you a chance to win a prize instead of a guaranteed interest rate. The federal American Savings Promotion Act authorized such accounts in 2014. The design taps two behavioral economics concepts: the thrill of a lottery and the sunk‑cost fallacy. As you add more money, you feel you’ve invested too much to stop, even if the odds stay tiny. That pushes you to increase contributions, a pattern seen in many prize‑linked programs. The payoff is higher total savings for participants who would otherwise keep money idle. The downside is the illusion that a big win is likely, which can mask the low expected return compared with a regular high‑interest account.\n\nPeople at the bottom of the income distribution often lack a habit of saving because traditional interest rates feel too small. Prize‑linked accounts change that calculus. When the chance of a prize exists, low‑income savers are more likely to open an account and keep adding money, seeing a real growth path where none existed before. That extra deposit, even if modest, compounds over time and can become a safety net. The key is that the account design aligns with how the brain values occasional big rewards more than steady small gains.\n\nThat statistic shows a willingness to trade future security for present comfort. When a savings tool feels like a game, the temptation to cash out grows. The same mental shortcut that makes a digital payment feel free also makes a prize‑linked account feel like a gamble you can cash in anytime. The consequence is a higher chance of depleting retirement buffers, especially for those without a spouse to share risk. Understanding that the same brain bias drives both overspending and early withdrawals can help you set stricter rules around retirement accounts.\n\nA simple glass money box gives tactile feedback each time you drop a coin. The sound and visual weight increase reinforce the act of saving. Unlike a digital balance that updates silently, the physical cue triggers a dopamine hit, strengthening the habit loop. Over weeks, the growing pile becomes a visible proof of progress, encouraging you to keep adding. That loop mirrors the reward cycle in prize‑linked accounts, but without the uncertainty of a lottery. The consequence is a steadier, more reliable growth of saved funds, especially for those who respond better to concrete sensory signals.\n\nAddictive design leverages the brain’s reward circuitry. A money box that lights up or clicks when opened creates a conditioned response. Each successful deposit becomes a mini‑win, reinforcing the behavior. The same principle powers many digital payment apps that hide fees behind smooth animations. When the cue is strong, the habit persists even if the financial outcome is marginal. The payoff is a habit that survives market fluctuations, but the risk is that you may chase the feeling rather than the goal of building wealth. Recognizing the cue‑reward pattern lets you replace the trigger with a more purposeful action, like reviewing a monthly budget.\n\nWhen you watch your savings grow, the brain treats each added dollar as a loss you can’t afford to reverse. That is the sunk‑cost fallacy in action. In a prize‑linked account, you may keep adding money to improve odds, even though the probability stays low. The same bias appears with a physical money box: once you see a stack, you feel compelled to keep the momentum. The danger is ignoring the diminishing returns of each extra deposit. The smarter move is to set a clear target and stop once you hit it, breaking the fallacy’s grip.\n\nYou have three tools: visible containers, clear bucket boundaries, and occasional prize incentives. Use a glass jar for daily cash, split the cash into labeled sections, and consider a prize‑linked account for a small portion of your emergency fund. Each element tackles a different bias: the jar counters digital invisibility, the buckets stop mental mixing, and the prize account exploits the lottery thrill while still growing savings. The result is a system that aligns brain chemistry with financial health, turning habit into advantage rather than risk.\n\nTell a friend, a simple jar plus a clear bucket can outsmart hidden fees. Subscribe for more science‑backed money habits."
+    "videoId": "cJlyjAVMoPU",
+    "publishAt": "2026-12-31T22:30:00Z",
+    "title": "How Framing Tricks Your Wallet | Money Rules",
+    "text": "Most people trust a price tag without questioning the hidden math. The real cost hides in the way our brains interpret choices.\n\nIn 1979 Kahneman and Tversky showed that people treat identical outcomes differently depending on wording. A discount framed as a loss feels worse than the same amount framed as a gain. When you see a “price increase” notice, your brain spikes a warning signal. Pause and rewrite the change in neutral terms before reacting. This simple rewrite can stop impulse cancellations. By separating the label from the number you avoid the loss‑aversion trap. The result is clearer budgeting and less regret. That is the whole trick. The pause costs seconds, not dollars, but saves larger mistakes later.\n\nThe 1974 paper on heuristics revealed that people rely on shortcuts under uncertainty. When a deal feels “obvious,” your mind may skip detailed analysis. Write down every option before agreeing, even if the choice seems simple. This forces the brain to move from shortcut to systematic evaluation. The habit reduces mistakes caused by the availability bias. It also highlights hidden fees that otherwise disappear under mental ease. Each written list adds a layer of accountability. You end up paying only for what you truly need. That is the whole trick. The extra minute of writing pays off in avoided expenses.\n\nColin Camerer created behavioral game theory to map interactive decisions. When negotiating a salary, consider the other party’s payoff matrix. Ask yourself what the employer gains from each offer. This flips the focus from self‑interest to mutual incentive. The habit is to pause and sketch a quick payoff chart. By visualizing the opponent’s reward, you uncover leverage points. You may discover that a modest concession triggers a larger overall gain. The result is smarter negotiations without aggression. That is the whole trick. A simple chart replaces endless back‑and‑forth emails.\n\nThe cognitive reflection test links quick gut answers to deeper reasoning ability. Before a big purchase, solve a simple CRT puzzle. If the immediate answer feels too easy, dig deeper. This habit forces a shift from intuition to analysis. You will notice the difference between instinct and rational evaluation. The test is only a few seconds but reshapes the decision pathway. Over time, you build resistance to flashy marketing. That is the whole trick. A short pause turns impulse into insight.\n\nAdam Smith in the 18th century noted that desire drives economic behavior. Modern research shows that unchecked desire leads to wasteful spending. Before you click “add to cart,” trace the item back to a personal goal. Ask whether the purchase moves you toward that goal or merely satisfies a momentary craving. This habit replaces impulse with purpose. It also reveals hidden costs of “just because.” Over months, you see a pattern of desire‑driven leaks. Closing those leaks frees cash for retirement or education. That is the whole trick. Linking desire to goals converts fleeting wants into strategic plans.\n\nRecent neuroscience suggests some biases act as optimal shortcuts. Not every mental shortcut is a flaw. When a habit feels efficient, test its outcome against data. If the shortcut consistently saves time and money, keep it. The habit is to label each shortcut as “useful” or “risky.” This classification guides when to rely on intuition. You avoid discarding valuable heuristics while trimming harmful ones. Over a year, you build a personalized toolkit of efficient mental models. That is the whole trick. Recognizing smart bias turns a weakness into strength.\n\nFinancial literacy includes the ability to read personal statements. Accounting literacy adds the skill to see how each decision alters those statements. Open your monthly bank report and highlight one line you never understood. Research that line using free online resources. The habit builds confidence and prevents hidden charges from slipping by. Each highlighted line becomes a lesson in compound effect. Over time, the statements tell a clear story of where money flows. You stop being a passive recipient of numbers. That is the whole trick. Understanding a single line can save future fees.\n\nMany ads set an arbitrary savings target that skews perception. Instead, calculate an anchor based on actual income and essential expenses. Write that number at the top of your budgeting app. The habit forces every expense to compete with a realistic baseline. When a deal promises “save more,” compare it to your anchor, not the advertisement. This prevents over‑optimistic expectations from draining resources. Over months, the anchor becomes a personal reference point immune to marketing tricks. That is the whole trick. Real anchors keep your money plan grounded.\n\nPublic narratives often use heuristics to spark emotional reactions. A headline may quote a single statistic without context. Before sharing, locate the original source and read the methodology. The habit of source verification cuts through sensationalism. It also reveals whether the statistic aligns with broader trends. When you practice this daily, fake narratives lose their grip. You become a filter, not a conduit, for misinformation. Over time, your financial decisions rest on vetted data, not hype. That is the whole trick. Verifying a headline protects your wallet from panic buying.\n\nCombine all previous habits into a two‑minute end‑of‑day review. List any purchase, note its framing, and mark if a shortcut was used. Check whether the decision passed the payoff‑chart test and matched your realistic anchor. Record whether you verified any related media claim. This checklist turns abstract theory into concrete routine. The habit reinforces each skill, making them second nature. Over weeks, you see patterns of improvement and fewer regrets. Your money story becomes clearer, and manipulation loses its power. That is the whole trick. A short checklist safeguards every dollar you own.\n\nRemember: a two‑minute review each night keeps big tricks away. Which habit will you try tonight?"
   }
 }
