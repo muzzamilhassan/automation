@@ -59,8 +59,11 @@ function accountLines(c) {
 
 // "Manage" menu: one button per card instead of six icon buttons. Each item
 // opens a Drawer, the edit wizard, or pauses/resumes (confirmed first).
+const TOPBAR = 64; // px the sticky topbar covers
+const MENU_ROW = 40; // px, a menu line at its tallest
 function ManageMenu({ label, items }) {
   const [open, setOpen] = useState(false);
+  const [up, setUp] = useState(true); // opens upward only when it fits under the topbar
   const btnRef = useRef(null);
   const menuRef = useRef(null);
   const menuId = useId();
@@ -116,7 +119,11 @@ function ManageMenu({ label, items }) {
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label={`Manage ${label}`}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          const top = btnRef.current?.getBoundingClientRect().top ?? 0;
+          setUp(top - TOPBAR > items.length * MENU_ROW + 24);
+          setOpen((o) => !o);
+        }}
       >
         <Settings2 size={13} aria-hidden /> Manage <ChevronDown size={13} aria-hidden />
       </button>
@@ -127,7 +134,7 @@ function ManageMenu({ label, items }) {
           role="menu"
           aria-label={`Manage ${label}`}
           onKeyDown={onMenuKey}
-          className="absolute right-0 bottom-full mb-1.5 z-30 w-60 max-w-[calc(100vw-2rem)] card p-1.5 shadow-xl pop-in"
+          className={`absolute right-0 ${up ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} z-30 w-60 max-w-[calc(100vw-2rem)] card p-1.5 shadow-xl pop-in`}
         >
           {items.map((it) =>
             it.divider ? (
