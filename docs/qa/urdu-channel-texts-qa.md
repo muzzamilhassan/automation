@@ -9,5 +9,5 @@ Spec: docs/superpowers/specs/2026-12-31-urdu-channel-texts.md
 | 3 | UT5 | Automatic test of the plan: right texts, old texts, a strange video | Only the video with old texts is changed | PASS 31 Dec |
 | 4 | UT6 | Compare every number in the 4 new long scripts and 8 new Shorts with its source | The numbers are in the study or its summary | PASS 31 Dec, mostly from the published summaries, not the whole papers |
 | 5 | UT6 | Draw every scene and thumbnail of the new scripts and look at them | Text fits, nothing covers anything | PASS 31 Dec after fixes: "!" stood on the wrong side, a bar number ran into a note, one line almost touched the edges. With made-up word times, not the real voice |
-| 6 | UT5 | Run the text job on GitHub, first only looking, then changing | The two uploaded videos have the new texts, nothing else is touched | OPEN |
+| 6 | UT5 | Run the text job on GitHub, first only looking, then changing | The two uploaded videos have the new texts, nothing else is touched | PASS 31 Dec: look-only run 53019613839, change run 53019766203; read back by the job, and both titles seen on the public pages |
 | 7 | UT1 | First new Short, Fri 1 Jan 2027 | English title, both languages below | OPEN |
