@@ -23,12 +23,10 @@ const code = (src) => src.replace(/\r\n/g, '\n').replace(/\{\/\*[\s\S]*?\*\/\}/g
 const shell = code(fs.readFileSync(path.join(STUDIO, 'components/shell/AppShell.js'), 'utf8'));
 const lib = fs.readFileSync(path.join(STUDIO, 'lib/breadcrumbs.mjs'), 'utf8');
 
-test('R2: a screen under a menu item starts with that menu item (Settings › Team)', () => {
-  assert.equal(labels('/users'), 'Settings › Team');
+test('R2: a screen under a menu item starts with that menu item (Settings › AI services)', () => {
   assert.equal(labels('/providers'), 'Settings › AI services');
   assert.equal(labels('/warnings'), 'Inbox › Alerts');
   assert.equal(labels('/review'), 'Inbox › Script approvals');
-  assert.equal(labels('/production'), 'Runs › Run a pipeline');
 });
 
 test('R2: a menu item page is a single crumb (no section repeated)', () => {
@@ -38,10 +36,8 @@ test('R2: a menu item page is a single crumb (no section repeated)', () => {
 });
 
 test('R3: nested URLs get one crumb per level, with the short crumb label', () => {
-  assert.equal(labels('/templates'), 'Create › Templates');
-  assert.equal(labels('/templates/drafts'), 'Create › Templates › Drafts');
-  assert.equal(labels('/templates/registry'), 'Create › Templates › Registry');
-  assert.equal(labels('/templates/registry/detail'), 'Create › Templates › Registry › Detail');
+  assert.equal(labels('/templates'), 'Templates');
+  assert.equal(labels('/channels/add/deep'), 'Channels › Add channel › Deep');
   assert.equal(labels('/channels/add'), 'Channels › Add channel');
 });
 
@@ -58,12 +54,12 @@ test('R4: a channel page shows the live display name, else the neutral "Channel"
 });
 
 test('R5: every crumb links except the last, which is the current page', () => {
-  const c = crumbs('/templates/registry/detail');
-  assert.deepEqual(c.map((x) => x.href), ['/studio', '/templates', '/templates/registry', null]);
+  const c = crumbs('/channels/add/deep');
+  assert.deepEqual(c.map((x) => x.href), ['/channels', '/channels/add', null]);
   assert.equal(c.at(-1).current, true);
   for (const x of c.slice(0, -1)) assert.ok(!x.current);
   assert.deepEqual(crumbs('/channels/qq').map((x) => x.href), ['/channels', null]);
-  assert.deepEqual(crumbs('/users').map((x) => x.href), ['/settings', null]);
+  assert.deepEqual(crumbs('/providers').map((x) => x.href), ['/settings', null]);
 });
 
 test('R7: home is the single crumb "Today"', () => {
@@ -71,7 +67,7 @@ test('R7: home is the single crumb "Today"', () => {
 });
 
 test('edge cases: trailing slash, query, unknown paths, empty input', () => {
-  assert.equal(labels('/users/'), 'Settings › Team');
+  assert.equal(labels('/providers/'), 'Settings › AI services');
   assert.equal(labels('/channels/qq?tab=keys#x', { qq: 'QuoteQuarry' }), 'Channels › QuoteQuarry');
   assert.equal(labels('/runs/history'), 'Runs › History');
   assert.equal(labels('/nowhere'), 'Nowhere');

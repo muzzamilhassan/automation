@@ -1,24 +1,13 @@
 import {
   CalendarDots,
   ChartLineUp,
-  Devices,
-  Files,
   FilmSlate,
   FilmStrip,
-  Gauge,
   GearSix,
   ImageSquare,
-  Lightning,
-  ListChecks,
-  MagicWand,
-  MusicNotes,
-  Palette,
   Plugs,
   Pulse,
-  Scroll,
   SealCheck,
-  ShareNetwork,
-  Stack,
   SunHorizon,
   Television,
   Tray,
@@ -48,13 +37,14 @@ export const NAV = [
   {
     group: 'Make',
     items: [
-      { href: '/studio', label: 'Create', icon: MagicWand, desc: 'Make a video, a thumbnail, or pick a template', keywords: ['studio', 'create', 'thumbnails', 'templates'] },
+      { href: '/thumbs', label: 'Thumbnails', icon: ImageSquare, desc: 'Design a thumbnail and put it on a video', keywords: ['create', 'thumbnail studio'] },
+      { href: '/templates', label: 'Templates', icon: FilmSlate, desc: 'Every video look, with its demo', keywords: ['video templates', 'styles'] },
     ],
   },
   {
     group: 'System',
     items: [
-      { href: '/settings', label: 'Settings', icon: GearSix, desc: 'Appearance, team, security and AI services', keywords: ['preferences', 'account'] },
+      { href: '/settings', label: 'Settings', icon: GearSix, desc: 'Look, team, sign-ins and AI keys', keywords: ['preferences', 'account'] },
     ],
   },
 ];
@@ -66,23 +56,9 @@ export const NAV = [
 // URL (/templates/drafts → "Templates › Drafts"; see lib/breadcrumbs.mjs).
 const SCREENS = [
   { href: '/review', label: 'Script approvals', icon: SealCheck, group: 'Inbox', desc: 'Approve or reject scripts before they render', keywords: ['review queue'] },
-  { href: '/topics', label: 'Topics', icon: ListChecks, group: 'Inbox', desc: 'Approve the topic backlog', keywords: ['topic desk'] },
-  { href: '/templates/drafts', label: 'Template drafts', crumb: 'Drafts', icon: Files, group: 'Inbox', desc: 'New template drafts waiting for a yes or no', keywords: ['drafts inbox'] },
   { href: '/warnings', label: 'Alerts', icon: WarningCircle, group: 'Inbox', desc: 'Every alert: what broke and what to do', keywords: ['warnings', 'triage'] },
   { href: '/channels/add', label: 'Add channel', icon: UserPlus, group: 'Channels', desc: 'Connect a new YouTube channel', keywords: ['wizard', 'new channel'] },
-  { href: '/production', label: 'Run a pipeline', icon: Lightning, group: 'Runs', desc: 'Start a channel run by hand', keywords: ['pipelines', 'production'] },
-  { href: '/logs', label: 'Upload log', icon: Scroll, group: 'Runs', desc: 'Every post the machine made, newest first', keywords: ['execution logs', 'posting'] },
-  { href: '/social', label: 'Cross-posts', icon: ShareNetwork, group: 'Library', desc: 'Facebook and Instagram cross-post results', keywords: ['social feeds'] },
-  { href: '/music', label: 'Music', icon: MusicNotes, group: 'Library', desc: 'Background music for each channel', keywords: ['audio'] },
-  { href: '/create', label: 'Create a video', icon: MagicWand, group: 'Create', desc: 'Make a vertical Short from a prompt', keywords: ['generate'] },
-  { href: '/thumbs', label: 'Thumbnails', icon: ImageSquare, group: 'Create', desc: 'Design thumbnails and run A/B tests', keywords: ['thumbnail studio'] },
-  { href: '/templates', label: 'Templates', icon: FilmSlate, group: 'Create', desc: 'Video templates and the live simulator', keywords: ['video templates'] },
-  { href: '/templates/registry', label: 'Template registry', crumb: 'Registry', icon: Stack, group: 'Create', desc: 'Versioned templates and which channels use them', keywords: ['registry'] },
-  { href: '/styles', label: 'Video styles', icon: Palette, group: 'Create', desc: 'The style catalog channels pick from', keywords: ['style catalog'] },
   { href: '/providers', label: 'AI services', icon: Plugs, group: 'Settings', desc: 'Your own AI keys and which provider runs what', keywords: ['providers', 'byok', 'keys'] },
-  { href: '/usage', label: 'AI usage', icon: Gauge, group: 'Settings', desc: 'AI calls, tokens and failures', keywords: ['usage', 'quota ledger'] },
-  { href: '/users', label: 'Team', icon: UsersThree, group: 'Settings', desc: 'Who can sign in and what they can do', keywords: ['users', 'user admin'] },
-  { href: '/sessions', label: 'Sign-ins', icon: Devices, group: 'Settings', desc: 'Devices signed in to the panel', keywords: ['sessions'] },
   // #132 S8 (spec D14): the public service's operator console (owner only, route-roles)
   { href: '/svc-admin', label: 'Quarry Studio creators', icon: UsersThree, group: 'Settings', desc: 'Creators using the public posting service: approve, suspend, reactivate', keywords: ['svc', 'creators', 'operator', 'suspend', 'waitlist'] },
 ];

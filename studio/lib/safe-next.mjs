@@ -48,7 +48,7 @@ export function safeNextPath(next) {
 // Public service (spec 2026-12-23, D2): also the creator zone (/app, /app/*)
 // and the public product pages — the panel AppShell (which fetches /api/me,
 // /api/brands, /api/review) must never mount for creators or visitors.
-const BARE_PATHS = new Set(['/login', '/proof', '/client']);
+const BARE_PATHS = new Set(['/login']);
 
 export function isBarePath(pathname) {
   if (typeof pathname !== 'string') return false;

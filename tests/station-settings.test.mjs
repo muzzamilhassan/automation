@@ -56,7 +56,6 @@ test('WHEN a station reuses an existing setting THEN it points at the existing M
   assert.deepEqual(drawersOf('thumbnail'), ['thumbnails']);
   assert.ok(drawersOf('approval').includes('templates'), 'the review gate follows the assigned template');
   const linksOf = (k) => settingsFor(k).sections.filter((s) => s.kind === 'actions').flatMap((s) => s.items).filter((a) => a.type === 'link').map((a) => a.href);
-  assert.ok(linksOf('topic').includes('/topics'));
   assert.ok(linksOf('approval').includes('/review'));
 });
 

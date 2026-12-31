@@ -18,7 +18,6 @@ import {
   Info,
   OctagonAlert,
   LogOut,
-  Sparkles,
   ArrowRight,
   CircleHelp,
 } from 'lucide-react';
@@ -42,9 +41,8 @@ import { usePageMissing, useHydrated } from './page-missing';
 import { isBarePath, signedOutLoginUrl } from '@/lib/safe-next.mjs';
 import { placePopover } from '@/lib/popover-place.mjs';
 import { shortcutLabel } from '@/lib/palette-rank.mjs';
-import { Button } from '@/components/untitledui/base/buttons/button';
 import { ButtonUtility } from '@/components/untitledui/base/buttons/button-utility';
-import { Badge, BadgeWithIcon } from '@/components/untitledui/base/badges/badges';
+import { Badge, } from '@/components/untitledui/base/badges/badges';
 import { BrandMark } from '@/components/ui';
 import QuarryMark from './QuarryMark';
 
@@ -504,12 +502,6 @@ function ShellFrame({ children }) {
                 )) : null}
               </ol>
             </nav>
-
-            <Link href="/studio?tab=create" className="hidden sm:inline-flex shrink-0">
-              <Button color="primary" size="sm" iconLeading={<Sparkles size={14} />}>
-                Create
-              </Button>
-            </Link>
 
             <button
               onClick={() => setPaletteOpen(true)}

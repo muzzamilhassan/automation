@@ -33,7 +33,7 @@ const EDIT = { type: 'edit', label: 'Edit channel' };
 // station key → where its settings already live. manageSection = the main
 // Manage drawer for the station (null = no drawer; topic lives on /topics).
 const MAP = {
-  topic: { sections: [facts('niche'), actions(link('/topics', 'Topics desk'), EDIT)], manageSection: null },
+  topic: { sections: [facts('niche'), actions(EDIT)], manageSection: null },
   script: { sections: [facts('storyShape'), actions(manage('routing', 'AI routing'), manage('templates', 'Story shape'))], manageSection: 'routing' },
   approval: { sections: [facts('reviewGate'), actions(link('/review', 'Review desk'), manage('templates', 'Template'))], manageSection: 'templates' },
   voice: { sections: [{ kind: 'panel', drawer: 'voice' }], manageSection: 'voice' },

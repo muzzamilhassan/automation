@@ -15,8 +15,6 @@ test('P0-1: no hardcoded nav badge numbers anywhere in the shell/hubs', () => {
   // Feedback round 1 (D): the Inbox menu badge is gone too — real problems show
   // only in the bell + on the Inbox page, so the sidebar renders no count at all
   noMatch(shell, /inboxCount|i\.badge|pendingReview/);
-  noMatch(read('studio/app/studio/page.js'), /badge: '3'/);
-  noMatch(read('studio/app/network/page.js'), /Channels \(16\)/);
   noMatch(read('studio/app/templates/page.js'), /100\+|14 Full Stories/);
 });
 
@@ -108,10 +106,6 @@ test('P0-15: the wizard can actually start autopilot', () => {
   assert.match(w, /Save & start autopilot/);
 });
 
-test('P0-16: create reads ?template=', () => {
-  assert.match(read('studio/app/create/page.js'), /location\.search\)\.get\('template'\)/);
-});
-
 test('P0-17 → Phase 2: channel links open the per-channel page; /channels#slug still highlights', () => {
   noMatch(read('studio/components/shell/AppShell.js'), /network\?channel=/);
   assert.match(read('studio/components/shell/AppShell.js'), /\/channels\/\$\{p\.slug\}/);
@@ -125,12 +119,8 @@ test('P0-18: DataTable defaults the row header to the first labelled column', ()
 
 test('P0-19/P0-20: music button visible; undefined tokens replaced', () => {
   // Phase 1 tail: the play button is the kit's .icon-btn (visible ink by default)
-  const music = read('studio/app/music/page.js');
-  assert.match(music, /className="icon-btn shrink-0/);
-  noMatch(music, /'transparent'/);
-  for (const p of ['studio/app/templates/page.js', 'studio/app/templates/registry/page.js'])
+  for (const p of ['studio/app/templates/page.js'])
     noMatch(read(p), /var\(--surface-1\)/);
-  noMatch(read('studio/app/usage/page.js'), /var\(--error\)/);
 });
 
 test('P0-21: .icon-btn lives in @layer components (utilities can override)', () => {

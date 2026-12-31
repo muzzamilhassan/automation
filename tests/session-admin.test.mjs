@@ -248,12 +248,7 @@ test('a 401 anywhere sends the device to /login (AC-P4-29 redirect) — via the 
   assert.match(wrapper, /['"]\/login['"]/, '401 must land on /login');
   assert.match(wrapper, /pathname/, 'loop guard: never redirect from /login itself');
 
-  const pageSrc = fs.readFileSync('studio/app/sessions/page.js', 'utf8');
-  assert.match(pageSrc, /from '@\/components\/shell\/api-fetch'/, 'the sessions admin page fetches through the shell wrapper');
-  assert.match(pageSrc, /apiFetch\('\/api\/sessions/, 'both its data calls go through it');
-
   // bespoke 401 flows keep their own handlers — the wrapper is opt-in, not retrofitted (no double-fire)
-  assert.doesNotMatch(fs.readFileSync('studio/app/client/page.js', 'utf8'), /apiFetch/, '/client keeps its own anon-state handling');
   assert.doesNotMatch(fs.readFileSync('studio/app/settings/page.js', 'utf8'), /apiFetch/, '/settings keeps its own redirect flow');
 });
 

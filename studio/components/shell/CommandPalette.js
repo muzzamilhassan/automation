@@ -7,16 +7,7 @@ import {
   Sun,
   Moon,
   Play,
-  LayoutDashboard,
-  Clapperboard,
-  Film,
-  TrendingUp,
   Tv,
-  Share2,
-  Music,
-  ScrollText,
-  SquareKanban,
-  Settings,
   CornerDownLeft,
   Check,
 } from 'lucide-react';
@@ -28,19 +19,6 @@ import { channelDisplayName } from '@/lib/channel-display.mjs';
 // Live fix wave B3 (T1-11): Enter runs the first result, so results are ranked
 // best match first (exact label → starts with → contains → keyword → description).
 import { rankPaletteItems } from '@/lib/palette-rank.mjs';
-
-const PAGE_ICONS = {
-  '/': LayoutDashboard,
-  '/production': Clapperboard,
-  '/videos': Film,
-  '/analytics': TrendingUp,
-  '/channels': Tv,
-  '/social': Share2,
-  '/music': Music,
-  '/logs': ScrollText,
-  '/tasks': SquareKanban,
-  '/settings': Settings,
-};
 
 // Network-level runs — no per-channel slug. The retired 'tiktok' entry is
 // gone: the workflow was deleted and /api/action answers it with a clean
@@ -114,7 +92,7 @@ export default function CommandPalette({ open, onClose }) {
       id: n.href,
       label: n.label,
       sub: n.desc,
-      icon: n.icon || PAGE_ICONS[n.href] || LayoutDashboard,
+      icon: n.icon,
       keywords: n.keywords || [],
       run: () => { startNavProgress(n.href); router.push(n.href); },
     })),

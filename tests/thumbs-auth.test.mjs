@@ -23,7 +23,7 @@ test('R1: only /api/thumbs/demo is public among thumbs API paths', () => {
 
 test('R1: the pre-existing public paths stay public (no lock-out regression)', () => {
   for (const p of ['/login', '/api/login', '/api/logout', '/api/oauth/callback', '/api/auth/google/start',
-    '/api/template-previews/media', '/api/templates/preview', '/proof', '/api/proof', '/client']) {
+    '/api/template-previews/media', '/api/templates/preview']) {
     assert.equal(isPublicPath(p), true, `${p} must stay public`);
   }
   for (const p of ['/', '/thumbs', '/settings', '/api/action', '/api/review/approve']) {

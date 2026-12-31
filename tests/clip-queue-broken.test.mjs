@@ -37,6 +37,4 @@ test('wiring: overview + clip-queue route use the shared rule; clear keeps good 
   const route = fs.readFileSync('studio/app/api/channels/clip-queue/route.js', 'utf8');
   assert.match(route, /withoutBrokenClips\(/);
   assert.doesNotMatch(route, /clips: \[\] \}/, 'never wipe the whole queue');
-  const page = fs.readFileSync('studio/app/production/page.js', 'utf8');
-  assert.match(page, /window\.confirm\(|await confirm\(/);
 });

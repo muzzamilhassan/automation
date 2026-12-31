@@ -170,8 +170,8 @@ test('T1-06 EARS: the heaviest routes have a loading.js skeleton (shown instantl
 
 test('T1-03 EARS: /tasks fits a 360–390px phone — cards may shrink, long titles wrap', () => {
   const c = code(TASKS);
-  assert.match(c, /grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4/);
-  assert.equal((c.match(/<Card className="p-5 min-w-0">/g) || []).length, 3, 'all three cards are min-w-0 grid items');
+  assert.match(c, /grid grid-cols-1 md:grid-cols-2 gap-4/);
+  assert.equal((c.match(/<Card className="p-5 min-w-0">/g) || []).length, 2, 'both cards are min-w-0 grid items');
   assert.doesNotMatch(c, /t-12 text-ink truncate">\{w\.title\}/, 'open-warning titles no longer force one line');
   assert.match(c, /\[overflow-wrap:anywhere\][^"]*">\{w\.title\}/);
   assert.match(c, /\[overflow-wrap:anywhere\][^"]*">\{s\.title \|\| s\.topic \|\| s\.id\}/);

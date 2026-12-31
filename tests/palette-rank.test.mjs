@@ -17,10 +17,10 @@ const { ALL_NAV_ITEMS } = await import(pathToFileURL(path.join(ROOT, 'studio/com
 const pages = ALL_NAV_ITEMS.map((n) => ({ kind: 'page', id: n.href, label: n.label, sub: n.desc, keywords: n.keywords || [] }));
 const top = (q) => rankPaletteItems(pages, q)[0]?.id;
 
-test('T1-11 EARS: WHEN the query equals an item label THEN that item is first ("Team" → /users, not Settings)', () => {
-  assert.equal(top('Team'), '/users');
-  assert.equal(top('team'), '/users', 'case does not matter');
-  assert.equal(top('  Team '), '/users', 'surrounding spaces do not matter');
+test('T1-11 EARS: WHEN the query equals an item label THEN that item is first ("Alerts" → /warnings, not Inbox)', () => {
+  assert.equal(top('Alerts'), '/warnings');
+  assert.equal(top('alerts'), '/warnings', 'case does not matter');
+  assert.equal(top('  Alerts '), '/warnings', 'surrounding spaces do not matter');
 });
 
 test('T1-11 EARS: WHEN the query is "Templates" THEN Templates is first, not Create', () => {
@@ -54,7 +54,7 @@ test('T1-11: equal scores keep menu order (stable); an empty query keeps every i
 
 test('T1-11: still finds items by description and keywords (nothing searchable before is lost)', () => {
   assert.ok(rankPaletteItems(pages, 'retention').some((i) => i.id === '/analytics'), 'keyword');
-  assert.ok(rankPaletteItems(pages, 'Devices signed in').some((i) => i.id === '/sessions'), 'description');
+  assert.ok(rankPaletteItems(pages, 'Connect a new YouTube').some((i) => i.id === '/channels/add'), 'description');
   assert.equal(rankPaletteItems(pages, 'zzzz-nothing').length, 0);
   assert.deepEqual(rankPaletteItems(null, 'x'), []);
 });

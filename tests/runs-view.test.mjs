@@ -164,7 +164,7 @@ test('today summary: untagged scheduler runs get their own entry and soften "not
   assert.equal(s.untaggedToday, 1);
   assert.equal(s.scheduler.status, 'ok');
   assert.equal(s.scheduler.channel, null);
-  assert.equal(s.channels[0].label, 'No channel-tagged run today');
+  assert.equal(s.channels[0].label, 'Nothing recorded today');
 });
 
 test('today summary: partial coverage never claims "not run today"', () => {

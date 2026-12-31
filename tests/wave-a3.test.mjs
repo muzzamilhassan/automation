@@ -15,7 +15,6 @@ const AN = read('studio/app/analytics/page.js');
 const LIST = read('studio/app/channels/page.js');
 const SLUG = read('studio/app/channels/[slug]/page.js');
 const DRAWER = read('studio/components/ChannelOverviewDrawer.js');
-const CLIENT = read('studio/app/client/page.js');
 const OVERVIEW_LIB = read('studio/lib/channel-overview.mjs');
 const ROUTE = read('studio/app/api/overview/route.js');
 
@@ -96,11 +95,10 @@ test('A3-11: runText and lastMadeText are short plain facts with the UTC label',
 });
 
 test('A3-12: no channel view reads the frozen lastRun date any more', () => {
-  for (const [name, src] of Object.entries({ HOME, LIST, SLUG, DRAWER, CLIENT, OVERVIEW_LIB })) {
+  for (const [name, src] of Object.entries({ HOME, LIST, SLUG, DRAWER, OVERVIEW_LIB })) {
     assert.doesNotMatch(src, /\.lastRun\b/, `${name} must not read c.lastRun`);
   }
   assert.doesNotMatch(SLUG, /From the last run \(/);
-  assert.doesNotMatch(CLIENT, /Last production run/);
   assert.doesNotMatch(ROUTE, /lastRun: s\.lastRunDate/);
 });
 
@@ -120,8 +118,6 @@ test('A3-12: the drawer shows the run and last-made facts; the topics card dates
   assert.match(DRAWER, /lastMadeText\(c\.lastActivity\)/);
   assert.match(SLUG, /episodeTopicAt/);
   assert.match(SLUG, /todayTopicsAt/);
-  assert.match(CLIENT, /todayStatus\(c, now\)/);
-  assert.match(CLIENT, /lastMadeText\(c\.lastActivity\)/);
   assert.match(LIST, /todayStatus\(c, now\)/);
 });
 

@@ -20,7 +20,13 @@ Owner order, 31 Dec 2026: make the panel look premium (icons and packages are fi
 - **PP6** THE home page SHALL keep only the verdict, the channel rows and the views chart (existing rule), and problems stay only in the bell and the Inbox.
 - **PP7** THE footer and sign-in page SHALL use plain words, no template or technology names.
 - **PP8** THE text SHALL meet 4.5:1 contrast on its own surface in both themes; keyboard focus SHALL be visible; motion SHALL stop when the device asks for less motion.
-- **PP9** No page is removed before the owner approves the list.
+- **PP9** Pages are removed only on the owner's word (given 31 Dec 2026: "remove all extra functions which are not mandatory, extra words, extra pages").
+- **PP10** THE panel SHALL keep only: Today, Inbox (approvals, alerts), Calendar, Channels (each channel, add channel), Runs, Library, Analytics, Thumbnails, Templates, Settings (AI services, creators console).
+- **PP11** WHEN an old link or bookmark to a removed page opens, THE panel SHALL send it to the closest page that stayed (307).
+- **PP12** THE public and TikTok pages (/welcome, /privacy, /terms, /data-deletion, /app/*, /svc-admin) SHALL NOT be removed or redirected.
+- **PP13** THE panel SHALL keep fine print (limits, evidence, job names) one click away, hide successful half-hourly checks from Runs, and not show stored voice codes that no video uses.
+
+Restore point for everything removed: tag `before-panel-trim-2026-12-31`. The data routes under `/api` of the removed pages were left in place.
 
 ## How it is scoped
 

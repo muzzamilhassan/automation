@@ -9,7 +9,7 @@ import {
   PREVIEW_CACHE_IMMUTABLE, PREVIEW_CACHE_SHORT, previewVersion, previewMediaUrl,
   previewCacheControl, isPrivateBlobUrl, previewLookupIds, fetchJsonWithTimeout,
 } from '../studio/lib/template-media.mjs';
-import { buildGallery, createHref } from '../studio/lib/templates-gallery.mjs';
+import { buildGallery } from '../studio/lib/templates-gallery.mjs';
 import { loadRegistryTemplates } from '../studio/lib/template-registry.js';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 import { TEMPLATES_DATA, TEMPLATE_CATEGORIES } from '../studio/lib/templates-catalog.js';
@@ -23,7 +23,6 @@ const TPL = read('studio/components/TemplateAssignPanel.js');
 const THUMB_PICKER = read('studio/components/ThumbnailDesignPicker.js');
 const THUMB_PANEL = read('studio/components/ThumbnailAssignPanel.js');
 const GALLERY = read('studio/app/templates/page.js');
-const CREATE = read('studio/app/create/page.js');
 
 describe('P8 — preview media is cacheable, ranged and cheap', () => {
   test('M1: a content-addressed URL is cached for a year at the CDN and in the browser', () => {
@@ -173,7 +172,6 @@ describe('T5-05 — "Create a video with this style" only where Create can make 
     });
     assert.equal(items.find((i) => i.id === 'lux').createStyle, 'luxury');
     assert.equal(items.find((i) => i.id === 'doc').createStyle, null);
-    assert.equal(createHref('luxury'), '/create?template=luxury');
   });
 
   test('C2: today no real template maps to Create (all are long documentaries), so no card offers it', () => {
@@ -181,15 +179,4 @@ describe('T5-05 — "Create a video with this style" only where Create can make 
     assert.deepEqual(items.filter((i) => i.createStyle).map((i) => i.id), []);
   });
 
-  test('C3: the drawer shows the button only for a mapped template and says so plainly otherwise', () => {
-    assert.match(GALLERY, /item\.createStyle \? \(\s*<Link className="btn btn-outline" href=\{createHref\(item\.createStyle\)\}>/);
-    assert.match(GALLERY, /Made by your channels&apos; autopilot — Create can&apos;t make this look\./);
-    assert.doesNotMatch(GALLERY, /href=\{createHref\(item\.id\)\}/);
-  });
-
-  test('C4: Create never shows a raw template id to the owner', () => {
-    assert.doesNotMatch(CREATE, /"\$\{f\.dna\}" isn't a Create style/);
-    assert.match(CREATE, /That template is made by your channels' autopilot, not here\./);
-    assert.match(CREATE, /const fallback = \(d\?\.styles \|\| \[\]\)\.find\(\(x\) => x\.id === ids\[0\]\)\?\.name/, 'the fallback is named, not an id');
-  });
 });

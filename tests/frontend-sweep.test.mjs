@@ -16,23 +16,10 @@ const FILES = [
   'studio/app/tasks/page.js',
   'studio/app/review/page.js',
   'studio/app/warnings/page.js',
-  'studio/app/topics/page.js',
-  'studio/app/create/page.js',
   'studio/app/thumbs/page.js',
-  'studio/app/studio/page.js',
-  'studio/app/social/page.js',
-  'studio/app/music/page.js',
-  'studio/app/production/page.js',
-  'studio/app/logs/page.js',
   'studio/app/analytics/page.js',
   'studio/app/providers/page.js',
-  'studio/app/usage/page.js',
   'studio/app/settings/page.js',
-  'studio/app/users/page.js',
-  'studio/app/sessions/page.js',
-  'studio/app/styles/page.js',
-  'studio/app/templates/drafts/page.js',
-  'studio/app/client/page.js',
   'studio/components/ui.js',
   'studio/components/DataTable.js',
   'studio/components/charts.js',
@@ -130,10 +117,8 @@ test('icon-only buttons carry an aria-label', () => {
 
 test('destructive confirms are danger-toned dialogs', () => {
   const pins = {
-    'studio/app/sessions/page.js': /tone: 'danger'/,
     'studio/app/settings/page.js': /tone: 'danger'/,
     'studio/app/thumbs/page.js': /tone: 'danger'/,
-    'studio/app/production/page.js': /tone: 'danger'/,
     'studio/app/review/page.js': /tone: 'danger'/,
   };
   for (const [f, re] of Object.entries(pins)) {

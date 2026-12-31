@@ -15,7 +15,6 @@
     "e2e:report": "playwright show-report e2e/.report",
     "e2e:codegen": "playwright codegen https://quarry-studio.vercel.app",
     "e2e:assign": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/assign-template",
-    "e2e:factory": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/factory-video",
     "e2e:schedule": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/schedule-days",
     "e2e:review": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/review-script",
     "e2e:audit": "playwright test -c e2e/playwright.config.mjs --project=chromium tests/audit-panel",

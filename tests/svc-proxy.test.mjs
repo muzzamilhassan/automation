@@ -88,11 +88,11 @@ test('D2: safeSvcNext keeps only creator pages; everything else becomes /app', (
 });
 
 test('D2: isBarePath is also true for the creator zone and the public pages (no panel AppShell for creators)', () => {
-  for (const p of ['/login', '/proof', '/client', '/app', '/app/sign-in', '/app/compose/1', '/welcome', '/privacy', '/terms',
+  for (const p of ['/login', '/app', '/app/sign-in', '/app/compose/1', '/welcome', '/privacy', '/terms',
     '/data-deletion', '/data-deletion/status/ABC']) {
     assert.equal(safeNext.isBarePath(p), true, p);
   }
-  for (const p of ['/', '/channels', '/settings', '/apps', '/login/x', '/clients', '/proofs', '', null]) {
+  for (const p of ['/', '/channels', '/settings', '/apps', '/login/x', '/client', '/proof', '', null]) {
     assert.equal(safeNext.isBarePath(p), false, String(p));
   }
 });

@@ -15,8 +15,20 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  Tv, ArrowLeft, RefreshCw, Pause, Play, CalendarDays, Lightbulb, Film, Settings2,
-  PenLine, Image as ImageIcon, BarChart3, Cpu, ExternalLink, AlertTriangle, Lock, SearchX, Share2,
+  ArrowLeft,
+  RefreshCw,
+  Pause,
+  Play,
+  CalendarDays,
+  Lightbulb,
+  Film,
+  Settings2,
+  PenLine,
+  ExternalLink,
+  AlertTriangle,
+  Lock,
+  SearchX,
+  Share2,
 } from 'lucide-react';
 import { Card, CardHead, Chip, EmptyState, PageSkeleton, BrandMark } from '@/components/ui';
 import { useBrands } from '@/components/use-brands';
@@ -518,10 +530,6 @@ export default function ChannelPage() {
           {drawerKeys.map((k) => (
             <DrawerShortcut key={k} icon={CHANNEL_DRAWERS[k].icon} title={CHANNEL_DRAWERS[k].label} sub={CHANNEL_DRAWERS[k].description} onClick={() => setDrawer(k)} />
           ))}
-          <Shortcut href="/thumbs" icon={ImageIcon} title="Thumbnail studio" sub="Make and test thumbnails" />
-          <Shortcut href="/analytics" icon={BarChart3} title="Analytics" sub="Views, watch time, subscribers" />
-          {!isClient ? <Shortcut href="/providers" icon={Cpu} title="AI services" sub="Workspace-wide AI providers & keys" /> : null}
-          <Shortcut href="/channels" icon={Tv} title="All channels" sub="Back to the channel list" />
         </div>
       </Card>
 

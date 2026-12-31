@@ -131,7 +131,6 @@ describe('P5 — the panel shows it and blocks Resume (client)', () => {
   const DRAWER = read('studio/components/ChannelOverviewDrawer.js');
   const CHECK = read('studio/components/ReadinessChecklist.js');
   const HOOK = read('studio/components/use-readiness.js');
-  const PROD = read('studio/app/production/page.js');
 
   test('one hook reads /api/channels/readiness (all channels or one)', () => {
     assert.match(HOOK, /fetch\(slug \? `\/api\/channels\/readiness\?slug=\$\{encodeURIComponent\(slug\)\}` : '\/api\/channels\/readiness'\)/);
@@ -176,10 +175,6 @@ describe('P5 — the panel shows it and blocks Resume (client)', () => {
     assert.ok(LIST.indexOf('useReadiness()') < LIST.indexOf('const toggleFlow'));
   });
 
-  test('bulk "Resume everything" names the not-ready channels instead of "failed"', () => {
-    assert.match(PROD, /if \(r\.status === 409\) \{ notReady \+= 1; continue; \}/);
-    assert.match(PROD, /not ready to publish/);
-  });
 });
 
 describe('P6 — the Schedule drawer edits the go-public times', () => {

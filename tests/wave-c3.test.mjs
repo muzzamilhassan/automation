@@ -36,7 +36,6 @@ const KEYS = read('studio/components/ChannelKeysPanel.js');
 const TPL = read('studio/components/TemplateAssignPanel.js');
 const THUMB = read('studio/components/ThumbnailAssignPanel.js');
 const SITE = read('studio/lib/site-data.js');
-const MUSIC = read('studio/app/music/page.js');
 
 /* ---------------------------------- T3-07 --------------------------------- */
 
@@ -74,13 +73,10 @@ test('T3-07: the static MUSIC_MOODS map is gone and stays gone', () => {
   assert.deepEqual(offenders, []);
 });
 
-test('T3-07: the overview exposes musicFeels per channel (kit over brand) and the pages read it', () => {
+test('T3-07: the overview exposes musicFeels per channel (kit over brand)', () => {
   assert.match(ROUTE, /musicFeels: overviewMusicFeels\(k, regEntry\)/);
   assert.match(ROUTE, /musicFeels: overviewMusicFeels\(null, e\)/);
   assert.match(ROUTE, /\.map\(\(c\) => \(\{ slug: c\.slug, label: c\.label \|\| c\.slug, accent: c\.accent, musicFeels: c\.musicFeels \|\| \[\] \}\)\)/, 'music tabs get the mood too');
-  assert.match(LIST, /const mood = moodText\(c\.musicFeels\);/);
-  assert.match(LIST, /\{mood \|\| <span className="text-faint">Not set<\/span>\}/);
-  assert.match(MUSIC, /moodText\(/);
 });
 
 /* ---------------------------------- T3-10 --------------------------------- */

@@ -2,7 +2,7 @@
 // no failed API call, and every channel's 7-item readiness is reported. Changes nothing.
 import { test, expect } from '@playwright/test';
 
-const PAGES = ['/', '/channels', '/templates', '/review', '/warnings', '/videos', '/calendar', '/thumbs', '/music', '/analytics', '/logs', '/settings'];
+const PAGES = ['/', '/channels', '/templates', '/review', '/warnings', '/videos', '/calendar', '/thumbs', '/analytics', '/tasks', '/runs', '/providers', '/settings'];
 
 for (const p of PAGES) {
   test(`page ${p} opens signed in, without errors`, async ({ page }, info) => {

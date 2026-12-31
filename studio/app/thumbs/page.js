@@ -527,7 +527,7 @@ export default function ThumbsPage() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const header = (
-    <PageHeader icon={ImageIcon} title="Thumbnails" sub="Design from templates, preview at mobile size, attach straight to YouTube.">
+    <PageHeader icon={ImageIcon} title="Thumbnails" sub="Make a thumbnail and put it on a video.">
       {channels.length ? (
         <>
           <label className="sr-only" htmlFor="thumbs-channel">Channel</label>

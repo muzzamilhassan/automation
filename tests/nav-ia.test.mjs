@@ -32,7 +32,8 @@ test('NAV is the job-named menu (decision #3): labels and hrefs in order', () =>
     ['Runs', '/runs'],
     ['Library', '/videos'],
     ['Analytics', '/analytics'],
-    ['Create', '/studio'],
+    ['Thumbnails', '/thumbs'],
+    ['Templates', '/templates'],
     ['Settings', '/settings'],
   ]);
 });
@@ -70,7 +71,8 @@ test('ALL_NAV_ITEMS: unique hrefs (palette keys), every entry has a label + grou
 test('every legacy route is still findable (palette entry) or redirects somewhere that is', () => {
   const LEGACY = ['/', '/studio', '/content', '/operations', '/network', '/settings', '/review', '/topics', '/create',
     '/thumbs', '/templates', '/videos', '/social', '/music', '/production', '/logs', '/warnings', '/channels',
-    '/providers', '/usage', '/analytics', '/tasks', '/users', '/sessions'];
+    '/providers', '/usage', '/analytics', '/tasks', '/users', '/sessions',
+    '/styles', '/templates/registry', '/templates/registry/detail', '/templates/drafts', '/client', '/proof'];
   const listed = new Set(ALL_NAV_ITEMS.map((i) => i.href));
   for (const href of LEGACY) {
     const r = REDIRECTS.find((x) => x.source === href && !x.has);
@@ -82,7 +84,7 @@ test('every real app page (outside bare/dynamic/api routes) is in ALL_NAV_ITEMS 
   // bare chrome-less pages, and detail pages that need an id in the query
   // (reached from their parent list, which IS listed)
   // #132 S2: the public site (/welcome + legal pages) is not part of the panel menu.
-  const BARE = new Set(['/login', '/proof', '/client', '/templates/registry/detail',
+  const BARE = new Set(['/login',
     '/welcome', '/privacy', '/terms', '/data-deletion']);
   const pages = [];
   const walk = (dir, rel) => {
@@ -128,21 +130,22 @@ test('hub redirects are temporary (decision #10), land on real pages, and never 
   assert.deepEqual(REDIRECTS.find((r) => r.source === '/keys'), { source: '/keys', destination: '/channels', permanent: true });
 });
 
-test('hub tab URLs land on the screen that tab embedded; tab rules precede the bare rule', () => {
+test('PP10: an old link to a removed page lands on the closest page that stayed, with or without its tab', () => {
   const resolve = (source, tab) => REDIRECTS.find((r) => r.source === source
     && (!r.has || r.has.some((h) => h.type === 'query' && h.key === 'tab' && h.value === tab)))?.destination;
-  assert.equal(resolve('/content', 'social'), '/social');
-  assert.equal(resolve('/content', 'audio'), '/music');
   assert.equal(resolve('/content', 'videos'), '/videos');
   assert.equal(resolve('/content'), '/videos');
-  assert.equal(resolve('/operations', 'logs'), '/logs');
-  assert.equal(resolve('/operations', 'warnings'), '/warnings');
-  assert.equal(resolve('/operations', 'pipelines'), '/production');
-  assert.equal(resolve('/network', 'providers'), '/providers');
-  assert.equal(resolve('/network', 'usage'), '/usage');
+  assert.equal(resolve('/operations', 'pipelines'), '/runs');
+  assert.equal(resolve('/production'), '/runs');
+  assert.equal(resolve('/usage'), '/providers');
+  assert.equal(resolve('/users'), '/settings');
+  assert.equal(resolve('/create'), '/calendar');
   assert.equal(resolve('/network', 'channels'), '/channels');
-  // /studio is the Create menu target now — it must NOT redirect
-  assert.ok(!REDIRECTS.some((r) => r.source === '/studio'));
+  assert.equal(resolve('/studio'), '/review');
+  // the public and TikTok pages are never redirected
+  for (const p of ['/welcome', '/privacy', '/terms', '/data-deletion', '/app', '/svc-admin']) {
+    assert.ok(!REDIRECTS.some((r) => r.source === p || r.source.startsWith('/app')), `${p} stays`);
+  }
 });
 
 test('navItemFor: breadcrumb title by pathname (exact, then longest prefix, never the brand name)', () => {
@@ -151,7 +154,7 @@ test('navItemFor: breadcrumb title by pathname (exact, then longest prefix, neve
   assert.equal(navItemFor('/review').label, 'Script approvals');
   assert.equal(navItemFor('/channels/add').label, 'Add channel');
   assert.equal(navItemFor('/channels/some-channel').label, 'Channels');
-  assert.equal(navItemFor('/templates/registry/detail').label, 'Template registry');
+  assert.equal(navItemFor('/templates/anything').label, 'Templates');
   assert.equal(navItemFor('/nowhere'), null);
   assert.equal(navItemFor(''), null);
 });
@@ -167,13 +170,9 @@ test('navSectionFor: every screen lights exactly the menu item it lives under', 
   assert.equal(at('/'), 'Today');
   assert.equal(at('/review'), 'Inbox');
   assert.equal(at('/warnings'), 'Inbox');
-  // live fix wave C1 (T1-12): the highlight follows the breadcrumb (Create › Templates › Drafts)
-  assert.equal(at('/templates/drafts'), 'Create');
-  assert.equal(at('/templates'), 'Create');
-  assert.equal(at('/templates/registry/detail'), 'Create');
-  assert.equal(at('/production'), 'Runs');
+  assert.equal(at('/templates'), 'Templates');
+  assert.equal(at('/thumbs'), 'Thumbnails');
   assert.equal(at('/runs/history'), 'Runs');
-  assert.equal(at('/social'), 'Library');
   assert.equal(at('/channels/some-channel'), 'Channels');
   assert.equal(at('/providers'), 'Settings');
   assert.equal(at('/nowhere'), null);

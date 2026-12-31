@@ -12,24 +12,33 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Settings, Sun, Moon, Check, Plug, Bell, ShieldAlert, Users, Trash2, Plus, MonitorSmartphone, SquareKanban, Loader2, ChevronRight, LogOut, ExternalLink } from 'lucide-react';
+import {
+  Settings,
+  Sun,
+  Moon,
+  Check,
+  Plug,
+  ShieldAlert,
+  Users,
+  Trash2,
+  Plus,
+  MonitorSmartphone,
+  Loader2,
+  LogOut,
+  ExternalLink,
+} from 'lucide-react';
 import { Card, CardHead, Chip, PageHeader, PageSkeleton } from '@/components/ui';
 import TabNav from '@/components/TabNav';
 import { useConfirm } from '@/components/ConfirmDialog';
-import UsersPage from '@/app/users/page';
-import SessionsAdminPage from '@/app/sessions/page';
-import Tasks from '@/app/tasks/page';
 import { cn } from '@/lib/utils';
 import { localTime, capList } from '@/lib/session-view.mjs';
 import AccountsTab from '@/components/settings/AccountsTab';
 
 const SETTINGS_TABS = [
-  { id: 'general', label: 'General & Appearance', icon: Settings },
-  { id: 'team', label: 'Team & Access', icon: Users },
-  { id: 'security', label: 'Security & Sessions', icon: MonitorSmartphone },
+  { id: 'general', label: 'General', icon: Settings },
+  { id: 'team', label: 'Team', icon: Users },
+  { id: 'security', label: 'Sign-ins', icon: MonitorSmartphone },
   { id: 'accounts', label: 'Accounts', icon: Plug },
-  // id kept as 'roadmap' so existing ?tab=roadmap links still land here
-  { id: 'roadmap', label: 'Live tasks', icon: SquareKanban },
 ];
 
 function ThemeCard({ value, label, icon: Icon, current, onPick, preview }) {
@@ -98,10 +107,8 @@ function SettingsContent() {
   const [teamBusy, setTeamBusy] = useState(false);
   const [newEmail, setNewEmail] = useState('');
   const [newRole, setNewRole] = useState('staff');
-  // Live fix wave C4 (T5-09/T5-11): optional name; bumping teamVersion makes
-  // the Users section below re-read its counts after any team change.
+  // Live fix wave C4 (T5-09/T5-11): optional name
   const [newName, setNewName] = useState('');
-  const [teamVersion, setTeamVersion] = useState(0);
   // 10-09 A1 — SECURITY (active sign-ins). null = loading · 'error' · sessions[]
   const [sessions, setSessions] = useState(null);
   // Live fix wave A1 (T5-03): the API's `current` = this browser's session row id
@@ -209,7 +216,6 @@ function SettingsContent() {
       setTeam(d.users || team);
       setNewEmail('');
       setNewName('');
-      setTeamVersion((v) => v + 1);
     } catch (e) {
       setTeamErr(e.message);
     }
@@ -231,7 +237,6 @@ function SettingsContent() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Could not remove');
       setTeam(d.users || team);
-      setTeamVersion((v) => v + 1);
     } catch (e) {
       setTeamErr(e.message);
     }
@@ -260,7 +265,6 @@ function SettingsContent() {
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Could not change the role');
       setTeam(d.users || team);
-      setTeamVersion((v) => v + 1);
     } catch (e) {
       setTeamErr(e.message);
     }
@@ -288,44 +292,20 @@ function SettingsContent() {
               <ThemeCard value="light" label="Light" icon={Sun} current={mounted ? theme : undefined} onPick={setTheme} preview={<MiniPreview dark={false} />} />
               <ThemeCard value="dark" label="Dark" icon={Moon} current={mounted ? theme : undefined} onPick={setTheme} preview={<MiniPreview dark />} />
             </div>
-            <p className="t-11 text-faint mt-3">Saved in this browser.</p>
-
-            <div className="overline mt-7 mb-3">Notifications</div>
-            <div className="inset-tile px-3.5 py-3 flex items-start gap-2.5">
-              <Bell size={14} className="text-faint shrink-0 mt-0.5" />
-              <div className="min-w-0">
-                <p className="t-12 font-semibold text-ink">Phone pushes (ntfy)</p>
-                <p className="t-11 text-faint mt-0.5">Pipeline milestones and alerts go to your private ntfy topic. Every alert is also kept on the Warnings page, so a missed push is never lost.</p>
-                <Link href="/warnings" className="t-11 text-accent hover:underline inline-flex items-center gap-0.5 mt-1">Open Warnings <ChevronRight size={12} /></Link>
-              </div>
-            </div>
           </Card>
 
           <div className="space-y-4 min-w-0">
             <Card className="p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Plug size={15} className="text-faint" />
-                <span className="section-title">AI services &amp; keys</span>
+                <span className="section-title">AI keys</span>
               </div>
               <p className="t-11 text-muted leading-relaxed">Which AI services have a key, what each costs, and which one does which job.</p>
               <div className="flex flex-wrap gap-2 mt-3">
-                <Link href="/providers" className="btn btn-outline btn-sm">Services</Link>
-                <Link href="/usage" className="btn btn-outline btn-sm">AI usage</Link>
+                <Link href="/providers" className="btn btn-outline btn-sm">Open AI keys</Link>
               </div>
             </Card>
 
-            <Card className="p-5">
-              <div className="flex items-center gap-2 mb-2.5">
-                <ShieldAlert size={15} className="text-faint" />
-                <span className="section-title">Safety rules</span>
-              </div>
-              <ul className="space-y-1.5 t-11 text-muted leading-relaxed list-none">
-                <li>· Every upload passes duration, title and duplicate gates — fail closed.</li>
-                <li>· Never re-upload the same file (strike risk).</li>
-                <li>· Nothing posts to Facebook without your approval first.</li>
-                <li>· Bugs in published videos get fixed forward, never re-uploaded.</li>
-              </ul>
-            </Card>
           </div>
         </div>
       )}
@@ -416,7 +396,6 @@ function SettingsContent() {
               </>
             )}
           </Card>
-          <UsersPage embedded refreshKey={teamVersion} />
         </div>
       )}
 
@@ -511,13 +490,11 @@ function SettingsContent() {
             )}
           </Card>
 
-          <SessionsAdminPage />
         </div>
       )}
 
       {activeTab === 'accounts' && <AccountsTab />}
 
-      {activeTab === 'roadmap' && <Tasks />}
     </div>
   );
 }

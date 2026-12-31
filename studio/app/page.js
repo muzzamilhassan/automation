@@ -363,9 +363,6 @@ function OverviewContent() {
           )}
         </div>
       </Card>
-      <p className="mt-3 t-11 text-faint">
-        Totals, per-channel numbers, today&apos;s topics and the trend radar are on <Link href="/analytics" className="text-accent hover:underline">Analytics</Link>.
-      </p>
       <RunStepsDrawer open={Boolean(steps)} target={steps} onClose={() => setSteps(null)} />
     </div>
   );

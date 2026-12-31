@@ -207,7 +207,8 @@ export default function RunsPage() {
     return opts;
   }, [brandList, runs, bySlug]);
 
-  const visible = filterRuns(runs, { channel, status });
+  // the half-hourly check that found nothing to do is noise; a failed one stays
+  const visible = filterRuns(runs, { channel, status }).filter((r) => !(runScope(r) === 'heartbeat' && r.state === 'ok'));
 
   const columns = [
     { key: 'state', label: 'Status', render: (r) => <StatusChip state={r.state} /> },
@@ -254,7 +255,7 @@ export default function RunsPage() {
       <PageHeader
         icon={History}
         title="Runs"
-        sub="Did today's automation work? Every production run on GitHub, newest first."
+        sub="Did today's work finish? Newest first."
       >
         <button className="btn btn-outline btn-sm" onClick={refresh} disabled={loading}>
           {loading ? <Loader2 size={13} className="animate-spin" aria-hidden /> : <RotateCw size={13} aria-hidden />} Refresh
@@ -303,12 +304,6 @@ export default function RunsPage() {
               ) : (
                 <p className="t-12 text-faint">No channels found and no runs today.</p>
               )}
-              {summary.untaggedToday ? (
-                <p className="t-11 text-faint mt-3 text-pretty">
-                  {summary.untaggedToday} all-channel run{summary.untaggedToday === 1 ? '' : 's'} today (heartbeats and batch jobs). A channel can read
-                  &ldquo;No channel-tagged run today&rdquo; even when one of these made its video. Open that run&apos;s log to check.
-                </p>
-              ) : null}
               {summary.partial ? (
                 <p className="t-11 text-faint mt-2">GitHub returned only the most recent runs, so earlier runs from today may not be listed.</p>
               ) : null}
@@ -316,7 +311,7 @@ export default function RunsPage() {
           </Card>
 
           <Card>
-            <CardHead icon={History} title="Run timeline" sub="Production workflows · newest first" />
+            <CardHead icon={History} title="All runs" />
             <div className="px-5 pb-5">
               {runs.length === 0 ? (
                 <EmptyState icon={History} title="No runs yet" sub="GitHub answered, but none of the production workflows has run recently." />

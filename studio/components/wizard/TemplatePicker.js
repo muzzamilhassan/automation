@@ -120,7 +120,7 @@ export default function TemplatePicker({ style, onStyle, niche, connectedSlug, t
           <h3 className="t-13 font-semibold text-ink">
             Production templates{templates.status === 'ready' ? ` (${list.length})` : ''}
           </h3>
-          <Link href="/styles" className="t-11 font-semibold text-accent hover:underline">Open the full gallery</Link>
+          <Link href="/templates" className="t-11 font-semibold text-accent hover:underline">Open the full gallery</Link>
         </div>
         <p className="t-11 text-faint mb-3">Hover or tap <Play size={11} aria-label="play" className="inline -mt-px" /> to watch a demo. “Use for this channel” assigns it right away — it doesn&apos;t wait for Save.</p>
 

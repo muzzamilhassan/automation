@@ -9,9 +9,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Clapperboard, Search, Inbox, Monitor, Smartphone, RefreshCw,
-  AlertTriangle, Layers, Tv, Mic, ShieldCheck, ListOrdered, Check, Loader2,
-  ArrowLeft, ArrowRight, SlidersHorizontal, Sparkles, Target,
+  Clapperboard,
+  Search,
+  Monitor,
+  Smartphone,
+  RefreshCw,
+  AlertTriangle,
+  Tv,
+  Mic,
+  ShieldCheck,
+  ListOrdered,
+  Check,
+  Loader2,
+  ArrowLeft,
+  ArrowRight,
+  SlidersHorizontal,
+  Target,
 } from 'lucide-react';
 import { PageHeader, Chip, EmptyState, Skeleton, Segmented, BrandMark } from '@/components/ui';
 import Drawer from '@/components/Drawer';
@@ -20,7 +33,7 @@ import { friendlyReason } from '@/components/TemplateAssignPanel';
 import { useBrands } from '@/components/use-brands';
 import { TEMPLATES_DATA, TEMPLATE_CATEGORIES } from '@/lib/templates-catalog';
 import {
-  buildGallery, galleryFacets, filterGallery, createHref, registryDetailHref,
+  buildGallery, galleryFacets, filterGallery,
   voiceLabel, sectionLabel, majorOf,
 } from '@/lib/templates-gallery.mjs';
 
@@ -92,16 +105,9 @@ export default function TemplatesPage() {
     <div className="space-y-5">
       <PageHeader
         icon={Clapperboard}
-        title="Video Templates"
-        sub="Every template the engine can render, with its real demo. Hover or tap a card to play it; open one to see how it's built and where it's used."
-      >
-        <Link className="btn btn-outline" href="/templates/drafts">
-          <Inbox size={14} /> Drafts Inbox
-        </Link>
-        <Link className="btn btn-outline" href="/templates/registry">
-          <Layers size={14} /> Registry
-        </Link>
-      </PageHeader>
+        title="Templates"
+        sub="Every video look. Tap one to play its demo."
+      />
 
       {/* honest status strips — the list itself always renders */}
       {reg.status === 'error' ? (
@@ -379,15 +385,6 @@ function TemplateDrawer({ item, role, previewState, onClose }) {
     </>
   ) : (
     <>
-      {/* T5-05: Create makes short vertical videos in its own looks — offered
-          only when the template's DATA maps it to one (create_style) */}
-      {item.createStyle ? (
-        <Link className="btn btn-outline" href={createHref(item.createStyle)}>
-          <Sparkles size={14} /> Create a video with this style
-        </Link>
-      ) : (
-        <span className="t-12 text-muted mr-auto">Made by your channels&apos; autopilot — Create can&apos;t make this look.</span>
-      )}
       {item.assignable && isOwner && !item.deprecated ? (
         <button type="button" className="btn btn-primary" onClick={() => { setMode('assign'); setMsg(null); }}>
           Use on a channel… <ArrowRight size={14} />
@@ -642,9 +639,6 @@ function TemplateDrawer({ item, role, previewState, onClose }) {
                   : <Chip>no pre-publish review</Chip>}
               </div>
               {item.safety.disclaimers.map((d) => <p key={d} className="t-12 text-faint italic">&ldquo;{d}&rdquo;</p>)}
-              <Link href={registryDetailHref(item.id)} className="btn btn-ghost btn-sm">
-                Full registry record <ArrowRight size={12} />
-              </Link>
             </Section>
           ) : null}
         </div>

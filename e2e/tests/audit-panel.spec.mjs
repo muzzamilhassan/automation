@@ -10,9 +10,7 @@ import path from 'node:path';
 
 const OUT = process.env.AUDIT_OUT || 'C:/Users/hp/Documents/panel-audit';
 const ROUTES = ['/', '/tasks', '/calendar', '/channels', '/channels/yt-bot', '/channels/add', '/runs', '/videos', '/analytics',
-  '/studio', '/settings', '/review', '/topics', '/templates', '/templates/drafts', '/templates/registry',
-  '/templates/registry/detail?id=editorial-deck', '/warnings', '/production', '/logs', '/social', '/music', '/create', '/thumbs',
-  '/styles', '/providers', '/usage', '/users', '/sessions', '/content', '/network', '/operations', '/proof', '/client'];
+  '/settings', '/review', '/templates', '/warnings', '/thumbs', '/providers'];
 const SIZES = { desktop: { width: 1440, height: 900 }, tablet: { width: 768, height: 1024 }, phone: { width: 390, height: 844 } };
 const THEMES = ['dark', 'light'];
 const slug = (r) => (r === '/' ? 'home' : r.replace(/^\//, '').replace(/[^a-z0-9]+/gi, '_'));

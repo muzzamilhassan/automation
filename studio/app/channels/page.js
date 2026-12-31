@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  Tv, RefreshCw, Mic, Music, Clock, Archive, Plus, PenLine, Pause, Play, KeyRound, Link2,
+  Tv, RefreshCw, Clock, Archive, Plus, PenLine, Pause, Play, KeyRound, Link2,
   ArrowRight, ChevronDown, AlertTriangle, Settings2,
 } from 'lucide-react';
 import { Card, CardHead, Chip, PageHeader, BrandMark, PageSkeleton, EmptyState } from '@/components/ui';
@@ -26,7 +26,7 @@ import { ReadyChip } from '@/components/ReadinessChecklist';
 import { useReadiness } from '@/components/use-readiness';
 import { validSlots, editHref } from '@/lib/channel-health.mjs';
 import {
-  channelHasRealProblem, todayStatus, moodText, channelCounts, countsText, needsSetup, SETUP_TEXT, slotLocalText,
+  channelHasRealProblem, todayStatus, channelCounts, countsText, needsSetup, SETUP_TEXT, slotLocalText,
 } from '@/lib/channel-overview.mjs';
 import { channelDisplayName, channelInitials } from '@/lib/channel-display.mjs';
 import { fmt } from '@/lib/utils';
@@ -273,7 +273,6 @@ export default function Channels() {
         <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">
           {active.map((c) => {
             const label = channelDisplayName(c.label, c.slug);
-            const mood = moodText(c.musicFeels); // wave C3 (T3-07): the channel's own kit/brand data
             const hasProblem = channelHasRealProblem(openWarningRows, c.slug);
             const slots = validSlots(c.slots);
             const longSlot = validSlots([c.longSlot])[0] || null;
@@ -334,12 +333,6 @@ export default function Channels() {
 
                 {/* key facts */}
                 <dl className="grid grid-cols-1 @xs:grid-cols-2 gap-x-4 gap-y-3 mt-4">
-                  <Fact icon={Mic} label="Voice">
-                    <span className="block font-mono break-words">{c.voice || 'Default voice'}</span>
-                  </Fact>
-                  <Fact icon={Music} label="Music mood">
-                    <span className="block break-words">{mood || <span className="text-faint">Not set</span>}</span>
-                  </Fact>
                   <Fact icon={Clock} label="Upload slots">
                     {slots.length || longSlot ? (
                       <>

@@ -10,4 +10,7 @@
 | 6 | PP6 | Run the home and shell tests | All pass | PASS: 3,120 tests in 209 files, 0 fail |
 | 7 | PP7 | Read the footer and sign-in page | Plain words only | PASS |
 | 8 | PP8 | Run the contrast check; move with Tab | 4.5:1 or more; focus ring visible | PASS contrast: lowest 4.57 (dark), 4.83 (light). Tab order by keyboard: still to check on the live panel |
-| 9 | PP9 | Check the list of pages to remove | Only a list, nothing removed | Waits for the owner |
+| 9 | PP9, PP10 | Open every menu item and every page in search | Each opens, no dead link | PASS 31 Dec: 18 pages answer 200; menu tests pass |
+| 10 | PP11 | Open the 19 old addresses | Each lands on a page that stayed | PASS: 19 of 19 answer 307; every target is a real page (nav-ia test) |
+| 11 | PP12 | Compare the public pages again after the trim | Identical | PASS: 16 pictures, 15 identical, 1 differs by a single pixel (text smoothing). Sign-in and /welcome answer 200 |
+| 12 | PP13 | Read AI services, Alerts, Runs, Channels | Short words; details open on a click | PASS on pictures, dark, light and phone |

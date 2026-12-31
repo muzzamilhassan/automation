@@ -102,8 +102,7 @@ test('#125 R6: zero BRAND_META references anywhere in studio/ (sentinel)', () =>
 
 test('#125: the 8 pages + shell use the live hook; thumbs reads overview directly (by design)', () => {
   for (const p of [
-    'studio/app/analytics/page.js', 'studio/app/channels/page.js', 'studio/app/logs/page.js',
-    'studio/app/music/page.js', 'studio/app/social/page.js', 'studio/app/topics/page.js',
+    'studio/app/analytics/page.js', 'studio/app/channels/page.js',
     'studio/app/videos/page.js', 'studio/app/page.js',
   ]) {
     const src = read(p);
@@ -175,8 +174,7 @@ test('#125/#126 hook-scope guard SELF-TEST: it catches the exact home-page bug s
 test('#125/#126 hook scope: every live hook is declared in the SAME component that uses it', () => {
   const files = [
     'studio/app/page.js', 'studio/app/analytics/page.js', 'studio/app/channels/page.js',
-    'studio/app/logs/page.js', 'studio/app/music/page.js', 'studio/app/social/page.js',
-    'studio/app/topics/page.js', 'studio/app/videos/page.js', 'studio/components/shell/AppShell.js',
+    'studio/app/videos/page.js', 'studio/components/shell/AppShell.js',
   ];
   const problems = files.flatMap((p) => hookScopeProblems(read(p), p));
   assert.deepEqual(problems, [], problems.join('\n'));

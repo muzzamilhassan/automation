@@ -241,7 +241,7 @@ export function todaySummary(rows, channels = [], { now = Date.now(), timeZone, 
     if (!done) {
       let label = 'Not run today';
       if (partial) label = `No run seen since ${clock(coveredSince, timeZone)}`;
-      else if (channel && untagged.length) label = 'No channel-tagged run today';
+      else if (channel && untagged.length) label = 'Nothing recorded today';
       return { channel, status: 'none', run: null, label, count: 0 };
     }
     const status = done.state === 'ok' ? 'ok' : done.state === 'failed' ? 'failed' : 'other';

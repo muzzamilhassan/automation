@@ -10,8 +10,8 @@
 //                            warning-based, so nothing is counted twice)
 // Owner/staff only — both APIs gate on role; clients get an honest state.
 import { useEffect, useState } from 'react';
-import { SquareKanban, OctagonAlert, ScrollText, CircleCheck, Circle, ArrowRight } from 'lucide-react';
-import { Card, CardHead, Chip, PageHeader } from '@/components/ui';
+import { SquareKanban, OctagonAlert, ScrollText, ArrowRight } from 'lucide-react';
+import { Card, Chip, PageHeader } from '@/components/ui';
 import Link from 'next/link';
 import { groupRealWarnings, needsYou } from '@/lib/notify-policy.mjs';
 import { withoutDrills } from '@/lib/drill-rows.mjs'; // wave C2 (T1-17): drills never reach the owner's lists
@@ -88,7 +88,7 @@ export default function Tasks() {
 
       {/* Live fix wave B3 (T1-03): min-w-0 grid items + wrapping titles — one
           long alert title used to stretch the page to 980px on phones */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Card className="p-5 min-w-0">
           <div className="flex items-center gap-3 mb-4">
             <span className="flex items-center justify-center w-9 h-9 rounded-xl shrink-0" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
@@ -159,35 +159,6 @@ export default function Tasks() {
           {pending !== 'denied' ? <Link href="/review" className="inline-flex items-center gap-1 mt-3 t-11 text-accent hover:underline">Open approvals <ArrowRight size={12} aria-hidden /></Link> : null}
         </Card>
 
-        <Card className="p-5 min-w-0">
-          <div className="flex items-center gap-3 mb-4">
-            <span className="flex items-center justify-center w-9 h-9 rounded-xl shrink-0" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>
-              <CircleCheck size={17} />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="section-title truncate">Solved lately</h2>
-              <p className="t-11 text-faint">{warnings === 'denied' || warnings === 'error' ? '—' : warnings === null ? 'checking…' : `${resolved.length} lately`}</p>
-            </div>
-          </div>
-          {warnings === 'denied' ? (
-            <p className="t-12 text-faint px-1">Not available for your role.</p>
-          ) : warnings === 'error' ? (
-            <p className="t-12 px-1" style={{ color: 'var(--bad-ink)' }}>Can&apos;t check right now — status unknown.</p>
-          ) : warnings === null ? (
-            <div className="space-y-1.5">{[0, 1].map((i) => <div key={i} className="skeleton h-8" />)}</div>
-          ) : resolved.length === 0 ? (
-            <p className="t-12 text-faint px-1">No resolved warnings yet.</p>
-          ) : (
-            <ul className="space-y-1">
-              {resolved.slice(0, 6).map((w) => (
-                <li key={w.id} className="inset-tile px-3 py-2 flex items-center gap-2.5">
-                  <Circle size={12} className="text-faint shrink-0" />
-                  <span className="min-w-0 flex-1 t-12 text-faint break-words [overflow-wrap:anywhere]">{w.title}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
       </div>
     </div>
   );

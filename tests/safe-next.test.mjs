@@ -44,8 +44,8 @@ test('EARS-3: WHEN next is empty, missing, not a string or malformed THEN it is 
 });
 
 test('isBarePath: only the pages that render without the app frame', () => {
-  for (const p of ['/login', '/proof', '/client']) assert.equal(isBarePath(p), true, p);
-  for (const p of ['/', '/channels', '/login/x', '/clients', '/proofs', '', null]) assert.equal(isBarePath(p), false, String(p));
+  assert.equal(isBarePath('/login'), true);
+  for (const p of ['/', '/channels', '/login/x', '/client', '/proof', '', null]) assert.equal(isBarePath(p), false, String(p));
 });
 
 test('EARS-4 (T1-10): signedOutLoginUrl sends a revoked device to /login with a safe next and a known error code', () => {

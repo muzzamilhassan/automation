@@ -120,14 +120,3 @@ test('H10: moved totals read "—" (null) on overview failure, never 0', () => {
   assert.match(an, /value=\{lifetimeVideos\}/);
 });
 
-test("H9: Analytics shows Today's researched topics + Trend radar, scoped by the channel picker", () => {
-  assert.match(an, /title="Today's researched topics"/);
-  assert.match(an, /title="Trend radar"/);
-  assert.match(an, /channelScope\.filter\(\(c\) => c\.todayTopics\?\.length \|\| c\.episodeTopic\)/);
-  assert.match(an, /trendRows = Object\.entries\(data\.trends \|\| \{\}\)\.filter\(\(\[slug\]\) => sel === 'all' \|\| slug === sel\)/);
-});
-
-test('H10: topics and trends say unavailable on overview failure, never "no trends yet"', () => {
-  assert.match(an, /ovErr \? \(\s*<p[^>]*>Topics unavailable right now/);
-  assert.match(an, /ovErr \? \(\s*<p[^>]*>Trends unavailable right now/);
-});

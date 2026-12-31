@@ -90,19 +90,6 @@ test('EARS: the dispatched request is the shared dispatcher request shape plus O
   assert.deepEqual(JSON.parse(calls[0].opts.body), { ref: 'main', inputs: { channel: 'money-rulebook', topic: 'credit-card float', lane: 'doc' } });
 });
 
-test('EARS: the Create page shows the factory box to the owner — plan first, Start confirmed, house text scale only', () => {
-  const page = readLF('studio/app/studio/page.js');
-  const box = readLF('studio/components/FactoryBox.js');
-  assert.match(page, /\{me\?\.role === 'owner' \? <FactoryBox \/> : null\}/);
-  assert.match(box, /placeholder="e\.g\. Make a Money Rulebook video about credit-card float"/);
-  assert.match(box, /postJSON\('\/api\/factory\/plan', \{ text: text\.trim\(\) \}\)/);
-  // Start sends only the three fields back, after a confirm
-  assert.match(box, /const ok = await confirm\(\{[\s\S]{0,400}if \(!ok\) return;[\s\S]{0,200}postJSON\('\/api\/factory\/start', \{ plan: \{ channel: plan\.channel, lane: plan\.lane, topic: plan\.topic \} \}\)/);
-  for (const label of ['Plan it', 'Start', 'Change', 'Cancel', 'Watch it on Runs', 'Publishes at the channel’s next slot']) assert.ok(box.includes(label), label);
-  assert.doesNotMatch(box, /text-\[\d+px\]|text-(xs|sm|base|lg|xl)\b/, 'only the .t-10…t-16 scale');
-  for (const m of box.matchAll(/\bt-(\d+)\b/g)) assert.ok([10, 11, 12, 13, 14, 16].includes(Number(m[1])), `t-${m[1]}`);
-});
-
 test('EARS: start refuses when today’s slot already holds a script (waiting / approved / rejected) — the topic would be silently dropped', () => {
   assert.match(start, /import \{ getScriptStore \} from '@\/lib\/script-store\.mjs';/);
   // checked unless the channel is known to be ungated (the gate never reads the slot then)

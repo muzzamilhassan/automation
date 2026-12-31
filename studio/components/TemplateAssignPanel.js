@@ -38,7 +38,7 @@
 //  - T3-14: the selected template and its version sit in the sticky footer.
 //  - T3-20: Story shape is a radio-group setting that confirms before saving.
 import { useEffect, useMemo, useState } from 'react';
-import { Layers, AlertTriangle, CheckCircle2, XCircle, Loader2, Trash2, ArrowUpCircle, Info, RefreshCw, ExternalLink, BookOpen, Star } from 'lucide-react';
+import { Layers, AlertTriangle, CheckCircle2, XCircle, Loader2, Trash2, ArrowUpCircle, Info, RefreshCw, BookOpen, Star } from 'lucide-react';
 import { Button } from '@/components/untitledui/base/buttons/button';
 import { Chip } from '@/components/ui';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -508,16 +508,6 @@ export default function TemplateAssignPanel({ slug, frame }) {
                         {blockers.includes('niche_mismatch') ? <Chip tone="warn">niche mismatch</Chip> : null}
                       </span>
                     </button>
-                    {selected ? (
-                      <a
-                        href={`/templates/registry/detail?template=${encodeURIComponent(t.templateId)}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 t-12 text-muted hover:text-ink px-3 pb-3 -mt-1"
-                      >
-                        See this template&apos;s details <ExternalLink size={11} />
-                      </a>
-                    ) : null}
                   </article>
                 );
               })}

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   buildGallery, galleryFacets, filterGallery, previewFor, ratiosForFormats,
-  humanizeId, voiceLabel, sectionLabel, createHref, registryDetailHref, majorOf,
+  humanizeId, voiceLabel, sectionLabel, majorOf,
 } from '../studio/lib/templates-gallery.mjs';
 import { TEMPLATES_DATA, TEMPLATE_CATEGORIES } from '../studio/lib/templates-catalog.js';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
@@ -126,8 +126,6 @@ test('small helpers', () => {
   assert.equal(voiceLabel(''), '');
   assert.equal(sectionLabel('chapters:10'), '10 chapters');
   assert.equal(sectionLabel('cold_open'), 'Cold open');
-  assert.equal(createHref('a b'), '/create?template=a%20b');
-  assert.equal(registryDetailHref('x-y'), '/templates/registry/detail?template=x-y');
   assert.equal(majorOf('2.1.0'), 2);
   assert.equal(majorOf(''), null);
 });
@@ -146,8 +144,6 @@ test('real data: every registry template + every unregistered family appears exa
 
 // ---------------------------------------------------------------- source scans
 const page = fs.readFileSync('studio/app/templates/page.js', 'utf8');
-const regPage = fs.readFileSync('studio/app/templates/registry/page.js', 'utf8');
-const detailPage = fs.readFileSync('studio/app/templates/registry/detail/page.js', 'utf8');
 // feedback r1 G: the card media moved to a shared component (the channel
 // template drawer reuses it — one preview mechanism)
 const media = fs.readFileSync('studio/components/TemplatePreviewMedia.js', 'utf8');
@@ -182,19 +178,15 @@ test('page: detail opens in the shared Drawer (xl) with player, usage and workin
   assert.match(page, /<Drawer\s+open[\s\S]{0,80}size="xl"/);
   assert.match(page, /<video\s+src=\{mp4\}[\s\S]{0,120}controls/);
   assert.match(page, /fetch\(`\/api\/templates\?template=\$\{encodeURIComponent\(item\.id\)\}`\)/, 'usage = the registry usage query');
-  assert.match(page, /href=\{createHref\(item\.createStyle\)\}/, 'Create a video → /create?template=<its Create style> (data-mapped only, T5-05)');
   assert.match(page, /fetch\('\/api\/templates\/assign', \{\s*method: 'POST'/, 'Use on a channel → the real assign API');
   assert.match(page, /templateId: item\.id, pinnedMajor: majorOf\(item\.version\)/);
   assert.match(page, /friendlyReason\(rs\)/, '422 reasons render in plain English');
-  assert.match(page, /href=\{registryDetailHref\(item\.id\)\}/);
   assert.doesNotMatch(page, /href="#"/);
 });
 
 test('contrast: kit buttons, no sky/zinc/raw-px classes on the template surfaces', () => {
-  for (const [name, src] of [['gallery', page], ['registry', regPage], ['detail', detailPage]]) {
-    assert.doesNotMatch(src, /\b(?:text|bg|border)-(?:sky|zinc)-/, `${name}: no sky/zinc palette`);
-    assert.doesNotMatch(src, /text-\[\d+px\]/, `${name}: type scale utilities only`);
-  }
+  assert.doesNotMatch(page, /\b(?:text|bg|border)-(?:sky|zinc)-/, 'no sky/zinc palette');
+  assert.doesNotMatch(page, /text-\[\d+px\]/, 'type scale utilities only');
   assert.match(page, /className="btn btn-primary" onClick=\{\(\) => \{ setMode\('assign'\)/);
   assert.match(page, /className="btn btn-primary" onClick=\{assign\}/);
 });

@@ -78,12 +78,11 @@ test('#126 R3: home shows the verdict line linking to /warnings — no warning l
   assert.ok(!/\bALERTS\b/.test(code) && !/ALERT_ICON/.test(code), 'static alert data extinct in home page');
 });
 
-test('#126 R4: /tasks is a LIVE board — warnings + approvals + resolved, honest denied state', () => {
+test('#126 R4: /tasks is a LIVE board — warnings + approvals, honest denied state', () => {
   assert.match(tasksSrc, /fetch\('\/api\/warnings'\)/);
   assert.match(tasksSrc, /fetch\('\/api\/review'\)/);
   assert.match(tasksSrc, />Problems</);
   assert.match(tasksSrc, /Awaiting your approval/);
-  assert.match(tasksSrc, /Solved lately/);
   assert.match(tasksSrc, /Owner \/ staff only/);
   assert.match(tasksSrc, /\$\{need\.count\} \$\{need\.count === 1 \? 'thing needs' : 'things need'\} you/); // live fix wave A4: the shared needsYou number
   assert.ok(!/from '@\/lib\/site-data'/.test(tasksSrc), 'tasks reads no static site data');

@@ -11,12 +11,12 @@
 // Round 2: each catalog row is a calm summary; the add-key / probe form opens
 // in a Drawer ("Manage key") instead of sitting expanded inside every row.
 import { useEffect, useMemo, useState } from 'react';
-import { PlugZap, KeyRound, Loader2, CheckCircle2, XCircle, Info, ExternalLink, LockKeyhole, FlaskConical, RefreshCw, Settings2 } from 'lucide-react';
+import { PlugZap, KeyRound, Loader2, CheckCircle2, XCircle, ExternalLink, FlaskConical, RefreshCw, Settings2 } from 'lucide-react';
 import { Card, CardHead, Chip, PageHeader, PageSkeleton, EmptyState } from '@/components/ui';
 import Drawer from '@/components/Drawer';
 import ProviderRoutingPanel from '@/components/ProviderRoutingPanel';
 
-const LICENSE_TONE = { free: 'ok', 'free-with-caveats': 'warn', paid: 'bad' };
+const JOB = { 'script-gen': 'Writes scripts', tts: 'Voice', captions: 'Captions', search: 'Web search' };
 
 const VAULT_GET_URL = { // where to get a key (vault-tracked providers only; UI text, not capability data)
   gemini: 'https://aistudio.google.com/apikey',
@@ -98,9 +98,9 @@ export default function ProvidersPage() {
   if (loadErr) {
     return (
       <div>
-        <PageHeader icon={PlugZap} title="Providers" sub="BYOK catalog, keys & per-task routing" />
+        <PageHeader title="AI services" sub="Your AI keys, and which service does which job." />
         <Card className="p-4">
-          <EmptyState icon={XCircle} title="Can't load providers right now" sub={`${loadErr} — your keys and routing are unchanged; only this view couldn't read them.`}>
+          <EmptyState icon={XCircle} title="Can't load this right now" sub={`${loadErr}. Your keys are unchanged.`}>
             <button className="btn btn-outline btn-sm mt-3" onClick={load}><RefreshCw size={13} /> Retry</button>
           </EmptyState>
         </Card>
@@ -109,85 +109,78 @@ export default function ProvidersPage() {
   }
   if (!data) return <PageSkeleton />;
 
+  // one service: its name, whether it has a key, what it does. The fine print
+  // (limits, model names, notes) stays one click away.
+  const isUsed = (p) => p.envSet || p.local || (keysByProvider[p.id] || []).length > 0;
+  const inUse = catalog.filter(isUsed);
+  const notUsed = catalog.filter((p) => !isUsed(p));
+  const row = (p) => {
+    const channelKeys = keysByProvider[p.id] || [];
+    const form = formOf(p.id);
+    return (
+      <div key={p.id} className="rounded-xl border border-line bg-surface-2 p-3 min-w-0">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="min-w-0">
+            <p className="t-13 font-semibold text-ink">{p.label}</p>
+            <p className="t-12 text-muted">{p.capabilities.map((c) => JOB[c] || c).join(', ')}</p>
+          </div>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            {p.licenseClass === 'paid' ? <Chip tone="warn">Paid</Chip> : null}
+            {p.local ? <Chip tone="ok">No key needed</Chip> : <Chip tone={isUsed(p) ? 'ok' : 'plain'}>{isUsed(p) ? 'Key saved' : 'No key'}</Chip>}
+            {isOwner && !p.local ? (
+              <button className="btn btn-outline btn-sm" onClick={() => setManaging(p.id)}>
+                <Settings2 size={12} /> {p.vaultKey ? 'Manage key' : 'Test a key'}
+              </button>
+            ) : null}
+          </div>
+        </div>
+        {form.msg?.ok ? <p className="t-11 flex items-center gap-1 mt-2" style={{ color: 'var(--ok-ink)' }}><CheckCircle2 size={11} /> {form.msg.text}</p> : null}
+        <details className="mt-2 t-12 text-muted">
+          <summary className="cursor-pointer">Limits and details</summary>
+          <div className="mt-1.5 space-y-1.5 [overflow-wrap:anywhere]">
+            <p>
+              {p.freeTier?.rpd ? `Free: ${p.freeTier.rpd} requests a day` : 'No published daily limit'}
+              {p.freeTier?.fetched ? ` (checked ${p.freeTier.fetched})` : ''}
+              {p.models?.length ? `. Models: ${p.models.join(', ')}` : ''}
+            </p>
+            <p>{p.notes}</p>
+            {channelKeys.map((k) => (
+              <p key={k.slug} className="flex flex-wrap items-center gap-2">
+                <KeyRound size={11} className="shrink-0" />
+                <span className="text-ink font-medium">{k.slug}</span>
+                <span className="font-mono">{k.masked}</span>
+                {k.updated ? <span>tested {String(k.updated).slice(0, 10)}</span> : null}
+              </p>
+            ))}
+          </div>
+        </details>
+      </div>
+    );
+  };
+
   return (
     <div>
-      <PageHeader icon={PlugZap} title="Providers" sub={`${catalog.length} providers in the catalog · any provider, any key, per-task routing`}>
-        <Chip tone={isOwner ? 'ok' : 'info'} dot>{isOwner ? 'owner — read & write' : 'staff — read-only'}</Chip>
+      <PageHeader title="AI services" sub="Your AI keys, and which service does which job.">
+        {isOwner ? null : <Chip tone="info">You can look, not change</Chip>}
       </PageHeader>
 
       <Card className="overflow-hidden mb-4">
-        <CardHead
-          title="Provider catalog"
-          sub="Capabilities, free-tier limits (fetched-dated) and license class — the single source of truth the pipeline routes through"
-          icon={PlugZap}
-        />
-        <div className="px-4 pb-4 space-y-2">
-          {catalog.map((p) => {
-            const channelKeys = keysByProvider[p.id] || [];
-            const configured = p.envSet || channelKeys.length > 0 || p.local;
-            const form = formOf(p.id);
-            return (
-              <div key={p.id} className="rounded-xl border border-line bg-surface-2 p-3 min-w-0">
-                {/* head row */}
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="t-13 font-semibold text-ink">{p.label}</span>
-                  <span className="t-10 px-2 py-0.5 rounded-full border border-line text-faint font-mono">{p.id}</span>
-                  {p.capabilities.map((c) => <Chip key={c} tone="accent">{c}</Chip>)}
-                  <Chip tone={LICENSE_TONE[p.licenseClass] || 'plain'}>{p.licenseClass}</Chip>
-                  {p.local ? <Chip tone="plain"><LockKeyhole size={10} className="inline mr-1 -mt-px" />local — no key</Chip>
-                    : p.envSet ? <Chip tone="ok" dot>env key set ({p.envVar})</Chip>
-                    : null}
-                  {!configured ? <span className="ml-auto t-11 text-faint">key not configured</span> : null}
-                </div>
-
-                {/* free tier + models + notes */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1.5 t-11 text-muted">
-                  <span>
-                    free tier: {p.freeTier?.rpd ? `${p.freeTier.rpd} req/day` : 'no published RPD'}
-                    {p.freeTier?.maxOutputTokens ? ` · ${p.freeTier.maxOutputTokens.toLocaleString()} max output tokens` : ''}
-                    <span className="text-faint"> · fetched {p.freeTier?.fetched || '—'}</span>
-                  </span>
-                  {p.models?.length ? <span className="font-mono text-faint truncate">{p.models.join(' · ')}</span> : null}
-                </div>
-                <p className="t-11 text-muted mt-1.5 leading-relaxed">{p.notes}</p>
-                {p.id === 'hf' ? (
-                  <div className="flex items-start gap-1.5 mt-1.5 t-11" style={{ color: 'var(--warn-ink)' }}>
-                    <Info size={12} className="mt-0.5 shrink-0" />
-                    <span>licenseClass paid — disqualified as a free lane 2026-10-28 (zero monthly credits on free); kept in the projection only so Phase-1 vault-adds rulings stay byte-identical.</span>
-                  </div>
-                ) : null}
-
-                {/* per-channel vault keys (masked forever) */}
-                {channelKeys.length ? (
-                  <div className="mt-2 space-y-1">
-                    {channelKeys.map((k) => (
-                      <div key={k.slug} className="flex flex-wrap items-center gap-2 t-11">
-                        <KeyRound size={11} className="shrink-0" style={{ color: 'var(--ok-ink)' }} />
-                        <span className="text-ink font-medium">{k.slug}</span>
-                        <span className="font-mono" style={{ color: 'var(--ok-ink)' }}>{k.masked}</span>
-                        {k.updated ? <span className="text-faint">tested {String(k.updated).slice(0, 16).replace('T', ' ')} UTC · by {k.updatedBy || '—'}</span> : null}
-                      </div>
-                    ))}
-                  </div>
-                ) : null}
-
-                {isOwner && !p.local ? (
-                  <div className="flex flex-wrap items-center gap-2 mt-2.5">
-                    <button className="btn btn-outline btn-sm" onClick={() => setManaging(p.id)}>
-                      <Settings2 size={12} /> {p.vaultKey ? 'Manage key' : 'Test a key'}
-                    </button>
-                    {form.msg?.ok ? <span className="t-11 flex items-center gap-1" style={{ color: 'var(--ok-ink)' }}><CheckCircle2 size={11} /> {form.msg.text}</span> : null}
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+        <CardHead title="In use" sub={`${inUse.length} ${inUse.length === 1 ? 'service' : 'services'}`} icon={PlugZap} />
+        <div className="px-4 pb-4 space-y-2">{inUse.map(row)}</div>
       </Card>
+
+      {notUsed.length ? (
+        <details className="card overflow-hidden mb-4">
+          <summary className="cursor-pointer px-4 py-3.5 t-13 font-semibold text-ink">
+            Not in use <span className="font-medium text-muted">({notUsed.length})</span>
+          </summary>
+          <div className="px-4 pb-4 space-y-2">{notUsed.map(row)}</div>
+        </details>
+      ) : null}
 
       {/* workspace-default routing editor (channel overrides live per channel on /channels) */}
       <Card className="overflow-hidden">
-        <CardHead title="Routing — workspace defaults" sub="Per-capability provider priority every channel falls back to; overrides live on each channel card at /channels" icon={PlugZap} />
+        <CardHead title="Which service does which job" sub="Tried from left to right. A channel can have its own order." icon={PlugZap} />
         <div className="px-4 pb-4">
           <ProviderRoutingPanel />
         </div>
@@ -217,7 +210,7 @@ function KeyDrawer({ provider: p, onClose, channels, form, setForm, probeState, 
       open={!!p}
       onClose={onClose}
       title={p ? (p.vaultKey ? `${p.label} key` : `Test a ${p.label} key`) : ''}
-      description={p ? (p.vaultKey ? 'Saved per channel: tested live, encrypted, shown masked forever after.' : `No vault slot yet — this provider rides the pipeline env (${p.envVar}). Probing never stores the key.`) : ''}
+      description={p ? (p.vaultKey ? 'Checked first, then saved locked. Nobody can read it back.' : 'This only checks that the key works. It is not saved.') : ''}
       icon={KeyRound}
       size="sm"
       footer={p ? (

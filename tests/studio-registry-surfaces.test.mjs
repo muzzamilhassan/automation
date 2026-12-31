@@ -25,10 +25,8 @@ const dataSrc = read('studio/lib/data.mjs');
 const termsSrc = read('studio/app/api/terms/route.js');
 const overviewSrc = read('studio/app/api/overview/route.js');
 const usersSrc = read('studio/app/api/users/route.js');
-const musicSrc = read('studio/app/music/page.js');
 const paletteSrc = read('studio/components/shell/CommandPalette.js');
 const channelsPageSrc = read('studio/app/channels/page.js');
-const socialSrc = read('studio/app/social/page.js');
 const siteDataSrc = read('studio/lib/site-data.js');
 const doctorSrc = read('ci-doctor.mjs');
 const studioRegistrySrc = read('studio/lib/channels-registry.js');
@@ -156,11 +154,6 @@ test('T4d: the registry feed gives every legacy channel its FB destination — m
 // social handle, and the retired TikTok lane copy.
 // ---------------------------------------------------------------------------
 
-test('T4d: music tabs are registry-driven — the static 4-channel array is gone', () => {
-  assert.equal(/const CHANNELS = \[/.test(musicSrc), false, 'the hardcoded channel tab list must die');
-  assert.ok(/api\/overview/.test(musicSrc), 'tabs must come from the overview payload (the house client source)');
-});
-
 test('T4d: command-palette quick runs are registry-driven — the 4 hardcoded entries and the retired tiktok entry are gone', () => {
   for (const dead of ["'run-qq'", "'run-ic'", "'run-mr'", "'run-dfd'", 'Run QQ Shorts now', "'run-tiktok'"]) {
     assert.equal(paletteSrc.includes(dead), false, `the hardcoded palette entry ${dead} must be replaced by registry data`);
@@ -172,11 +165,6 @@ test('T4d: command-palette quick runs are registry-driven — the 4 hardcoded en
 test('T4d: the investors-compass TikTok special case is removed from the channels page — the generic path stands', () => {
   assert.equal(channelsPageSrc.includes('via Zernio · @arzo22345'), false, 'the hardcoded TikTok platform row must go');
   assert.equal(channelsPageSrc.includes("c.slug === 'investors-compass'"), false, 'no per-slug special case may remain');
-});
-
-test('T4d: the social page reads the Threads handle from the overview payload — the @quotequarry8 literal is gone', () => {
-  assert.equal(socialSrc.includes('@quotequarry8'), false, 'the literal handle must be replaced by registry data');
-  assert.ok(/threadsHandle/.test(socialSrc), 'the page must render the handle the API exposes');
 });
 
 test('T4d: site-data retires the TikTok lane copy — no dead workflow ad, no retired action button', () => {
@@ -225,7 +213,6 @@ test('T4d round 1: overview exposes controlChannels — unfiltered by the produc
 
 test('T4d round 1: palette and music consume controlChannels so an erroring channel keeps its controls', () => {
   assert.match(paletteSrc, /controlChannels \|\| d\?\.channels/, 'palette run entries must prefer the control list');
-  assert.match(musicSrc, /controlChannels \|\| d\?\.channels/, 'music tabs must prefer the control list');
 });
 
 test('T4d round 1: state-file reads memoize negative results — no cloud 404 storm per dashboard request', () => {
@@ -254,8 +241,6 @@ test('T4d round 1: ci-doctor gates passive discovery on the active registry+bran
 
 const templatesApiSrc = read('studio/app/api/templates/route.js');
 const assignRouteSrc = read('studio/app/api/templates/assign/route.js');
-const galleryPageSrc = read('studio/app/templates/registry/page.js');
-const detailPageSrc = read('studio/app/templates/registry/detail/page.js');
 const assignPanelSrc = read('studio/components/TemplateAssignPanel.js');
 
 const onlyLoaderInvalidLookup = (src, label) => {
@@ -283,26 +268,6 @@ test('T2f: the GET templates route reads ?template= and answers templateId for t
   assert.match(templatesApiSrc, /\{ role, templateId, templates: view\.templates, invalid: view\.invalid, usage/, 'the family-branch response names templateId');
   assert.equal(templatesApiSrc.includes('familyId'), false, 'no familyId may remain in the GET route');
   assert.equal(templatesApiSrc.includes("params.get('family')"), false, 'the old ?family= param must be gone');
-});
-
-test('T2f: the gallery cards show templateId and family as distinct fields — the identity split on the card', () => {
-  assert.match(galleryPageSrc, /\{t\.templateId\}/, 'the card id line renders the registry key');
-  assert.match(galleryPageSrc, /Family</, 'the card has a labeled Family row (the VISUAL family, its own field)');
-  assert.match(galleryPageSrc, /\{t\.family\}/, 'the Family row renders the visual family id');
-  assert.equal(galleryPageSrc.includes('t.familyId'), false, 'the gallery must not present the identity under the family name');
-  assert.match(galleryPageSrc, /detail\?template=/, 'the detail link carries the identity as ?template=');
-  assert.match(galleryPageSrc, /t\.templateId\.toLowerCase\(\)/, 'registry search matches the templateId');
-  onlyLoaderInvalidLookup(galleryPageSrc, 'gallery page');
-});
-
-test('T2f: the detail page speaks templateId — ?template= URL, templateId fetch + re-pin body, family shown separately', () => {
-  assert.match(detailPageSrc, /q\.get\('template'\)/, 'the URL param is ?template=');
-  assert.match(detailPageSrc, /api\/templates\?template=/, 'the view fetch queries the renamed GET param');
-  assert.match(detailPageSrc, /templateId: template/, 'the re-pin body sends templateId');
-  assert.match(detailPageSrc, /x\.templateId === template/, 'the template lookup keys on the identity');
-  assert.match(detailPageSrc, /\{t\.templateId\}/, 'the header sub line renders the registry key');
-  assert.match(detailPageSrc, /\{t\.family\}/, 'the visual family is displayed as its own field');
-  onlyLoaderInvalidLookup(detailPageSrc, 'detail page');
 });
 
 test('T2f: the assignment panel speaks templateId — picker state and POST/DELETE bodies carry the registry key', () => {

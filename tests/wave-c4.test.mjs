@@ -13,19 +13,12 @@ import { channelOwnership, clientChannelCount, keysForChannels } from '../studio
 import { groupChannelRows, failureSummary, errorReason } from '../studio/lib/usage-view.mjs';
 
 const read = (p) => fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
-const CREATE = read('studio/app/create/page.js');
 const CREATE_ROUTE = read('studio/app/api/create-video/route.js');
 const SETTINGS = read('studio/app/settings/page.js');
-const SESSIONS = read('studio/app/sessions/page.js');
 const SESSION_DB = read('studio/lib/session-db.js');
-const USERS = read('studio/app/users/page.js');
 const USERS_ROUTE = read('studio/app/api/users/route.js');
 const TEAM_ROUTE = read('studio/app/api/team/route.js');
-const USAGE = read('studio/app/usage/page.js');
 const USAGE_ROUTE = read('studio/app/api/usage/route.js');
-const DETAIL = read('studio/app/templates/registry/detail/page.js');
-const REGISTRY = read('studio/app/templates/registry/page.js');
-const DRAFTS = read('studio/app/templates/drafts/page.js');
 
 // ---- a fake GitHub contents API for readJobs ----
 function fakeGitHub({ listStatus = 200, list = [], files = {} } = {}) {
@@ -84,20 +77,6 @@ describe('T5-06 — /create lists real render jobs only, and says when it cannot
     assert.match(CREATE_ROUTE, /error: jobs\.error \|\| null/);
   });
 
-  test('J6: an unknown-state job shows "Status unknown" with a Refresh, never an endless spinner', () => {
-    assert.match(CREATE, /unknown: \{ tone: 'plain', label: 'Status unknown' \}/);
-    assert.doesNotMatch(CREATE, /label: 'In progress…'/);
-    assert.match(CREATE, /const unknownState = j\.state === 'unknown' \|\| !STATE_CHIP\[j\.state\];/);
-    assert.match(CREATE, /\) : unknownState \? \(/, 'unknown (or any unrecognised state) has its own branch');
-    assert.match(CREATE, /onClick=\{loadJobs\}[^>]*>\s*<RefreshCw size=\{13\} \/> Refresh/);
-    // the spinner is only for queued jobs
-    assert.match(CREATE, /j\.state === 'queued' \? <Loader2 size=\{20\} className="animate-spin" \/>/);
-  });
-
-  test('J7: the page shows the API error as-is ("Couldn\'t check rendered videos right now …")', () => {
-    assert.match(CREATE, /setJobsErr\(d\.error \|\| ''\)/);
-    assert.doesNotMatch(CREATE, /Couldn't read the render history/);
-  });
 });
 
 describe('T5-07 / T5-08 — one local time format; all sign-ins counted; readable devices', () => {
@@ -153,8 +132,6 @@ describe('T5-07 / T5-08 — one local time format; all sign-ins counted; readabl
     assert.match(SETTINGS, /last used \{localTime\(s\.lastUsed\)\}/);
     assert.match(SETTINGS, /signed in \{localTime\(s\.created\)\}/);
     assert.doesNotMatch(SETTINGS, /toLocaleString\(\)/);
-    assert.match(SESSIONS, /const when = \(iso\) => localTime\(iso\)/);
-    assert.doesNotMatch(SESSIONS, /replace\('T', ' '\)\.slice\(0, 16\)/);
   });
 
   test('S6: Settings shows "Showing 20 of 40" with a See all button', () => {
@@ -163,10 +140,6 @@ describe('T5-07 / T5-08 — one local time format; all sign-ins counted; readabl
     assert.match(SETTINGS, /onClick=\{\(\) => setShowAllSessions\(true\)\}[^>]*>See all<\/button>/);
   });
 
-  test('S7: Users › Last action is in local time too', () => {
-    assert.match(USERS, /localTime\(u\.lastAction\.at\)/);
-    assert.doesNotMatch(USERS, /slice\(0, 16\)\.replace\('T', ' '\)/);
-  });
 });
 
 describe('T5-09 / T5-10 / T5-11 — team roles, names and fresh counts', () => {
@@ -216,11 +189,6 @@ describe('T5-09 / T5-10 / T5-11 — team roles, names and fresh counts', () => {
     assert.match(SETTINGS, /Ask Claude to add another owner\./);
   });
 
-  test('T6: the Accounts count refreshes after add, remove or role change', () => {
-    assert.match(SETTINGS, /<UsersPage embedded refreshKey=\{teamVersion\} \/>/);
-    assert.equal((SETTINGS.match(/setTeamVersion\(\(v\) => v \+ 1\)/g) || []).length, 3, 'add, remove and role change each bump it');
-    assert.match(USERS, /\}, \[nonce, refreshKey\]\);/);
-  });
 });
 
 describe('T5-12 — /users shows the real channels and keys', () => {
@@ -265,14 +233,6 @@ describe('T5-12 — /users shows the real channels and keys', () => {
     assert.match(USERS_ROUTE, /keys: keysForChannels\(myChannels, keysBySlug\)/);
   });
 
-  test('U5: the page has an <h1> on /users, the client count and the per-channel keys', () => {
-    assert.match(USERS, /embedded \? \(/);
-    assert.match(USERS, /<PageHeader icon=\{UsersIcon\} title="Users"/);
-    assert.match(USERS, /Client channels/);
-    assert.match(USERS, /data\.clientChannels/);
-    assert.doesNotMatch(USERS, /all legacy channels \(owner\)/);
-    assert.match(USERS, /u\.keys\.map\(\(k\) =>/);
-  });
 });
 
 describe('T5-13 — /usage says what it shows', () => {
@@ -310,25 +270,5 @@ describe('T5-13 — /usage says what it shows', () => {
     assert.match(USAGE_ROUTE, /topErrors/);
   });
 
-  test('G4: the page is titled "AI usage" and shows the failure summary', () => {
-    assert.match(USAGE, /title="AI usage"/);
-    assert.doesNotMatch(USAGE, /title="Usage & cost"/);
-    assert.match(USAGE, /failureSummary\(totals, data\.topErrors\)/);
-    assert.match(SETTINGS, />AI usage<\/Link>/);
-  });
 });
 
-describe('T5-17 and orphan draft previews', () => {
-  test('R1: the registry detail with no id says "Pick a template from the registry" and links back', () => {
-    assert.match(DETAIL, /if \(template === ''\) \{/);
-    assert.match(DETAIL, /Pick a template from the registry/);
-    assert.ok(DETAIL.indexOf("if (template === '') {") < DETAIL.indexOf('" has no registry metadata`}'), 'the empty-id branch runs before the unknown-id message');
-    assert.match(DETAIL, /if \(template === null \|\| template === ''\) return;/, 'no fetch without an id');
-  });
-
-  test('R2: the drafts and registry pages never read /api/template-previews (orphan draft rows cannot show)', () => {
-    assert.doesNotMatch(DRAFTS, /\/api\/template-previews'/);
-    assert.doesNotMatch(REGISTRY, /template-previews/);
-    assert.match(DRAFTS, /fetch\('\/api\/templates\/drafts'\)/, 'previews come attached to live draft files only');
-  });
-});

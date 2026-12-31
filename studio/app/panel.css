@@ -212,6 +212,7 @@ html:has(.qs-panel) .input {
   font-size: 14.5px;
   padding: 9px 13px;
 }
+html:has(.qs-panel) .input.pl-8 { padding-left: 34px; }
 html:has(.qs-panel) .icon-btn { border-radius: 10px; }
 html:has(.qs-panel) .chip {
   font-size: 12.5px;

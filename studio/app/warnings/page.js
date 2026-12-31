@@ -51,7 +51,6 @@ function WarningRow({ w, isOwner, onAck, onResolve, onRecheck, busy }) {
               {w.code === 'review_gating_inactive' ? <span className="ml-2 t-11 text-muted">review queue</span> : null}
             </div>
             {w.explanation ? <div className="t-12 text-muted mt-0.5 break-words">{w.explanation}</div> : null}
-            {w.evidence ? <div className="t-11 text-faint mt-1 break-all">evidence: {w.evidence}</div> : null}
             {w.policy_quote ? (
               <div className="t-11 mt-1.5 bg-surface-2 border border-line rounded-lg p-2 flex gap-2">
                 <Quote size={11} className="shrink-0 mt-0.5 text-muted" />
@@ -63,10 +62,12 @@ function WarningRow({ w, isOwner, onAck, onResolve, onRecheck, busy }) {
               </div>
             ) : null}
             {w.recommended_action ? <div className="t-11 text-muted mt-1 break-words flex items-start gap-1"><ArrowRight size={12} aria-hidden className="shrink-0 mt-0.5" style={{ color: 'var(--info-ink)' }} /><span className="min-w-0">{w.recommended_action}</span></div> : null}
-            <div className="t-10 text-faint mt-1.5 tnum break-words">
+            <details className="t-11 text-faint mt-1.5 tnum break-words">
+              <summary className="cursor-pointer w-fit hover:text-ink">Technical details</summary>
+              {w.evidence ? <p className="mt-1 text-faint break-all">{w.evidence}</p> : null}
               {w.channel_id} · {w.code}{w.job_id ? ` · job ${w.job_id}` : ''} · last checked {when(w.last_checked_at)} · opened {when(w.created_at)}
               {w.acknowledged_by ? ` · acknowledged by ${w.acknowledged_by}` : ''}
-            </div>
+            </details>
           </div>
         </div>
         {/* phones: 44px action buttons on their own wrapping row */}

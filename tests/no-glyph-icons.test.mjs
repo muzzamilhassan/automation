@@ -28,9 +28,6 @@ const UI_LIBS = ['lib/slot-planner.mjs'];
 // Deliberate keeps. file is relative to studio/; pattern must match the line.
 const ALLOW = [
   { file: 'components/TemplateAssignPanel.js', pattern: /→/, reason: 'flow notation inside a sentence ("Manage → API keys") — not an icon' },
-  { file: 'app/templates/drafts/page.js', pattern: /join\(' → '\)/, reason: 'templates lane file; arrow is a flow separator between section names (data)' },
-  { file: 'app/topics/page.js', pattern: /Research proposes → you approve →/, reason: 'arrows are flow notation inside a sentence, not an icon' },
-  { file: 'app/production/page.js', pattern: /research → script → voice → render → upload/, reason: 'flow notation inside confirm-dialog prose (a string prop)' },
   { file: 'app/thumbs/page.js', pattern: /Video 1 → first, video 2 → second/, reason: 'mapping notation inside a sentence' },
   { file: 'components/wizard/GoogleSetupDrawer.js', pattern: /console\.cloud\.google\.com → APIs &amp; Services → Credentials/, reason: 'menu path notation (Google Console breadcrumb), not an icon' },
   { file: 'components/wizard/ConnectStep.js', pattern: /logged in → choose/, reason: 'step notation inside a note string prop (plain text)' },

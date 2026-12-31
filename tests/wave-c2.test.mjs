@@ -37,7 +37,6 @@ const RUNS = code(read('studio/app/runs/page.js'));
 const RUNS_ROUTE = code(read('studio/app/api/runs/route.js'));
 const VIDEOS = code(read('studio/app/videos/page.js'));
 const TASKS = code(read('studio/app/tasks/page.js'));
-const TOPICS = code(read('studio/app/topics/page.js'));
 const REPORTS_ROUTE = code(read('studio/app/api/reports/route.js'));
 const NOW = Date.parse('2026-11-20T14:00:00Z');
 
@@ -148,18 +147,6 @@ test('T2-19 EARS: the leaderboard follows the picker and says which channels it 
   assert.deepEqual(boardRows(null, 'all'), []);
   assert.match(AN, /const snapRows = boardRows\(snap\?\.rows, sel\)/);
   assert.match(AN, /sel === 'all' \? 'All channels' : /);
-});
-
-test('T2-19 EARS: the Topic Desk opens on "All channels" with real names', () => {
-  assert.match(TOPICS, /useState\('all'\)/);
-  assert.match(TOPICS, /\{ value: 'all', label: 'All channels' \}/);
-  assert.doesNotMatch(TOPICS, /BRAND\[c\.slug\]\?\.short \|\| c\.slug/);
-  assert.doesNotMatch(TOPICS, /\.slice\(0, 6\)\.toUpperCase\(\)/);
-  // the All view reads every channel's queue and opens one to manage it
-  assert.match(TOPICS, /Promise\.all\(/);
-  assert.match(TOPICS, /onClick=\{\(\) => setSel\(/);
-  // single-channel loads never fire for "all"
-  assert.match(TOPICS, /if \(!sel \|\| sel === 'all'\) return;/);
 });
 
 /* ------------------------------ T2-26 labels ------------------------------ */
@@ -327,7 +314,4 @@ test('T2-22 EARS: WHEN the newest report is old THEN the card says reports are n
   assert.equal(fresh.stale, false);
   assert.equal(fresh.line, 'Latest report: Nov 19');
   assert.equal(reportsState([], NOW), null);
-  assert.match(AN, /const reportsNow = reportsState\(reports\)/);
-  assert.match(AN, /reportsNow\.line/);
-  assert.match(AN, /fmtDay\(reportDay\(r\.name\)\)/);
 });

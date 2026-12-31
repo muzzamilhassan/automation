@@ -49,9 +49,9 @@ const labels = (p, names) => crumbs(p, names).map((c) => c.label).join(' › ');
 /* --------------------------------- T1-12 ---------------------------------- */
 
 test('T1-12 EARS: WHEN a page opens THEN the sidebar lights the same menu item the breadcrumb starts with', () => {
-  assert.equal(navSectionFor('/templates/drafts').label, 'Create');
-  assert.equal(labels('/templates/drafts'), 'Create › Templates › Drafts');
-  const paths = [...ALL_NAV_ITEMS.map((i) => i.href), '/channels/qq', '/runs/history', '/templates/registry/detail'];
+  assert.equal(navSectionFor('/channels/add').label, 'Channels');
+  assert.equal(labels('/channels/add'), 'Channels › Add channel');
+  const paths = [...ALL_NAV_ITEMS.map((i) => i.href), '/channels/qq', '/runs/history', '/channels/add/deep'];
   for (const p of paths) {
     const first = crumbs(p)[0];
     assert.equal(navSectionFor(p)?.label, first.label, p);
@@ -87,7 +87,7 @@ test('T1-15 EARS: WHEN the static 404 hydrates THEN no URL-guessed crumb text is
   assert.equal(crumbs('/_not-found')[0].guessed, true, 'the URL the static 404 is prerendered under');
   assert.equal(crumbs('/runs/history').at(-1).guessed, true);
   assert.ok(!crumbs('/channels/qq').some((c) => c.guessed), 'a channel crumb is never guessed');
-  assert.ok(!crumbs('/templates/registry').some((c) => c.guessed));
+  assert.ok(!crumbs('/channels/add').some((c) => c.guessed));
   // the shell waits for hydration before rendering any guessed crumb
   assert.match(frame(), /const hydrated = useHydrated\(\);/);
   assert.match(frame(), /const showCrumbs = hydrated \|\| !crumbs\.some\(\(c\) => c\.guessed\);/);
@@ -205,7 +205,7 @@ test('T1-25 EARS: every page gets its own tab title from its breadcrumb', () => 
   assert.equal(tabTitle(crumbs('/')), 'Today · Quarry Studio');
   assert.equal(tabTitle(crumbs('/channels')), 'Channels · Quarry Studio');
   assert.equal(tabTitle(crumbs('/channels/mr', { mr: 'The Money Rulebook' })), 'The Money Rulebook · Quarry Studio');
-  assert.equal(tabTitle(crumbs('/templates/registry')), 'Registry · Quarry Studio');
+  assert.equal(tabTitle(crumbs('/channels/add')), 'Add channel · Quarry Studio');
   assert.equal(tabTitle(notFoundCrumbs()), 'Page not found · Quarry Studio');
   assert.equal(tabTitle([]), 'Quarry Studio');
   assert.equal(tabTitle(null), 'Quarry Studio');
@@ -232,29 +232,29 @@ test('T1-26 / PP7: the footer is plain words, no version or template name', () =
 /* --------------------------------- T1-27 ---------------------------------- */
 
 test('T1-27 EARS: WHEN a trail is deeper than parent + page THEN phones show "… › parent › page"', () => {
-  const c = phoneCrumbs(crumbs('/templates/registry'));
+  const c = phoneCrumbs(crumbs('/channels/add/deep'));
   // phone view: ellipsis + the last two
   const phone = c.filter((x) => x.only !== 'desk');
-  assert.deepEqual(phone.map((x) => x.label), ['…', 'Templates', 'Registry']);
+  assert.deepEqual(phone.map((x) => x.label), ['…', 'Add channel', 'Deep']);
   // desktop view: the full trail
   const desk = c.filter((x) => x.only !== 'phone');
-  assert.deepEqual(desk.map((x) => x.label), ['Create', 'Templates', 'Registry']);
+  assert.deepEqual(desk.map((x) => x.label), ['Channels', 'Add channel', 'Deep']);
   // the ellipsis links to the nearest hidden parent and names what it hides
   const dots = c.find((x) => x.ellipsis);
-  assert.equal(dots.href, '/studio');
-  assert.equal(dots.title, 'Create');
+  assert.equal(dots.href, '/channels');
+  assert.equal(dots.title, 'Channels');
   // separators: none before the first item on either width
   assert.deepEqual(c.map((x) => x.sep), [false, false, true, true]);
-  const deep = phoneCrumbs(crumbs('/templates/registry/detail'));
-  assert.deepEqual(deep.filter((x) => x.only !== 'desk').map((x) => x.label), ['…', 'Registry', 'Detail']);
-  assert.equal(deep.find((x) => x.ellipsis).title, 'Create › Templates');
-  assert.equal(deep.find((x) => x.ellipsis).href, '/templates');
+  const deep = phoneCrumbs(crumbs('/channels/add/deep/er'));
+  assert.deepEqual(deep.filter((x) => x.only !== 'desk').map((x) => x.label), ['…', 'Deep', 'Er']);
+  assert.equal(deep.find((x) => x.ellipsis).title, 'Channels › Add channel');
+  assert.equal(deep.find((x) => x.ellipsis).href, '/channels/add');
   assert.deepEqual(deep.map((x) => x.sep), [false, false, true, true, true]);
 });
 
 test('T1-27: short trails are untouched (no ellipsis, separators between items)', () => {
-  const two = phoneCrumbs(crumbs('/users'));
-  assert.deepEqual(two.map((x) => [x.label, x.only, x.sep]), [['Settings', null, false], ['Team', null, true]]);
+  const two = phoneCrumbs(crumbs('/providers'));
+  assert.deepEqual(two.map((x) => [x.label, x.only, x.sep]), [['Settings', null, false], ['AI services', null, true]]);
   assert.deepEqual(phoneCrumbs(crumbs('/')).map((x) => x.label), ['Today']);
   assert.deepEqual(phoneCrumbs([]), []);
 });

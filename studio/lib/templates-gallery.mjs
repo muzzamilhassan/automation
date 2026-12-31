@@ -65,16 +65,6 @@ export function previewFor(id, samples) {
   return pick(map[id]) || pick(map[`draft-${id}`]);
 }
 
-// Create (/create) makes short vertical videos in its OWN looks. A template
-// links there only through DATA (registry `create_style`) — never a guess.
-export function createHref(style) {
-  return `/create?template=${encodeURIComponent(str(style))}`;
-}
-
-export function registryDetailHref(id) {
-  return `/templates/registry/detail?template=${encodeURIComponent(str(id))}`;
-}
-
 export function majorOf(version) {
   const n = parseInt(String(version || '').split('.')[0], 10);
   return Number.isInteger(n) ? n : null;
