@@ -14,6 +14,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, RotateCw } from 'lucide-react'
 import { Card, PageHeader, EmptyState, Skeleton, Segmented, BrandMark } from '@/components/ui';
 import apiFetch from '@/components/shell/api-fetch';
 import CalendarDayDrawer, { KIND, KIND_ORDER, kindOf, KindBadge, KindIcon, LaneTag, ItemAction, itemTitle } from '@/components/CalendarDayDrawer';
+import { channelDisplayName, channelInitials } from '@/lib/channel-display.mjs';
 import { cn } from '@/lib/utils';
 import { viewRange, shiftAnchor, groupByDay, localDayOf, LIST_DAYS } from '@/lib/calendar-view.mjs';
 
@@ -226,7 +227,8 @@ export default function CalendarPage() {
 
   const brandMap = useMemo(() => {
     const m = {};
-    for (const c of data?.channels || []) m[c.slug] = c;
+    // the same spelling and initials as every other page
+    for (const c of data?.channels || []) m[c.slug] = { ...c, name: channelDisplayName(c.name, c.slug), short: channelInitials(c.name, c.slug) };
     return m;
   }, [data]);
   const brand = (slug) => brandMap[slug] || { name: slug, accent: 'var(--muted)', short: String(slug).slice(0, 2).toUpperCase() };
@@ -298,7 +300,7 @@ export default function CalendarPage() {
 
       {data?.channels?.length ? (
         <div className="flex flex-wrap gap-1.5 mb-4" role="group" aria-label="Show channels">
-          {data.channels.map((c) => {
+          {Object.values(brandMap).map((c) => {
             const on = !hidden.has(c.slug);
             return (
               <button

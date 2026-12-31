@@ -178,7 +178,7 @@ export default function ReviewDeskPage() {
     <div>
       <PageHeader
         icon={ScrollText}
-        title="Review Desk"
+        title="Script approvals"
         sub="Nothing is made until a script is approved. You approve here; if you don't answer, a long-video script whose facts are checked is approved on its own (each channel's Schedule sets when)."
       />
 

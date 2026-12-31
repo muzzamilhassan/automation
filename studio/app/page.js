@@ -8,7 +8,6 @@ import { Suspense, createContext, useContext, useEffect, useState } from 'react'
 import Link from 'next/link';
 import {
   RefreshCw,
-  Zap,
   CalendarDays,
   Radar,
   CheckCircle2,
@@ -16,8 +15,6 @@ import {
   HelpCircle,
   Loader2,
   ChevronRight,
-  Clock,
-  Check,
 } from 'lucide-react';
 import { Card, CardHead, Chip, PageSkeleton, EmptyState, BrandMark } from '@/components/ui';
 import { MiniBars } from '@/components/charts';
@@ -27,6 +24,10 @@ import { useMe } from '@/components/use-me'; // P0-7: greet the signed-in user, 
 import { deriveVerdict, channelToday, nextSlot, fmtIn, reviewStatusFromHttp, todayMarks, verdictHref } from '@/lib/cockpit-verdict.mjs';
 import { lastDataDay, fmtDay } from '@/lib/analytics-view.mjs'; // wave C2 (T2-20): "data through" from the real last point
 import apiFetch from '@/components/shell/api-fetch';
+import { cn } from '@/lib/utils';
+import { displayChannel } from '@/lib/channel-display.mjs';
+import { nextUp, clock } from '@/lib/programme-rail.mjs';
+import { useProgramme, Rail, RailScale, RailGridLines, RailLegend, RAIL_GRID } from '@/components/ProgrammeRail';
 import StationDots from '@/components/StationDots'; // Creator City P1 (item O): today's 7 stations per row
 import RunStepsDrawer from '@/components/RunStepsDrawer';
 import { stationsFromPayload, normalizeStrip, stripAria, matchRunUrl, stationsUrl, browserTimeZone } from '@/lib/station-dots-view.mjs';
@@ -75,46 +76,74 @@ function VerdictLine({ verdict, onRetry }) {
 // the next upload slot. Each row opens that channel's own page.
 // Creator City P1 (item O): each row also gets <RowStations> (below).
 function TodayList({ channels, marks, now }) {
+  const programme = useContext(StationsContext)?.programme || { status: 'loading', items: null };
   if (!channels.length) return null;
   return (
-    <section className="mb-5">
-      <h2 className="overline mb-2">Channels today · UTC day</h2>
+    <section className="mb-6">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 mb-3">
+        <div>
+          <h2 className="section-title">Today&apos;s programme</h2>
+          <p className="t-12 text-muted">Six hours back and eighteen ahead, in your own time. &quot;Made today&quot; follows the UTC day.</p>
+        </div>
+        {programme.status === 'ok' ? <RailLegend /> : null}
+      </div>
+      {programme.status === 'error' ? (
+        <p className="t-12 mb-3" role="status" style={{ color: 'var(--warn-ink)' }}>The calendar didn&apos;t answer, so the timeline can&apos;t be shown. The channel rows below are still right.</p>
+      ) : null}
       <Card className="overflow-hidden">
+        {programme.status === 'ok' ? <RailScale now={now} /> : null}
+        <div className="relative">
+        {programme.status === 'ok' ? <RailGridLines now={now} /> : null}
         <ul className="divide-y divide-[var(--line)]">
           {channels.map((c) => {
             const t = channelToday(c, now);
             const done = todayMarks(c, now);
             const next = t.state === 'paused' ? null : nextSlot(c.slots, c.longSlot, now);
-            // Live fix wave B3 (T1-07): on phones the name takes the whole first
-            // line beside the mark (it used to shrink to "Q."); the status and
-            // next slot stack under it. From sm up: one line, as before.
+            // The programme strip (spec 2026-12-31-premium-panel): name + state,
+            // the 24-hour rail, then the next upload. The name's link covers the
+            // whole row; the step dots and the rail's videos sit above it.
+            const up = programme.status === 'ok' ? nextUp(programme.items, c.slug, now) : null;
+            const nextAt = up ? Date.parse(up.at) : null;
+            const nextIn = fmtIn(nextAt == null ? 0 : Math.max(0, Math.round((nextAt - +now) / 60000)));
+            const show = displayChannel({ label: c.label || c.slug, slug: c.slug });
             return (
-              <li key={c.slug} className="hover:bg-surface-2 transition-colors">
-                <Link href={`/channels/${c.slug}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 min-w-0">
-                  <BrandMark short={marks[c.slug]?.short || c.short || '•'} accent={c.accent || 'var(--accent)'} size={26} />
-                  <span className="t-13 font-semibold text-ink min-w-0 flex-1 basis-[calc(100%-38px)] sm:basis-auto break-words sm:truncate sm:flex-none sm:w-48">{c.label || c.slug}</span>
-                  <span className="flex flex-wrap items-center gap-1.5 pl-[38px] sm:pl-0">
-                    <Chip tone={t.tone} dot>{t.label}</Chip>
-                    {done.map((m) => <Chip key={m} tone="ok"><Check size={12} aria-hidden />{m}</Chip>)}
-                  </span>
-                  <span className="t-11 text-faint tnum flex items-center gap-1 sm:ml-auto">
-                    <Clock size={11} />
-                    {next ? `next ${next.time} UTC · ${fmtIn(next.inMin)}` : t.state === 'paused' ? 'no uploads while paused' : 'no slot set'}
-                  </span>
-                  <ChevronRight size={15} className="text-faint shrink-0" />
-                </Link>
-                <RowStations c={c} />
+              <li key={c.slug} className={cn('relative px-4 lg:px-5 py-4 hover:bg-[color-mix(in_srgb,var(--surface-2)_60%,transparent)] transition-colors', RAIL_GRID)}>
+                <div className="flex items-start gap-3 min-w-0">
+                  <BrandMark short={show.short || marks[c.slug]?.short || '•'} accent={c.accent || 'var(--accent)'} size={38} />
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/channels/${c.slug}`} className="block t-14 font-semibold text-ink break-words lg:truncate after:absolute after:inset-0 after:content-['']">
+                      {show.label}
+                    </Link>
+                    <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                      <Chip tone={t.tone} dot>{t.label}</Chip>
+                      {done.length ? <span className="t-12 text-muted">{done.join(', ')}</span> : null}
+                    </span>
+                    <RowStations c={c} />
+                  </div>
+                </div>
+                <Rail programme={programme} slug={c.slug} accent={c.accent || 'var(--accent)'} now={now} />
+                <div className="mt-2 pl-[50px] lg:mt-0 lg:pl-0 lg:self-center lg:text-right min-w-0">
+                  {nextAt ? (
+                    <>
+                      <div className="t-16 font-semibold text-ink tnum">{clock(nextAt)} <span className="t-12 font-normal text-muted lg:block">{nextIn}</span></div>
+                      <p className="t-12 text-muted line-clamp-2 lg:hidden" dir="auto">{up?.title || 'Open slot, no video chosen yet'}</p>
+                    </>
+                  ) : (
+                    <p className="t-12 text-muted">{t.state === 'paused' ? 'Paused, no uploads' : !next ? 'No upload time set' : programme.status === 'ok' ? 'Nothing in the next day' : programme.status === 'loading' ? 'Checking…' : "Can't check"}</p>
+                  )}
+                </div>
               </li>
             );
           })}
         </ul>
+        </div>
       </Card>
     </section>
   );
 }
 
 // Creator City P1 (item O): today's stations, shared with the rows without
-// changing TodayList's props. value = { stations: { [slug]: entry } | null, open(target) }.
+// changing TodayList's props. value = { stations: { [slug]: entry } | null, open(target), programme }.
 const StationsContext = createContext(null);
 
 // Under the name: today's 7 station dots + the one-line summary. A SIBLING of
@@ -128,7 +157,7 @@ function RowStations({ c }) {
   const strip = normalizeStrip(st.stations);
   const canOpen = Boolean(st.jobId || (st.runId != null && st.runId !== ''));
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pl-[54px] pr-4 pb-2 -mt-1 min-w-0">
+    <div className="relative z-10 mt-1.5 w-fit max-w-full flex flex-wrap items-center gap-x-2 min-w-0">
       {canOpen ? (
         <button
           type="button"
@@ -141,7 +170,7 @@ function RowStations({ c }) {
       ) : (
         <StationDots stations={strip} className="py-1.5" />
       )}
-      {st.summary ? <span className="t-11 text-muted min-w-0 break-words">{st.summary}</span> : null}
+      {st.summary ? <span className="t-11 text-muted min-w-0 break-words lg:hidden">{st.summary}</span> : null}
     </div>
   );
 }
@@ -164,6 +193,7 @@ function OverviewContent() {
   // Creator City P1: today's stations per channel (null = no dots) + the open step drawer
   const [stations, setStations] = useState(null);
   const [steps, setSteps] = useState(null);
+  const programme = useProgramme(refreshedAt); // the 24-hour rail, its own call
 
   // T2-06 (wave A3): the analytics call is slow (~12 s), so it loads on its
   // own — the verdict and the channel rows never wait for the chart.
@@ -267,12 +297,11 @@ function OverviewContent() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink leading-tight text-balance">
+          <h1 className="text-[length:var(--text-2xl)] text-ink text-balance">
             {greet}{me?.name ? `, ${String(me.name).split(/\s+/)[0]}` : ''}
           </h1>
           <p className="t-13 text-muted mt-0.5 flex flex-wrap items-center gap-1.5 text-pretty">
-            <CalendarDays size={13} className="text-muted" />
-            {today} · {active.length} live channels
+            {today}. {active.length} channels on air.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -283,7 +312,7 @@ function OverviewContent() {
             <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
             {refreshing ? 'Refreshing…' : 'Refresh'}
           </button>
-          <Link href="/runs" className="btn btn-primary"><Zap size={16} />Pipelines</Link>
+          <Link href="/calendar" className="btn btn-outline"><CalendarDays size={16} />Calendar</Link>
         </div>
       </div>
 
@@ -301,7 +330,7 @@ function OverviewContent() {
       <VerdictLine verdict={verdict} onRetry={() => { warnRetry?.(); load(); }} />
 
       {/* 2. one row per channel, today */}
-      <StationsContext value={{ stations, open: setSteps }}>
+      <StationsContext value={{ stations, open: setSteps, programme }}>
         <TodayList channels={active} marks={BRAND} now={now} />
       </StationsContext>
 

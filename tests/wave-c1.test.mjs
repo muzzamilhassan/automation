@@ -224,8 +224,9 @@ test('T1-25: the shell sets document.title from the crumbs; login names itself; 
 
 /* --------------------------------- T1-26 ---------------------------------- */
 
-test('T1-26: the footer version never wraps on phones', () => {
-  assert.match(SHELL, /<span className="[^"]*\bwhitespace-nowrap\b[^"]*">v4\.0 · Dreams UI<\/span>/);
+// PP7 (premium panel, 31 Dec 2026): the version line is gone, so nothing can wrap.
+test('T1-26 / PP7: the footer is plain words, no version or template name', () => {
+  assert.doesNotMatch(SHELL, /Dreams UI<|v4\.0|GitHub Actions/);
 });
 
 /* --------------------------------- T1-27 ---------------------------------- */

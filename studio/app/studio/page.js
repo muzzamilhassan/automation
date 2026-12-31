@@ -30,8 +30,8 @@ function StudioContent() {
     <div className="space-y-6">
       <PageHeader
         icon={Sparkles}
-        title="Studio Desk"
-        sub="Editorial review gates, viral topic backlog, generative vertical shorts, thumbnail studio, and video engines."
+        title="Create"
+        sub="Approve scripts, pick topics, make Shorts and thumbnails, and choose video templates."
       />
 
       {/* "Ask the factory" (2026-11-23): one sentence → a plan → Start. Owner

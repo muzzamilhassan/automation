@@ -1,24 +1,24 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { usePathname } from 'next/navigation';
 import { Sparkline } from '@/components/charts';
+import { navItemFor } from '@/components/shell/nav';
 
 /* ------------------------------- PageHeader ------------------------------- */
 
-export function PageHeader({ icon: Icon, title, sub, children }) {
+// The icon follows the menu (one drawing per place); a page the menu doesn't
+// know keeps the icon it passes in.
+export function PageHeader({ icon, title, sub, children }) {
+  const Icon = navItemFor(usePathname())?.icon || icon;
   return (
     <div className="flex flex-wrap items-start justify-between gap-4 mb-7">
       <div className="flex items-center gap-3.5 min-w-0">
         {Icon ? (
-          <div
-            className="flex items-center justify-center w-11 h-11 rounded-xl shrink-0"
-            style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-          >
-            <Icon size={21} strokeWidth={2.2} />
-          </div>
+          <Icon size={34} weight="duotone" className="shrink-0 text-accent" aria-hidden />
         ) : null}
         <div className="min-w-0">
-          <h1 className="font-display text-[length:var(--text-2xl)] font-bold leading-tight tracking-tight text-ink text-balance">{title}</h1>
+          <h1 className="font-display text-[length:var(--text-2xl)] text-ink text-balance">{title}</h1>
           {sub ? <p className="t-13 text-muted mt-0.5 text-pretty">{sub}</p> : null}
         </div>
       </div>
@@ -39,7 +39,7 @@ export function Card({ className, children, hover = false, ...rest }) {
 
 export function CardHead({ title, sub, icon: Icon, right, className }) {
   return (
-    <div className={cn('flex items-center justify-between gap-3 px-5 pt-4 pb-3', className)}>
+    <div className={cn('flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 px-5 pt-4 pb-3', className)}>
       <div className="flex items-center gap-2.5 min-w-0">
         {Icon ? <Icon size={16} className="text-muted shrink-0" strokeWidth={2} /> : null}
         <div className="min-w-0">
@@ -258,6 +258,14 @@ export function Progress({ pct, color = 'var(--accent)', className }) {
 
 /* -------------------------------- BrandDot -------------------------------- */
 
+// Dark or white letters, whichever reads on the channel's colour.
+function inkOn(accent) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(accent || '');
+  if (!m) return 'var(--accent-ink)';
+  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 135 ? '#0b1a1e' : '#ffffff';
+}
+
 export function BrandMark({ name, accent, short, size = 28 }) {
   return (
     <span
@@ -265,10 +273,9 @@ export function BrandMark({ name, accent, short, size = 28 }) {
       style={{
         width: size,
         height: size,
-        fontSize: size * 0.38,
-        color: accent,
-        background: `color-mix(in srgb, ${accent} 13%, transparent)`,
-        border: `1px solid color-mix(in srgb, ${accent} 35%, transparent)`,
+        fontSize: size * 0.4,
+        color: inkOn(accent),
+        background: accent,
       }}
       aria-hidden
     >

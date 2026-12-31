@@ -12,7 +12,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { Settings, Sun, Moon, Check, Plug, Bell, Server, ShieldAlert, Users, Trash2, Plus, MonitorSmartphone, SquareKanban, Loader2, ChevronRight, LogOut, ExternalLink } from 'lucide-react';
+import { Settings, Sun, Moon, Check, Plug, Bell, ShieldAlert, Users, Trash2, Plus, MonitorSmartphone, SquareKanban, Loader2, ChevronRight, LogOut, ExternalLink } from 'lucide-react';
 import { Card, CardHead, Chip, PageHeader, PageSkeleton } from '@/components/ui';
 import TabNav from '@/components/TabNav';
 import { useConfirm } from '@/components/ConfirmDialog';
@@ -271,7 +271,7 @@ function SettingsContent() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={Settings} title="Settings" sub="Appearance, team roles, device security, connected accounts and the live task queue." />
+      <PageHeader icon={Settings} title="Settings" sub="How the panel looks, who can sign in, and which accounts are connected." />
 
       <TabNav
         tabs={SETTINGS_TABS}
@@ -303,26 +303,13 @@ function SettingsContent() {
 
           <div className="space-y-4 min-w-0">
             <Card className="p-5">
-              <div className="flex items-center gap-2 mb-3">
-                <Server size={15} className="text-faint" />
-                <span className="section-title">Engine</span>
-              </div>
-              <div className="space-y-2 t-12 text-muted">
-                <p className="flex justify-between gap-3"><span>Live site</span><code className="font-mono text-accent truncate">quarry-studio.vercel.app</code></p>
-                <p className="flex justify-between gap-3"><span>Production runs</span><span className="text-right">GitHub Actions (cloud-only)</span></p>
-                <p className="flex justify-between gap-3"><span>State files</span><code className="font-mono text-accent truncate">yt-mcp/ · fb-outbox/</code></p>
-              </div>
-              <Link href="/runs" className="btn btn-outline btn-sm w-full mt-3">See today&apos;s runs</Link>
-            </Card>
-
-            <Card className="p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Plug size={15} className="text-faint" />
                 <span className="section-title">AI services &amp; keys</span>
               </div>
-              <p className="t-11 text-muted leading-relaxed">Which providers have a key, what each one costs, and the per-task routing — all live.</p>
+              <p className="t-11 text-muted leading-relaxed">Which AI services have a key, what each costs, and which one does which job.</p>
               <div className="flex flex-wrap gap-2 mt-3">
-                <Link href="/providers" className="btn btn-outline btn-sm">Providers</Link>
+                <Link href="/providers" className="btn btn-outline btn-sm">Services</Link>
                 <Link href="/usage" className="btn btn-outline btn-sm">AI usage</Link>
               </div>
             </Card>
@@ -330,7 +317,7 @@ function SettingsContent() {
             <Card className="p-5">
               <div className="flex items-center gap-2 mb-2.5">
                 <ShieldAlert size={15} className="text-faint" />
-                <span className="section-title">Safety rules the engine obeys</span>
+                <span className="section-title">Safety rules</span>
               </div>
               <ul className="space-y-1.5 t-11 text-muted leading-relaxed list-none">
                 <li>· Every upload passes duration, title and duplicate gates — fail closed.</li>

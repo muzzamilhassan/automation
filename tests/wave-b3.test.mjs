@@ -81,7 +81,7 @@ test('T1-05 EARS: WHEN Escape is pressed with a menu open THEN it closes and foc
 
 test('T1-05: the Notifications content is unchanged (A1/A4 behaviour kept)', () => {
   assert.match(SHELL, /function Notifications\(\{ open, onClose, warnings \}\)/);
-  assert.match(SHELL, /warnings=\{\{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry, awaiting \}\}/);
+  assert.match(SHELL, /warnings=\{\{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry, awaiting, names: channelNames \}\}/);
   const notif = SHELL.slice(SHELL.indexOf('function Notifications'), SHELL.indexOf('function NavGroups'));
   assert.match(notif, /const need = needsYou\(\{ rows, awaiting: warnings\.awaiting \|\| 0 \}\);/);
   assert.match(notif, /waiting for your approval/);
@@ -175,14 +175,14 @@ test('T1-03 EARS: /tasks fits a 360–390px phone — cards may shrink, long tit
   assert.doesNotMatch(c, /t-12 text-ink truncate">\{w\.title\}/, 'open-warning titles no longer force one line');
   assert.match(c, /\[overflow-wrap:anywhere\][^"]*">\{w\.title\}/);
   assert.match(c, /\[overflow-wrap:anywhere\][^"]*">\{s\.title \|\| s\.topic \|\| s\.id\}/);
-  assert.match(c, /Open warnings/, 'copy unchanged');
+  assert.match(c, />Problems</, 'plain word for open warnings');
 });
 
 test('T1-03: /warnings keeps its logic; the FYI + resolved rows can wrap too', () => {
   const c = code(WARNINGS);
   assert.match(c, /const need = needsYou\(\{ rows: open, awaiting: awaitingCount \}\);/);
   assert.match(c, /<p className="t-12 font-semibold text-ink break-words \[overflow-wrap:anywhere\]">\{g\.count\}×/);
-  assert.match(c, /<span className="text-faint min-w-0 break-words">\{w\.channel_id\}<\/span>/);
+  assert.match(c, /<span className="text-faint min-w-0 break-words">\{names\[w\.channel_id\]\?\.label \|\| w\.channel_id\}<\/span>/);
 });
 
 /* ----------------------------- T1-07 / T2-10 ------------------------------ */
@@ -190,10 +190,10 @@ test('T1-03: /warnings keeps its logic; the FYI + resolved rows can wrap too', (
 test('T1-07 EARS: on phones the channel name gets its own line; status stacks under it', () => {
   const list = HOME.slice(HOME.indexOf('function TodayList'), HOME.indexOf('function OverviewContent'));
   // the name fills the first line beside the mark on phones (no squeezing to one letter)
-  assert.match(list, /basis-\[calc\(100%-38px\)\] sm:basis-auto/);
-  assert.match(list, /break-words sm:truncate/);
+  assert.match(list, /<div className=\"min-w-0 flex-1\">\s*<Link/);
+  assert.match(list, /break-words lg:truncate/);
   // status + next slot sit under the name on phones (indented past the mark)
-  assert.match(list, /pl-\[38px\] sm:pl-0/);
+  assert.match(list, /pl-\[50px\] lg:mt-0 lg:pl-0/);
   // A3's data logic kept
   assert.match(list, /const t = channelToday\(c, now\);/);
   assert.match(list, /const next = t\.state === 'paused' \? null : nextSlot\(c\.slots, c\.longSlot, now\);/);

@@ -15,6 +15,8 @@ import { Card, CardHead, Chip, PageHeader } from '@/components/ui';
 import Link from 'next/link';
 import { groupRealWarnings, needsYou } from '@/lib/notify-policy.mjs';
 import { withoutDrills } from '@/lib/drill-rows.mjs'; // wave C2 (T1-17): drills never reach the owner's lists
+import { useBrands } from '@/components/use-brands';
+import { severityWord } from '@/lib/severity-words.mjs';
 import InboxAsks from '@/components/InboxAsks';
 
 const sevTone = { blocking: 'bad', action_required: 'warn', warning: 'warn', advisory: 'info', informational: 'plain' }; // P0-9 real keys
@@ -23,6 +25,7 @@ export default function Tasks() {
   const [warnings, setWarnings] = useState(null); // {open, resolved} | 'denied'
   const [pending, setPending] = useState(null);   // scripts[] | 'denied'
   const [loaded, setLoaded] = useState(false);
+  const { bySlug: names } = useBrands();
   const [asks, setAsks] = useState(null);         // {list, canAnswer} | 'denied' | 'error'
   const [tick, setTick] = useState(0);            // bump = reload every source (after an answer)
 
@@ -78,7 +81,7 @@ export default function Tasks() {
 
   return (
     <div>
-      <PageHeader icon={SquareKanban} title="Inbox" sub={!loaded || warnings === null || pending === null ? 'loading live queue…' : anyError ? "some sources can't be checked right now — counts may be incomplete" : `${need.count} things need you · ${need.alerts} problems · ${need.approvals} awaiting approval`} />
+      <PageHeader icon={SquareKanban} title="Inbox" sub={!loaded || warnings === null || pending === null ? 'Loading…' : anyError ? "some sources can't be checked right now — counts may be incomplete" : `${need.count} ${need.count === 1 ? 'thing needs' : 'things need'} you: ${need.alerts} ${need.alerts === 1 ? 'problem' : 'problems'}, ${need.approvals} to approve`} />
 
       <InboxAsks asks={askList} canAnswer={asks?.canAnswer === true} onAnswered={() => setTick((n) => n + 1)} />
       {asks === 'error' ? <p className="t-11 mb-3" style={{ color: 'var(--bad-ink)' }}>Questions can&apos;t be checked right now.</p> : null}
@@ -92,8 +95,8 @@ export default function Tasks() {
               <OctagonAlert size={17} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="section-title truncate">Open warnings</h2>
-              <p className="t-11 text-faint">{warnings === 'denied' || warnings === 'error' ? '—' : warnings === null ? 'checking…' : `${openShown.length} unresolved`}</p>
+              <h2 className="section-title truncate">Problems</h2>
+              <p className="t-11 text-faint">{warnings === 'denied' || warnings === 'error' ? '—' : warnings === null ? 'checking…' : `${openShown.length} open`}</p>
             </div>
           </div>
           {warnings === 'denied' ? (
@@ -103,7 +106,7 @@ export default function Tasks() {
           ) : warnings === null ? (
             <div className="space-y-1.5">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-8" />)}</div>
           ) : open.length === 0 ? (
-            <p className="t-12 text-faint px-1">Nothing unresolved — all probes quiet.</p>
+            <p className="t-12 text-faint px-1">No problems open.</p>
           ) : openShown.length === 0 ? (
             <p className="t-12 text-faint px-1">Every open problem is a question above.</p>
           ) : (
@@ -111,15 +114,15 @@ export default function Tasks() {
               {openShown.slice(0, 8).map((w) => (
                 <li key={w.id}>
                   <Link href="/warnings" className="inset-tile px-3 py-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 min-w-0 hover:bg-surface-2 transition-colors">
-                    <span className="shrink-0"><Chip tone={sevTone[w.severity] || 'plain'} dot>{w.severity}</Chip></span>
-                    <span className="min-w-0 flex-1 basis-40 t-12 text-ink break-words [overflow-wrap:anywhere]">{w.title}</span>
-                    {w.channel_id ? <span className="t-10 text-faint font-mono truncate max-w-[90px]">{w.channel_id}</span> : null}
+                    <span className="shrink-0"><Chip tone={sevTone[w.severity] || 'plain'} dot>{severityWord(w.severity)}</Chip></span>
+                    <span className="order-last min-w-0 basis-full t-12 text-ink break-words [overflow-wrap:anywhere]">{w.title}</span>
+                    {w.channel_id ? <span className="t-11 text-faint truncate">{names[w.channel_id]?.label || w.channel_id}</span> : null}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-          {warnings !== 'denied' ? <Link href="/warnings" className="inline-flex items-center gap-1 mt-3 t-11 text-accent hover:underline">full triage <ArrowRight size={12} aria-hidden /></Link> : null}
+          {warnings !== 'denied' ? <Link href="/warnings" className="inline-flex items-center gap-1 mt-3 t-11 text-accent hover:underline">See all problems <ArrowRight size={12} aria-hidden /></Link> : null}
         </Card>
 
         <Card className="p-5 min-w-0">
@@ -129,7 +132,7 @@ export default function Tasks() {
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="section-title truncate">Awaiting your approval</h2>
-              <p className="t-11 text-faint">{pending === 'denied' || pending === 'error' ? '—' : pending === null ? 'checking…' : `${scripts.length} held scripts`}</p>
+              <p className="t-11 text-faint">{pending === 'denied' || pending === 'error' ? '—' : pending === null ? 'checking…' : `${scripts.length} ${scripts.length === 1 ? 'script' : 'scripts'}`}</p>
             </div>
           </div>
           {pending === 'denied' ? (
@@ -145,15 +148,15 @@ export default function Tasks() {
               {scripts.slice(0, 8).map((s, i) => (
                 <li key={s.id || i}>
                   {/* each held script opens straight into its review */}
-                  <Link href={s.id ? `/review?id=${encodeURIComponent(s.id)}` : '/review'} className="inset-tile px-3 py-2 flex items-center gap-2.5 min-w-0 hover:bg-surface-2 transition-colors">
-                    <span className="min-w-0 flex-1 t-12 text-ink break-words [overflow-wrap:anywhere]">{s.title || s.topic || s.id}</span>
-                    {s.channel_id || s.slug ? <span className="t-10 text-faint font-mono truncate max-w-[90px]">{s.channel_id || s.slug}</span> : null}
+                  <Link href={s.id ? `/review?id=${encodeURIComponent(s.id)}` : '/review'} className="inset-tile px-3 py-2 flex flex-col gap-1 min-w-0 hover:bg-surface-2 transition-colors">
+                    <span className="min-w-0 t-12 text-ink break-words [overflow-wrap:anywhere]">{s.title || s.topic || s.id}</span>
+                    {s.channel_id || s.slug ? <span className="t-11 text-faint">{names[s.channel_id || s.slug]?.label || s.channel_id || s.slug}</span> : null}
                   </Link>
                 </li>
               ))}
             </ul>
           )}
-          {pending !== 'denied' ? <Link href="/review" className="inline-flex items-center gap-1 mt-3 t-11 text-accent hover:underline">review queue <ArrowRight size={12} aria-hidden /></Link> : null}
+          {pending !== 'denied' ? <Link href="/review" className="inline-flex items-center gap-1 mt-3 t-11 text-accent hover:underline">Open approvals <ArrowRight size={12} aria-hidden /></Link> : null}
         </Card>
 
         <Card className="p-5 min-w-0">
@@ -162,8 +165,8 @@ export default function Tasks() {
               <CircleCheck size={17} />
             </span>
             <div className="min-w-0 flex-1">
-              <h2 className="section-title truncate">Recently resolved</h2>
-              <p className="t-11 text-faint">{warnings === 'denied' || warnings === 'error' ? '—' : warnings === null ? 'checking…' : `${resolved.length} in the recent tail`}</p>
+              <h2 className="section-title truncate">Solved lately</h2>
+              <p className="t-11 text-faint">{warnings === 'denied' || warnings === 'error' ? '—' : warnings === null ? 'checking…' : `${resolved.length} lately`}</p>
             </div>
           </div>
           {warnings === 'denied' ? (

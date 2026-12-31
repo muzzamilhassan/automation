@@ -308,9 +308,9 @@ export default function Channels() {
                 className={'p-5 scroll-mt-24 min-w-0 flex flex-col @container' + (highlight === c.slug ? ' ring-2 ring-[var(--accent)]' : '')}
               >
                 {/* identity + state (no warning text — a real problem is one red dot → Inbox) */}
-                <div className="flex items-start gap-3 min-w-0">
+                <div className="flex flex-wrap @md:flex-nowrap items-start gap-3 min-w-0">
                   <BrandMark short={channelInitials(c.label, c.slug) || BRAND[c.slug]?.short || '•'} accent={c.accent || 'var(--accent)'} size={40} />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-[calc(100%-60px)] @md:basis-0">
                     <h2 className="font-display t-16 font-bold tracking-tight text-ink truncate" title={label}>
                       <button type="button" data-kit="title" className="hover:underline underline-offset-2 text-left max-w-full truncate" onClick={openDrawer('overview')}>{label}</button>
                     </h2>
@@ -325,7 +325,7 @@ export default function Channels() {
                       Today (UTC): {today.text}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0 pl-[52px] @md:pl-0">
                     {hasProblem ? <ProblemDot /> : null}
                     <ReadyChip r={readiness[c.slug]} className="shrink-0" />
                     {c.flowPaused ? <Chip tone="plain" className="shrink-0">Paused</Chip> : <Chip tone="ok" dot className="shrink-0">Active</Chip>}
@@ -376,7 +376,7 @@ export default function Channels() {
                 {/* one action row */}
                 <div className="flex-1" />
                 <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-4 border-t border-[var(--line)]">
-                  <button type="button" className="btn btn-primary btn-sm" onClick={openDrawer('overview')}>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={openDrawer('overview')}>
                     Open channel <ArrowRight size={13} aria-hidden />
                   </button>
                   <ManageMenu label={label} items={items} />

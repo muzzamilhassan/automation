@@ -165,7 +165,10 @@ test('T2: Today adds no banner, card or alert text for station failures', () => 
 
 test('T3/T4/T5: the dots are a sibling button of the row link (no button inside a link), absent without data, and wrap on phones', () => {
   const list = HOME.slice(HOME.indexOf('function TodayList'), HOME.indexOf('function OverviewContent'));
-  assert.match(list, /<\/Link>\s*<RowStations c=\{c\} \/>/);
+  // premium panel (31 Dec 2026): the state chip sits between the two; the
+  // link is closed before the dots, and they rise above its row-wide area
+  assert.match(list, /<\/Link>(?:(?!<Link)[\s\S])*?<RowStations c=\{c\} \/>/);
+  assert.match(list, /className="relative z-10 [^"]*flex-wrap/);
   const row = list.slice(list.indexOf('function RowStations'));
   assert.match(row, /<button[\s\S]*?<StationDots /);
   assert.match(row, /return null;/, 'no entry / failed call → no dots');

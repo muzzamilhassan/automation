@@ -17,7 +17,6 @@ import {
   AlertTriangle,
   Info,
   OctagonAlert,
-  Pickaxe,
   LogOut,
   Sparkles,
   ArrowRight,
@@ -38,6 +37,7 @@ import { cn } from '@/lib/utils';
 import { buildBreadcrumbs, notFoundCrumbs, phoneCrumbs, tabTitle } from '@/lib/breadcrumbs.mjs';
 // Live fix wave C1 (T1-28): one display rule for channel names + initials.
 import { channelDisplayName, displayChannel } from '@/lib/channel-display.mjs';
+import { severityWord } from '@/lib/severity-words.mjs';
 import { usePageMissing, useHydrated } from './page-missing';
 import { isBarePath, signedOutLoginUrl } from '@/lib/safe-next.mjs';
 import { placePopover } from '@/lib/popover-place.mjs';
@@ -46,6 +46,7 @@ import { Button } from '@/components/untitledui/base/buttons/button';
 import { ButtonUtility } from '@/components/untitledui/base/buttons/button-utility';
 import { Badge, BadgeWithIcon } from '@/components/untitledui/base/badges/badges';
 import { BrandMark } from '@/components/ui';
+import QuarryMark from './QuarryMark';
 
 function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -194,7 +195,7 @@ function Notifications({ open, onClose, warnings }) {
                 <Icon size={15} className={cn('shrink-0 mt-0.5', SEV_COLOR[w.severity] || COLOR.info)} />
                 <span className="min-w-0">
                   <span className="block t-12 font-semibold text-fg-primary">{w.title}</span>
-                  <span className="block t-11 text-fg-tertiary mt-0.5 font-mono truncate">{w.severity}{w.channel_id ? ` · ${w.channel_id}` : ''}</span>
+                  <span className="block t-11 text-fg-tertiary mt-0.5 truncate">{severityWord(w.severity)}{w.channel_id ? `, ${warnings.names?.[w.channel_id] || w.channel_id}` : ''}</span>
                 </span>
               </Link>
             );
@@ -234,7 +235,7 @@ function NavGroups({ collapsed, onNavigate, channels }) {
                   title={collapsed ? i.label : undefined}
                   className={cn('qs-side-link', active && 'active')}
                 >
-                  <Icon />
+                  <Icon weight={active ? 'fill' : 'duotone'} aria-hidden />
                   {!collapsed ? <span className="truncate flex-1">{i.label}</span> : null}
                 </Link>
               );
@@ -248,8 +249,8 @@ function NavGroups({ collapsed, onNavigate, channels }) {
         {!collapsed ? (
           <div className="qs-side-group flex items-center justify-between">
             <span>Channels</span>
-            <Link href="/channels" className="t-10 lowercase text-[#6b7671] hover:text-[#98a2a7] inline-flex items-center gap-0.5">
-              manage <ArrowRight size={11} aria-hidden />
+            <Link href="/channels" className="text-[#83999d] hover:text-white inline-flex items-center">
+              See all
             </Link>
           </div>
         ) : null}
@@ -261,11 +262,11 @@ function NavGroups({ collapsed, onNavigate, channels }) {
               onClick={onNavigate}
               title={`${p.label} (${p.short})`}
               className={cn(
-                'flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg t-12 text-[#98a2a7] hover:text-white hover:bg-white/5 transition-colors',
+                'flex items-center gap-2.5 px-2.5 py-1 rounded-lg t-12 text-[#b5c7ca] hover:text-white hover:bg-white/5 transition-colors',
                 collapsed && 'px-1 py-1'
               )}
             >
-              <BrandMark short={p.short} accent={p.accent} size={20} />
+              <BrandMark short={p.short} accent={p.accent} size={24} />
               {!collapsed ? (
                 <span className="truncate font-medium">{p.label}</span>
               ) : null}
@@ -280,19 +281,9 @@ function NavGroups({ collapsed, onNavigate, channels }) {
 
 function Brand({ collapsed }) {
   return (
-    <Link href="/" className="flex items-center gap-3 px-5 h-[58px] shrink-0 border-b border-white/10 active:scale-[0.98] transition-transform duration-100 ease-out">
-      <span
-        className="flex items-center justify-center w-8 h-8 rounded-lg shrink-0"
-        style={{ background: 'var(--accent)' }}
-      >
-        <Pickaxe size={16} color="#0a0a0a" strokeWidth={2.4} />
-      </span>
-      {!collapsed ? (
-        <span className="min-w-0">
-          <span className="block font-display font-bold text-[15px] tracking-tight text-white leading-none">Quarry Studio</span>
-          <span className="block t-10 text-[#6b7671] mt-0.5">Command Center</span>
-        </span>
-      ) : null}
+    <Link href="/" className={cn('flex items-center gap-3 h-[64px] shrink-0', collapsed ? 'justify-center' : 'px-5')}>
+      <QuarryMark size={30} />
+      {!collapsed ? <span className="font-title text-[19px] font-semibold tracking-tight text-white leading-none">Quarry Studio</span> : null}
     </Link>
   );
 }
@@ -465,11 +456,11 @@ function ShellFrame({ children }) {
   return (
     <ConfirmProvider>
     <NavProgress />
-    <div className="min-h-screen flex bg-bg-primary">
+    <div className="qs-panel min-h-screen flex bg-bg">
       {/* desktop sidebar */}
       <aside
         className="hidden lg:flex flex-col sticky top-0 h-screen shrink-0 z-30 qs-side transition-[width] duration-200 ease-out"
-        style={{ width: collapsed ? 56 : 232 }}
+        style={{ width: collapsed ? 64 : 248 }}
       >
         {sidebarInner(collapsed)}
       </aside>
@@ -489,7 +480,7 @@ function ShellFrame({ children }) {
 
       {/* main column */}
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-40 h-[58px] border-b border-border-secondary backdrop-blur-xl bg-bg-primary/85">
+        <header className="sticky top-0 z-40 h-[64px] border-b border-line bg-bg">
           <div className="h-full px-4 md:px-6 flex items-center gap-2 md:gap-3">
             <button ref={menuBtnRef} className="lg:hidden icon-btn shrink-0" onClick={() => setMobileOpen(true)} aria-label="Open menu" aria-expanded={mobileOpen}>
               <Menu size={16} />
@@ -522,11 +513,11 @@ function ShellFrame({ children }) {
 
             <button
               onClick={() => setPaletteOpen(true)}
-              className="hidden sm:flex shrink-0 items-center gap-2 h-8 pl-3 pr-2 rounded-lg border border-transparent bg-bg-tertiary text-fg-quaternary hover:text-fg-tertiary transition-colors"
-              style={{ width: 210 }}
+              className="hidden sm:flex shrink-0 items-center gap-2 h-9 pl-3 pr-2 rounded-lg border border-line bg-surface text-fg-quaternary hover:text-fg-tertiary transition-colors"
+              style={{ width: 230 }}
             >
               <Search size={14} />
-              <span className="t-12">Search or run…</span>
+              <span className="t-12">Search</span>
               <ShortcutHint />
             </button>
             <button className="sm:hidden icon-btn shrink-0" onClick={() => setPaletteOpen(true)} aria-label="Search">
@@ -551,7 +542,7 @@ function ShellFrame({ children }) {
                 </span>
               ) : null}
               <HeaderPopover open={notifOpen} anchorRef={bellRef} onClose={() => setNotifOpen(false)} width={340} label="Alerts">
-                <Notifications open={notifOpen} onClose={() => setNotifOpen(false)} warnings={{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry, awaiting }} />
+                <Notifications open={notifOpen} onClose={() => setNotifOpen(false)} warnings={{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry, awaiting, names: channelNames }} />
               </HeaderPopover>
             </div>
 
@@ -589,13 +580,12 @@ function ShellFrame({ children }) {
           </div>
         </header>
 
-        <main className="relative w-full px-4 md:px-6 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] md:py-7 max-w-[1240px] mx-auto">
+        <main className="relative w-full px-4 md:px-6 pt-5 pb-[calc(88px+env(safe-area-inset-bottom))] md:py-7 max-w-[1320px] mx-auto">
           <div key={pathname} className="fade-up">
             {children}
           </div>
           <footer className="mt-14 pb-6 flex items-center justify-between gap-3 t-11 text-fg-quaternary">
-            <span>Quarry Studio · runs on GitHub Actions · nothing lives on this PC</span>
-            <span className="font-mono shrink-0 whitespace-nowrap">v4.0 · Dreams UI</span>
+            <span>Quarry Studio. Your videos are made in the cloud, so this computer can be off.</span>
           </footer>
         </main>
       </div>

@@ -14,6 +14,8 @@ import { Card, CardHead, Chip, PageHeader, StatCard, EmptyState } from '@/compon
 import Drawer from '@/components/Drawer';
 import apiFetch from '@/components/shell/api-fetch';
 import { useMe } from '@/components/use-me';
+import { useBrands } from '@/components/use-brands';
+import { severityWord } from '@/lib/severity-words.mjs';
 
 // D9 ladder, low→high — pinned by lib/warnings-store.mjs SEVERITIES (inlined
 // here: the store imports ntfy-alert (node:child_process) and must never ride
@@ -41,7 +43,7 @@ function WarningRow({ w, isOwner, onAck, onResolve, onRecheck, busy }) {
     <div className="border-b border-line py-3 last:border-0">
       <div className="flex flex-col gap-3 md:flex-row md:items-start">
         <div className="flex items-start gap-3 flex-1 min-w-0">
-          <Chip tone={chipTone(w.severity)} dot>{w.severity}</Chip>
+          <Chip tone={chipTone(w.severity)} dot>{severityWord(w.severity)}</Chip>
           <div className="flex-1 min-w-0">
             <div className="t-13 font-semibold text-ink break-words">
               {w.title}
@@ -104,6 +106,7 @@ export default function WarningsDashboardPage() {
   // scripts awaiting approval — the other half of the one "needs you" number
   // (null = unknown: the stat then counts the alerts alone)
   const [awaitingCount, setAwaitingCount] = useState(null);
+  const { bySlug: names } = useBrands();
   const me = useMe();
   const isOwner = me?.role === 'owner'; // the route re-checks; this only hides a control that would 403
 
@@ -167,7 +170,7 @@ export default function WarningsDashboardPage() {
       <PageHeader
         icon={TriangleAlert}
         title="Alerts"
-        sub="Every pipeline alert, durably — severity per the policy ladder, official citations on blocking rows. ntfy stays the bell; this is the record."
+        sub="Everything that needs you, channel by channel, with what to do about it."
       />
 
       {err && data ? <p className="t-13 mb-4" role="alert" style={{ color: 'var(--bad-ink)' }}>{err}</p> : null}
@@ -208,7 +211,7 @@ export default function WarningsDashboardPage() {
               <Card key={channel} className="mb-4">
                 <CardHead
                   icon={TriangleAlert}
-                  title={channel}
+                  title={names[channel]?.label || channel}
                   sub={`${rows.length} open`}
                   right={parked.has(channel) ? <Chip tone="bad" dot>PARKED</Chip> : null}
                 />
@@ -247,20 +250,23 @@ export default function WarningsDashboardPage() {
           ) : null}
 
           {(data.resolved || []).length ? (
-            <Card className="mt-4">
-              <CardHead icon={CheckCircle2} title="Resolved history" sub="manual resolves carry resolved_by + note (AC-P4-15) — newest first, 50 most recent" />
+            <details className="card mt-4 group">
+              <summary className="cursor-pointer list-none px-5 py-4 flex items-center gap-2 t-13 font-semibold text-ink">
+                <span className="text-faint group-open:rotate-90 transition-transform">›</span>
+                Solved lately · {data.resolved.length}, newest first
+              </summary>
               <div className="px-5 pb-5 space-y-1.5">
                 {data.resolved.map((w) => (
                   <div key={w.id} className="t-12 flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
-                    <Chip tone={chipTone(w.severity)}>{w.severity}</Chip>
+                    <Chip tone="ok">Solved</Chip>
                     <span className="flex-1 min-w-0 break-words">{w.title}</span>
-                    <span className="text-faint min-w-0 break-words">{w.channel_id}</span>
+                    <span className="text-faint min-w-0 break-words">{names[w.channel_id]?.label || w.channel_id}</span>
                     <span className="text-faint tnum">{w.resolved_by} · {when(w.resolved_at)}</span>
-                    {w.resolve_note ? <span className="text-faint break-words min-w-0">— &ldquo;{w.resolve_note}&rdquo;</span> : null}
+                    {w.resolve_note ? <span className="text-faint break-words min-w-0">&ldquo;{w.resolve_note}&rdquo;</span> : null}
                   </div>
                 ))}
               </div>
-            </Card>
+            </details>
           ) : null}
         </>
       )}

@@ -5,6 +5,7 @@
 // reality. While loading, lookups return undefined — every call site keeps
 // its own '•' / fallback so nothing fake ever renders.
 import { useEffect, useState } from 'react';
+import { displayChannel } from '@/lib/channel-display.mjs';
 
 export function useBrands() {
   const [bySlug, setBySlug] = useState({});
@@ -16,7 +17,7 @@ export function useBrands() {
       .then((r) => (r.ok ? r.json() : { channels: [] }))
       .then((d) => {
         if (!alive) return;
-        const list = d.channels || [];
+        const list = (d.channels || []).map(displayChannel).filter(Boolean); // one spelling of a name on every page
         const map = {};
         for (const c of list) map[c.slug] = c;
         setBySlug(map);

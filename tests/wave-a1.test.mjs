@@ -69,7 +69,7 @@ test('T1-14: the login page renders only mapped messages; the callback only send
 
 test('T1-02: the bell popover gets status + retry from useOpenWarnings', () => {
   // + awaiting (wave A4 integration: the bell uses THE one count)
-  assert.match(SHELL, /warnings=\{\{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry(, awaiting)? \}\}/);
+  assert.match(SHELL, /warnings=\{\{ rows: openWarningRows, canSee: warningsCanSee, status: warnStatus, retry: warnRetry(, awaiting)?(, names: channelNames)? \}\}/);
 });
 
 test('T1-02 EARS: WHEN the alerts check failed THEN the list says status unknown with Retry, never the all-clear', () => {

@@ -9,11 +9,11 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, ScrollText, Bell, Menu } from 'lucide-react';
+import { SunHorizon, SealCheck, Bell, List } from '@phosphor-icons/react';
 
 const TABS = [
-  { key: 'today', href: '/', label: 'Today', icon: Home },
-  { key: 'approve', href: '/review', label: 'Approve', icon: ScrollText },
+  { key: 'today', href: '/', label: 'Today', icon: SunHorizon },
+  { key: 'approve', href: '/review', label: 'Approve', icon: SealCheck },
   { key: 'alerts', href: '/warnings', label: 'Alerts', icon: Bell },
 ];
 
@@ -78,7 +78,7 @@ export default function PocketBar({ onMore }) {
               className={tabClass}
               style={{ color: active ? 'var(--accent)' : 'var(--muted)' }}
             >
-              <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+              <Icon size={23} weight={active ? 'fill' : 'duotone'} aria-hidden />
               {badgeFor(t.key)}
               <span>{t.label}</span>
             </Link>
@@ -91,7 +91,7 @@ export default function PocketBar({ onMore }) {
           style={{ color: 'var(--muted)' }}
           aria-label="More — open the menu"
         >
-          <Menu size={20} strokeWidth={2} />
+          <List size={23} aria-hidden />
           <span>More</span>
         </button>
       </div>

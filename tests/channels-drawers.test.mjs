@@ -142,7 +142,7 @@ test('D5: the per-channel page has no warning-reason list, at most one red-dot l
 
 test('H1: "Open channel" and the channel name open the overview drawer, not a new page', () => {
   assert.match(LIST, /import ChannelOverviewDrawer, \{ ProblemDot \} from '@\/components\/ChannelOverviewDrawer'/);
-  assert.match(LIST, /<button type="button" className="btn btn-primary btn-sm" onClick=\{openDrawer\('overview'\)\}>\s*Open channel/);
+  assert.match(LIST, /<button type="button" className="btn btn-outline btn-sm" onClick=\{openDrawer\('overview'\)\}>\s*Open channel/);
   assert.match(LIST, /<h2 className="[^"]*truncate"[^>]*>\s*<button type="button"[^>]*onClick=\{openDrawer\('overview'\)\}/);
   assert.doesNotMatch(LIST, /<Link href=\{channelHref\(c\.slug\)\}/, 'no card link navigates away any more');
   assert.match(OVERVIEW, /<Drawer\b[\s\S]*?size="xl"/);

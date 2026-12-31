@@ -336,19 +336,12 @@ export default function ChannelPage() {
 
   return (
     <div>
-      {/* breadcrumb + actions */}
-      <nav aria-label="Breadcrumb" className="t-12 text-muted mb-3 flex items-center gap-1.5 min-w-0">
-        <Link href="/channels" className="hover:text-ink">Channels</Link>
-        <span aria-hidden>/</span>
-        <span className="text-ink truncate">{label}</span>
-      </nav>
-
       <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
-        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+        <div className="flex items-center gap-3.5 min-w-0 flex-1 basis-full sm:basis-0">
           <BrandMark short={channelInitials(c.label, slug) || bySlug[slug]?.short || '•'} accent={c.accent || 'var(--accent)'} size={48} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
-              <h1 className="font-display font-bold leading-tight tracking-tight text-ink truncate" style={{ fontSize: 'var(--text-2xl)' }}>{label}</h1>
+              <h1 className="font-display font-bold leading-tight tracking-tight text-ink break-words" style={{ fontSize: 'var(--text-2xl)' }}>{label}</h1>
               {c.flowPaused ? <Chip tone="plain">Paused</Chip> : <Chip tone="ok" dot>Active</Chip>}
             </div>
             {needsSetup(c) ? (
@@ -356,7 +349,7 @@ export default function ChannelPage() {
                 {SETUP_TEXT}{handle ? ` · ${handle}` : ''} · <Link href={editHref(slug)} className="underline underline-offset-2 hover:text-ink">Finish setup</Link>
               </p>
             ) : (
-              <p className="t-12 text-muted mt-0.5 truncate">
+              <p className="t-12 text-muted mt-0.5 break-words">
                 {[c.niche, handle].filter(Boolean).join(' · ') || '—'}
               </p>
             )}

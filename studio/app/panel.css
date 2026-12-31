@@ -1,0 +1,316 @@
+/* ---------------------------------------------------------------------------
+   The panel's own look (owner order 31 Dec 2026).
+   Every rule starts with html:has(.qs-panel). Only the panel frame
+   (components/shell/AppShell.js) and the sign-in page carry that class, so the
+   public and TikTok-service pages keep the look globals.css gives them, while
+   menus and dialogs drawn on <body> follow the panel.
+   Spec: docs/superpowers/specs/2026-12-31-premium-panel.md
+--------------------------------------------------------------------------- */
+
+html:has(.qs-panel) {
+  --font-inter: var(--font-hanken);
+  --font-title: var(--font-bricolage), var(--font-hanken), sans-serif;
+  font-size: 15px;
+
+  --text-2xs: 12px;
+  --text-xs: 12.5px;
+  --text-sm: 13.5px;
+  --text-base: 14.5px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+  --text-2xl: 30px;
+
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+}
+
+html:not(.dark):has(.qs-panel) {
+  --bg: #edf2f2;
+  --bg-soft: #e5ecec;
+  --surface: #ffffff;
+  --surface-2: #f3f7f7;
+  --surface-3: #e6eded;
+  --line: #d6e1e1;
+  --line-strong: #b3c5c6;
+  --ink: #0f2328;
+  --muted: #40565b;
+  --faint: #546a6f;
+  --accent: #0b6e69;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(11, 110, 105, 0.1);
+  --ok: #178a5c;
+  --warn: #b8740a;
+  --bad: #c93f3f;
+  --info: #22699b;
+  --ok-ink: #0f6845;
+  --warn-ink: #875000;
+  --bad-ink: #a92c2c;
+  --info-ink: #1c5a86;
+  --card-shadow: none;
+  --glow: none;
+}
+
+html.dark:has(.qs-panel) {
+  --bg: #0e1a1f;
+  --bg-soft: #0a1418;
+  --surface: #14242a;
+  --surface-2: #1a2d34;
+  --surface-3: #233a42;
+  --line: rgba(190, 225, 230, 0.1);
+  --line-strong: rgba(190, 225, 230, 0.22);
+  --ink: #eaf3f3;
+  --muted: #a9bdc0;
+  --faint: #8ea4a8;
+  --accent: #57d0c0;
+  --accent-ink: #06211f;
+  --accent-soft: rgba(87, 208, 192, 0.13);
+  --ok: #4cc38a;
+  --warn: #e3a83b;
+  --bad: #ec6a62;
+  --info: #6bb2e2;
+  --ok-ink: #6fd6a4;
+  --warn-ink: #f0be62;
+  --bad-ink: #f7938c;
+  --info-ink: #8cc6ee;
+  --card-shadow: none;
+  --glow: none;
+}
+
+/* The component kit (UntitledUI) reads its own names: point them at ours. */
+html:has(.qs-panel) {
+  --color-brand-25: #f2fbfa;
+  --color-brand-50: #e6f6f4;
+  --color-brand-100: #ccece8;
+  --color-brand-200: #a1ddd6;
+  --color-brand-300: #7dd8cc;
+  --color-brand-400: #57d0c0;
+  --color-brand-500: #2a9d92;
+  --color-brand-600: #0b6e69;
+  --color-brand-700: #0a5a56;
+  --color-brand-800: #0c4744;
+  --color-brand-900: #0d3a38;
+  --color-brand-950: #092726;
+
+  --color-bg-primary: var(--surface);
+  --color-bg-primary_alt: var(--surface);
+  --color-bg-primary_hover: var(--surface-2);
+  --color-bg-secondary: var(--surface-2);
+  --color-bg-secondary_alt: var(--surface-2);
+  --color-bg-secondary_hover: var(--surface-3);
+  --color-bg-tertiary: var(--surface-3);
+  --color-bg-quaternary: var(--surface-3);
+  --color-bg-brand-solid: var(--accent);
+  --color-bg-brand-solid_hover: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  --color-bg-brand-primary: var(--accent-soft);
+  --color-bg-brand-secondary: var(--accent-soft);
+
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--ink);
+  --color-text-secondary_hover: var(--ink);
+  --color-text-tertiary: var(--muted);
+  --color-text-tertiary_hover: var(--ink);
+  --color-text-quaternary: var(--faint);
+  --color-text-placeholder: var(--faint);
+  --color-text-brand-primary: var(--accent);
+  --color-text-brand-secondary: var(--accent);
+  --color-text-brand-secondary_hover: var(--accent);
+  --color-text-brand-tertiary: var(--accent);
+  --color-text-error-primary: var(--bad-ink);
+  --color-text-warning-primary: var(--warn-ink);
+  --color-text-success-primary: var(--ok-ink);
+
+  --color-fg-primary: var(--ink);
+  --color-fg-secondary: var(--ink);
+  --color-fg-secondary_hover: var(--ink);
+  --color-fg-tertiary: var(--muted);
+  --color-fg-tertiary_hover: var(--ink);
+  --color-fg-quaternary: var(--faint);
+  --color-fg-quaternary_hover: var(--muted);
+  --color-fg-brand-primary: var(--accent);
+  --color-fg-brand-secondary: var(--accent);
+
+  --color-border-primary: var(--line-strong);
+  --color-border-secondary: var(--line);
+  --color-border-secondary_alt: var(--line);
+  --color-border-tertiary: var(--line);
+  --color-border-brand: var(--accent);
+}
+html:has(.qs-panel) .bg-brand-solid { background-color: var(--accent); }
+html:has(.qs-panel) .hover\:bg-brand-solid_hover:hover { background-color: var(--color-bg-brand-solid_hover); }
+html:has(.qs-panel) .bg-brand-solid.text-white,
+html:has(.qs-panel) .bg-brand-solid.text-fg-white { color: var(--accent-ink); }
+
+/* ------------------------------ lettering -------------------------------- */
+
+html:has(.qs-panel) :is(h1, h2, h3, .section-title) {
+  font-family: var(--font-title);
+  letter-spacing: -0.018em;
+}
+html:has(.qs-panel) h1 {
+  font-weight: 650;
+  line-height: 1.12;
+}
+html:has(.qs-panel) .section-title {
+  font-size: 18px;
+  font-weight: 620;
+}
+html:has(.qs-panel) .stat-num {
+  font-family: var(--font-title);
+  font-weight: 600;
+}
+/* labels are words, not shouting */
+html:has(.qs-panel) :is(.overline, .nav-label) {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html:has(.qs-panel) .uppercase { text-transform: none; letter-spacing: 0; }
+html:has(.qs-panel) table.data { font-size: 14.5px; }
+html:has(.qs-panel) table.data th {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 11px 14px;
+}
+html:has(.qs-panel) table.data td { padding: 13px 14px; }
+
+/* --------------------------- cards and controls -------------------------- */
+
+html:has(.qs-panel) .card { border-radius: 16px; }
+html:has(.qs-panel) .card-hover:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 55%, var(--surface-2));
+}
+html:has(.qs-panel) .card-hover:active { transform: none; }
+html:has(.qs-panel) .inset-tile { border-radius: 12px; }
+
+html:has(.qs-panel) .btn {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14.5px;
+}
+html:has(.qs-panel) .btn-sm {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 13.5px;
+}
+html:has(.qs-panel) .btn-primary:hover {
+  filter: none;
+  background: var(--color-bg-brand-solid_hover);
+}
+html:has(.qs-panel) .btn-outline { background: transparent; }
+html:has(.qs-panel) .btn-outline:hover { background: var(--surface-2); }
+html:has(.qs-panel) .input {
+  border-radius: 10px;
+  font-size: 14.5px;
+  padding: 9px 13px;
+}
+html:has(.qs-panel) .icon-btn { border-radius: 10px; }
+html:has(.qs-panel) .chip {
+  font-size: 12.5px;
+  padding: 3px 10px;
+  letter-spacing: 0;
+}
+html:has(.qs-panel) .chip-info { color: var(--info-ink); }
+html:has(.qs-panel) :focus-visible { border-radius: 8px; }
+
+/* -------------------------------- side menu ------------------------------- */
+
+html:has(.qs-panel) .qs-side {
+  background: #0a1418;
+  color: #b5c7ca;
+  border-right: 1px solid rgba(190, 225, 230, 0.08);
+}
+html:has(.qs-panel) .qs-side-group {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #83999d;
+  margin: 12px 6px 4px;
+  padding: 0 6px;
+}
+html:has(.qs-panel) .qs-side-link {
+  height: 38px;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  color: #b5c7ca;
+}
+html:has(.qs-panel) .qs-side-link:hover {
+  background: rgba(190, 225, 230, 0.07);
+  color: #eaf3f3;
+}
+html:has(.qs-panel) .qs-side-link.active {
+  background: #17323a;
+  color: #ffffff;
+}
+html:has(.qs-panel) .qs-side-link svg {
+  width: 20px;
+  height: 20px;
+  color: #83999d;
+}
+html:has(.qs-panel) .qs-side-link:hover svg { color: #b5c7ca; }
+html:has(.qs-panel) .qs-side-link.active svg { color: #57d0c0; }
+html:has(.qs-panel) .qs-side-foot { border-top: none; }
+html:has(.qs-panel) .qs-side-collapse {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: #83999d;
+}
+
+/* ---------------------- the programme strip on Today ---------------------- */
+
+.qs-rail-mark {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px 0 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  transition: filter 0.15s ease-out;
+}
+.qs-rail-mark.is-scheduled {
+  background: var(--mark);
+  color: #0b1a1e;
+}
+.qs-rail-mark.is-published {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.qs-rail-mark.is-free {
+  border: 1.5px dashed var(--line-strong);
+  color: var(--muted);
+  font-weight: 500;
+}
+a.qs-rail-mark:hover { filter: brightness(1.08); }
+/* the little frame shape says long video (wide) or Short (tall) */
+.qs-frame {
+  display: block;
+  border: 1.75px solid currentColor;
+  border-radius: 2.5px;
+  flex: none;
+}
+.qs-frame.is-long { width: 15px; height: 10px; }
+.qs-frame.is-short { width: 9px; height: 14px; }
+
+.font-title { font-family: var(--font-title); }
+
+/* a wide row inside a card must never push a phone page sideways */
+html:has(.qs-panel) .grid > .card { min-width: 0; }

@@ -64,7 +64,7 @@ test('N3: /tasks header and /warnings "Need you" use the shared helper', () => {
   const tasks = strip(fs.readFileSync('studio/app/tasks/page.js', 'utf8'));
   assert.match(tasks, /import \{ groupRealWarnings, needsYou \} from '@\/lib\/notify-policy\.mjs';/);
   assert.match(tasks, /const need = needsYou\(\{ rows: open, awaiting: scripts\.length \}\);/);
-  assert.match(tasks, /\$\{need\.count\} things need you/);
+  assert.match(tasks, /\$\{need\.count\} \$\{need\.count === 1 \? 'thing needs' : 'things need'\} you/);
   const wp = strip(fs.readFileSync('studio/app/warnings/page.js', 'utf8'));
   assert.match(wp, /needsYou\(\{ rows: open, awaiting: awaitingCount \}\)/);
   assert.match(wp, /label="Need you" value=\{need\.count\}/);

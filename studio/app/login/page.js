@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Pickaxe, Loader2, Lock } from 'lucide-react';
+import { Loader2, Lock } from 'lucide-react';
+import QuarryMark from '@/components/shell/QuarryMark';
 // Live fix wave A1: ?next= goes through ONE same-origin check (T1-01 open
 // redirect) and ?error= shows only fixed messages for known codes (T1-14).
 import { safeNextPath } from '@/lib/safe-next.mjs';
@@ -94,18 +95,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 page-glow relative bg-bg">
+    <div className="qs-panel min-h-screen flex items-center justify-center px-4 relative bg-bg">
       <form onSubmit={submit} className="w-full max-w-sm card p-7 pop-in">
         <div className="flex items-center gap-3 mb-6">
-          <span
-            className="flex items-center justify-center w-10 h-10 rounded-xl shrink-0"
-            style={{ background: 'linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #22d3ee))' }}
-          >
-            <Pickaxe size={18} color="var(--accent-ink)" strokeWidth={2.4} />
-          </span>
+          <QuarryMark size={38} />
           <div>
-            <h1 className="font-display font-bold t-16 tracking-tight text-ink leading-none">Quarry Studio</h1>
-            <p className="t-11 text-faint mt-1">Command Center · private</p>
+            <h1 className="text-[length:var(--text-xl)] text-ink leading-none">Quarry Studio</h1>
+            <p className="t-11 text-faint mt-1">Private. Only you and your team can open it.</p>
           </div>
         </div>
 
@@ -161,8 +157,7 @@ export default function LoginPage() {
         </button>
 
         <p className="t-11 text-faint mt-5 leading-relaxed">
-          The password lives in the server&apos;s environment settings, never in the code.
-          Signing in keeps this device trusted for 30 days — use Log out (top-right avatar) on shared computers.
+          This device stays signed in for 30 days. On a shared computer, log out from the menu at the top right.
         </p>
       </form>
     </div>

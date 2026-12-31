@@ -126,8 +126,8 @@ test('A3-12: the drawer shows the run and last-made facts; the topics card dates
 });
 
 // ---- A3-13: T2-12 one labelled day
-test('A3-13: home labels the day basis (UTC) next to "Channels today"', () => {
-  assert.match(HOME, /Channels today · UTC day/);
+test('A3-13: home labels the day basis (UTC) above the channel rows', () => {
+  assert.match(HOME, /&quot;Made today&quot; follows the UTC day/);
 });
 
 // ---- A3-14: T3-08

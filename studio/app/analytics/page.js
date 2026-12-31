@@ -323,8 +323,8 @@ export default function Analytics() {
             ) : (
               <EmptyState
                 icon={Target}
-                title="No data yet — fills as Phase 4 S4 lands"
-                sub="Win rates count published videos only (7-day settle) and join script records — this fills in as the Phase 4 review queue lands."
+                title="No data yet"
+                sub="A video counts once it has been out for 7 days, so this fills up over time."
               />
             )}
           </div>
