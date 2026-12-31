@@ -1,17 +1,17 @@
 {
-  "lastRunDate": "2026-12-30",
+  "lastRunDate": "2026-12-31",
   "todayTopics": [
     {
-      "at": "2026-12-30",
-      "topic": "speech:feeling behind everyone your age"
+      "at": "2026-12-31",
+      "topic": "research:5Khco-oU_V4"
     }
   ],
   "lastVideos": [
     {
-      "videoId": "yEuz4hufSeA",
-      "publishAt": "2026-12-30T21:05:00Z",
-      "title": "WHEN YOU FEEL BEHIND - Motivational Speech",
-      "text": "You look at them, and you feel late.\n\nLate with money. Late with love. Late with your whole life.\n\nBut you're looking sideways, and nobody ever ran well looking sideways.\n\nLook in front of you.\n\nThat's your road.\n\nNobody else can run it for you.\n\nSo run."
+      "videoId": "RSC7vWulQeo",
+      "publishAt": "2026-12-31T21:05:00Z",
+      "title": "DISCIPLINE BEATS TALENT - Motivational Speech",
+      "text": "You think talent will carry you\n\nTalent shows up when you're fresh\n\nDiscipline shows up when you're tired\n\nDiscipline shows up when the alarm screams\n\nDiscipline shows up when the floor is cold\n\nYou can choose the phone or the plan\n\nPut the phone down, get up\n\nDo it now"
     }
   ],
   "deepdiveDate": "2026-12-30",
@@ -33,7 +33,8 @@
     "speech:losing people you thought would stay",
     "speech:nobody owes you anything, so earn it",
     "speech:staying in the fight when you are worn out",
-    "speech:feeling behind everyone your age"
+    "speech:feeling behind everyone your age",
+    "research:5Khco-oU_V4"
   ],
   "imageDate": "2026-10-20",
   "titleHistory": [
@@ -291,14 +292,19 @@
       "t": "WHEN YOU FEEL BEHIND - Motivational Speech",
       "at": "2026-12-30T21:05:00Z",
       "v": "yEuz4hufSeA"
+    },
+    {
+      "t": "DISCIPLINE BEATS TALENT - Motivational Speech",
+      "at": "2026-12-31T21:05:00Z",
+      "v": "RSC7vWulQeo"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-29",
-    "count": 2
+    "date": "2026-12-30",
+    "count": 1
   },
   "clipQueue": {
     "lastRunId": "51871742377",
@@ -390,6 +396,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-30T02:37:13.652Z"
+    "checkedAt": "2026-12-31T02:37:25.740Z"
   }
 }
