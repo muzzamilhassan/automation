@@ -1515,11 +1515,11 @@ if (FACTORY_DOC_TOPIC) {
 } else if (isQuietTemplate(docTemplate)) {
   // QD7: one true story per video, from a list of real people with a page that holds the facts
   // (finished scripts first: QD7d; then the AI writes, skipping the people those told)
-  quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
+  quietFinished = nextFinished(await recentUploadTitles(yt, { all: true, fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
   quietStory = quietFinished ? { who: quietFinished.who, idea: quietFinished.topics[0] } : quietSubject(Math.floor(Date.now() / 86400000), QUIET_BANK.map((q) => q.who));
   theme = quietTheme(quietStory);
   console.log(`[long] true story: ${theme}`);
-} else if (finishedBank && (quietFinished = nextFinished(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }), finishedBank))) {
+} else if (finishedBank && (quietFinished = nextFinished(await recentUploadTitles(yt, { all: true, fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }), finishedBank))) {
   // the finished, checked scripts first, each once; when none is left the trend pick below runs as for every other channel
   theme = `${quietFinished.title}: ${quietFinished.topics.join('; ')}`;
   console.log(`[long] finished script: ${quietFinished.title}`);
@@ -1542,7 +1542,7 @@ if (FACTORY_DOC_TOPIC) {
   }
 } catch (e) { console.log(`[long] trend research failed: ${String(e.message).slice(0, 70)} — using evergreen niche angle`); }
 if (isUrduTemplate(docTemplate)) { // UP5: finished, checked scripts only, each once; an owner's topic cannot be written by the AI here
-  quietFinished = nextUrduDoc(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
+  quietFinished = nextUrduDoc(await recentUploadTitles(yt, { all: true, fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }));
   if (!quietFinished) { await tellBankEmpty(slug, 'doc'); await station('topic', 'skipped', 'no finished script left'); process.exit(0); }
   theme = quietFinished.title;
   console.log(`[long] finished Urdu script: ${theme}`);

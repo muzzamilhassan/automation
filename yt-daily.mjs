@@ -450,6 +450,8 @@ if (RUN_SHORTS) {
   const recentTitles = await recentUploadTitles(yt, {
     fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean),
   });
+  // every title the channel ever used, only for picking a finished script (docs/superpowers/specs/2027-01-01-no-script-twice.md)
+  const everyTitle = speechShorts ? await recentUploadTitles(yt, { all: true, fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) }) : [];
   const seenThisRun = [];
   const rejectedSeeds = []; // dup-gate rejections cool their trend source (#91)
   const usedSeeds = Array.isArray(state[slug]?.usedTrendSeeds) ? state[slug].usedTrendSeeds : [];
@@ -589,10 +591,10 @@ if (RUN_SHORTS) {
     // each slot shows its own script..upload (topic is chosen once for all slots)
     await resetStations(['script', 'voice', 'render', 'thumbnail', 'upload']);
     await station('script', 'running');
-    let script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles] } : {}) });
+    let script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles], usedTitles: [...seenThisRun, ...everyTitle] } : {}) });
     for (let t = 0; OFF_NICHE && t < 2 && OFF_NICHE.test(JSON.stringify(script.points)); t++) {
       console.log('  off-niche drift — regenerating');
-      script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles] } : {}) });
+      script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles], usedTitles: [...seenThisRun, ...everyTitle] } : {}) });
     }
     // GATE: near-duplicate of anything already on the channel (or made earlier
     // in this run) — skip BEFORE rendering, this is what fed the Oct-1 collapse

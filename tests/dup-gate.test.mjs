@@ -113,3 +113,46 @@ test('#36 recentUploadTitles still prefers live titles on success', async () => 
   const out = await recentUploadTitles(ok, { fallback: ['Hist | Ch'] });
   assert.deepEqual(out, ['Live Title | Ch']);
 });
+
+// docs/superpowers/specs/2027-01-01-no-script-twice.md
+const paged = (titles, { failAt = null, fails = 99 } = {}) => {
+  let left = fails; const calls = [];
+  return { calls,
+    channels: { list: async () => ({ data: { items: [{ contentDetails: { relatedPlaylists: { uploads: 'UU1' } } }] } }) },
+    playlistItems: { list: async ({ maxResults, pageToken }) => {
+      const from = Number(pageToken || 0); calls.push(from);
+      if (from === failAt && left-- > 0) throw new Error('backendError');
+      const next = from + maxResults;
+      return { data: { items: titles.slice(from, next).map((title) => ({ snippet: { title } })), ...(next < titles.length ? { nextPageToken: String(next) } : {}) } };
+    } } };
+};
+test('NT1/NT3: all reads every upload; without it the newest 45 stay', async () => {
+  const titles = Array.from({ length: 130 }, (_, i) => `Video ${i}`);
+  assert.deepEqual(await recentUploadTitles(paged(titles), { all: true }), titles);
+  assert.deepEqual(await recentUploadTitles(paged(titles)), titles.slice(0, 45));
+});
+test('NT2: a failing page is tried again; then what was read counts together with the history', async () => {
+  const titles = Array.from({ length: 80 }, (_, i) => `Video ${i}`);
+  assert.deepEqual(await recentUploadTitles(paged(titles, { failAt: 50, fails: 2 }), { all: true, wait: 0 }), titles);
+  const yt = paged(titles, { failAt: 50 });
+  assert.deepEqual(await recentUploadTitles(yt, { all: true, wait: 0, fallback: ['Old'] }), [...titles.slice(0, 50), 'Old']);
+  assert.equal(yt.calls.length, 4);
+});
+test('NT1: a finished script used 100 uploads ago is not made again', async () => {
+  const { nextFinished } = await import('../lib/quiet-bank.mjs'); const { PAGE_LONG_BANK } = await import('../lib/page-long-bank.mjs');
+  const { PAGE_SHORTS } = await import('../lib/page-short-bank.mjs'); const { nextPageShort } = await import('../lib/page-short.mjs');
+  const newer = Array.from({ length: 100 }, (_, i) => `Zebra${String.fromCharCode(97 + (i % 26))} number`);
+  const yt = paged([...newer, PAGE_LONG_BANK[0].title, PAGE_SHORTS[0].title]); const now = Date.parse('2027-02-20');
+  assert.equal(nextFinished(await recentUploadTitles(yt), PAGE_LONG_BANK), PAGE_LONG_BANK[0]); // the fault: 45 titles do not show it
+  const every = await recentUploadTitles(yt, { all: true });
+  assert.notEqual(nextFinished(every, PAGE_LONG_BANK), PAGE_LONG_BANK[0]);
+  assert.notEqual(nextPageShort({ recentTitles: every, now, bank: PAGE_SHORTS })?.title, PAGE_SHORTS[0].title);
+});
+test('NT1: every maker picks its finished script from all titles', async () => {
+  const fs = await import('node:fs'); const read = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const doc = read('yt-deepdive.mjs'); const picks = doc.match(/next(?:Finished|UrduDoc)\(await recentUploadTitles\(yt, \{[^:]+:/g);
+  assert.equal(picks.length, 3); assert.ok(picks.every((p) => p.endsWith('{ all:')));
+  const engine = read('youtube-engine.mjs');
+  assert.doesNotMatch(engine, /(?:next\w+Short|bankSpeech)\([^)]*\{ recentTitles(?!: used)/);
+  assert.equal(read('yt-daily.mjs').match(/usedTitles: \[\.\.\.seenThisRun, \.\.\.everyTitle\]/g).length, 2);
+});

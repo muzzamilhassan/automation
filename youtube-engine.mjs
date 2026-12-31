@@ -1101,8 +1101,8 @@ function storyStructureLine(story, SC) {
 // it needs a source; a near-repeat of an old one is only noted (templateId null = not a review-gated text).
 async function generateSpeechShort(page, brand, topic, opts) {
   const slug = page?.ytSlug || page?.slug || page?.id || null;
-  const recentTitles = opts.recentTitles || [];
-  const ready = bankSpeech(topic, { recentTitles });
+  const recentTitles = opts.recentTitles || []; const used = opts.usedTitles || recentTitles;
+  const ready = bankSpeech(topic, { recentTitles: used });
   if (ready) { console.log(`      [YT Script] finished speech for this subject: "${ready.title}"`); return speechScript(ready, 'speech-bank'); }
   const prompt = speechShortPrompt({ topic: topic || brand.niche, audience: brand.audience || '', recentTitles });
   let why = [];
@@ -1122,7 +1122,7 @@ async function generateSpeechShort(page, brand, topic, opts) {
       if (!why.length) break; // nobody answered: a new wording will not help
     }
   } catch (e) { console.log(`      [YT Script] speech writer failed (${String(e?.message || e).slice(0, 80)})`); }
-  const spare = bankSpeech(topic, { recentTitles, any: true });
+  const spare = bankSpeech(topic, { recentTitles: used, any: true });
   if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished speech "${spare.title}"`); return speechScript(spare, 'speech-bank'); }
   return { hook: '', points: [], closing: '', thumbHeadline: `no speech ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
@@ -1130,8 +1130,8 @@ async function generateSpeechShort(page, brand, topic, opts) {
 // docs/superpowers/specs/2026-12-29-quiet-shorts.md QS3/QS4: the finished stories first; then a text without any fact in it.
 async function generateQuietShort(page, brand, topic, opts) {
   const slug = page?.ytSlug || page?.slug || page?.id || null;
-  const recentTitles = opts.recentTitles || [];
-  const ready = !topic || QUIET_SHORT_TOPICS.includes(topic) ? nextQuietShort({ recentTitles }) : null; // an owner's topic is written
+  const recentTitles = opts.recentTitles || []; const used = opts.usedTitles || recentTitles;
+  const ready = !topic || QUIET_SHORT_TOPICS.includes(topic) ? nextQuietShort({ recentTitles: used }) : null; // an owner's topic is written
   if (ready) { console.log(`      [YT Script] finished quiet Short: "${ready.title}"`); return quietShortScript(ready, 'quiet-bank'); }
   const prompt = quietShortPrompt({ topic: topic || QUIET_SHORT_TOPICS[0], audience: brand.audience || '', recentTitles });
   let why = [];
@@ -1148,7 +1148,7 @@ async function generateQuietShort(page, brand, topic, opts) {
       if (!why.length) break; // nobody answered: a new wording will not help
     }
   } catch (e) { console.log(`      [YT Script] quiet writer failed (${String(e?.message || e).slice(0, 80)})`); }
-  const spare = nextQuietShort({ recentTitles });
+  const spare = nextQuietShort({ recentTitles: used });
   if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished quiet Short "${spare.title}"`); return quietShortScript(spare, 'quiet-bank'); }
   return { hook: '', points: [], closing: '', thumbHeadline: `no quiet short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
@@ -1156,8 +1156,8 @@ async function generateQuietShort(page, brand, topic, opts) {
 // docs/superpowers/specs/2026-12-29-simple-explainer-template.md SE9: the finished ones first; then one written from a note of checked facts.
 async function generateSimpleShort(page, brand, topic, opts) {
   const slug = page?.ytSlug || page?.slug || page?.id || null;
-  const recentTitles = opts.recentTitles || [];
-  const ready = !topic || SIMPLE_SHORT_TOPICS.includes(topic) ? nextSimpleShort({ recentTitles }) : null; // an owner's topic is written
+  const recentTitles = opts.recentTitles || []; const used = opts.usedTitles || recentTitles;
+  const ready = !topic || SIMPLE_SHORT_TOPICS.includes(topic) ? nextSimpleShort({ recentTitles: used }) : null; // an owner's topic is written
   if (ready) { console.log(`      [YT Script] finished simple Short: "${ready.title}"`); return simpleShortScript(ready, 'simple-bank'); }
   const about = topic || SIMPLE_SHORT_TOPICS[0];
   const note = noteFor(about);
@@ -1176,14 +1176,14 @@ async function generateSimpleShort(page, brand, topic, opts) {
       if (!why.length) break; // nobody answered: a new wording will not help
     }
   } catch (e) { console.log(`      [YT Script] simple writer failed (${String(e?.message || e).slice(0, 80)})`); }
-  const spare = nextSimpleShort({ recentTitles });
+  const spare = nextSimpleShort({ recentTitles: used });
   if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished simple Short "${spare.title}"`); return simpleShortScript(spare, 'simple-bank'); }
   return { hook: '', points: [], closing: '', thumbHeadline: `no simple short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
 
 // docs/superpowers/specs/2026-12-29-urdu-psychology-template.md UP5: finished scripts only. None left = the caller skips the slot.
 async function generateUrduShort(page, opts) {
-  const ready = nextUrduShort(opts.recentTitles || []);
+  const ready = nextUrduShort(opts.usedTitles || opts.recentTitles || []);
   if (ready) { console.log(`      [YT Script] finished Urdu Short: "${ready.thumbHeadline}"`); return ready; }
   await tellBankEmpty(page?.ytSlug || page?.slug || page?.id, 'short');
   return { hook: '', points: [], closing: '', thumbHeadline: `no urdu short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' };
@@ -1192,8 +1192,8 @@ async function generateUrduShort(page, opts) {
 // docs/superpowers/specs/2026-12-29-money-page-template.md MP12, MP17: the finished ones first; then one written from a note of lasting facts.
 async function generatePageShort(page, brand, topic, opts) {
   const slug = page?.ytSlug || page?.slug || page?.id || null;
-  const recentTitles = opts.recentTitles || [];
-  const ready = !topic || PAGE_SHORT_TOPICS.includes(topic) ? nextPageShort({ recentTitles }) : null; // an owner's topic is written
+  const recentTitles = opts.recentTitles || []; const used = opts.usedTitles || recentTitles;
+  const ready = !topic || PAGE_SHORT_TOPICS.includes(topic) ? nextPageShort({ recentTitles: used }) : null; // an owner's topic is written
   if (ready) { console.log(`      [YT Script] finished page Short: "${ready.title}"`); return pageShortScript(ready, 'page-bank'); }
   const about = topic || PAGE_SHORT_TOPICS[0];
   const note = pageNoteFor(about);
@@ -1212,7 +1212,7 @@ async function generatePageShort(page, brand, topic, opts) {
       if (!why.length) break; // nobody answered: a new wording will not help
     }
   } catch (e) { console.log(`      [YT Script] page writer failed (${String(e?.message || e).slice(0, 80)})`); }
-  const spare = nextPageShort({ recentTitles });
+  const spare = nextPageShort({ recentTitles: used });
   if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished page Short "${spare.title}"`); return pageShortScript(spare, 'page-bank'); }
   return { hook: '', points: [], closing: '', thumbHeadline: `no page short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
@@ -1220,9 +1220,9 @@ async function generatePageShort(page, brand, topic, opts) {
 // docs/superpowers/specs/2026-12-29-compass-drawings-template.md CD16: the finished ones first; then one written from a note of lasting facts.
 async function generateCompassShort(page, brand, topic, opts) {
   const slug = page?.ytSlug || page?.slug || page?.id || null;
-  const recentTitles = opts.recentTitles || [];
+  const recentTitles = opts.recentTitles || []; const used = opts.usedTitles || recentTitles;
   const bank = await compassShortBank();
-  const ready = !topic || COMPASS_SHORT_TOPICS.includes(topic) ? nextCompassShort({ recentTitles, bank }) : null; // an owner's topic is written
+  const ready = !topic || COMPASS_SHORT_TOPICS.includes(topic) ? nextCompassShort({ recentTitles: used, bank }) : null; // an owner's topic is written
   if (ready) { console.log(`      [YT Script] finished compass Short: "${ready.title}"`); return compassShortScript(ready, 'compass-bank'); }
   const about = topic || COMPASS_SHORT_TOPICS[0];
   const note = compassNoteFor(about);
@@ -1237,11 +1237,11 @@ async function generateCompassShort(page, brand, topic, opts) {
         maxAttempts: 1, injected: opts.injected || null,
         dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: readCompassShort(p).says.join('\n') }] },
       });
-      if (res.ok) { console.log(`      [YT Script] ${res.provider} compass Short OK: "${res.parsed.title}"`); return { ...compassShortScript(readCompassShort(res.parsed), res.provider), spareTitle: nextCompassShort({ recentTitles, bank })?.title || '' }; }
+      if (res.ok) { console.log(`      [YT Script] ${res.provider} compass Short OK: "${res.parsed.title}"`); return { ...compassShortScript(readCompassShort(res.parsed), res.provider), spareTitle: nextCompassShort({ recentTitles: used, bank })?.title || '' }; }
       if (!why.length) break; // nobody answered: a new wording will not help
     }
   } catch (e) { console.log(`      [YT Script] compass writer failed (${String(e?.message || e).slice(0, 80)})`); }
-  const spare = nextCompassShort({ recentTitles, bank });
+  const spare = nextCompassShort({ recentTitles: used, bank });
   if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished compass Short "${spare.title}"`); return compassShortScript(spare, 'compass-bank'); }
   return { hook: '', points: [], closing: '', thumbHeadline: `no compass short ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
