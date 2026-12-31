@@ -1,0 +1,32 @@
+name: 📝 Urdu channel texts (titles, descriptions, tags)
+
+# Owner request 2026-12-31: gives the uploaded Psychology Tested videos their current texts. By hand only.
+on:
+  workflow_dispatch:
+    inputs:
+      apply: { description: 'off = only look', required: true, type: boolean, default: false }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: urdu-texts
+
+jobs:
+  texts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - name: 📝 Titles, descriptions and tags
+        env:
+          APPLY: ${{ inputs.apply && '--apply' || '' }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          YT_TOKEN_FAJROFQURAN: ${{ secrets.YT_TOKEN_FAJROFQURAN }}
+        run: node scripts/urdu-texts.mjs $APPLY

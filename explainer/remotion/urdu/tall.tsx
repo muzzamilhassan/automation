@@ -9,7 +9,7 @@ import {Sounds, groupsOf} from './Video';
 type F = React.FC<{S: Sc}>;
 const scenes = ep.scenes as Sc[];
 const Svg: React.FC<{children: React.ReactNode; o?: number}> = ({children, o = 1}) => <svg viewBox="0 0 1080 1920" style={{position: 'absolute', opacity: o}}>{children}</svg>;
-const Tx: React.FC<{x: number; y: number; size?: number; fill?: string; o?: number; w?: number; children: React.ReactNode}> = ({x, y, size = 48, fill = C.text, o = 1, w = 400, children}) => <text x={x} y={y} textAnchor="middle" direction="rtl" fontFamily="Nas, Atk" fontWeight={w} fontSize={size} fill={fill} opacity={o}>{children}</text>;
+const Tx: React.FC<{x: number; y: number; size?: number; fill?: string; o?: number; w?: number; children: React.ReactNode}> = ({x, y, size = 48, fill = C.text, o = 1, w = 400, children}) => <text direction={typeof children === 'string' && /[\u0600-\u06FF]/.test(children) ? 'rtl' : undefined} x={x} y={y} textAnchor="middle" direction="rtl" fontFamily="Nas, Atk" fontWeight={w} fontSize={size} fill={fill} opacity={o}>{children}</text>;
 const tone = (x?: string) => x === 'green' ? C.green : x === 'red' ? C.red : x === 'mute' ? C.mute : C.brass;
 const Mid: React.FC<{top: number; children: React.ReactNode; style?: React.CSSProperties}> = ({top, children, style}) => <div style={{...abs(0, top, 1080), textAlign: 'center', ...style}}>{children}</div>;
 
@@ -22,7 +22,7 @@ const Who: F = ({S}) => {
     {S.eyes && Array.from({length: 7}, (_, i) => { const k = pop(t, at[1] + i * 0.08, 0.3), x = [130, 950, 90, 990, 200, 880, 540][i], y = [640, 640, 880, 880, 1120, 1120, 560][i]; return <g key={i} transform={`translate(${x} ${y}) scale(${k})`}><path d="M-58 0Q0 -52 58 0Q0 46 -58 0Z" fill="#EFE8D7" stroke={C.line} strokeWidth={4} /><circle cx={x < 540 ? 14 : x > 540 ? -14 : 0} r={20} fill={C.brassDark} /><circle cx={x < 540 ? 14 : x > 540 ? -14 : 0} r={9} fill="#101116" /></g>; })}
     <rect x={0} y={1290} width={1080} height={630} fill={C.floor} /></Svg>
     {S.tags.map((x: string, i: number) => { const k = pop(t, at[i], 0.35); return x && <Mid key={i} top={500 + i * 118}><div style={{display: 'inline-block', background: C.card, borderRadius: 60, padding: '0 46px 8px', opacity: Math.min(1, k) * (i < S.tags.length - 1 && S.swap ? 1 - p(t, at[i + 1] - 0.1, 0.2) : 1), transform: `translateY(${S.swap ? -i * 125 : 0}px) scale(${k})`}}><U size={52} w={600} lh={1.95} color={C.ink}>{x}</U></div></Mid>; })}</div>
-    <Mid top={760}><Rise t={t} from={q}><U size={128} w={700} color={C.brass}>{S.punch}</U></Rise></Mid></AbsoluteFill>);
+    <Mid top={760}><Rise t={t} from={q}><U size={S.punch.length > 17 ? 110 : 128} w={700} color={C.brass}>{S.punch}</U></Rise></Mid></AbsoluteFill>);
 };
 const Source: F = ({S}) => {
   const t = useT(), n = cue(S, 'n'), k = p(t, n - 0.1, 1), c = pop(t, S.start + 0.15, 0.5), d = Math.min(S.n ?? 0, 200), cols = 16;
@@ -32,7 +32,7 @@ const Source: F = ({S}) => {
 };
 // two amounts side by side; without numbers it says that it is only a picture
 const Duel: F = ({S}) => {
-  const t = useT(), H = 560, bar = (x: number, d: any, at: number) => { const k = p(t, at - 0.1, 0.8); return <g><rect x={x} y={1180 - H * d.v / 100 * k} width={280} height={H * d.v / 100 * k} rx={18} fill={tone(d.tone)} />{d.text && <g opacity={p(t, at)}><Tx x={x + 140} y={1130 - H * d.v / 100} size={62} w={700} fill={tone(d.tone)}>{d.text}</Tx></g>}<Tx x={x + 140} y={1262} size={50} o={p(t, S.start + 0.2)}>{d.label}</Tx></g>; };
+  const t = useT(), H = S.note ? 415 : 560, bar = (x: number, d: any, at: number) => { const k = p(t, at - 0.1, 0.8); return <g><rect x={x} y={1180 - H * d.v / 100 * k} width={280} height={H * d.v / 100 * k} rx={18} fill={tone(d.tone)} />{d.text && <g opacity={p(t, at)}><Tx x={x + 140} y={1130 - H * d.v / 100} size={62} w={700} fill={tone(d.tone)}>{d.text}</Tx></g>}<Tx x={x + 140} y={1262} size={50} o={p(t, S.start + 0.2)}>{d.label}</Tx></g>; };
   return (<AbsoluteFill><Svg><path d="M110 1183H970" stroke={C.line} strokeWidth={8} strokeLinecap="round" />{bar(610, S.a, cue(S, 'a'))}{bar(190, S.b, cue(S, 'b'))}</Svg>{S.note && <Mid top={515}><U size={34} color={C.mute}>{S.note}</U></Mid>}</AbsoluteFill>);
 };
 const StampT: F = ({S}) => {

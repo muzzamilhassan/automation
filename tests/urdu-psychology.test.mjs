@@ -13,9 +13,10 @@ import { finishedPackaging, finishedScript } from '../lib/quiet-bank.mjs';
 import { guarded } from '../lib/render-guard.mjs';
 import { URDU_BANK } from '../lib/urdu-bank.mjs';
 import { URDU_SHORTS } from '../lib/urdu-short-bank.mjs';
-import { byTitle, describe, hasUrduShorts, isUrduTemplate, key, nextUnused, problems, tooSimilar, urduNumber, wordCount } from '../lib/urdu-script.mjs';
+import { byTitle, describe, hasUrduShorts, isUrduTemplate, key, mixedTags, nextUnused, problems, tooSimilar, urduNumber, wordCount } from '../lib/urdu-script.mjs';
 import { findUrduShort, nextUrduDoc, nextUrduShort, tellBankEmpty, urduDocMeta, urduShortMeta } from '../lib/urdu-lane.mjs';
 import { URDU_VOICE, matchTokens, silentNarration, tokensOf, urduNarration } from '../lib/urdu-voice.mjs';
+import { planTexts } from '../scripts/urdu-texts.mjs';
 import { renderUrduEpisode, renderUrduShort, urduSrt } from '../lib/urdu-render.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -36,14 +37,13 @@ test('UP6, UP7, UP9: every finished script is usable and none is like the ones b
     assert.deepEqual(problems(b), [], b.slug);
     assert.deepEqual(tooSimilar(b, bank.slice(0, i)), [], b.slug);
     assert.ok(b.title.length >= 10 && b.title.length <= 95, b.slug);
-    if (b.published) return; // uploaded by hand on 29 Dec 2026, with their own texts
-    assert.ok(b.links.length && b.links.every(([n, u]) => n && /^https?:\/\//.test(u)), b.slug);
+    assert.ok(b.links.length && b.links.every(([n, u]) => n && (u === '' ? b.published : /^https?:\/\//.test(u))), b.slug); // '' = a book
     assert.ok(b.tags.length >= 5 && b.about.length, b.slug);
   });
   const titles = [...URDU_BANK, ...URDU_SHORTS].map((b) => key(b.title));
   assert.equal(new Set(titles).size, titles.length);
-  assert.equal(URDU_BANK.filter((b) => !b.published).length, 4);
-  assert.equal(URDU_SHORTS.length, 6);
+  assert.equal(URDU_BANK.filter((b) => !b.published).length, 8);
+  assert.equal(URDU_SHORTS.length, 14);
 });
 
 test('UP6: a broken script is named and stops the maker before any voice request', async () => {
@@ -63,7 +63,7 @@ test('UP5: each script once, in order; the two videos already made are never use
   const s = []; for (const b of URDU_SHORTS) { const n = nextUrduShort(s); assert.equal(n.thumbHeadline, b.title); s.push(n.thumbHeadline); }
   assert.equal(nextUrduShort(s), null);
   assert.equal(nextUnused([], []), null);
-  assert.equal(findDup(URDU_BANK[2].title, URDU_BANK.map((b) => b.title)), null, 'the Latin-only gate does not block Urdu titles');
+  assert.equal(findDup(URDU_BANK[2].title, URDU_BANK.filter((b, i) => i !== 2).map((b) => b.title)), null, 'the shared duplicate gate lets the next script through');
 });
 
 test('UP5: the owner is told once per kind, and a broken store does not stop the run', async () => {
@@ -89,9 +89,9 @@ test('UP10: the lanes read a finished script like the other finished ones, and U
 
 test('UP10, UP11, UP12: the shared lanes keep their English defaults and never give Urdu another look', () => {
   const daily = read('yt-daily.mjs'), doc = read('yt-deepdive.mjs'), eng = read('youtube-engine.mjs');
-  assert.equal(daily.split("defaultLanguage: meta.language || 'en'").length, 3);
+  assert.equal(daily.split("defaultLanguage: meta.textLanguage || meta.language || 'en'").length, 3);
   assert.equal(daily.split('meta.comment || `Which one hit hardest?').length, 3);
-  assert.ok(doc.includes("defaultLanguage: urdu?.language || 'en'") && doc.includes("name: urdu?.captions || 'English'"));
+  assert.ok(doc.includes("defaultLanguage: urdu?.textLanguage || 'en'") && doc.includes("name: urdu?.captions || 'English'"));
   assert.ok(doc.indexOf('if (isUrduTemplate(sbMeta)) throw e;') < doc.indexOf("falling back to the storybook look for this episode`"));
   assert.ok(doc.indexOf('if (isUrduTemplate(docTemplate)) { // UP5') > doc.indexOf('if (FACTORY_DOC_TOPIC) {') && doc.indexOf('if (isUrduTemplate(docTemplate)) { // UP5') < doc.indexOf('if (!theme) {'));
   assert.ok(eng.indexOf("layout === 'urdu'") > 0);
@@ -150,4 +150,26 @@ test('UP14: a hanging render is stopped and tried once more; a second hang fails
 test('UP13: the test run cannot upload', () => {
   const y = read('.github/workflows/urdu-dryrun.yml'), t = read('longvideo/urdu-try.mjs');
   assert.ok(!/schedule:|push:|YT_TOKEN|YOUTUBE_|DATABASE|contents: write/.test(y)); assert.ok(!/googleapis|uploadWithIntent|videos\.insert/.test(t));
+});
+
+test('UT1 to UT4: English titles, both languages in the description, mixed tags, and the old Urdu title still finds its script', () => {
+  const urdu = /[\u0600-\u06FF]/;
+  for (const bank of [URDU_BANK, URDU_SHORTS]) for (const b of bank) {
+    assert.ok(!urdu.test(b.title) && /\| (Psychology in )?Urdu$/.test(b.title) && b.title.length <= 95, b.slug);
+    assert.ok(b.aboutEn.length && !urdu.test(b.aboutEn.join('')) && urdu.test(b.about[0]), b.slug);
+    const d = describe(b), t = mixedTags(b);
+    assert.ok(d.startsWith(b.aboutEn[0]) && d.includes(b.about[0]) && !/[<>]/.test(d), b.slug);
+    assert.ok(t.filter((x) => urdu.test(x)).length >= 2 && t.filter((x) => !urdu.test(x)).length >= 4 && t.join(',').length < 450, b.slug);
+    assert.equal(byTitle(bank, b.title), b); assert.equal(byTitle(bank, b.old), b);
+    assert.ok(!findDup(b.title, bank.filter((x) => x !== b).map((x) => x.title)), b.slug);
+    if (!b.published) for (const used of [b.title, b.old, b.title.toUpperCase()]) assert.notEqual(nextUnused([b], [used]), b);
+  }
+  assert.equal(byTitle(URDU_BANK, ''), null);
+  assert.equal(urduDocMeta(URDU_BANK[2].old).title, URDU_BANK[2].title); assert.equal(urduDocMeta(URDU_BANK[2].title).textLanguage, 'en');
+});
+test('UT5: the text fixer touches only our finished scripts, and nothing twice', () => {
+  const v = (id, title) => ({ id, snippet: { title, description: 'old', tags: [], categoryId: '27' } });
+  const plan = planTexts([v('a', URDU_BANK[0].old), v('b', 'Something else'), v('c', URDU_SHORTS[0].old)]);
+  assert.deepEqual(plan.map((p) => p.id), ['a', 'c']); assert.equal(plan[0].snippet.title, URDU_BANK[0].title); assert.equal(plan[0].snippet.defaultAudioLanguage, 'ur');
+  assert.deepEqual(planTexts(plan.map((p) => ({ id: p.id, snippet: p.snippet }))), []);
 });

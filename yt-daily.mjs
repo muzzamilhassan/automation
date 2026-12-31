@@ -287,7 +287,7 @@ async function resumeApprovedScript({ slug, jobId, b }) {
     title: meta.title, jobId: process.env.PIPELINE_JOB_ID || null,
     accessToken: await oauthAccessToken(ytAuth),
     resource: {
-      snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), resumeDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: meta.language || 'en', defaultAudioLanguage: meta.language || 'en' },
+      snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), resumeDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: meta.textLanguage || meta.language || 'en', defaultAudioLanguage: meta.language || 'en' },
       status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ answers: scriptDisclosureAnswers(found.script), kit: b }) }
     },
     bytes: out.buffer, mediaPath: mp4Path, publishAt,
@@ -732,7 +732,7 @@ if (RUN_SHORTS) {
       title: meta.title, jobId: process.env.PIPELINE_JOB_ID || null,
       accessToken: await oauthAccessToken(ytAuth),
       resource: {
-        snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), templateDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: meta.language || 'en', defaultAudioLanguage: meta.language || 'en' },
+        snippet: { title: meta.title, description: appendDisclaimers(addHashtags(meta.description, b.hashtags), templateDisclaimers), tags: meta.tags, categoryId: '27', defaultLanguage: meta.textLanguage || meta.language || 'en', defaultAudioLanguage: meta.language || 'en' },
         status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ kit: b }) }
       },
       bytes: out.buffer, mediaPath: mp4Path, publishAt,

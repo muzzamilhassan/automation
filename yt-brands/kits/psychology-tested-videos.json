@@ -6,8 +6,10 @@
   "language": "ur",
   "videos": [
     {
-      "file": "001-jhoot.mp4", "thumb": "001-jhoot.png", "publishAt": "2026-12-30T15:00:00Z",
-      "title": "کیا آپ جھوٹ پکڑ سکتے ہیں؟ تحقیق کا حیران کن جواب",
+      "file": "001-jhoot.mp4",
+      "thumb": "001-jhoot.png",
+      "publishAt": "2026-12-30T15:00:00Z",
+      "title": "Can You Really Spot a Liar? What Research Found | Psychology in Urdu",
       "description": [
         "لوگ کہتے ہیں کہ جھوٹا نظریں چراتا ہے۔ مگر جب ماہرین نے 24,000 سے زیادہ لوگوں کے اندازے دیکھے تو جواب حیران کن نکلا۔",
         "",
@@ -22,11 +24,22 @@
         "",
         "#نفسیات #psychology #urdu"
       ],
-      "tags": ["psychology in urdu", "نفسیات", "جھوٹ", "lie detection", "how to spot a liar", "body language", "human psychology urdu", "eye contact"]
+      "tags": [
+        "psychology in urdu",
+        "نفسیات",
+        "جھوٹ",
+        "lie detection",
+        "how to spot a liar",
+        "body language",
+        "human psychology urdu",
+        "eye contact"
+      ]
     },
     {
-      "file": "002-aadat-21-din.mp4", "thumb": "002-aadat-21-din.png", "publishAt": "2026-12-31T15:00:00Z",
-      "title": "عادت بننے میں اصل میں کتنے دن لگتے ہیں؟ 21 دن کی کہانی",
+      "file": "002-aadat-21-din.mp4",
+      "thumb": "002-aadat-21-din.png",
+      "publishAt": "2026-12-31T15:00:00Z",
+      "title": "How Long Does It Really Take to Build a Habit? The 21-Day Story | Psychology in Urdu",
       "description": [
         "21 دن کا نمبر عادتوں کی تحقیق سے نہیں، ایک پلاسٹک سرجن کی کتاب سے مشہور ہوا۔ جب لندن کے ماہرین نے عادت کو واقعی ناپا تو نتیجہ کچھ اور نکلا۔",
         "",
@@ -41,7 +54,16 @@
         "",
         "#عادت #habits #urdu"
       ],
-      "tags": ["habits in urdu", "عادت", "21 days habit", "how long to form a habit", "psychology in urdu", "نفسیات", "good habits", "self improvement urdu"]
+      "tags": [
+        "habits in urdu",
+        "عادت",
+        "21 days habit",
+        "how long to form a habit",
+        "psychology in urdu",
+        "نفسیات",
+        "good habits",
+        "self improvement urdu"
+      ]
     }
   ]
 }

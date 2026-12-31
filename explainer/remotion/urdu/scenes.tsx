@@ -6,7 +6,7 @@ import {C, U, Mono, Rise, Person, Eye, Cite, cast, talking, bell, p, pop, mix, r
 import {MORE, SYMBOLS} from './more';
 type F = React.FC<{S: Sc}>;
 const Svg: React.FC<{children: React.ReactNode; o?: number}> = ({children, o = 1}) => <svg viewBox="0 0 1920 1080" style={{position: 'absolute', opacity: o}}>{children}</svg>;
-const Tx: React.FC<{x: number; y: number; size?: number; fill?: string; o?: number; w?: number; f?: string; children: React.ReactNode}> = ({x, y, size = 40, fill = C.text, o = 1, w = 400, f = 'Nas, Atk', children}) => <text x={x} y={y} textAnchor="middle" fontFamily={f} fontWeight={w} fontSize={size} fill={fill} opacity={o}>{children}</text>;
+const Tx: React.FC<{x: number; y: number; size?: number; fill?: string; o?: number; w?: number; f?: string; children: React.ReactNode}> = ({x, y, size = 40, fill = C.text, o = 1, w = 400, f = 'Nas, Atk', children}) => <text direction={typeof children === 'string' && /[\u0600-\u06FF]/.test(children) ? 'rtl' : undefined} x={x} y={y} textAnchor="middle" fontFamily={f} fontWeight={w} fontSize={size} fill={fill} opacity={o}>{children}</text>;
 const Num: React.FC<{size: number; color?: string; style?: React.CSSProperties; children: React.ReactNode}> = ({size, color = C.text, style, children}) => <div dir="ltr" style={{fontFamily: 'Barlow', fontSize: size, lineHeight: 0.95, color, ...style}}>{children}</div>;
 const Source: React.FC<{t: number; from: number; c?: string[]; top?: number; left?: number}> = ({t, from, c, top = 640, left}) => c ? <Cite t={t} from={from} who={c[0]} title={c[1]} info={c[2]} top={top} {...(left === undefined ? {} : {left})} /> : null;
 const Floor = () => <rect x={0} y={885} width={1920} height={195} fill={C.floor} />;
@@ -43,7 +43,7 @@ const Title: F = ({S}) => {
 const Study: F = ({S}) => {
   const t = useT(), s = S.start, items = cue(S, 'items'), ppl = cue(S, 'people'), big = S.people.n > 3000;
   const k = p(t, items, 1, Easing.linear), d = p(t, ppl, 1.6, sweep), leave = p(t, ppl - 0.3, 0.35), sp = p(t, cue(S, 'span'), 1.6, sweep);
-  const per = big ? 10 : 1, dots = Math.round(S.people.n / per), rows = big ? 34 : Math.max(4, Math.round(Math.sqrt(dots / 2.2))), cols = Math.ceil(dots / rows), cell = Math.min(1080 / cols, 512 / rows);
+  const per = S.people.n > 60000 ? 100 : big ? 10 : 1, dots = Math.round(S.people.n / per), rows = big ? 34 : Math.max(4, Math.round(Math.sqrt(dots / 2.2))), cols = Math.ceil(dots / rows), cell = Math.min(1080 / cols, 512 / rows);
   return (<AbsoluteFill>
     <Rise t={t} from={s} style={right(120, /^\d/.test(S.year) ? 70 : 20)}>{/^\d/.test(S.year) ? <Num size={170} color={C.brass}>{S.year}</Num> : <U size={100} w={700} color={C.brass}>{S.year}</U>}</Rise>
     <div style={{...right(120, 235), opacity: 1 - leave}}><Rise t={t} from={cue(S, 'who')}><U size={56}>{S.who[0]}</U><Mono size={24} style={{textAlign: 'right', marginTop: 14}}>{S.who[1]}</Mono></Rise></div>

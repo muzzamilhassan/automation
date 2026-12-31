@@ -1100,14 +1100,14 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // INSERT mutex), session URI persisted before the first byte, videoId on 201.
   // Minor 7: the intent fingerprints the EXACT uploaded title (sliced, as the
   // resource sends it) so recovery matches the live playlist byte-for-byte.
-  const docTitle = packagedTitle(script.title, b.authority, pkg); // <=100 chars, never cut mid-word; E40: no tail when the template says so
+  const docTitle = packagedTitle(urdu?.title || script.title, b.authority, pkg); // <=100 chars, never cut mid-word; E40: no tail when the template says so
   await station('upload', 'running');
   const up = await uploadWithIntent({
     store: intents, channelId: slug, slotDate: today(), kind: 'doc', slotIdx: 0,
     title: docTitle, jobId: process.env.PIPELINE_JOB_ID || null,
     accessToken: await oauthAccessToken(auth),
     resource: {
-      snippet: { title: docTitle, description: appendDisclaimers(description, docDisclaimers), tags: uploadTags, categoryId: '27', defaultLanguage: urdu?.language || 'en', defaultAudioLanguage: urdu?.language || 'en' },
+      snippet: { title: docTitle, description: appendDisclaimers(description, docDisclaimers), tags: uploadTags, categoryId: '27', defaultLanguage: urdu?.textLanguage || 'en', defaultAudioLanguage: urdu?.language || 'en' },
       status: { privacyStatus: 'private', publishAt, selfDeclaredMadeForKids: false, containsSyntheticMedia: containsSyntheticMediaFor({ answers: scriptDisclosureAnswers(reviewScript), kit: b }) }
     },
     bytes: fs.readFileSync(final), mediaPath: final, publishAt,
