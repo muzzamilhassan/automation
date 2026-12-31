@@ -368,6 +368,14 @@
      {
       "id": "long-06",
       "title": "Most Stocks Disappoint, So How Does the Market Win?"
+     },
+     {
+      "id": "long-07",
+      "title": "Can You Really Live Off Dividends? The Honest Sum"
+     },
+     {
+      "id": "long-08",
+      "title": "What Do You Really Own When You Buy an Index Fund?"
      }
     ]
    },
@@ -656,6 +664,34 @@
       "id": "short-24",
       "title": "The $1,000 Match in Plain Words",
       "until": "2027-12-31T00:00:00.000Z"
+     },
+     {
+      "id": "short-25",
+      "title": "Two Minutes With Your W-2",
+      "until": "2027-02-05T00:00:00.000Z"
+     },
+     {
+      "id": "short-26",
+      "title": "Will a Raise Really Cost You Money?",
+      "until": "2027-12-31T00:00:00.000Z"
+     },
+     {
+      "id": "short-27",
+      "title": "Before You Lend Money to Family"
+     },
+     {
+      "id": "short-28",
+      "title": "Your $1,000 Earned Only $4.30",
+      "until": "2027-03-04T00:00:00.000Z"
+     },
+     {
+      "id": "short-29",
+      "title": "Can Grandma Really Give You $20,000?",
+      "until": "2027-12-31T00:00:00.000Z"
+     },
+     {
+      "id": "short-30",
+      "title": "The Smart Move That Brings Debt Back"
      }
     ]
    }
