@@ -1,6 +1,6 @@
 {
   "investors-compass": {
-    "lastRunDate": "2026-12-30",
+    "lastRunDate": "2026-12-31",
     "usedThemes": [
       "how the rich buy the crash",
       "the 90-year rule that beats day trading",
@@ -8,10 +8,10 @@
     ],
     "lastVideos": [
       {
-        "videoId": "41CdkDirSs8",
-        "publishAt": "2026-12-30T23:35:00Z",
-        "title": "The Worst Day in Stocks Had a Strange Ending",
-        "text": "Stocks fell 22.6% in one day, so was it smart to sell?\n\nIt was October 19, 1987, and the Dow has never had a worse day.\n\n$100 in the morning was $77.40 in the evening, so 22.6% was gone.\n\nTraders raced each other to sell.\n\nBut the next two days were strange, because the Dow won back 57% of what it had lost.\n\nLess than two years later, it was higher than before the crash.\n\nNobody could know that on the night itself, and the next crash may go another way.\n\nBut a terrible day tells you how people feel, and not what comes tomorrow.\n\nSo what would you do on a night like that?"
+        "videoId": "kLbPw0LKdRg",
+        "publishAt": "2026-12-31T23:35:00Z",
+        "title": "Steady Basket Compass",
+        "text": "Can a single basket guide your future?\n\nSay you start with one pile of ten coins.\n\nThen you add another pile of ten coins next to it.\n\nOver many seasons the two piles stay side by side, each growing a little.\n\nYou watch the lines rise slowly, never jumping wildly.\n\nThe calm rise shows how sharing risk keeps you steady.\n\nPatience lets the small steps add up to a solid hill.\n\nIf one pile shrinks, the other still holds you upright.\n\nThat steady compass never promises a win, but it avoids big loss.\n\nSo, can a single basket guide your future?"
       }
     ],
     "imageDate": "2026-10-17",
@@ -60,12 +60,13 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain",
       "ยอมตกรถ ดีกว่าติดดอย! ลงทุนสไตล์ VI ในยุคหุ้น AI ยังไงให้รอด? | Money Matters EP.341",
       "How do Strong Process and Risk Management Help to Manage Investments Better Nippon India Mutual Fund",
-      "compass:why red days feel bigger"
+      "compass:why red days feel bigger",
+      "research:asqFNG6PKnk"
     ],
     "todayTopics": [
       {
-        "at": "2026-12-30",
-        "topic": "compass:why red days feel bigger"
+        "at": "2026-12-31",
+        "topic": "research:asqFNG6PKnk"
       }
     ],
     "titleHistory": [
@@ -275,6 +276,11 @@
         "t": "The Worst Day in Stocks Had a Strange Ending",
         "at": "2026-12-30T23:35:00Z",
         "v": "41CdkDirSs8"
+      },
+      {
+        "t": "Steady Basket Compass",
+        "at": "2026-12-31T23:35:00Z",
+        "v": "kLbPw0LKdRg"
       }
     ],
     "cooldownSeeds": [
@@ -282,7 +288,7 @@
       "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
     ],
     "uploadsToday": {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "count": 1
     },
     "usedLongSeeds": [
@@ -369,7 +375,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-30T03:07:51.278Z"
+      "checkedAt": "2026-12-31T01:05:01.806Z"
     }
   },
   "money-rulebook": {
