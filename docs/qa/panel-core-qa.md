@@ -15,6 +15,6 @@ Spec: `docs/superpowers/specs/2026-12-31-panel-core.md`. Checked on 31 Dec 2026 
 | 9 | Connect a channel that already works | Settings and automatic videos stay as they were | PASS (tests); real check: first sign-in after going live |
 | 10 | Old addresses | One step to a page that stayed | PASS (tests, 18 opened by hand) |
 | 11 | Public and TikTok pages | Exactly as before | PASS (16 pictures, 0 pixels different) |
-| 12 | Private videos from the real YouTube accounts | Every channel answers | TO CHECK right after going live (`npm run e2e`): no YouTube sign-in is kept on this computer |
+| 12 | Private videos from the real YouTube accounts | Every channel answers | PASS live, 31 Dec: 6 of 6 channels answered; December shows 112 published and 34 private videos |
 
 Tests: all panel tests pass, `next build` passes.

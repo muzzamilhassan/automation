@@ -5,6 +5,7 @@
 // redirects() imported from next.config.mjs and called.
 // Sentinel: a brace-aware scan of every studio/app + studio/components file
 // for literal-className <button>s that skip the kit.
+import './stub-icons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

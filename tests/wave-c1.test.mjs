@@ -18,6 +18,7 @@
 //   T1-30  a password of spaces enables the button
 // Pure logic is behaviour-tested; '@/' components are pinned by source scan
 // (house pattern). QA: docs/qa/live-fix-wave-c1-qa.md.
+import './stub-icons.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
