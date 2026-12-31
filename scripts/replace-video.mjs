@@ -1,5 +1,5 @@
 // Swap a video that is still waiting for its publish time for a corrected file: same title, text, tags and time.
-//   node scripts/replace-video.mjs <slug> <old video id> <folder with video.mp4, thumb.jpg, optional description.txt and captions.srt> [--apply]
+//   node scripts/replace-video.mjs <slug> <old video id> <folder with video.mp4, thumb.jpg, optional title.txt, description.txt and captions.srt> [--apply]
 // The new one goes up first; the old one is deleted only when YouTube has processed the new one and holds the same publish time.
 // A waiting video that goes public within 30 minutes is never touched.
 // With --publish-at=<UTC time> the old video is a PUBLIC one: the corrected copy waits for that time, and once YouTube has
@@ -22,8 +22,9 @@ export function refusal({ old, ownChannelId, sameTitle = [], publishAt = '', now
   return null;
 }
 /** The new upload carries everything the old one had. */
-export function copyOf(old, text = '', publishAt = old.status.publishAt) {
-  const { title, tags, categoryId, defaultLanguage, defaultAudioLanguage } = old.snippet;
+export function copyOf(old, text = '', publishAt = old.status.publishAt, newTitle = '') {
+  const title = newTitle.trim() || old.snippet.title; // title.txt: another video takes the place
+  const { tags, categoryId, defaultLanguage, defaultAudioLanguage } = old.snippet;
   const description = text.trim() || old.snippet.description; // new chapter times or music credit come in description.txt
   return {
     snippet: { title, description, tags: tags || [], categoryId, defaultLanguage, defaultAudioLanguage },
@@ -31,7 +32,7 @@ export function copyOf(old, text = '', publishAt = old.status.publishAt) {
   };
 }
 /** True only when the new video can take the old one's place. */
-export const ready = (v, old, publishAt = old.status.publishAt) => v?.status?.uploadStatus === 'processed' && v.status.privacyStatus === 'private' && Date.parse(v.status.publishAt) === Date.parse(publishAt) && v.snippet?.title === old.snippet.title;
+export const ready = (v, old, publishAt = old.status.publishAt, title = old.snippet.title) => v?.status?.uploadStatus === 'processed' && v.status.privacyStatus === 'private' && Date.parse(v.status.publishAt) === Date.parse(publishAt) && v.snippet?.title === title;
 
 async function main([slug, oldId, dir, ...flags]) {
   const given = flags.find((f) => f.startsWith('--publish-at='))?.slice(13) || '';
@@ -49,12 +50,14 @@ async function main([slug, oldId, dir, ...flags]) {
   const read = async (id) => (await yt.videos.list({ part: ['snippet', 'status', 'contentDetails'], id: [id] })).data.items?.[0];
   const own = (await yt.channels.list({ part: ['id', 'contentDetails'], mine: true })).data.items?.[0];
   const old = await read(oldId);
+  const newTitle = fs.existsSync(at('title.txt')) ? fs.readFileSync(at('title.txt'), 'utf8').trim() : '';
+  if (newTitle.length > 100 || /[<>\n]/.test(newTitle)) throw new Error('the title is not allowed');
   const recent = (await yt.playlistItems.list({ part: ['snippet'], playlistId: own.contentDetails.relatedPlaylists.uploads, maxResults: 50 })).data.items || [];
-  const why = refusal({ old, ownChannelId: own.id, publishAt, sameTitle: recent.filter((i) => i.snippet.title === old?.snippet?.title).map((i) => i.snippet.resourceId.videoId) });
+  const why = refusal({ old, ownChannelId: own.id, publishAt, sameTitle: recent.filter((i) => [old?.snippet?.title, newTitle].includes(i.snippet.title)).map((i) => i.snippet.resourceId.videoId) });
   if (why) throw new Error(why);
-  const body = copyOf(old, fs.existsSync(at('description.txt')) ? fs.readFileSync(at('description.txt'), 'utf8') : '', publishAt || undefined);
+  const body = copyOf(old, fs.existsSync(at('description.txt')) ? fs.readFileSync(at('description.txt'), 'utf8') : '', publishAt || undefined, newTitle);
   if (body.snippet.description.length > 5000 || /[<>]/.test(body.snippet.description)) throw new Error('the description is not allowed');
-  console.log(`[replace] ${oldId} ${old.contentDetails.duration} ${publishAt ? `is public; the copy waits for ${publishAt}` : `public at ${old.status.publishAt}`} | ${old.snippet.title}\n${body.snippet.description}\n[replace] tags: ${body.snippet.tags.join(', ')}; AI label ${body.status.containsSyntheticMedia}`);
+  console.log(`[replace] ${oldId} ${old.contentDetails.duration} ${publishAt ? `is public; the copy waits for ${publishAt}` : `public at ${old.status.publishAt}`} | ${old.snippet.title}${newTitle ? ` -> ${newTitle}` : ''}\n${body.snippet.description}\n[replace] tags: ${body.snippet.tags.join(', ')}; AI label ${body.status.containsSyntheticMedia}`);
   if (!flags.includes('--apply')) return console.log('[replace] read only (add --apply)');
   const id = (await yt.videos.insert({ part: ['snippet', 'status'], requestBody: body, media: { mimeType: 'video/mp4', body: fs.createReadStream(at('video.mp4')) } })).data.id;
   console.log(`::notice::uploaded ${id}`);
@@ -62,7 +65,7 @@ async function main([slug, oldId, dir, ...flags]) {
   await yt.thumbnails.set({ videoId: id, media: { mimeType: 'image/jpeg', body: fs.createReadStream(at('thumb.jpg')) } });
   let v;
   for (let i = 0; i < 45; i++) { v = await read(id); if (v && v.status.uploadStatus !== 'uploaded') break; await new Promise((r) => setTimeout(r, 10000)); }
-  if (!ready(v, old, publishAt || undefined)) throw new Error(`${id} is not right yet (${v?.status?.uploadStatus} ${v?.status?.privacyStatus} ${v?.status?.publishAt}); the old video ${oldId} was kept, so one of the two must be removed by hand`);
+  if (!ready(v, old, publishAt || undefined, body.snippet.title)) throw new Error(`${id} is not right yet (${v?.status?.uploadStatus} ${v?.status?.privacyStatus} ${v?.status?.publishAt}); the old video ${oldId} was kept, so one of the two must be removed by hand`);
   if (publishAt) {
     const plan = planPrivacy({ video: await read(oldId), ownChannelId: own.id, privacy: 'private' });
     if (!plan.ok) throw new Error(`the old video was not hidden: ${plan.reason}`);

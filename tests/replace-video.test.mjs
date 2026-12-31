@@ -33,3 +33,9 @@ test('a public video: a corrected copy with its own time, and only then', () => 
   const v = old({ uploadStatus: 'processed', publishAt: '2026-12-31T13:00:00Z' });
   assert.equal(ready(v, pub, at), true); assert.equal(ready(v, pub), false);
 });
+test('a new title is carried when title.txt is given (31 Dec 2026)', () => {
+  const o = { id: 'a', snippet: { title: 'Old', description: 'd', categoryId: '27' }, status: { privacyStatus: 'private', publishAt: '2027-01-01T00:00:00Z' } };
+  assert.equal(copyOf(o).snippet.title, 'Old'); assert.equal(copyOf(o, '', undefined, 'New one\n').snippet.title, 'New one');
+  const v = { snippet: { title: 'New one' }, status: { uploadStatus: 'processed', privacyStatus: 'private', publishAt: o.status.publishAt } };
+  assert.equal(ready(v, o), false); assert.equal(ready(v, o, undefined, 'New one'), true);
+});
