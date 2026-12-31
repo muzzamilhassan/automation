@@ -1,0 +1,790 @@
+{
+ "note": "Written by scripts/script-stock.mjs from the finished scripts. Do not edit.",
+ "channels": {
+  "debt-free-doctrine": {
+   "long": {
+    "mode": "then-ai",
+    "match": "start",
+    "items": [
+     {
+      "id": "long-01",
+      "title": "The Janitor Nobody Noticed"
+     },
+     {
+      "id": "long-02",
+      "title": "The Writer Who Paid It All Back"
+     },
+     {
+      "id": "long-03",
+      "title": "The Secretary Who Kept a Secret"
+     },
+     {
+      "id": "long-04",
+      "title": "The President Who Lost Everything"
+     },
+     {
+      "id": "long-05",
+      "title": "The Woman Wall Street Laughed At"
+     },
+     {
+      "id": "long-06",
+      "title": "The Washerwoman and the Ten Dimes"
+     },
+     {
+      "id": "long-07",
+      "title": "The Writer Who Built a Castle"
+     }
+    ]
+   },
+   "short": {
+    "mode": "then-ai",
+    "match": "dup",
+    "items": [
+     {
+      "id": "short-01",
+      "title": "The Man In The Old Jacket",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-02",
+      "title": "A Bank On Two Barrels",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-03",
+      "title": "The Minimum Payment Trap",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-04",
+      "title": "Ten Dimes On A Table",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-05",
+      "title": "One Missing Line",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-06",
+      "title": "The Car Nobody Asked About",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-07",
+      "title": "He Owed Them Nothing",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-08",
+      "title": "Pay The Smallest One First",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-09",
+      "title": "The Secretary Who Copied Her Boss",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-10",
+      "title": "The Man Who Kept Nothing",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-11",
+      "title": "It Is Not The Coffee",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-12",
+      "title": "He Wrote His Way Out",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-13",
+      "title": "Wait Thirty Days",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-14",
+      "title": "What He Wrote At Sixteen",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-15",
+      "title": "The Raise You Never Felt",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-16",
+      "title": "From The Washtub",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-17",
+      "title": "The Richest Man In Prison",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-18",
+      "title": "The First Thousand",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-19",
+      "title": "What He Could Still Teach",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-20",
+      "title": "One Number Before You Sign",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-21",
+      "title": "She Had Cash When Nobody Did",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-22",
+      "title": "The Woman In The Small Cottage",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-23",
+      "title": "He Failed In New York",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-24",
+      "title": "The Bill You Forgot You Pay",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-25",
+      "title": "The General Who Lost It All",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-26",
+      "title": "She Was Given A Fortune",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-27",
+      "title": "The Pickle Man Went Broke",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-28",
+      "title": "The Writer Who Kept Hiding",
+      "until": "2027-02-10T00:00:00.000Z"
+     }
+    ]
+   }
+  },
+  "fajrofquran": {
+   "long": {
+    "mode": "finished",
+    "match": "name",
+    "items": [
+     {
+      "id": "long-03",
+      "title": "Do We Use Only 10% of Our Brain? The Real Answer | Psychology in Urdu",
+      "also": "کیا ہم دماغ کا صرف دس فیصد استعمال کرتے ہیں؟ اصل جواب"
+     },
+     {
+      "id": "long-04",
+      "title": "Does Letting Your Anger Out Really Help? 154 Studies | Psychology in Urdu",
+      "also": "غصہ آئے تو بھڑاس نکالیں یا نہیں؟ دس ہزار لوگوں کی تحقیق"
+     },
+     {
+      "id": "long-05",
+      "title": "Why You Forget What You Read Again and Again | Psychology in Urdu",
+      "also": "بار بار پڑھنے سے یاد کیوں نہیں رہتا؟ پڑھنے کا بہتر طریقہ"
+     },
+     {
+      "id": "long-06",
+      "title": "Does Nobody Help in a Crowd? What Street Cameras Showed | Psychology in Urdu",
+      "also": "کیا ہجوم میں واقعی کوئی مدد نہیں کرتا؟ کیمروں نے کیا دکھایا"
+     },
+     {
+      "id": "long-07",
+      "title": "Is 6 Hours of Sleep Enough? What Happens After 14 Nights | Psychology in Urdu",
+      "also": "کیا چھ گھنٹے کی نیند کافی ہے؟"
+     },
+     {
+      "id": "long-08",
+      "title": "Do Patient Kids Really Succeed? The Marshmallow Test | Psychology in Urdu",
+      "also": "کیا صبر والے بچے ہی کامیاب ہوتے ہیں؟"
+     },
+     {
+      "id": "long-09",
+      "title": "Can Good Friends Help You Live Longer? 148 Studies | Psychology in Urdu",
+      "also": "کیا اچھے رشتے عمر بڑھاتے ہیں؟"
+     },
+     {
+      "id": "long-10",
+      "title": "Does Money Really Buy Happiness? 33,000 People Answered | Psychology in Urdu",
+      "also": "کیا پیسہ واقعی خوشی دیتا ہے؟"
+     }
+    ]
+   },
+   "short": {
+    "mode": "finished",
+    "match": "name",
+    "items": [
+     {
+      "id": "short-01",
+      "title": "Is Everyone Really Looking at You? | Urdu",
+      "also": "کیا سب لوگ آپ کو ہی دیکھ رہے ہیں؟"
+     },
+     {
+      "id": "short-02",
+      "title": "Does Sugar Make Kids Naughty? | Urdu",
+      "also": "کیا چینی سے بچے شرارتی ہو جاتے ہیں؟"
+     },
+     {
+      "id": "short-03",
+      "title": "Are You Left-Brained or Right-Brained? | Urdu",
+      "also": "آپ دائیں دماغ والے ہیں یا بائیں؟"
+     },
+     {
+      "id": "short-04",
+      "title": "Do You Learn by Seeing or by Hearing? | Urdu",
+      "also": "آپ دیکھ کر سیکھتے ہیں یا سن کر؟"
+     },
+     {
+      "id": "short-05",
+      "title": "Is 93% of Communication Without Words? | Urdu",
+      "also": "کیا 93 فیصد بات الفاظ کے بغیر ہوتی ہے؟"
+     },
+     {
+      "id": "short-06",
+      "title": "People Like You More Than You Think | Urdu",
+      "also": "لوگ آپ کو کتنا پسند کرتے ہیں؟ آپ کی سوچ سے زیادہ"
+     },
+     {
+      "id": "short-07",
+      "title": "Your Thank You Means More Than You Think | Urdu",
+      "also": "آپ کا شکریہ کتنا اثر کرتا ہے؟"
+     },
+     {
+      "id": "short-08",
+      "title": "Does Birth Order Shape Your Personality? | Urdu",
+      "also": "کیا بڑا بچہ واقعی زیادہ ذمہ دار ہوتا ہے؟"
+     },
+     {
+      "id": "short-09",
+      "title": "How Fast Do People Judge Your Face? | Urdu",
+      "also": "لوگ آپ کے بارے میں رائے کتنی جلدی بناتے ہیں؟"
+     },
+     {
+      "id": "short-10",
+      "title": "Do Opposites Really Attract? | Urdu",
+      "also": "کیا الٹے مزاج کے لوگ ایک دوسرے کو پسند کرتے ہیں؟"
+     },
+     {
+      "id": "short-11",
+      "title": "Can You Really Do Two Things at Once? | Urdu",
+      "also": "کیا آپ واقعی ایک ساتھ دو کام کر سکتے ہیں؟"
+     },
+     {
+      "id": "short-12",
+      "title": "Why More Choices Can Stop You From Choosing | Urdu",
+      "also": "زیادہ چیزیں دیکھ کر فیصلہ مشکل کیوں ہوتا ہے؟"
+     },
+     {
+      "id": "short-13",
+      "title": "Does the Full Moon Make People Act Strange? | Urdu",
+      "also": "کیا پورے چاند کی رات لوگ عجیب ہو جاتے ہیں؟"
+     },
+     {
+      "id": "short-14",
+      "title": "Small Acts of Kindness Feel Bigger Than You Think | Urdu",
+      "also": "چھوٹی سی نیکی کتنا اثر کرتی ہے؟"
+     }
+    ]
+   }
+  },
+  "investors-compass": {
+   "long": {
+    "mode": "then-ai",
+    "match": "start",
+    "items": [
+     {
+      "id": "long-01",
+      "title": "The Stock That Fell by Half Three Times (and Won)"
+     },
+     {
+      "id": "long-02",
+      "title": "One Man Bet on Doing Nothing for Ten Years"
+     },
+     {
+      "id": "long-03",
+      "title": "He Sold Too Early and Built a Hospital"
+     },
+     {
+      "id": "long-04",
+      "title": "Ten Years in Stocks, and Less Money Than Before"
+     },
+     {
+      "id": "long-05",
+      "title": "Why You Sell Your Winners and Keep Your Losers"
+     },
+     {
+      "id": "long-06",
+      "title": "Most Stocks Disappoint, So How Does the Market Win?"
+     }
+    ]
+   },
+   "short": {
+    "mode": "then-ai",
+    "match": "dup",
+    "items": [
+     {
+      "id": "short-01",
+      "title": "The Worst Day in Stocks Had a Strange Ending"
+     },
+     {
+      "id": "short-02",
+      "title": "Twice as Good Became 140 Times as Much"
+     },
+     {
+      "id": "short-03",
+      "title": "How a Bank Died Between Wednesday and Friday"
+     },
+     {
+      "id": "short-04",
+      "title": "What a Top Economist Said Before the 1929 Crash"
+     },
+     {
+      "id": "short-05",
+      "title": "The $100 That Nobody Stole Is Half Gone"
+     },
+     {
+      "id": "short-06",
+      "title": "Ten Good Days Made Most of the Gain"
+     },
+     {
+      "id": "short-07",
+      "title": "Why We Buy Lottery Tickets and Insurance Too"
+     },
+     {
+      "id": "short-08",
+      "title": "The Stock Market Has an Off Switch"
+     },
+     {
+      "id": "short-09",
+      "title": "When a 1% Fee Is Really 20%"
+     },
+     {
+      "id": "short-10",
+      "title": "Stocks That Needed 34 Years to Come Back"
+     },
+     {
+      "id": "short-11",
+      "title": "The Newspaper Joke That Sold Hundreds of Tickets"
+     },
+     {
+      "id": "short-12",
+      "title": "Even a Calm Bond Can Lose Almost 18%"
+     }
+    ]
+   }
+  },
+  "money-rulebook": {
+   "long": {
+    "mode": "then-ai",
+    "match": "start",
+    "items": [
+     {
+      "id": "long-01",
+      "title": "Your 2027 Money Plan Fits on One Page"
+     },
+     {
+      "id": "long-02",
+      "title": "How to Save Your First $1,000 When Money Is Tight"
+     },
+     {
+      "id": "long-03",
+      "title": "5 Money Dates to Put in Your 2027 Calendar Today"
+     },
+     {
+      "id": "long-04",
+      "title": "The Bills That Break a Budget (and How to Be Ready)"
+     },
+     {
+      "id": "long-05",
+      "title": "What Changes for Your Money in 2027?"
+     },
+     {
+      "id": "long-06",
+      "title": "Which Credit Card Should You Pay Off First in 2027?"
+     },
+     {
+      "id": "long-07",
+      "title": "Over 50, Behind on Savings? What 2027 Still Lets You Do"
+     },
+     {
+      "id": "long-08",
+      "title": "The New $1,000 Savings Match: Do You Qualify in 2027?"
+     },
+     {
+      "id": "long-09",
+      "title": "Is Your Savings Account Losing to Prices?"
+     },
+     {
+      "id": "long-10",
+      "title": "The 10-Minute Money Check for the First of Every Month"
+     }
+    ]
+   },
+   "short": {
+    "mode": "then-ai",
+    "match": "dup",
+    "items": [
+     {
+      "id": "short-01",
+      "title": "Pay This Person First"
+     },
+     {
+      "id": "short-02",
+      "title": "The One Number for January",
+      "until": "2027-01-30T00:00:00.000Z"
+     },
+     {
+      "id": "short-03",
+      "title": "Car Insurance Is No Surprise"
+     },
+     {
+      "id": "short-04",
+      "title": "The Question to Ask Your Partner"
+     },
+     {
+      "id": "short-05",
+      "title": "Give Your Savings a Name"
+     },
+     {
+      "id": "short-06",
+      "title": "When You Only Have $5"
+     },
+     {
+      "id": "short-07",
+      "title": "What the Minimum Payment Does"
+     },
+     {
+      "id": "short-08",
+      "title": "Before You Spend Your Tax Refund",
+      "until": "2027-04-15T00:00:00.000Z"
+     },
+     {
+      "id": "short-09",
+      "title": "Let the Cart Wait Until Tomorrow"
+     },
+     {
+      "id": "short-10",
+      "title": "Three Small Payments, One Big Month"
+     },
+     {
+      "id": "short-11",
+      "title": "The Free Week That Never Ended"
+     },
+     {
+      "id": "short-12",
+      "title": "Ten Minutes on the 1st"
+     },
+     {
+      "id": "short-13",
+      "title": "Where Did Your Raise Go?"
+     },
+     {
+      "id": "short-14",
+      "title": "Ask for the Cheaper Plan"
+     },
+     {
+      "id": "short-15",
+      "title": "Two Cards: Which One First?"
+     },
+     {
+      "id": "short-16",
+      "title": "Have You Read Your Credit Report?"
+     },
+     {
+      "id": "short-17",
+      "title": "Eat What You Already Own"
+     },
+     {
+      "id": "short-18",
+      "title": "How a $500 Cushion Begins"
+     },
+     {
+      "id": "short-19",
+      "title": "The $80 Shirt for $50"
+     },
+     {
+      "id": "short-20",
+      "title": "Mark April 15, 2027 Today",
+      "until": "2027-03-25T00:00:00.000Z"
+     },
+     {
+      "id": "short-21",
+      "title": "Is This an Emergency?"
+     },
+     {
+      "id": "short-22",
+      "title": "The Week Before Payday"
+     },
+     {
+      "id": "short-23",
+      "title": "When the $120 Coat Is Cheaper"
+     },
+     {
+      "id": "short-24",
+      "title": "The $1,000 Match in Plain Words",
+      "until": "2027-12-31T00:00:00.000Z"
+     }
+    ]
+   }
+  },
+  "quotequarry": {
+   "long": {
+    "mode": "daily",
+    "match": "dup",
+    "items": []
+   },
+   "short": {
+    "mode": "research",
+    "match": "dup",
+    "items": [
+     {
+      "id": "short-01",
+      "title": "Do It Tired",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-02",
+      "title": "Nobody Is Coming",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-03",
+      "title": "When You Want To Quit",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-04",
+      "title": "Get Off The Floor",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-05",
+      "title": "Stop Talking Start Working",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-06",
+      "title": "You Against You",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-07",
+      "title": "When Nobody Believes In You",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-08",
+      "title": "Discipline Shows Up",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-09",
+      "title": "No More Excuses",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-10",
+      "title": "Feet On The Floor",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-11",
+      "title": "When It All Falls Apart",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-12",
+      "title": "Go And Earn It",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-13",
+      "title": "Never Quit At Night",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-14",
+      "title": "When You Feel Behind",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-15",
+      "title": "One Hard Hour",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-16",
+      "title": "Work In Silence",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-17",
+      "title": "Your Phone Is Winning",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-18",
+      "title": "Use The Pain",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-19",
+      "title": "You Are Not Done",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-20",
+      "title": "When You Are Scared",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-21",
+      "title": "Finish What You Started",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-22",
+      "title": "Raise Your Standards",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-23",
+      "title": "Knock One More Time",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-24",
+      "title": "When You Are All Alone",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-25",
+      "title": "Take Your Life Back",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-26",
+      "title": "Prove It To Yourself",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-27",
+      "title": "Outlast Everybody",
+      "until": "2027-02-10T00:00:00.000Z"
+     },
+     {
+      "id": "short-28",
+      "title": "Do Not Waste Today",
+      "until": "2027-02-10T00:00:00.000Z"
+     }
+    ]
+   }
+  },
+  "yt-bot": {
+   "long": {
+    "mode": "then-ai",
+    "match": "start",
+    "items": [
+     {
+      "id": "long-01",
+      "title": "What Happens When You Press Send"
+     },
+     {
+      "id": "long-02",
+      "title": "Why AI Sounds So Sure, Even When It Is Wrong"
+     },
+     {
+      "id": "long-03",
+      "title": "Who Pays for All the Power AI Needs?"
+     }
+    ]
+   },
+   "short": {
+    "mode": "then-ai",
+    "match": "dup",
+    "items": [
+     {
+      "id": "short-01",
+      "title": "Why Long Chats Eat Your Limit",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-02",
+      "title": "Why AI Makes Things Up",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-03",
+      "title": "What Is An AI Token?",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-04",
+      "title": "How Much Power Is One Question?",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-05",
+      "title": "Does AI Remember You?",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-06",
+      "title": "Why AI Needs Special Chips",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-07",
+      "title": "Same Question, Two Answers",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-08",
+      "title": "What Happens In AI Training?",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-09",
+      "title": "Chatbot Or AI Agent?",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-10",
+      "title": "Why AI Forgets The Beginning",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-11",
+      "title": "How AI Reads The Internet",
+      "until": "2027-02-12T00:00:00.000Z"
+     },
+     {
+      "id": "short-12",
+      "title": "Why Long Answers Cost More",
+      "until": "2027-02-12T00:00:00.000Z"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -10,7 +10,8 @@
 //   waiting   — scripts awaiting_review, or approved with no video yet
 //   free      — each channel's slot times (registry kit → brands.json) on its
 //               cadence days (yt-mcp/cadence.json), from now on, where
-//               nothing real sits
+//               nothing real sits; what the makers will put there and what is
+//               ready: lib/calendar-ready.mjs + yt-mcp/script-stock (CR1 to CR8)
 // Honest by construction: a source that fails is named in `partial` and the
 // rest still answer; when nothing answers → 503 { ok:false }. Free slots are
 // left out entirely when the cadence can't be read (never guessed).
@@ -23,9 +24,14 @@ import { buildLibrary } from '@/lib/library-view.mjs';
 import { channelVideos } from '@/lib/youtube-live';
 import { withYoutubeFacts } from '@/lib/youtube-videos.mjs';
 import { validateRange, addDays, dayOf, scheduleFor, expandSlots, mergeItems, laneOf } from '@/lib/calendar-view.mjs';
+import { planChannel, runsLow, withSteps } from '@/lib/calendar-ready.mjs';
+import { adaptPostgres } from '@/lib/provider-routing';
+import { makeJobsRead } from '@/lib/jobs-read.mjs';
+import { deriveStrip, pickForJob } from '@/lib/station-read.mjs';
 
 export const dynamic = 'force-dynamic';
 
+const PLAN_DAYS = 200; // how far ahead the finished scripts are counted
 const iso = (v) => (v instanceof Date ? v.toISOString() : v || null);
 
 // one source; an exception or an empty answer both count as "couldn't read"
@@ -56,7 +62,12 @@ export async function GET(req) {
   const { from, to } = range;
   const only = sp.get('channel') || null; // one channel's own calendar
 
-  const [regR, cadR, stR, lfR, intentsR, scriptsR] = await Promise.all([
+  // the plan is counted from today, whatever month is on the screen (CR5)
+  const today = dayOf(now.getTime());
+  const scriptsFrom = from < today ? from : today;
+  const planTo = [to, addDays(today, PLAN_DAYS)].sort().at(-1);
+
+  const [regR, cadR, stR, lfR, intentsR, scriptsR, stockR, jobsR] = await Promise.all([
     load(async () => {
       const { registryChannels } = await import('@/lib/channels-registry');
       return registryChannels();
@@ -77,8 +88,16 @@ export async function GET(req) {
     load(async () => {
       if (!dbReady || !db) throw new Error('no database');
       return db`SELECT id, channel_id, title, status, kind, video_id, slot_date, publish_at FROM scripts
-        WHERE (status IN ('awaiting_review', 'approved') AND video_id IS NULL AND slot_date >= ${from} AND slot_date <= ${to})
+        WHERE (status IN ('awaiting_review', 'approved') AND video_id IS NULL AND slot_date >= ${scriptsFrom} AND slot_date <= ${planTo})
            OR (video_id IS NOT NULL AND publish_at >= ${`${from}T00:00:00Z`}::timestamptz AND publish_at < ${`${addDays(to, 1)}T00:00:00Z`}::timestamptz)`;
+    }, { emptyIsFailure: false }),
+    load(async () => {
+      const { readRepoJSON } = await import('@/lib/channels-registry');
+      return (await readRepoJSON('yt-mcp/script-stock/index.json'))?.channels;
+    }),
+    load(async () => {
+      if (!dbReady || !db) throw new Error('no database');
+      return makeJobsRead(adaptPostgres(db)).loadToday({ now });
     }, { emptyIsFailure: false }),
   ]);
 
@@ -98,6 +117,7 @@ export async function GET(req) {
   if (!intentsR.ok) partial.push('upload_intents');
   if (!scriptsR.ok) partial.push('scripts');
   if (!cadR.ok) partial.push('cadence');
+  if (!stockR.ok) partial.push('script_stock');
 
   const nothing = !stR.ok && !lfR.ok && !intentsR.ok && !scriptsR.ok && !cadR.ok;
   if (!channels.length || nothing) {
@@ -135,6 +155,7 @@ export async function GET(req) {
 
   // 4. free slots — only when the cadence answered
   let slots = [];
+  const crons = {};
   if (cadR.ok) {
     const regBySlug = new Map(registry.map((e) => [e.slug, e]));
     for (const c of channels) {
@@ -145,17 +166,49 @@ export async function GET(req) {
         cadence: cadR.val[c.slug] || null,
         pausedUntil: stR.ok ? stR.val[c.slug]?.pausedUntil || null : null,
       });
-      slots.push(...expandSlots(sched, from, to, now.getTime()));
+      const reg = regBySlug.get(c.slug);
+      crons[c.slug] = reg?.cron || reg?.kit?.gateCron || null;
+      slots.push(...expandSlots(sched, today, planTo, now.getTime()));
     }
   }
 
   // a script whose video is already on YouTube isn't waiting any more
   const uploadedTitles = new Set(liveRows.map((v) => `${v.channel}|${v.title.trim().toLowerCase()}`));
   const stillWaiting = waiting.filter((w) => !w.title || !uploadedTitles.has(`${w.channel}|${w.title.trim().toLowerCase()}`));
-  const items = withYoutubeFacts(mergeItems(
+  const merged = withYoutubeFacts(mergeItems(
     { published: [...liveRows, ...[...videoRows, ...scriptRows, ...intentRows].filter((r) => useRecords.has(r.channel))], waiting: stillWaiting, slots },
     { now: now.getTime() },
-  ), liveRows, now.getTime()).filter((it) => known.has(it.channel) && it.date >= from && it.date <= to);
+  ), liveRows, now.getTime()).filter((it) => known.has(it.channel));
+
+  // 5. what each open slot will hold, and what is ready (CR1 to CR6)
+  const planned = []; const stock = {};
+  for (const c of channels) {
+    const open = merged.filter((it) => it.channel === c.slug && it.kind === 'free');
+    // every title this channel has: from YouTube, else from our own records; null = nobody can say (CR4)
+    const saved = (stR.ok && stR.val[c.slug]?.titleHistory) || [];
+    const history = saved.length ? saved.map((h) => h?.t) : null;
+    const own = useRecords.has(c.slug)
+      ? (history ? [...history, ...[...videoRows, ...scriptRows].filter((r) => r.channel === c.slug).map((r) => r.title)] : null)
+      : liveRows.filter((v) => v.channel === c.slug).map((v) => v.title);
+    const used = own && [...own, ...stillWaiting.filter((w) => w.channel === c.slug).map((w) => w.title)].filter(Boolean);
+    const plan = planChannel({ slots: open, stock: stockR.ok ? stockR.val[c.slug] : null, used, cron: crons[c.slug] });
+    planned.push(...plan.slots.map((s) => (s.plan ? { ...s, kind: 'planned' } : s)));
+    if (plan.left && cadR.ok) {
+      stock[c.slug] = Object.fromEntries(Object.entries(plan.left)
+        .filter(([lane]) => open.some((s) => s.lane === lane))
+        .map(([lane, l]) => [lane, { ...l, low: runsLow(l, now.getTime()) }]));
+    }
+  }
+  // the running job's own script, for the live steps (CR8)
+  const jobScript = {};
+  for (const [slug, rec] of jobsR.ok ? jobsR.val : []) {
+    const s = rec.job && pickForJob(rec.scripts, rec.job);
+    if (s) jobScript[slug] = { id: s.id, stations: deriveStrip(rec).stations };
+  }
+  const items = [...merged.filter((it) => it.kind !== 'free'), ...planned]
+    .filter((it) => it.date >= from && it.date <= to)
+    .sort((a, b) => String(a.at || a.date).localeCompare(String(b.at || b.date)))
+    .map((it) => withSteps(it, jobScript[it.channel]));
 
   return Response.json({
     ok: true,
@@ -163,6 +216,7 @@ export async function GET(req) {
     to,
     channels,
     items,
+    stock,
     fetchedAt: now.toISOString(),
     ...(offline.length ? { offline } : {}),
     ...(partial.length ? { partial } : {}),

@@ -3,17 +3,20 @@
 // it. With `slug` it is one channel's own calendar; without it, every channel.
 // Days and times are on the viewer's own clock.
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { CaretLeft, CaretRight, ArrowClockwise } from '@phosphor-icons/react';
+import { CaretLeft, CaretRight, ArrowClockwise, FilmStrip, DeviceMobile } from '@phosphor-icons/react';
 import { Card, Skeleton } from '@/components/ui';
 import apiFetch from '@/components/shell/api-fetch';
 import { channelDisplayName, channelInitials } from '@/lib/channel-display.mjs';
 import { viewRange, shiftAnchor, groupByDay, localDayOf } from '@/lib/calendar-view.mjs';
 import { cn } from '@/lib/utils';
 import DayAgenda from './DayAgenda';
-import { stateOf, titleOf } from './item-state';
+import ScriptDrawer from './ScriptDrawer';
+import ScriptsReady from './ScriptsReady';
+import { StepDots, StepKey } from './StepDots';
+import { laneWord, stateOf, titleOf } from './item-state';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const KINDS = [['all', 'All'], ['published', 'Published'], ['scheduled', 'Scheduled'], ['private', 'Private']];
+const KINDS = [['all', 'All'], ['published', 'Published'], ['scheduled', 'Scheduled'], ['private', 'Private'], ['planned', 'Planned']];
 const MAX_IN_CELL = 3;
 
 const noSubscribe = () => () => {};
@@ -42,12 +45,14 @@ function Cell({ d, inMonth, isToday, chosen, items, brand, oneChannel, onPick })
       <span className="cal-chips" aria-hidden>
         {real.slice(0, MAX_IN_CELL).map((it, i) => {
           const s = stateOf(it);
-          const Icon = s.icon;
+          const ahead = it.kind === 'planned';
+          const Icon = ahead ? (it.lane === 'long' ? FilmStrip : DeviceMobile) : s.icon;
           return (
-            <span key={i} className="cal-chip" data-kind={it.kind} style={{ '--ch': brand(it.channel).accent }}>
-              <Icon size={12} weight="bold" style={{ color: s.ink }} />
+            <span key={i} className="cal-chip" data-kind={it.kind} data-plan={it.plan} style={{ '--ch': brand(it.channel).accent }}>
+              <Icon size={12} weight="bold" style={{ color: ahead ? 'inherit' : s.ink }} />
               <b className="tnum">{it.at ? clock.format(new Date(it.at)) : '--:--'}</b>
               <span className="truncate">{oneChannel ? titleOf(it) : brand(it.channel).short}</span>
+              {ahead || it.kind === 'waiting' ? <StepDots steps={it.steps} /> : null}
             </span>
           );
         })}
@@ -65,6 +70,7 @@ export default function VideoCalendar({ slug = null }) {
   const [kind, setKind] = useState('all');
   const [nonce, setNonce] = useState(0);
   const [result, setResult] = useState(null);
+  const [reading, setReading] = useState(null);
 
   const anchor = pickedMonth || today;
   const chosen = pickedDay || today;
@@ -114,6 +120,7 @@ export default function VideoCalendar({ slug = null }) {
 
   return (
     <div className="cal">
+      <ScriptsReady stock={data?.stock} brand={brand} only={channel === 'all' ? null : channel} />
       <div className="cal-bar">
         <h2 className="font-title t-20 font-semibold text-ink min-w-[9.5rem]">{anchor ? fmt(anchor, { month: 'long', year: 'numeric' }) : ' '}</h2>
         <div className="flex items-center gap-1">
@@ -155,11 +162,14 @@ export default function VideoCalendar({ slug = null }) {
         </Card>
       ) : (
         <div className="cal-body">
+          <div className="min-w-0">
           <div className="cal-grid" aria-busy={!data}>
             {WEEKDAYS.map((w) => <span key={w} className="cal-wd">{w}</span>)}
             {data && range ? range.days.map((d) => (
               <Cell key={d} d={d} inMonth={d.startsWith(month)} isToday={d === today} chosen={d === chosen} items={byDay[d] || []} brand={brand} oneChannel={Boolean(slug) || channel !== 'all'} onPick={setDay} />
             )) : [...Array(35)].map((_, i) => <Skeleton key={i} className="cal-skel" />)}
+          </div>
+          <StepKey />
           </div>
           {data && chosen ? (
             <DayAgenda
@@ -167,10 +177,12 @@ export default function VideoCalendar({ slug = null }) {
               items={byDay[chosen] || []}
               brand={brand}
               showChannel={!slug}
+              onRead={setReading}
             />
           ) : <Skeleton className="h-64 rounded-2xl" />}
         </div>
       )}
+      <ScriptDrawer item={reading} sub={reading ? `${brand(reading.channel).name}, ${laneWord(reading)}` : ''} onClose={() => setReading(null)} />
     </div>
   );
 }

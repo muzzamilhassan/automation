@@ -4,12 +4,13 @@
 import Link from 'next/link';
 import { ArrowUpRight, CalendarBlank } from '@phosphor-icons/react';
 import { BrandMark } from '@/components/ui';
+import { StepList } from './StepDots';
 import { stateOf, titleOf, timeWord, laneWord, lengthOf } from './item-state';
 
 const dateTime = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const count = new Intl.NumberFormat();
 
-function Row({ it, brand, showChannel }) {
+function Row({ it, brand, showChannel, onRead }) {
   const b = brand(it.channel);
   const s = stateOf(it);
   const Icon = s.icon;
@@ -40,6 +41,12 @@ function Row({ it, brand, showChannel }) {
           {showChannel ? <BrandMark accent={b.accent} short={b.short} size={16} /> : null}
           <span className="tnum min-w-0">{facts}</span>
         </p>
+        {it.kind === 'planned' || it.kind === 'waiting' ? <StepList steps={it.steps} plan={it.plan} /> : null}
+        {it.stockId ? (
+          <div className="cal-links">
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => onRead(it)}>Read script</button>
+          </div>
+        ) : null}
         {it.url || it.kind === 'waiting' ? (
           <div className="cal-links">
             {it.url ? <a href={it.url} target="_blank" rel="noreferrer">Watch <ArrowUpRight size={13} weight="bold" aria-hidden /></a> : null}
@@ -52,13 +59,15 @@ function Row({ it, brand, showChannel }) {
   );
 }
 
-export default function DayAgenda({ title, items, brand, showChannel }) {
+export default function DayAgenda({ title, items, brand, showChannel, onRead }) {
+  const planned = items.some((it) => it.kind === 'planned');
   return (
     <section className="cal-agenda" aria-live="polite" aria-label={title}>
       <h3 className="font-title t-18 font-semibold text-ink">{title}</h3>
+      {planned ? <p className="t-12 text-muted mt-1">Planned videos can move by a day.</p> : null}
       {items.length ? (
         <ul className="cal-rows">
-          {items.map((it, i) => <Row key={it.videoId || it.scriptId || `${it.channel}-${it.at}-${i}`} it={it} brand={brand} showChannel={showChannel} />)}
+          {items.map((it, i) => <Row key={it.videoId || it.scriptId || `${it.channel}-${it.at}-${i}`} it={it} brand={brand} showChannel={showChannel} onRead={onRead} />)}
         </ul>
       ) : (
         <div className="cal-empty">

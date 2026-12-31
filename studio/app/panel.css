@@ -382,6 +382,46 @@ html:has(.qs-panel) .cal-cell:focus-visible { outline: 3px solid var(--accent); 
 .cal-row[data-kind="free"] .cal-state { padding-left: 0; }
 .cal-empty { display: grid; justify-items: center; gap: 8px; padding: 34px 0 26px; color: var(--faint); }
 
+.cal-chip[data-kind="planned"] { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ch) 42%, var(--line)); color: var(--muted); }
+.cal-chip[data-plan="none"] { box-shadow: inset 0 0 0 1px var(--warn); }
+.cal-chip:has(.step-dots) { flex-wrap: wrap; row-gap: 1px; padding-bottom: 5px; }
+.cal-chip:has(.step-dots) .truncate { flex: 1 1 0; }
+.cal-chip .step-dots { flex: 1 0 100%; gap: 4px; padding-left: 17px; }
+.cal-dots i[data-kind="planned"] { opacity: 0.45; }
+.step-dots { display: inline-flex; gap: 2.5px; flex: none; }
+.step-dots i, .step-key i, .step-list i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.3px var(--muted); flex: none; }
+i[data-s="done"] { background: var(--ok); box-shadow: none !important; }
+i[data-s="running"] { background: linear-gradient(90deg, var(--info) 50%, transparent 50%); box-shadow: inset 0 0 0 1.3px var(--info) !important; }
+i[data-s="failed"] { background: var(--bad); box-shadow: none !important; border-radius: 1.5px !important; }
+.step-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 11px; font-size: 12.5px; color: var(--muted); }
+.step-key p { display: inline-flex; align-items: center; gap: 7px; }
+.step-list { display: grid; gap: 3px; margin-top: 9px; font-size: 13px; color: var(--muted); }
+.step-list + .cal-links { margin-top: 11px; }
+.step-list li { display: grid; grid-template-columns: 10px 82px 1fr; gap: 7px; align-items: center; }
+.step-list b { font-weight: 500; color: var(--ink); }
+.step-list li[data-s="done"] span { color: var(--ok-ink); }
+.step-list li[data-s="running"] span { color: var(--info-ink); }
+.step-list li[data-s="failed"] span { color: var(--bad-ink); }
+.step-list li[data-bad] span { color: var(--warn-ink); }
+.ready { margin-bottom: 22px; }
+.ready ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; margin-top: 9px; overflow: hidden; background: var(--line); border: 1px solid var(--line); border-radius: 14px; }
+.ready li { padding: 12px 14px 13px; background: var(--surface); font-size: 13px; color: var(--muted); }
+.ready h4 { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.ready h4::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: var(--ch); flex: none; }
+.ready li p { display: flex; align-items: center; gap: 5px; line-height: 1.55; }
+.ready li b { font-weight: 600; color: var(--ink); }
+.ready li:only-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; }
+.ready li:only-child h4 { margin-bottom: 0; }
+.ready li p[data-low], .ready li p[data-low] b { color: var(--warn-ink); }
+.script-text { display: grid; gap: 14px; max-width: 66ch; font-size: 16px; line-height: 1.7; color: var(--ink); }
+.script-text h3 { margin: 8px 0 3px; font-size: 17px; font-weight: 600; }
+.script-text[dir="rtl"] { margin-left: auto; font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif; font-size: 18px; line-height: 2.4; }
+.script-sources { margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+.script-sources ul { display: grid; gap: 6px; margin-top: 8px; }
+.script-sources a { color: var(--accent); overflow-wrap: anywhere; }
+.script-sources a svg { display: inline; }
+.script-sources a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
 .plat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 26px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
 .plat li { padding: 15px 17px 17px; border-left: 1px solid var(--line); min-width: 0; color: var(--faint); }
 .plat li:first-child { border-left: 0; }
@@ -405,6 +445,8 @@ html:has(.qs-panel) .cal-cell:focus-visible { outline: 3px solid var(--accent); 
   .plat li { border-left: 0; background: var(--surface); }
 }
 @media (max-width: 767px) {
+  .cal { display: flex; flex-direction: column; }
+  .ready { order: 9; margin: 22px 0 0; }
   .cal-kinds { margin-left: 0; }
   .cal-kinds, .cal-channels { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 2rem); margin-inline: -1rem; padding-inline: 1rem; scrollbar-width: none; }
   .cal-kinds button, .cal-channels button { flex: none; min-height: 44px; }
