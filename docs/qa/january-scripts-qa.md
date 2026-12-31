@@ -4,7 +4,7 @@ Spec: docs/superpowers/specs/2027-01-01-january-scripts.md
 
 | # | Spec | Check | Expected | Result |
 |---|---|---|---|---|
-| 1 | JS1 | `yt-mcp/script-stock/index.json` after the last script | Every January slot of the four channels has a script | OPEN |
+| 1 | JS1 | `yt-mcp/script-stock/index.json` after the last script | Every January slot of the four channels has a script | PASS 1 Jan: the live calendar shows a ready script on every open January slot of the four channels |
 | 2 | JS3 to JS5 | `node --test tests/script-retention.test.mjs` | All pass | PASS 1 Jan |
 | 3 | JS2 | The sums in every new Investor's Compass script are worked out again by a script | All right | PASS 1 Jan |
 | 4 | | The 20 new Investor's Compass Shorts, drawn small, one picture per scene | Nothing overlaps, numbers match the voice | PASS 1 Jan; the Coca-Cola scene compared dollars with "times", changed |
