@@ -38,7 +38,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           AI_ONLY_PROVIDERS: ${{ inputs.provider == 'story-plan-preview-cloudflare' && 'cloudflare' || 'groq,gemini' }}
-        run: node scripts/story-plan-preview.mjs longvideo/diagram-demo/ytbot-who-pays.script.json --slug yt-bot --out story-plan-preview.json
+        run: node scripts/story-plan-preview.mjs channels/yt-bot/samples/who-pays.script.json --slug yt-bot --out story-plan-preview.json
       - if: ${{ always() && startsWith(inputs.provider, 'story-plan-preview') }}
         uses: actions/upload-artifact@v4
         with:

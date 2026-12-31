@@ -4,6 +4,7 @@
 // (the API cannot). QA: docs/qa/channel-branding-qa.md
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { isKitFile } from '../lib/channel-files.mjs';
 
 /** YouTube keyword string: phrases with spaces go in quotes. */
 export const keywordString = (list) => list.map((k) => (/\s/.test(k) ? `"${k}"` : k)).join(' ');
@@ -31,7 +32,7 @@ export function planRemoval({ kit, channel }) {
 }
 
 async function main([file, flag]) {
-  if (!/^yt-brands\/kits\/[a-z0-9-]+\.json$/.test(file || '')) throw new Error('usage: set-channel-branding.mjs yt-brands/kits/<name>.json [--apply]');
+  if (!isKitFile(file)) throw new Error('usage: set-channel-branding.mjs <yt-brands/kits/name.json or channels/slug/branding/name.json> [--apply]');
   const kit = JSON.parse(fs.readFileSync(file, 'utf8'));
   const { google } = await import('googleapis');
   const raw = process.env[`YT_TOKEN_${kit.slug.toUpperCase().replace(/-/g, '_')}`];

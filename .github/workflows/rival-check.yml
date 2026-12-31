@@ -37,7 +37,8 @@ jobs:
         run: node scripts/rival-check.mjs rivals-seen.json
       - name: 💾 Keep the topics for the video lanes
         run: |
-          git add yt-brands/topic-research.json 2>/dev/null || true
+          node scripts/channel-cards.mjs || true # each channel's folder shows its settings of today
+          git add yt-brands/topic-research.json channels/*/channel.json 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

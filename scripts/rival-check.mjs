@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { google } from 'googleapis';
 import { breakouts, report, seconds } from '../lib/rivals.mjs';
 import { wideSearch } from '../lib/wide-search.mjs';
+import { allRivals } from '../lib/channel-files.mjs';
 import { searchedToday, storeHits } from '../lib/topic-pick.mjs';
 
 const raw = process.env.RIVALS_TOKEN;
@@ -25,7 +26,7 @@ async function read(handle) {
 }
 const again = searchedToday(); // a second run on one day must not use up the 100 searches all channels share
 if (again) console.log('YouTube was already searched in the last 18 hours: only the rivals are read');
-const { channels, searchNot } = JSON.parse(fs.readFileSync('yt-brands/rivals.json', 'utf8'));
+const { channels, searchNot } = allRivals();
 let good = 0;
 const groups = await Promise.all(channels.map(async (g) => {
   const hits = [], failed = [];

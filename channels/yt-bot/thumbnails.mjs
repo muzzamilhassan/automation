@@ -2,7 +2,7 @@
 // (*blue* or !red!) over a small diagram. What a diagram says comes from that video's own script. No people, no animals.
 // kind: hub  { in, box: { name, logo?, rows?: [text, 'hot'|'bad'?][], tools? }, out: 1-3 items, tag }
 //       path { items: 3-5, loop?: { from, to, label }, tags }      versus { a, b, tag }      bars { bars: [number, label][], note, tags, text }
-import { SMALL_WORDS } from './word-pictures.mjs';
+import { SMALL_WORDS } from '../../lib/word-pictures.mjs';
 
 const it = (icon, label, tone) => ({ icon, label, ...(tone ? { tone } : {}) });
 export const SIMPLE_THUMBS = Object.freeze({

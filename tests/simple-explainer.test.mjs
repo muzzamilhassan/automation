@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { googleNarration, groupParts, letters, matchWords } from '../lib/google-voice.mjs';
 import { askScenes, chipsFor, coverAll, headOk, isSpoken, leadIn, numbersIn, planReport, readScenes, ruleScene, SIMPLE_ICONS, timeScenes, withHeads, writtenScenes } from '../lib/simple-plan.mjs';
-import { SIMPLE_THUMBS, THUMB_TOOLS, headFor, thumbFor } from '../lib/simple-thumbs.mjs';
-import { SIMPLE_SHORTS } from '../lib/simple-short-bank.mjs';
+import { SIMPLE_THUMBS, THUMB_TOOLS, headFor, thumbFor } from '../channels/yt-bot/thumbnails.mjs';
+import { SIMPLE_SHORTS } from '../channels/yt-bot/scripts/shorts.mjs';
 import { SIMPLE_NOTES, isSimpleShort, nextSimpleShort, readSimpleShort, simpleShortMeta, simpleShortProblems, simpleShortSays, simpleShortScript } from '../lib/simple-short.mjs';
 import { measureEnglish } from '../lib/plain-english.mjs';
 
@@ -84,7 +84,7 @@ test('SE6: the letters of script and voice', () => {
 const iconsOf = (o) => [...JSON.stringify(o).matchAll(/"(?:icon|logo)":"([^"]+)"/g)].map((m) => m[1]);
 const haveIcon = (n) => THUMB_TOOLS.includes(n) ? fs.existsSync(`explainer/public/tools/${n}.svg`) : ['explainer/remotion/word-icons.json', 'explainer/remotion/simple/thumb-icons.json'].some((f) => JSON.parse(fs.readFileSync(f, 'utf8'))[n]);
 test('SE10: every finished video has its own thumbnail diagram, with icons that exist and one coloured part in the headline', async () => {
-  const { SIMPLE_LONG_BANK } = await import('../lib/simple-long-bank.mjs');
+  const { SIMPLE_LONG_BANK } = await import('../channels/yt-bot/scripts/long.mjs');
   for (const { title } of [...SIMPLE_LONG_BANK, ...SIMPLE_SHORTS]) { const x = SIMPLE_THUMBS[title]; assert.ok(x, title); assert.equal((x.head.match(/\*[^*]+\*|![^!]+!/g) || []).length, 1, title); assert.ok(x.head.length <= 34, x.head); for (const n of iconsOf(x)) assert.ok(haveIcon(n), `${title}: ${n}`); }
   assert.equal(new Set(Object.values(SIMPLE_THUMBS).map((x) => JSON.stringify(x))).size, SIMPLE_LONG_BANK.length + SIMPLE_SHORTS.length);
 });
@@ -130,7 +130,7 @@ test('SE7: hard sentences are made simple even without a warning', async () => {
   assert.deepEqual(report.warnings, []); await run(false); assert.equal(calls, 0); await run(true); assert.equal(calls, 1);
 });
 test('SE7c: the finished long videos are whole, easy and used once', async () => {
-  const { SIMPLE_LONG_BANK } = await import('../lib/simple-long-bank.mjs'); const { finishedPackaging, finishedScript, nextFinished } = await import('../lib/quiet-bank.mjs');
+  const { SIMPLE_LONG_BANK } = await import('../channels/yt-bot/scripts/long.mjs'); const { finishedPackaging, finishedScript, nextFinished } = await import('../lib/quiet-bank.mjs');
   for (const b of SIMPLE_LONG_BANK) {
     const s = finishedScript(b).script; assert.equal(s.chapters.length, 7, b.title); assert.ok(b.title.length <= 60 && b.sources.length >= 3 && b.sources.every((u) => u.startsWith('https://')));
     for (const c of s.chapters) { const n = c.text.split(/\s+/).length; assert.ok(n >= 155 && n <= 195, `${b.title}, ${c.title}: ${n} words`); assert.ok(c.title.length <= 40); }
@@ -164,7 +164,7 @@ test('SE4b: written scenes are used without the AI, and a fault in them is found
   assert.equal(asked, 1); assert.equal(got[0].length, 2); assert.equal(got[1].length, 1);
 });
 test('SE4b: every finished long video brings its own pictures, each sentence covered, nothing still for long', async () => {
-  const { SIMPLE_LONG_BANK, finishedScenes } = await import('../lib/simple-long-bank.mjs'); const { diagramSkeleton } = await import('../lib/diagram-plan.mjs'); const { finishedScript } = await import('../lib/quiet-bank.mjs');
+  const { SIMPLE_LONG_BANK, finishedScenes } = await import('../channels/yt-bot/scripts/long.mjs'); const { diagramSkeleton } = await import('../lib/diagram-plan.mjs'); const { finishedScript } = await import('../lib/quiet-bank.mjs');
   for (const b of SIMPLE_LONG_BANK) {
     const parts = diagramSkeleton(JSON.parse(JSON.stringify(finishedScript(b).script))).map((p) => ({ key: p.key, title: p.title, says: p.sentences }));
     const log = []; const ready = finishedScenes(parts, (m) => log.push(m)); assert.deepEqual(log, []); assert.equal(ready.length, 9); assert.ok(ready.every(Boolean), b.title);

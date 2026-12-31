@@ -141,7 +141,7 @@ if (pres.style === 'compass') { // the thumbnail, and one finished Short in the 
 }
 if (pres.style === 'simple') { // the thumbnail, and one finished Short in the same look
   const { renderSimpleShort, renderSimpleThumb } = await import('../lib/simple-render.mjs');
-  const { SIMPLE_SHORTS } = await import('../lib/simple-short-bank.mjs');
+  const { SIMPLE_SHORTS } = await import('../channels/yt-bot/scripts/shorts.mjs');
   const { simpleShortScript } = await import('../lib/simple-short.mjs');
   fs.writeFileSync(path.join(workDir, 'thumb.jpg'), await renderSimpleThumb(script.title));
   const dir = path.join(workDir, 'short');

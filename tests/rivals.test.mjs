@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import { allRivals } from '../lib/channel-files.mjs';
 import { against, seconds, breakouts, report, widest, worthLooking } from '../lib/rivals.mjs';
 const now = Date.parse('2026-12-29T00:00:00Z');
 const v = (id, views, days, secs = 600) => ({ id, title: `T ${id}`, views, secs, at: now - days * 864e5 });
@@ -65,7 +65,7 @@ test('RC10: strongest first, one per channel, 5 at most, own part of the report'
   assert.match(md, /From all of YouTube/); assert.equal((md.match(/v=w7/g) || []).length, 1); assert.match(md, /did not work: 1/);
 });
 test('the rival list is well formed', () => {
-  const r = JSON.parse(fs.readFileSync('yt-brands/rivals.json', 'utf8'));
+  const r = allRivals();
   assert.ok(new RegExp(r.searchNot, 'iu').test('GTA 6'));
   assert.ok(r.channels.flatMap((c) => c.search.words).length <= 30, 'searches are limited to 100 a day');
   for (const c of r.channels) { assert.ok(c.label); assert.ok(c.search.words.length); assert.ok(new RegExp(c.search.title, 'iu')); assert.match(c.search.lang + c.search.region, /^[a-z]{2}[A-Z]{2}$/); assert.ok(c.rivals.length >= 3); assert.equal(new Set(c.rivals).size, c.rivals.length); for (const h of c.rivals) assert.match(h, /^(@[\w.-]+|UC[\w-]{22})$/); }

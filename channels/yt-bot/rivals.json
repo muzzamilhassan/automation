@@ -1,0 +1,23 @@
+{
+  "label": "Behind The AI Bill",
+  "slug": "yt-bot",
+  "topicsFrom": "bank",
+  "rivals": [
+    "@MachineRoomDev",
+    "@ColdFusion",
+    "@Fireship",
+    "@ByteByteGo",
+    "@aiexplained-official",
+    "@theAIsearch"
+  ],
+  "search": {
+    "words": [
+      "AI cost explained tokens",
+      "how AI works explained simply",
+      "AI agents explained"
+    ],
+    "lang": "en",
+    "region": "US",
+    "title": "\\bai\\b|artificial|gpt|claude|gemini|llm|token|agent|model|machine learning|\\brag\\b"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "note": "A copy to read. Change settings in the admin panel; scripts/channel-cards.mjs writes this file.",
+  "slug": "yt-bot",
+  "label": "Behind The AI Bill",
+  "channelId": "UCfrULBCMcy7Ovmsd4c-p4WQ",
+  "niche": "AI & future tech",
+  "style": "tech",
+  "accent": "#38BDF8",
+  "slots": [
+    "16:35"
+  ],
+  "docDay": "Thu",
+  "autopilot": true,
+  "active": true,
+  "tokenSecret": "YT_TOKEN_YT_BOT",
+  "docDays": [
+    "Thu"
+  ],
+  "shortDays": [
+    "Fri",
+    "Sat",
+    "Sun"
+  ],
+  "shortsSource": "generated",
+  "kit": {
+    "audience": "curious adults who use AI tools and want to know who pays for them",
+    "tagline": "Who really pays for AI?",
+    "eyebrow": "AI MONEY // BEHIND THE AI BILL",
+    "niches": [
+      "ai money and business",
+      "who pays for ai",
+      "rise and fall of ai companies",
+      "ai jobs and layoffs",
+      "chips and data centers"
+    ],
+    "tags": [
+      "ai money",
+      "ai business",
+      "ai bubble",
+      "who pays for ai",
+      "ai companies",
+      "openai business",
+      "nvidia explained",
+      "data centers",
+      "ai jobs",
+      "ai economy",
+      "big tech",
+      "tech business",
+      "ai documentary",
+      "ai industry",
+      "business explained"
+    ],
+    "description": "The money behind artificial intelligence, explained simply. Who pays for AI, who profits, and what happens when the bill arrives. We follow the deals, the data centers, the rises and the collapses with clear animated diagrams and real sources. New video every Thursday. Education only, not financial advice. Made with the help of AI tools.\n",
+    "templateId": "simple-explainer",
+    "templateVersion": "1.0.0",
+    "gateCron": "0 5 * * *",
+    "longSlot": "17:00",
+    "autoApproveHours": "now",
+    "voiceProfile": {
+      "mood": "warm",
+      "human": false,
+      "speed": 1.1
+    }
+  }
+}

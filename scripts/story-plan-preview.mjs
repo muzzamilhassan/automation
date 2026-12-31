@@ -15,7 +15,7 @@ import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
-const scriptFile = args.find((a, i) => !a.startsWith('--') && !String(args[i - 1] || '').startsWith('--')) || 'longvideo/diagram-demo/ytbot-who-pays.script.json';
+const scriptFile = args.find((a, i) => !a.startsWith('--') && !String(args[i - 1] || '').startsWith('--')) || 'channels/yt-bot/samples/who-pays.script.json';
 const slug = opt('slug', 'yt-bot');
 const out = opt('out', 'story-plan-preview.json');
 

@@ -37,7 +37,7 @@ import { isQuietTemplate, quietPhotoTitle, quietThumbText } from './lib/quiet-pl
 import { keepToFacts, quietWrite } from './lib/quiet-write.mjs';
 import { isSimpleTemplate } from './lib/simple-plan.mjs';
 import { simpleWrite } from './lib/simple-write.mjs';
-import { SIMPLE_LONG_BANK } from './lib/simple-long-bank.mjs';
+import { SIMPLE_LONG_BANK } from './channels/yt-bot/scripts/long.mjs';
 import { isPageTemplate } from './lib/page-plan.mjs';
 import { PAGE_LONG_BANK } from './lib/page-long-bank.mjs';
 import { pageWrite } from './lib/page-write.mjs';

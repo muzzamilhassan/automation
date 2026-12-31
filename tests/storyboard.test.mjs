@@ -20,7 +20,7 @@ import {
 const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
 const json = (rel) => JSON.parse(read(rel));
 const roundTrip = (x) => JSON.parse(JSON.stringify(x));
-const YTBOT = json('../longvideo/diagram-demo/ytbot-who-pays.script.json');
+const YTBOT = json('../channels/yt-bot/samples/who-pays.script.json');
 const MR = json('../longvideo/diagram-demo/mr-silent-money-leaks.script.json');
 const QQ = json('./fixtures/qq-quote-only-script.json');
 const short = (s, n = 2) => ({ ...s, chapters: s.chapters.slice(0, n) });

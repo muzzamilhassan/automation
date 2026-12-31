@@ -48,5 +48,7 @@ The FullStack Agent OS pipeline is installed in `.agents/skills/` + `.claude/ski
 
 ### Where things live
 
+- One folder per channel: `channels/<slug>/` (first: `channels/yt-bot/`, see its README). Channels without a folder still use the shared places.
+
 - OS repo (upstream): `github.com/muzzamilhassan/fullstack-agent-os` — update = `git pull` there, re-run `install/install.sh` here.
 - Quality gate: `pnpm verify` pattern applies to the `studio/` workspace.

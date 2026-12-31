@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadEnv } from '../lib/env.mjs';
 import { renderSimpleEpisode, renderSimpleShort, renderSimpleThumb } from '../lib/simple-render.mjs';
-import { SIMPLE_SHORTS } from '../lib/simple-short-bank.mjs';
+import { SIMPLE_SHORTS } from '../channels/yt-bot/scripts/shorts.mjs';
 import { simpleShortScript } from '../lib/simple-short.mjs';
 
 loadEnv();

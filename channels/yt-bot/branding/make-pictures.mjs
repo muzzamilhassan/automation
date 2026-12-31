@@ -6,15 +6,15 @@
 // the text inside the centre safe area (1235x338 at 2048 wide = 1544x423 at 2560),
 // profile picture drawn circle-safe, watermark square and under 1 MB.
 //
-// Usage: node scripts/make-ytbot-branding.mjs <output-folder>
+// Usage: node channels/yt-bot/branding/make-pictures.mjs <output-folder>
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 
 const OUT = process.argv[2];
-if (!OUT) { console.error('usage: node scripts/make-ytbot-branding.mjs <output-folder>'); process.exit(1); }
+if (!OUT) { console.error('usage: node channels/yt-bot/branding/make-pictures.mjs <output-folder>'); process.exit(1); }
 fs.mkdirSync(OUT, { recursive: true });
-const ROOT = path.resolve(import.meta.dirname, '..');
+const ROOT = path.resolve(import.meta.dirname, '../../..');
 const font = (f) => `data:font/ttf;base64,${fs.readFileSync(path.join(ROOT, 'image-tools', 'fonts', f)).toString('base64')}`;
 const C = { bg: '#0A1120', line: '#1B2A44', paper: '#F3F0E6', ink: '#0B1220', blue: '#38BDF8', mute: '#8FA3C2' };
 
