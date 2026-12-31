@@ -29,4 +29,4 @@ else if (what === 'long') {
   const { isDiagramPlanReply } = await import('../lib/diagram-episode.mjs');
   const call = process.argv.includes('--no-ai') ? null : async (prompt) => { const r = await callScriptBrain({ slug: 'yt-bot', jobId: 'simple-try', prompt, isValidJson: isDiagramPlanReply, maxAttempts: 2, suffix: '\nReply with the raw JSON object ONLY.' }); return r.ok ? r.parsed : null; };
   console.log(await renderSimpleEpisode({ kit, script: JSON.parse(fs.readFileSync(a, 'utf8')), workDir: b, call, frames, google, gapMs: 1500 }).then((r) => r.final || r.total));
-} else if (what === 'thumbs') { fs.mkdirSync(a, { recursive: true }); for (const [i, s] of SIMPLE_SHORTS.entries()) if (i < 12) fs.writeFileSync(path.join(a, `${i}.jpg`), await renderSimpleThumb(s.title, { text: s.thumb || '' })); }
+} else if (what === 'thumbs') { fs.mkdirSync(a, { recursive: true }); for (const [i, s] of SIMPLE_SHORTS.entries()) if (i < 12) fs.writeFileSync(path.join(a, `${i}.jpg`), await renderSimpleThumb(s.title)); }

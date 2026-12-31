@@ -414,10 +414,10 @@ export async function renderYouTubeThumbnail(headline, cleanFrameFile, opts = {}
     return renderSpeechThumb(headline, cleanFrameFile, { label: opts.label || '' });
   }
   if (opts.thumbDesign && opts.thumbDesign.layout === 'urdu') return (await import('./lib/urdu-render.mjs')).renderUrduThumb(headline); // UP9; no other look can write Urdu
-  if (opts.thumbDesign && opts.thumbDesign.layout === 'simple') { // SE10: big words and one icon on the light page; no photo
+  if (opts.thumbDesign && opts.thumbDesign.layout === 'simple') { // SE10: the topic in big words under four AI tool icons; no photo
     try {
       const { renderSimpleThumb } = await import('./lib/simple-render.mjs');
-      return await renderSimpleThumb(headline, { text: opts.text || '' });
+      return await renderSimpleThumb(headline);
     } catch (e) { console.log(`      [thumb] simple layout failed (${String(e.message).slice(0, 80)}) — left-stack instead`); opts = { ...opts, thumbDesign: { ...opts.thumbDesign, layout: 'left-stack', accent_word: 'last', scrim_tint: '#0F172A' } }; }
   }
   if (opts.thumbDesign && opts.thumbDesign.layout === 'page') { // MP6: plain words, boxed words, one photo from the video itself
@@ -1565,7 +1565,7 @@ async function renderSimpleScriptShort(page, brand, script, opts) {
   const r = await renderSimpleShort({ kit: brand, script, pres: docPresentation(meta, brand), call, workDir });
   const buffer = fs.readFileSync(r.file);
   const thumbs = [];
-  try { thumbs.push(await renderSimpleThumb(script.thumbHeadline, { text: script.thumbText || '' })); } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }
+  try { thumbs.push(await renderSimpleThumb(script.thumbHeadline)); } catch (e) { console.log(`      [YT Script] Thumbnail skipped (${String(e.message).slice(0, 80)})`); }
   if (opts.keepDir) console.log(`      (kept: ${workDir})`); else fs.rmSync(workDir, { recursive: true, force: true });
   console.log(`      ✓ Simple Short rendered (${Math.round(buffer.length / 1024)} KB, ${r.total.toFixed(1)}s)`);
   return { buffer, thumb: thumbs[0] || null, thumbs, meta: buildScriptMeta(page, script), duration: r.total, thumbDesigns: null };

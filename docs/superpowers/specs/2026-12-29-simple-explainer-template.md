@@ -18,6 +18,6 @@ channel". The two approved samples are the reference. First channel: Behind The 
 - **SE8** WHERE `short_presentation.style` is `simple` and Shorts are "Made fresh each day", each Short SHALL be its own upright video, 40 to 100 seconds, with small label, serif headline, one growing picture and the spoken words under it.
 - **SE8b** IF whole sentences are spoken in a Short before its picture has anything to show, and that would leave the card empty for more than 1.6 seconds, THEN the card SHALL show those sentences word by word under the same headline until the sentence that names the first thing (owner request 30 Dec 2026).
 - **SE9** The finished Shorts in `lib/simple-short-bank.mjs` SHALL be used first, each once. After them the AI writes one from a checked fact note, and the code SHALL refuse any number or name that is not in the note.
-- **SE10** The thumbnail SHALL have the same light look: two to five big words and one clear icon picture, readable at phone size.
+- **SE10** (owner, 31 Dec: choice 6) The thumbnail SHALL show a row of four AI tool icons on a light page and, under them, words that say the topic (the finished video's own words, or the title), the last line in a box, readable at phone size. It SHALL show no people and no animals. IF the title names a tool, THEN that tool SHALL come first.
 - **SE11** No music: this channel is voice only (owner, 15 Dec).
 - **SE12** All other templates SHALL work exactly as before.

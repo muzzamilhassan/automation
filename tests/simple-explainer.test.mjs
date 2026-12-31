@@ -1,6 +1,7 @@
 // docs/superpowers/specs/2026-12-29-simple-explainer-template.md
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { googleNarration, groupParts, letters, matchWords } from '../lib/google-voice.mjs';
 import { askScenes, chipsFor, coverAll, headOk, isSpoken, leadIn, numbersIn, planReport, readScenes, ruleScene, SIMPLE_ICONS, thumbFor, timeScenes, withHeads, writtenScenes } from '../lib/simple-plan.mjs';
 import { SIMPLE_SHORTS } from '../lib/simple-short-bank.mjs';
@@ -79,7 +80,11 @@ test('SE6: the letters of script and voice', () => {
   const m = matchWords(['It', 'costs', 'forty', 'dollars', 'today.'], heard); assert.equal(m.wrong, 0); assert.equal(m.words[4].s, 1.8); assert.ok(m.words[3].s > m.words[2].s);
   assert.ok(matchWords('a completely different sentence was spoken'.split(' '), heard).wrong > 0.5);
 });
-test('SE10: the thumbnail has two to five big words and an icon', () => { for (const s of SIMPLE_SHORTS) { const x = thumbFor(s.title); assert.ok(x.rows.length >= 1 && x.rows.length <= 4 && SIMPLE_ICONS.includes(x.icon) && x.badge, s.title); assert.ok(x.rows.map((r) => r.text).join(' ').split(' ').length <= 5); } });
+test('SE10: the thumbnail says the topic, in two or three lines under four different AI tools', () => {
+  for (const s of SIMPLE_SHORTS) { const x = thumbFor(s.title); assert.equal(x.lines.join(' '), s.title); assert.ok(x.lines.length >= 2 && x.lines.length <= 3, s.title); assert.equal(new Set(x.tools).size, 4); for (const k of x.tools) assert.ok(fs.existsSync(`explainer/public/tools/${k}.svg`), k); }
+  assert.equal(thumbFor('Why Claude Is Slow Today').tools[0], 'claude'); assert.equal(thumbFor('Why AI Costs So Much').tone, 'red');
+  assert.deepEqual(thumbFor('Tokens').lines, ['Tokens']); assert.ok(new Set(SIMPLE_SHORTS.map((s) => thumbFor(s.title).tools.join())).size >= 3);
+});
 
 test('SE5: a long video is read in a few takes, never cutting a chapter', () => {
   const parts = [60, 190, 190, 185, 200, 190, 190, 60].map((n) => ({ says: [Array(n).fill('word').join(' ')] }));
@@ -160,10 +165,9 @@ test('SE4b: every finished long video brings its own pictures, each sentence cov
     const other = parts.map((p, i) => (i === 3 ? { ...p, says: [...p.says.slice(0, -1), 'A new sentence.'] } : p)); assert.equal(finishedScenes(other)[3], null); assert.ok(finishedScenes(other)[2]);
   }
 });
-test('SE10: a finished long video brings its own thumbnail words and icon', async () => {
+test('SE10: a finished long video brings its own thumbnail words', async () => {
   const { SIMPLE_LONG_BANK } = await import('../lib/simple-long-bank.mjs');
-  for (const b of SIMPLE_LONG_BANK) { const t = thumbFor(b.title, b.thumb, b.thumbIcon); assert.equal(t.icon, b.thumbIcon, b.title); assert.equal(t.rows.map((r) => r.text).join(' ').toLowerCase(), b.thumb.toLowerCase()); assert.ok(t.rows.length <= 3); }
-  assert.equal(thumbFor('Why AI Is Free', 'Not Free', 'no-such-icon').icon, thumbFor('Why AI Is Free', 'Not Free').icon);
+  for (const b of SIMPLE_LONG_BANK) { const x = thumbFor(b.title, b.thumb); assert.equal(x.lines.length, 2, b.title); assert.match(x.lines.join(' '), /\bAI\b/); }
 });
 test('SE8b: no finished Short shows an empty card while whole sentences are spoken', () => {
   for (const s of SIMPLE_SHORTS) {

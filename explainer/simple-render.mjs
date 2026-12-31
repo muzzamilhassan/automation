@@ -13,6 +13,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'simple-bundle-'));
 try {
   fs.mkdirSync(path.join(tmp, 'public', 'fonts'), { recursive: true }); // only the fonts: public/ also holds other videos' files
   for (const f of ['EBGaramond.ttf', 'EBGaramond-Italic.ttf', 'Inter.ttf', 'jetbrains-mono.ttf']) fs.copyFileSync(path.join(here, 'public', 'fonts', f), path.join(tmp, 'public', 'fonts', f));
+  if (job.id === 'SimpleThumb') { fs.copyFileSync(path.join(here, 'public', 'fonts', 'archivo-black.ttf'), path.join(tmp, 'public', 'fonts', 'archivo-black.ttf')); fs.cpSync(path.join(here, 'public', 'tools'), path.join(tmp, 'public', 'tools'), { recursive: true }); }
   const serveUrl = await bundle({ entryPoint: path.join(here, 'remotion', 'simple', 'index.tsx'), publicDir: path.join(tmp, 'public'), outDir: path.join(tmp, 'out') });
   const base = { serveUrl, inputProps: job.props, timeoutInMilliseconds: 120000, logLevel: 'error' };
   const composition = await selectComposition({ ...base, id: job.id });
