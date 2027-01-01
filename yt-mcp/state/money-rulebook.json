@@ -1,5 +1,5 @@
 {
-  "lastRunDate": "2026-10-20",
+  "lastRunDate": "2027-01-01",
   "usedThemes": [
     "5 things rich people never buy",
     "how to automate your first $100k",
@@ -7,9 +7,10 @@
   ],
   "lastVideos": [
     {
-      "videoId": "RQDABYxIFrI",
-      "publishAt": "2027-01-01T00:05:00Z",
-      "title": "Avoid the Loss-Aversion Trap"
+      "videoId": "4qnkR0dBZvo",
+      "publishAt": "2027-01-02T00:05:00Z",
+      "title": "Pay This Person First",
+      "text": "Your next paycheck is coming.\n\nDo you know who gets paid first?\n\nFor most of us, it goes like this.\n\nThe bills, then the fun, and then we save what is left.\n\nAnd what is left?\n\nUsually nothing.\n\nSo change one thing: the order.\n\nOn payday, move $25 to savings before anything else.\n\nThen pay the bills.\n\nThen have your fun, and don't feel bad about it.\n\n$25 a week does not sound like much.\n\nBut in one year, that is $1,300.\n\nSame job, same paycheck.\n\nYou only changed who gets paid first.\n\nSo who is first at your house: the bills, the fun, or you?"
     }
   ],
   "imageDate": "2026-10-18",
@@ -56,12 +57,13 @@
     "A Passive Income Mindset That Separates The Rich From The Poor | Money Mindset & Wealth Building",
     "Garba ka rhythm. Paiso ka bhi 💃 | #NavratriSpecial | #YourFinanceFix with #airpaymoney",
     "I Went Back to My Mother’s Halloween Rules at 52 — And Spent Under $20",
-    "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed"
+    "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed",
+    "page:when buy now pay later adds up"
   ],
   "todayTopics": [
     {
-      "at": "2026-10-20",
-      "topic": "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed"
+      "at": "2027-01-01",
+      "topic": "page:when buy now pay later adds up"
     }
   ],
   "titleHistory": [
@@ -293,6 +295,11 @@
       "t": "Avoid the Loss-Aversion Trap",
       "at": "2027-01-01T00:05:00Z",
       "v": "RQDABYxIFrI"
+    },
+    {
+      "t": "Pay This Person First",
+      "at": "2027-01-02T00:05:00Z",
+      "v": "4qnkR0dBZvo"
     }
   ],
   "cooldownSeeds": [
@@ -360,13 +367,13 @@
   },
   "clipLastPostDate": "2026-12-31",
   "uploadsToday": {
-    "date": "2026-12-30",
-    "count": 2
+    "date": "2026-12-31",
+    "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-31T03:37:07.356Z"
+    "checkedAt": "2027-01-01T03:37:15.565Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
