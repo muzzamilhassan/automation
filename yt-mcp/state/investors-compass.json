@@ -1,5 +1,5 @@
 {
-  "lastRunDate": "2026-12-31",
+  "lastRunDate": "2027-01-01",
   "usedThemes": [
     "how the rich buy the crash",
     "the 90-year rule that beats day trading",
@@ -7,10 +7,10 @@
   ],
   "lastVideos": [
     {
-      "videoId": "ClnsbNxqIpw",
-      "publishAt": "2026-12-31T23:35:00Z",
-      "title": "Twice as Good Became 140 Times as Much",
-      "text": "One investment grew 10.4% a year, and the other grew 19.9%.\n\nSo the second one made about twice as much, right?\n\nAfter one year, it looks that way.\n\n$100 is $110 on one side, and $120 on the other.\n\nBut these are real numbers, and they ran for 60 years, until the end of 2024.\n\nThe big American stock market turned $100 into about $39,000.\n\nAnd one company, Berkshire Hathaway, turned it into about $5.5 million.\n\nThat is not twice as much, it is 140 times as much.\n\nNobody promises you the next one.\n\nBut a small difference every year becomes a giant one, with enough time.\n\nSo when you hear two yearly numbers, ask: for how long?"
+      "videoId": "aE3AZlsLF3s",
+      "publishAt": "2027-01-01T23:35:00Z",
+      "title": "How a Bank Died Between Wednesday and Friday",
+      "text": "How can a big bank be open on Wednesday and gone on Friday?\n\nOn March 8, 2023, Silicon Valley Bank said it needed new money.\n\nThe next day, its customers took out more than $40 billion.\n\nThe bank expected $100 billion more to leave on Friday.\n\nTogether, that was about 85% of all the money people kept there.\n\nIn 2008, another big bank lost $19 billion in 16 days.\n\nThis one lost more than twice that in a single day.\n\nThe fear moved through social media.\n\nAnd a bank does not keep your money in a drawer, because most of it is lent or invested.\n\nSo a bank lives on trust.\n\nSo could your trust be there on Wednesday, and gone on Friday?"
     }
   ],
   "imageDate": "2026-10-17",
@@ -60,12 +60,13 @@
     "ยอมตกรถ ดีกว่าติดดอย! ลงทุนสไตล์ VI ในยุคหุ้น AI ยังไงให้รอด? | Money Matters EP.341",
     "How do Strong Process and Risk Management Help to Manage Investments Better Nippon India Mutual Fund",
     "compass:why red days feel bigger",
-    "research:asqFNG6PKnk"
+    "research:asqFNG6PKnk",
+    "compass:the price and the business"
   ],
   "todayTopics": [
     {
-      "at": "2026-12-31",
-      "topic": "research:asqFNG6PKnk"
+      "at": "2027-01-01",
+      "topic": "compass:the price and the business"
     }
   ],
   "titleHistory": [
@@ -280,6 +281,11 @@
       "t": "Twice as Good Became 140 Times as Much",
       "at": "2026-12-31T23:35:00Z",
       "v": "ClnsbNxqIpw"
+    },
+    {
+      "t": "How a Bank Died Between Wednesday and Friday",
+      "at": "2027-01-01T23:35:00Z",
+      "v": "aE3AZlsLF3s"
     }
   ],
   "cooldownSeeds": [
@@ -287,7 +293,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "count": 1
   },
   "usedLongSeeds": [
@@ -374,6 +380,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-31T03:08:19.924Z"
+    "checkedAt": "2027-01-01T01:27:38.871Z"
   }
 }
