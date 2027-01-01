@@ -1,0 +1,41 @@
+name: 🔎 Niche study (reads only)
+
+# Real numbers of channels and searches in a niche. Changes nothing on YouTube and nothing in the repository.
+on:
+  workflow_dispatch:
+    inputs:
+      handles:
+        description: "channels to read, e.g. @a,@b"
+        required: false
+        default: ""
+      words:
+        description: "search words, split by | (each costs 2 of the 100 searches a day; at most 8)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-save googleapis
+      - env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          MASTER_KEY: ${{ secrets.MASTER_KEY }} #120 house rule: travels with the YouTube client secret
+          STUDY_TOKEN: ${{ secrets.YT_TOKEN_MONEY_RULEBOOK }}
+          STUDY_HANDLES: ${{ inputs.handles }}
+          STUDY_WORDS: ${{ inputs.words }}
+        run: node scripts/niche-study.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: niche-study
+          path: niche-study.json
+          retention-days: 14
