@@ -48,6 +48,9 @@ import { nextUrduDoc, tellBankEmpty, urduDocMeta } from './lib/urdu-lane.mjs';
 import { QUIET_BANK, finishedPackaging, finishedScript, nextFinished } from './lib/quiet-bank.mjs';
 import { quietPack, quietSubject, quietTheme } from './lib/quiet-subjects.mjs';
 import { speechLongTheme, speechLongTitle } from './lib/speech-short.mjs';
+import { usedSources } from './lib/used-sources.mjs';
+import { speechPack } from './lib/speech-themes.mjs';
+import { patternTitle, realMinutes } from './lib/speech-titles.mjs';
 import { plainEnglishReport } from './lib/plain-english.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
 // TRANSPARENT chapter lower-third (the old opaque card covered the b-roll
@@ -974,6 +977,8 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
   // assignment on the normal doc day and the APPROVED ROW's template on a
   // resume (same threading as the disclaimers block).
   const thumbDesign = thumbDesignFor(docTemplateId);
+  if (thumbDesign?.layout === 'speech') script.title = realMinutes(script.title, total); // DS19: the real length, never a guess
+  const thumbTitle = (thumbDesign?.layout === 'speech' && DOC_PACKAGING?.thumb_text) || script.title;
   const thumbOpts = { accent: (thumbDesign?.accent) || b.accent, eyebrow: thumbDesign ? (thumbDesign.eyebrow ?? '') : b.eyebrow, thumbDesign, ...(thumbDesign?.layout === 'speech' ? { label: b.label } : {}), ...(['quiet', 'simple', 'page', 'compass'].includes(thumbDesign?.layout) ? { text: quietThumbText(DOC_PACKAGING) } : {}) };
   // TH5 (spec 2026-12-26-thumbnail-and-opening-match.md): a deck's every frame carries words — clean photos instead, when
   // the template asks (thumb_design.photo 'stock'). None found = the frame grab below, as before.
@@ -1000,11 +1005,11 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
     // storybook lane: the episode's OWN portrait photos are clean backgrounds —
     // a mid-video frame grab of a storybook episode IS a text slide (the slide's
     // serif text doubled under the Anton headline). Photos carry no text.
-    thumb = await renderYouTubeThumbnail(script.title, sbPhotos[0], thumbOpts);
+    thumb = await renderYouTubeThumbnail(thumbTitle, sbPhotos[0], thumbOpts);
   } else {
     // b-roll lane (legacy): mid-episode frame grab, unchanged byte-for-byte
     sh(['-y', '-v', 'error', '-ss', String(Math.round(total * 0.35)), '-i', final, '-frames:v', '1', `${work}/frame.jpg`]);
-    thumb = await renderYouTubeThumbnail(script.title, `${work}/frame.jpg`, thumbOpts);
+    thumb = await renderYouTubeThumbnail(thumbTitle, `${work}/frame.jpg`, thumbOpts);
   }
 
   // #106 T5b SEAM 2 (D18/AC-P4-23): WHERE the pipeline's gate enabled picking
@@ -1017,11 +1022,11 @@ async function shipEpisode(script, { yt, auth, intents, longSeed = null, reviewS
     const docThumbs = [thumb].filter(Boolean);
     try {
       if (sbPhotos.length > 1) {
-        for (const p of sbPhotos.slice(1)) docThumbs.push(await renderYouTubeThumbnail(script.title, p, thumbOpts));
+        for (const p of sbPhotos.slice(1)) docThumbs.push(await renderYouTubeThumbnail(thumbTitle, p, thumbOpts));
       } else {
         for (const pct of [0.22, 0.48]) {
           sh(['-y', '-v', 'error', '-ss', String(Math.round(total * pct)), '-i', final, '-frames:v', '1', `${work}/frame-alt.jpg`]);
-          docThumbs.push(await renderYouTubeThumbnail(script.title, `${work}/frame-alt.jpg`, thumbOpts));
+          docThumbs.push(await renderYouTubeThumbnail(thumbTitle, `${work}/frame-alt.jpg`, thumbOpts));
           fs.rmSync(`${work}/frame-alt.jpg`, { force: true });
         }
       }
@@ -1489,7 +1494,7 @@ const finishedBank = isCompassTemplate(docTemplate) ? await compassBank() : isPa
 await resetStations(); // the doc lane starts from a clean strip
 // Topics from research (docs/superpowers/specs/2026-12-30-topics-from-research.md): the day's subject comes from what all of
 // YouTube watches now. No fitting subject, or a script that fails its checks = the channel's own way below, as before.
-const { fromResearch, longTheme, researchTopic, seedOf, usedFinds } = await import('./lib/topic-pick.mjs');
+const { fromResearch, longTheme, researchTopic, seedOf, titlesInTurn, usedFinds } = await import('./lib/topic-pick.mjs');
 const docLook = isSpeechTemplate(docTemplate) ? 'speech' : isQuietTemplate(docTemplate) ? 'quiet' : isSimpleTemplate(docTemplate) ? 'simple' : isCompassTemplate(docTemplate) ? 'compass' : 'page';
 const researched = !FACTORY_DOC_TOPIC && !isUrduTemplate(docTemplate) && fromResearch(slug)
   ? await researchTopic({ slug, kind: 'long', taken: usedFinds(state[slug]), look: docLook, audience: b.audience, used: [...(await recentUploadTitles(yt, { fallback: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean) })), ...(docLook === 'quiet' ? QUIET_BANK.map((q) => q.who) : [])] }) : null;
@@ -1592,6 +1597,7 @@ const grounded = quietFinished ? finishedScript(quietFinished) : await groundedS
   kit: { label: b.label, niche: b.niche, niches: b.niches },
   // a template's timed hook (docPlan.hook) is enforced as a quality retry, never a block: 85% of its floor
   minIntroWords: docPlan && docPlan.hook ? Math.round(docPlan.hook.minWords * 0.85) : isQuietTemplate(docTemplate) ? 55 : 0,
+  ...(isSpeechTemplate(docTemplate) ? { makePack: speechPack() } : {}),
   ...(quietStory ? { makePack: quietPack(quietStory, (await import('./lib/fact-pack.mjs')).buildFactPack) } : {}),
   // E45: a template with a chapter word RANGE gets short chapters retried (85% of its floor); else 0 = unchanged
   chapterTarget: docPlan && docPlan.chapterMaxWords ? Math.round(docPlan.chapterMinWords * 0.85) : 0,
@@ -1669,7 +1675,8 @@ else if (docQuality.packaging !== 'off') {
     const { routeAndCall } = await import('./lib/ai-adapter.mjs');
     const pk = await packagingFor({
       script, channel: b.label, niche: b.niche,
-      sources: (grounded.sources || []).map((s) => s.url).filter(Boolean),
+      // DS16: a speech lists only what its words really used; every other look as before
+      sources: (isSpeechTemplate(docTemplate) ? usedSources(grounded.sources, grounded.claims) : grounded.sources || []).map((s) => s.url).filter(Boolean),
       titleShapes: titleShapeNow,
       recentTitles: (state[slug]?.titleHistory || []).map((h) => h?.t).filter(Boolean).slice(-10),
       typeOrder: docTemplate?.story_structure?.packaging?.title_types || [],
@@ -1692,6 +1699,11 @@ if (isSpeechTemplate(docTemplate)) {
   const short = speechLongTitle(packagingRecord?.original_title || script.title, { maxWords: docPackagingOf(docTemplate)?.titleMaxWords || 6, packaging: packagingRecord, recentTitles: usedTitles });
   if (short !== script.title) console.log(`[long] title "${script.title}" → "${short}"`);
   script.title = short;
+  if (titlesInTurn(slug)) { // DS19
+    const { routeAndCall } = await import('./lib/ai-adapter.mjs');
+    const t = await patternTitle({ script, recentTitles: usedTitles, log: (m) => console.log(m), ask: async (p) => { const r = await routeAndCall('script-gen', { slug, jobId: `title:${slug}:${today()}`, prompt: p, temperature: 0.7 }); if (!r.ok) throw new Error(r.error || 'no provider answered'); return r.content; } });
+    if (t) { console.log(`[long] title form "${t.pattern}": "${t.title}" (picture: "${t.thumb}")`); script.title = t.title; packagingRecord = { ...(packagingRecord || { mode: 'off' }), thumb_text: t.thumb }; }
+  }
 }
 DOC_PACKAGING = packagingRecord;
 
@@ -1781,6 +1793,11 @@ if (GENERATE_ONLY) {
 // deepdiveDate NEVER advances (the approval's resume must be able to render
 // TODAY); the seed rotation DOES (the T5b round-1 pattern — an unapproved
 // channel must diversify nightly, not re-pick the same wave).
+// A private look at a script (DS19): written to one file, then stop. Nothing is saved, made or uploaded.
+if (process.env.SCRIPT_TRY_FILE) {
+  fs.writeFileSync(process.env.SCRIPT_TRY_FILE, JSON.stringify({ title: script.title, intro: script.intro, chapters: script.chapters, outro: script.outro, theme, thumb_text: packagingRecord?.thumb_text || null, resources: packagingRecord?.description?.resources || [], factCheck: grounded.factCheck }, null, 1));
+  console.log(`[try] script written to ${process.env.SCRIPT_TRY_FILE}; nothing saved or uploaded`); process.exit(0);
+}
 if (GENERATE_ONLY) {
   const docDupGen = findDup(script.title, await recentUploadTitles(yt));
   if (docDupGen) {

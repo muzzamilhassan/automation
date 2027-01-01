@@ -23,3 +23,9 @@
 | 19 | DS4c: half-read lines | tests/dark-speech.test.mjs | asked for again, a hole over 5 words refused | PASS (tests) |
 | 20 | DS12: people only on thumbnails (owner, 30 Dec) | tests/dark-speech.test.mjs; three new thumbnails looked at | no animals | PASS: 15 animal photos taken out, 32 people left; waiting Short `yEuz4hufSeA` got a new thumbnail (run 52803467823) |
 | 21 | The waiting long in the Algenib voice | count sound, compare every word, look at frames | whole | PASS 30 Dec: dry run 52798005932, 622 of 622 s with sound, 0.4% letters off, longest hole 0, -16.2 LUFS, no black or frozen part; swapped as `V54nNazPS2E` with a human thumbnail |
+| 22 | DS16: only sources the script used | tests/used-sources.test.mjs with the real data of 30 Dec; the public video read back | none of the three unrelated pages | PASS 1 Jan 2027: cause = every page read was listed, and the instruction "speak to someone who is living it tonight" was searched as the subject. Removed from `V54nNazPS2E`, read back, title and tags unchanged. First new long: open |
+| 23 | DS17: never one theme two days in a row | tests/speech-themes-titles.test.mjs | another theme | PASS (tests). First real Short: open |
+| 24 | DS18: three openings in turn; a question in every long chapter | tests | in the writer's rules | PASS (tests). First real ones: open |
+| 25 | DS19: long titles in turn, topics from research | tests, then a private test for the owner | switch stays off until the owner's yes | tests PASS; private test: open |
+| 26 | DS20: clips follow the mood; "like" is no longer a phone | tests | pass | PASS (tests). FAULT FOUND: every "like" in a speech asked for a phone clip (the phone on "like who you see", 28 Dec). First real Short: open |
+| 27 | Everything else unchanged | whole suite | 0 failures | PASS 1 Jan 2027: 4,390 tests, 0 failures |

@@ -220,8 +220,9 @@ describe('R5 — default-inert: the default path never sees the new design', () 
 
   test('SOURCE PIN: the doc lane threads thumbDesignFor(docTemplateId) into both render calls', () => {
     assert.match(SRC_DEEPDIVE, /const thumbDesign = thumbDesignFor\(docTemplateId\);/, 'resolved once, inside renderAndShipEpisode (resume = the row\'s template)');
-    assert.match(SRC_DEEPDIVE, /renderYouTubeThumbnail\(script\.title, `\$\{work\}\/frame\.jpg`, thumbOpts\)/, 'candidate 1 rides the shared opts');
-    assert.match(SRC_DEEPDIVE, /renderYouTubeThumbnail\(script\.title, `\$\{work\}\/frame-alt\.jpg`, thumbOpts\)/, 'staggered candidates ride the same opts');
+    assert.match(SRC_DEEPDIVE, /renderYouTubeThumbnail\(thumbTitle, `\$\{work\}\/frame\.jpg`, thumbOpts\)/, 'candidate 1 rides the shared opts');
+    assert.match(SRC_DEEPDIVE, /renderYouTubeThumbnail\(thumbTitle, `\$\{work\}\/frame-alt\.jpg`, thumbOpts\)/, 'staggered candidates ride the same opts');
+    assert.match(SRC_DEEPDIVE, /const thumbTitle = \(thumbDesign\?\.layout === 'speech' && DOC_PACKAGING\?\.thumb_text\) \|\| script\.title;/, 'every other look still prints the video title (DS19)');
     assert.match(SRC_DEEPDIVE, /accent: \(thumbDesign\?\.accent\) \|\| b\.accent/, 'template accent wins over kit (T6 precedence); kit is the fallback');
   });
 

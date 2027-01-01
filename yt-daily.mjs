@@ -39,6 +39,7 @@ import { simpleShortTopic } from './lib/simple-short.mjs';
 import { pageShortTopic } from './lib/page-short.mjs';
 import { compassShortTopic } from './lib/compass-short.mjs';
 import { speechShortTopic, shortSecondsRange } from './lib/speech-short.mjs';
+import { lastTheme } from './lib/speech-themes.mjs';
 import { pickShortSlotSeed } from './lib/shorts-seed.mjs';
 // #106 T5b: the review-seam helpers (pure module — no store/DB at import).
 // #106 P5 T2c (D4): the deterministic-disclaimer helpers ride the same module —
@@ -421,7 +422,9 @@ if (RUN_SHORTS) {
   const shortsTemplateId = await resolveTemplateId(slug);
   const ownLook = ownShortsLook({ slug, shortsSource: 'generated', templateId: shortsTemplateId });
   const speechShorts = ownLook !== null; // 'speech' or 'quiet' (docs/superpowers/specs/2026-12-29-quiet-shorts.md)
-  const ownTopic = ownLook === 'urdu' ? (turn) => `finished Urdu Short ${turn}` : ownLook === 'page' ? pageShortTopic : ownLook === 'compass' ? compassShortTopic : ownLook === 'simple' ? simpleShortTopic : ownLook === 'quiet' ? quietShortTopic : speechShortTopic;
+  const avoidTheme = ownLook === 'speech' ? lastTheme(state[slug]?.lastVideos?.[0]) : null; // DS17: never one theme two days in a row
+  if (avoidTheme) console.log(`[topics] the last Short was about "${avoidTheme}": today another theme`);
+  const ownTopic = ownLook === 'urdu' ? (turn) => `finished Urdu Short ${turn}` : ownLook === 'page' ? pageShortTopic : ownLook === 'compass' ? compassShortTopic : ownLook === 'simple' ? simpleShortTopic : ownLook === 'quiet' ? quietShortTopic : (turn) => speechShortTopic(turn, avoidTheme);
   if (speechShorts) console.log(`[topics] ${ownLook} Shorts (${shortsTemplateId}) — subjects come from the template's own list`);
   else try {
     page.trend = await researchTrend(slug, channelAuth(slug), [...b.niches, ...b.tags.slice(0, 2)]);
@@ -491,7 +494,7 @@ if (RUN_SHORTS) {
     // docs/superpowers/specs/2026-12-30-topics-from-research.md: one Short a day from what all of YouTube watches now; the writer
     // falls back to a finished one when its text is refused
     const { fromResearch, researchTopic, seedOf, usedFinds } = await import('./lib/topic-pick.mjs');
-    const r = fromResearch(slug, { kind: 'short' }) ? await researchTopic({ slug, kind: 'short', taken: usedFinds(state[slug]), look: ownLook === 'quiet' ? 'quietShort' : ownLook, audience: b.audience, used: recentTitles.map((t) => (typeof t === 'string' ? t : t?.t)).filter(Boolean) }) : null;
+    const r = fromResearch(slug, { kind: 'short' }) ? await researchTopic({ slug, kind: 'short', taken: usedFinds(state[slug]), look: ownLook === 'quiet' ? 'quietShort' : ownLook, audience: b.audience, avoid: avoidTheme, used: recentTitles.map((t) => (typeof t === 'string' ? t : t?.t)).filter(Boolean) }) : null;
     if (r) themesToday.push({ seed: seedOf(r), topic: r.topic });
   }
   if (speechShorts) {
@@ -591,10 +594,10 @@ if (RUN_SHORTS) {
     // each slot shows its own script..upload (topic is chosen once for all slots)
     await resetStations(['script', 'voice', 'render', 'thumbnail', 'upload']);
     await station('script', 'running');
-    let script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles], usedTitles: [...seenThisRun, ...everyTitle] } : {}) });
+    let script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { avoidTheme, recentTitles: [...seenThisRun, ...recentTitles], usedTitles: [...seenThisRun, ...everyTitle] } : {}) });
     for (let t = 0; OFF_NICHE && t < 2 && OFF_NICHE.test(JSON.stringify(script.points)); t++) {
       console.log('  off-niche drift — regenerating');
-      script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { recentTitles: [...seenThisRun, ...recentTitles], usedTitles: [...seenThisRun, ...everyTitle] } : {}) });
+      script = await generateYouTubeScript(page, themesToday[i].topic, { templateId: brainTemplateId, ...(speechShorts ? { avoidTheme, recentTitles: [...seenThisRun, ...recentTitles], usedTitles: [...seenThisRun, ...everyTitle] } : {}) });
     }
     // GATE: near-duplicate of anything already on the channel (or made earlier
     // in this run) — skip BEFORE rendering, this is what fed the Oct-1 collapse

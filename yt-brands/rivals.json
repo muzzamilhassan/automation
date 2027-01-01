@@ -6,7 +6,7 @@
     { "label": "Investor's Compass", "slug": "investors-compass", "topicsFrom": "bank", "rivals": ["@ThePlainBagel", "@BenFelixCSI", "@NewMoneyYouTube", "@WallStreetMillennial", "@InvestorCenter"],
       "search": { "words": ["index fund investing explained", "stock market explained for beginners", "how to invest money long term"], "lang": "en", "region": "US", "title": "invest|stock|index|fund|etf|market|dividend|portfolio|compound|crash|bond|s&p" } },
     { "label": "Stronger By Morning", "slug": "quotequarry", "topicsFrom": "shorts", "rivals": ["@BenLionelScott", "@motiversity", "@MulliganBrothers", "@AbsoluteMotivation"],
-      "search": { "words": ["motivational speech", "discipline motivation speech", "motivational speech when you want to give up"], "lang": "en", "region": "US", "title": "motivat|disciplin|speech|mindset|give up|quit|strong|focus|yourself|lazy|excuse" } },
+      "search": { "words": ["motivational speech", "discipline motivation speech", "motivational speech when you want to give up", "motivation for starting over in life", "feeling behind in life motivation", "burnout motivation tired of everything"], "lang": "en", "region": "US", "title": "motivat|disciplin|speech|mindset|give up|quit|strong|focus|yourself|lazy|excuse|start(ing)? over|behind in life|burn ?out|burnt out|comeback" } },
     { "label": "Psychology Tested", "slug": "fajrofquran", "topicsFrom": "bank", "rivals": ["@Psych2go", "@BrainyDose", "@sprouts", "UCO3TZHlYahBuErqLXW4_8gg"],
       "search": { "words": ["psychology facts urdu", "nafsiyat psychology urdu", "dark psychology urdu hindi"], "lang": "ur", "region": "PK", "title": "psycholog|nafsiyat|mind|brain|نفسیات|دماغ|ذہن|मनोविज्ञान|मनोवैज्ञानिक" } }
   ]

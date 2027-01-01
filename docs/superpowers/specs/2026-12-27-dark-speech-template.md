@@ -27,5 +27,12 @@ Template id `dark-speech`. Data only, no channel name in code. No other template
 - DS14 (owner, 27 Dec: "same scripts, same language, same style") THE words, long and Short, SHALL sound like a coach: spoken English with short forms, the hard truth in the first line, one idea, stacked line starts, a short command to end. Voice a little faster (1.07), shorter breaths. Never a real speaker's words.
 - DS15 (owner, 30 Dec: the voice is cutting) THE sound SHALL be made in its own steps before it is joined to the picture, and the seconds of sound in every step and in the finished file SHALL be counted. IF sound is missing THEN the video SHALL be refused, never uploaded.
 
+Owner, 1 Jan 2027 ("start all five steps, fix the wrong sources first"):
+- DS16 A long speech's description SHALL list a source only when a checked sentence of the finished script uses it and names what the page is about; none = no source block. THE facts of a speech SHALL come from a fixed list of pages about the mind, by theme, never from a search for words like "waiting" or "tonight".
+- DS17 THE Short SHALL NOT have the theme of the Short before it (discipline, quitting, restart, doubt, burnout, pain, alone), whether its subject comes from research, the own list or a finished speech. The last writing try may break this rather than leave the day empty.
+- DS18 THE Short SHALL open in one of three ways, in turn by day: a hard truth, a challenge, the exact moment the listener is in. Every chapter of a long speech SHALL ask at least one question; the work is two or three small things.
+- DS19 WHERE the channel's row in yt-brands/rivals.json has `longTitles: "patterns"`, long titles SHALL take four forms in turn: "will find you", the short command, "the N minutes", the change. No speaker's name, no promise. N is the finished video's real length. No usable title = the short command. Off until the owner has seen a private test. `SCRIPT_TRY_FILE=<file>` writes one script and stops: nothing saved, made or uploaded.
+- DS20 WHERE a line has no picture of its own, THE clip SHALL follow the speech's mood: still and closed for pain, moving for work.
+
 ## Not included
 Real speakers' voices, film clips, a second voice in one video, automatic face finding.

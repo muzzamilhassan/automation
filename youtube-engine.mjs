@@ -1104,6 +1104,7 @@ async function generateSpeechShort(page, brand, topic, opts) {
   const recentTitles = opts.recentTitles || []; const used = opts.usedTitles || recentTitles;
   const ready = bankSpeech(topic, { recentTitles: used });
   if (ready) { console.log(`      [YT Script] finished speech for this subject: "${ready.title}"`); return speechScript(ready, 'speech-bank'); }
+  const avoid = opts.avoidTheme || null; // DS17: yesterday's theme
   const prompt = speechShortPrompt({ topic: topic || brand.niche, audience: brand.audience || '', recentTitles });
   let why = [];
   try {
@@ -1111,7 +1112,7 @@ async function generateSpeechShort(page, brand, topic, opts) {
       const res = await callScriptBrain({
         slug, jobId: `ytspeech:${slug || 'unknown'}:${new Date().toISOString().slice(0, 10)}`,
         prompt: why.length ? `${prompt}\n\nYour last version was refused: ${why.join('; ')}. Write a new one that fixes this.` : prompt,
-        isValidJson: (p) => { const bad = speechShortProblems(p, { recentTitles, style: round < 3 }); if (bad.length) { why = bad; console.log(`      [YT Script] speech refused: ${bad.join('; ')}`); } return !bad.length; },
+        isValidJson: (p) => { const bad = speechShortProblems(p, { recentTitles, style: round < 3, avoid }); if (bad.length) { why = bad; console.log(`      [YT Script] speech refused: ${bad.join('; ')}`); } return !bad.length; },
         maxAttempts: 1, injected: opts.injected || null,
         dedupe: { channel: slug, kind: 'shorts', templateId: null, threshold: registryThresholds(opts.templateId).variation, crossThreshold: registryThresholds(opts.templateId).crossChannel, toChunks: (p) => [{ chunk_kind: 'pooled', text: p.lines.join('\n') }] },
       });
@@ -1122,7 +1123,7 @@ async function generateSpeechShort(page, brand, topic, opts) {
       if (!why.length) break; // nobody answered: a new wording will not help
     }
   } catch (e) { console.log(`      [YT Script] speech writer failed (${String(e?.message || e).slice(0, 80)})`); }
-  const spare = bankSpeech(topic, { recentTitles: used, any: true });
+  const spare = bankSpeech(topic, { recentTitles: used, any: true, avoid });
   if (spare) { console.log(`      [YT Script] the writer gave nothing usable — finished speech "${spare.title}"`); return speechScript(spare, 'speech-bank'); }
   return { hook: '', points: [], closing: '', thumbHeadline: `no speech ${new Date().toISOString().slice(0, 10)}`, source: 'fallback' }; // the caller skips the slot
 }
