@@ -206,6 +206,11 @@ test('QD6b: a clip must show what the search is about, not only the place', () =
   assert.equal(quietClipAllowed(v('denim-jacket-with-pride-pins'), 'old jacket'), false);
   assert.equal(quietClipAllowed('https://www.pexels.com/video/counting-money-close-up-of-hands-handling-bills-34579090/', 'hands counting cash'), false);
   assert.equal(quietClipAllowed(v('hands-counting-dollar-bills'), 'hands counting cash'), true);
+  // seen in the first real video: both stood for an old jacket with a safety pin
+  assert.equal(quietClipAllowed('https://www.pexels.com/video/a-close-up-video-of-a-denim-jacket-with-pin-back-buttons-10503761/', 'old jacket'), false);
+  assert.equal(quietClipAllowed('https://www.pexels.com/video/vote-pin-removed-from-a-jacket-4669317/', 'old jacket'), false);
+  assert.equal(quietClipAllowed(v('vote-badge-on-a-coat'), 'old coat'), false);
+  assert.equal(quietClipAllowed(v('old-jacket-on-a-hook'), 'old jacket'), true);
 });
 
 test('QD6c: every AI film search has a second, built-in one; a firm keeps its whole name', () => {
