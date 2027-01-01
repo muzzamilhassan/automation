@@ -17,6 +17,7 @@ import { loadEnv, envOf } from './lib/env.mjs';
 import { engineReadiness } from './lib/readiness-gate.mjs';
 import { ownSpeechShorts } from './lib/speech-lane.mjs';
 import { isPublishDay } from './lib/publish-days.mjs';
+import { makerFor } from './lib/own-code.mjs';
 
 loadEnv();
 
@@ -221,7 +222,7 @@ for (const slug of CHANNEL_SLUGS) {
         }
       }
     } catch { }
-    const r = execFileSync('node', ['yt-daily.mjs', slug, '--no-episode', `--topup=${missing}`], { stdio: 'inherit', timeout: 40 * 60 * 1000 });
+    const r = execFileSync('node', [makerFor(slug, 'yt-daily.mjs'), slug, '--no-episode', `--topup=${missing}`], { stdio: 'inherit', timeout: 40 * 60 * 1000 });
     // #39: restore the shared keys — without this, channel A's BYOK keys
     // leaked into channel B's heal process env
     dropChannelKeys(appliedKeys || []);

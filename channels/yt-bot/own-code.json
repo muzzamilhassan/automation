@@ -1,0 +1,4 @@
+{
+  "use": "old",
+  "only": { "templateId": "simple-explainer", "shortsSource": "generated" }
+}

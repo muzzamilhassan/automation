@@ -3,8 +3,8 @@
 // is not on a page is worked out in the text itself. Same shape as lib/quiet-bank.mjs, so finishedScript and finishedPackaging take it.
 // `scenes`: the pictures, written by hand (SE4b), by part; `s` points at its sentences (from 1). The tests hold that every sentence has
 // one, and that every word and number in it is spoken there.
-import { diagramSkeleton } from '../../../lib/diagram-plan.mjs';
-import { writtenScenes } from '../../../lib/simple-plan.mjs';
+import { diagramSkeleton } from '../code/lib/diagram-plan.mjs';
+import { writtenScenes } from '../code/lib/simple-plan.mjs';
 import { SIMPLE_LONG_B } from './long-b.mjs';
 
 const I = (on, label, icon, x = {}) => ({ on, label, icon, ...x });

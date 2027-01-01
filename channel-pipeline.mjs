@@ -10,6 +10,13 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 
 const slug = process.argv[2];
+// A channel switched to its own code (lib/own-code.mjs): this file only opens the door, the channel's own job does the day.
+const own = (await import('./lib/own-code.mjs')).codeOf(slug);
+if (own.dir) {
+  console.log(`[${slug}] own code: ${own.dir}`);
+  const r = spawnSync('node', [`${own.dir}/channel-pipeline.mjs`, ...process.argv.slice(2)], { stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
 const FORCE = process.argv.includes('--force');
 const SKIP_EPISODE = process.argv.includes('--no-episode');
 // --topup=N: heal/backfill mode (sweeper semantics) — produce the first N slots

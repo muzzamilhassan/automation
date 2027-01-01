@@ -1,6 +1,6 @@
 # Every channel has its own code (owner order 2027-01-01)
 
-"I don't want shared code between channels; each channel has its own." Replaces the shared parts of `2026-12-29-channel-folders-plan.md` and `2026-12-31-channel-folders-yt-bot.md`. STATUS: plan, waits for the owner's yes. No live code is changed by this file.
+"I don't want shared code between channels; each channel has its own." Replaces the shared parts of `2026-12-29-channel-folders-plan.md` and `2026-12-31-channel-folders-yt-bot.md`. STATUS 2 Jan 2027: steps 0, 1 and 2 done for Behind The AI Bill (`channels/yt-bot/code/`), switch on "old". Step 3 waits for the 7 Jan long video and the owner's yes.
 
 ## Rules
 - OC1: `channels/<slug>/` SHALL hold all code that turns this channel's script into an uploaded video: writing, checks, voice, drawing, Shorts, thumbnail, upload, "already posted" list, tests.

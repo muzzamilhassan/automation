@@ -153,7 +153,7 @@ describe('G4 — direct starts refuse a not-ready channel', () => {
     assert.ok(gate > 0);
     assert.match(src.slice(gate, gate + 200), /if \(!readiness\.ready\) \{ log\(`⛔ \$\{readiness\.line\} — not healing`\); continue; \}/);
     assert.ok(gate < src.indexOf('const route = healRouteFor('), 'before the heal dispatch');
-    assert.ok(gate < src.indexOf("execFileSync('node', ['yt-daily.mjs'"), 'before the in-process top-up');
+    assert.ok(gate < src.indexOf("execFileSync('node', [makerFor(slug, 'yt-daily.mjs')"), 'before the in-process top-up');
   });
 
   test('longvideo/longform-upload.mjs (manual uploader) skips a not-ready channel', () => {

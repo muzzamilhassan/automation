@@ -1,0 +1,58 @@
+// Shared .env loader across all automation scripts (issue #79).
+// Order / behavior:
+//   - Reads repo root .env if it exists
+//   - Parses KEY=VALUE lines
+//   - Preserves ??= semantics (only sets keys that are not already set in process.env)
+//   - Safe against missing files (never throws on ENOENT)
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(import.meta.dirname, '../../../..');
+
+function parseEnv(raw) {
+  const result = {};
+  if (!raw || typeof raw !== 'string') return result;
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const m = line.match(/^\s*([A-Z_0-9]+)=(.*)$/);
+    if (m) {
+      let val = m[2].trim();
+      // strip ONE pair of matching surrounding quotes (dotenv convention)
+      if (val.length >= 2 && ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'")))) {
+        val = val.slice(1, -1);
+      }
+      result[m[1]] ??= val;
+    }
+  }
+  return result;
+}
+
+function loadEnvWith({
+  env = process.env,
+  envPath = path.join(ROOT, '.env'),
+  readFile = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null),
+} = {}) {
+  try {
+    const raw = readFile(envPath);
+    if (!raw) return env;
+    const parsed = parseEnv(raw);
+    for (const [key, val] of Object.entries(parsed)) {
+      env[key] ??= val;
+    }
+    return env;
+  } catch {
+    return env;
+  }
+}
+
+export function loadEnv(envPathOrOpts) {
+  if (typeof envPathOrOpts === 'string') {
+    return loadEnvWith({ envPath: envPathOrOpts });
+  }
+  if (envPathOrOpts && typeof envPathOrOpts === 'object') {
+    return loadEnvWith(envPathOrOpts);
+  }
+  return loadEnvWith();
+}
+
