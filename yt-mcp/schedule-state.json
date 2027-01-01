@@ -1174,19 +1174,19 @@
     }
   },
   "quotequarry": {
-    "lastRunDate": "2026-12-31",
+    "lastRunDate": "2027-01-01",
     "todayTopics": [
       {
-        "at": "2026-12-31",
-        "topic": "research:5Khco-oU_V4"
+        "at": "2027-01-01",
+        "topic": "research:6ihRQA-FeJA"
       }
     ],
     "lastVideos": [
       {
-        "videoId": "RSC7vWulQeo",
-        "publishAt": "2026-12-31T21:05:00Z",
-        "title": "DISCIPLINE BEATS TALENT - Motivational Speech",
-        "text": "You think talent will carry you\n\nTalent shows up when you're fresh\n\nDiscipline shows up when you're tired\n\nDiscipline shows up when the alarm screams\n\nDiscipline shows up when the floor is cold\n\nYou can choose the phone or the plan\n\nPut the phone down, get up\n\nDo it now"
+        "videoId": "PbD4z4MmLGU",
+        "publishAt": "2027-01-01T21:05:00Z",
+        "title": "CHOOSE CONSISTENT GRIND - Motivational Speech",
+        "text": "You chase the hype, then it disappears.\n\nYou chase the hype, then you stare at the phone.\n\nYou chase the hype, then you lose the day.\n\nYou get up, you make the bed, you start the grind.\n\nNow.\n\nSet a timer, work ten minutes, then another.\n\nKeep that rhythm every morning, no excuses.\n\nDo it."
       }
     ],
     "deepdiveDate": "2026-12-30",
@@ -1209,7 +1209,8 @@
       "speech:nobody owes you anything, so earn it",
       "speech:staying in the fight when you are worn out",
       "speech:feeling behind everyone your age",
-      "research:5Khco-oU_V4"
+      "research:5Khco-oU_V4",
+      "research:6ihRQA-FeJA"
     ],
     "imageDate": "2026-10-20",
     "titleHistory": [
@@ -1472,13 +1473,18 @@
         "t": "DISCIPLINE BEATS TALENT - Motivational Speech",
         "at": "2026-12-31T21:05:00Z",
         "v": "RSC7vWulQeo"
+      },
+      {
+        "t": "CHOOSE CONSISTENT GRIND - Motivational Speech",
+        "at": "2027-01-01T21:05:00Z",
+        "v": "PbD4z4MmLGU"
       }
     ],
     "cooldownSeeds": [
       "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
     ],
     "uploadsToday": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "count": 1
     },
     "clipQueue": {
@@ -1571,7 +1577,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2026-12-31T02:37:25.740Z"
+      "checkedAt": "2027-01-01T02:37:31.468Z"
     }
   },
   "fajrofquran": {
