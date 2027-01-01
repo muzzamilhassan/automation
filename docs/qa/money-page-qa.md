@@ -16,6 +16,6 @@ The owner approved the look and the voice on 29 Dec 2026. Spec: docs/superpowers
 | 9 | MP13 | Full test suite | Nothing new fails | 30 Dec: PASS. 4,581 tests; only the 4 known local ones fail (a package that is not on this PC; they pass on GitHub). |
 | 10 | MP14 to MP19 | Private GitHub run: long video, Short, thumbnail | All made, nothing uploaded, good picture and sound | 30 Dec: PASS, run 52605657802: long video, Short and thumbnail made, nothing uploaded; one picture per second of the long one looked at. |
 | 11 | MP14 | The panel shows the template on The Money Rulebook and Shorts set to "own" | Saved, and the old settings noted for going back | 31 Dec 20:50 PKT: PASS. Panel shows Money Page and Shorts "generated", readiness 7/7. Going back: `red-flags-explained`, Shorts `clips` |
-| 12 | all | First real Short, first real long video (7 Jan 2027) | Look and sound like the sample | |
+| 12 | all | First real Short, first real long video (7 Jan 2027) | Look and sound like the sample | SHORT PASS 1 Jan 2027: `4qnkR0dBZvo` "Pay This Person First", 41.8 s, sound whole (41.8 s counted, every word heard), -14.7 LUFS, sum right ($25 x 52 = $1,300), no empty picture, film and lists fit the words, public 2 Jan 05:05 PKT. The long video (public 4 Jan 03:30 PKT) still OPEN |
 
 Going back: template `red-flags-explained`, Shorts source `clips` (voice setting bm_daniel is untouched).
