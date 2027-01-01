@@ -6,7 +6,7 @@ Spec: `docs/superpowers/specs/2027-01-01-ai-bill-news-niche.md`. "Open" = not ch
 |---|---|---|---|
 | 1 | All seven sites are read; one broken site does not stop the rest (NW1) | test + real run | PASS: real run read all 7 (meta's newest is July) |
 | 2 | Old stories and stories without a date are left out (NW2) | test | PASS |
-| 3 | Forbidden subjects are left out (NW3) | test + read the real list | PASS: test, and the real list of 2 Jan read by hand |
+| 3 | Forbidden subjects are left out (NW3) | test + read the real list | PASS: test, and the real list of 1 Jan read by hand |
 | 4 | The same story on two sites is one story (NW4) | test | PASS |
 | 5 | Facts come from the article itself; one publisher means "X says" (NW5) | test + compare by hand | PASS |
 | 6 | A page that forbids reading is not read (NW6) | test | PASS |
