@@ -6,7 +6,7 @@ on:
     inputs:
       slug: { description: 'channel slug, e.g. yt-bot', required: true, type: string }
       video_id: { description: 'the waiting video that is swapped', required: true, type: string }
-      release: { description: 'release tag that holds video.mp4 and thumb.jpg', required: true, type: string }
+      release: { description: 'release tag that holds video.mp4 (or its parts + video.mp4.sha256) and thumb.jpg', required: true, type: string }
       publish_at: { description: 'only for a PUBLIC video: when the corrected copy goes public (UTC, 2026-12-31T13:00:00Z); the old one is hidden', required: false, type: string, default: '' }
       apply: { description: 'off = only look', required: true, type: boolean, default: false }
 
@@ -41,7 +41,11 @@ jobs:
       - name: ⬇️ Get the corrected files
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download "$RELEASE" --pattern video.mp4 --pattern thumb.jpg --pattern title.txt --pattern description.txt --pattern captions.srt --dir swap
+        run: |
+          gh release download "$RELEASE" --pattern 'video.mp4*' --pattern thumb.jpg --pattern title.txt --pattern description.txt --pattern captions.srt --dir swap
+          # a big file sent in parts (slow line): video.mp4.part-00, -01 ... + video.mp4.sha256
+          cd swap
+          if [ ! -f video.mp4 ]; then cat video.mp4.part-* > video.mp4; sha256sum --strict -c video.mp4.sha256 || { echo "::error::the joined video is not whole"; exit 1; }; fi
       - name: 🔁 Swap
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}

@@ -39,3 +39,9 @@ test('a new title is carried when title.txt is given (31 Dec 2026)', () => {
   const v = { snippet: { title: 'New one' }, status: { uploadStatus: 'processed', privacyStatus: 'private', publishAt: o.status.publishAt } };
   assert.equal(ready(v, o), false); assert.equal(ready(v, o, undefined, 'New one'), true);
 });
+
+test('a video sent in parts is used only when it is whole (1 Jan 2027)', async () => {
+  const yml = (await import('node:fs')).readFileSync('.github/workflows/replace-video.yml', 'utf8');
+  const join = yml.indexOf('cat video.mp4.part-* > video.mp4'), check = yml.indexOf('sha256sum --strict -c video.mp4.sha256 || { echo "::error::the joined video is not whole"; exit 1; }');
+  assert.ok(join > 0 && check > join && yml.indexOf('node scripts/replace-video.mjs') > check, 'joined, compared, then swapped');
+});
