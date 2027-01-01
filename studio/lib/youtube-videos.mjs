@@ -97,3 +97,8 @@ export function withYoutubeFacts(items, rows, now = Date.now()) {
 }
 
 export const studioUrl = (id) => (id ? `https://studio.youtube.com/video/${encodeURIComponent(id)}/edit` : null);
+
+// How long one answer from YouTube is kept, and the number of the window a
+// moment falls in: a new window always asks YouTube again (CR11).
+export const KEEP_SECONDS = 600;
+export const windowOf = (now) => Math.floor(now / (KEEP_SECONDS * 1000));

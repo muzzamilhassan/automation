@@ -52,3 +52,13 @@ test('calendar: the proxy matrix gives /calendar and /api/calendar to owner + st
     assert.ok(!roles.includes('client'), `${p} not clients`);
   }
 });
+
+test('CR11 calendar: an answer from YouTube is never older than 10 minutes, also after a quiet time', async () => {
+  const { KEEP_SECONDS, windowOf } = await import('../studio/lib/youtube-videos.mjs');
+  assert.equal(KEEP_SECONDS, 600);
+  const start = Date.parse('2027-01-01T10:00:00Z');
+  assert.equal(windowOf(start), windowOf(start + 599_999), 'inside 10 minutes: the same key, no new question');
+  assert.notEqual(windowOf(start), windowOf(start + 600_000), 'after 10 minutes: a new key, so never the old copy');
+  const live = fs.readFileSync('studio/lib/youtube-live.js', 'utf8');
+  assert.match(live, /read\(slug, windowOf\(now\)\)/, 'the window is an argument, so it is part of the cache key');
+});

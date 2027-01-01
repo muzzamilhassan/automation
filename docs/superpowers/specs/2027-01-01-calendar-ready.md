@@ -12,3 +12,4 @@
 - CR8: A live step (voice, video) SHALL be shown only when the running job certainly belongs to that video.
 - CR9: The stock files SHALL be written from the scripts themselves; a test SHALL fail when they are older than the scripts.
 - CR10: Only signed-in owner and staff SHALL get the plan or a script.
+- CR11: WHEN the calendar opens, what it shows from YouTube SHALL never be older than 10 minutes, also on the first opening after a quiet time; within 10 minutes YouTube SHALL be asked only once per channel.
