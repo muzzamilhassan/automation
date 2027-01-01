@@ -27,7 +27,6 @@ loadEnv();
 const CHANNELS = {
   "investors-compass": { theme: "investing", group: "TENSION", slotET: "19:00", voice: "en-US-AndrewNeural", brand: "INVESTOR'S COMPASS", eyebrow: "MARKET DOCUMENTARIES // IC", accent: "#E8C15A", bg: "#0B1220", niche: "stock market crashes and panics, legendary investors, trading disasters, financial history", angles: ["market crash and panic", "legendary investor rise and fall", "trading disaster", "financial history mystery"] },
   "money-rulebook": { theme: "vox", group: "CINEMATIC", slotET: "19:45", voice: "en-US-AndrewNeural", brand: "MONEY RULEBOOK", eyebrow: "BUSINESS STORIES // MR", accent: "#C1272D", bg: "#FAF5EE", niche: "companies and business empires: founders, rises and falls, frauds and scandals", angles: ["company rise and fall", "founder story", "business fraud and scandal", "empire-building deal"] },
-  "debt-free-doctrine": { theme: "poster", group: "TENSION", slotET: "20:30", voice: "en-US-GuyNeural", brand: "DEBT-FREE DOCTRINE", eyebrow: "DEBT STORIES // DFD", accent: "#FF3366", bg: "#0A0A0A", niche: "PERSONAL money disasters: credit card traps, loans, personal bankruptcy and debt-free comebacks (real people, NOT companies)", angles: ["personal debt trap", "credit score disaster", "loan shark and payday trap", "debt-free comeback story"] },
   "quotequarry": { theme: "vox", group: "CINEMATIC", slotET: "21:15", voice: "en-US-AndrewNeural", brand: "QUOTE QUARRY", eyebrow: "WISE MINDS // QQ", accent: "#C1272D", bg: "#FAF5EE", niche: "stoic philosophers and timeless wisdom stories from history (NO money, investing or business topics)", angles: ["stoic philosopher life story", "timeless wisdom lesson from history", "famous mind and discipline", "ancient story with modern lesson"] },
 };
 const CH = CHANNELS[SLUG];
@@ -124,13 +123,6 @@ const FALLBACK_TOPICS = {
     { title: "WeWork: The $47 Billion Mirage", keyword: "wework collapse explained", thumbHeadline: "$47B TO ZERO", personaQuery: "Adam Neumann", personaName: "Adam Neumann" },
     { title: "Nokia: The King That Slept", keyword: "nokia rise and fall", thumbHeadline: "KING TO FORGOTTEN", personaQuery: "Nokia", personaName: "Nokia" },
     { title: "The East India Company: History's First Mega-Corporation", keyword: "east india company history", thumbHeadline: "FIRST MEGA-CORP", personaQuery: "East India Company", personaName: "East India Company" },
-  ],
-  "debt-free-doctrine": [
-    { title: "The Credit Card Minimum Payment Trap", keyword: "credit card minimum payment trap", thumbHeadline: "30 YEARS OF DEBT", personaQuery: "credit cards", personaName: "Credit Cards" },
-    { title: "How Student Loans Swallowed a Generation", keyword: "student loan crisis explained", thumbHeadline: "$1.7T TRAP", personaQuery: "Student debt", personaName: "Student Loans" },
-    { title: "Payday Loans: The Legal Loan Sharks", keyword: "payday loan trap explained", thumbHeadline: "400% INTEREST", personaQuery: "Payday loan", personaName: "Payday Loans" },
-    { title: "The Lottery Curse: Winners Who Lost Everything", keyword: "lottery winners who went broke", thumbHeadline: "WINNERS TO BROKE", personaQuery: "Lottery winner", personaName: "Lottery Winners" },
-    { title: "From Sleeping in His Car to Debt-Free Millionaire", keyword: "debt free comeback story", thumbHeadline: "CAR TO MILLIONS", personaQuery: "homeless entrepreneur", personaName: "Comeback Story" },
   ],
   "quotequarry": [
     { title: "Seneca: The Richest Stoic and His Hardest Lesson", keyword: "seneca stoicism story", thumbHeadline: "THE RICHEST STOIC", personaQuery: "Seneca the Younger", personaName: "Seneca" },

@@ -17,24 +17,6 @@
     "updated": "2026-12-31T15:44:26.989Z",
     "updatedBy": "owner"
   },
-  "debt-free-doctrine": {
-    "docDays": [
-      "Fri",
-      "Mon"
-    ],
-    "shortDays": [
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat",
-      "Sun"
-    ],
-    "shortsSource": "generated",
-    "updated": "2026-12-29T04:39:51.224Z",
-    "updatedBy": "owner"
-  },
   "quotequarry": {
     "docDays": [
       "Sat",

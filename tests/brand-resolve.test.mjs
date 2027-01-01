@@ -7,8 +7,8 @@ import { resolveBrand, registryToKit, mergeBrand } from '../lib/brand-resolve.mj
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-test('resolveBrand resolves all 4 primary channels with required keys', async () => {
-  const primarySlugs = ['quotequarry', 'investors-compass', 'money-rulebook', 'debt-free-doctrine'];
+test('resolveBrand resolves all 3 primary channels with required keys', async () => {
+  const primarySlugs = ['quotequarry', 'investors-compass', 'money-rulebook'];
 
   for (const slug of primarySlugs) {
     const brand = await resolveBrand(slug);
@@ -60,7 +60,6 @@ test('owner 2026-11-15: legacy channels keep their hand-written authority/keywor
     'investors-compass': { authority: 'Market Wisdom', kwShort: 'investing wisdom', theme: 'Investing' },
     'money-rulebook': { authority: 'Money Rules', kwShort: 'money rules', keyword: 'money rules' },
     quotequarry: { authority: 'Motivational Speeches', kwShort: 'motivation' },
-    'debt-free-doctrine': { authority: 'Old Money Philosophy', theme: 'Quiet Wealth' },
   };
   for (const [slug, fields] of Object.entries(want)) {
     const r = resolveBrand(slug);
@@ -72,8 +71,6 @@ test('owner 2026-11-15: legacy channels keep their hand-written authority/keywor
 test('owner 2026-11-15: eyebrow keeps the hand-written phrase but always names the CURRENT channel', () => {
   assert.equal(resolveBrand('investors-compass').eyebrow, "MARKET WISDOM // INVESTOR'S COMPASS");
   assert.equal(resolveBrand('money-rulebook').eyebrow, 'MONEY RULES // THE MONEY RULEBOOK');
-  // the legacy kit predates the rename (it says OLD MONEY CODE)
-  assert.equal(resolveBrand('debt-free-doctrine').eyebrow, 'QUIET WEALTH // DEBT-FREE DOCTRINE');
 });
 
 test('registryToKit never fabricates niche-derived wording; new channels get it from mergeBrand without a doubled "Wisdom"', () => {
@@ -104,12 +101,11 @@ test('registryToKit never fabricates niche-derived wording; new channels get it 
 // declared or legacy accent for genuinely new channels).
 // ---------------------------------------------------------------------------
 
-test('P5-T6 C1 pin: the four legacy channels resolve their factory accents (the #38BDF8 clobber is dead)', async () => {
+test('P5-T6 C1 pin: the three legacy channels resolve their factory accents (the #38BDF8 clobber is dead)', async () => {
   const FACTORY = {
     quotequarry: '#F5E31C',
     'investors-compass': '#E8C15A',
     'money-rulebook': '#3DDC97',
-    'debt-free-doctrine': '#D9C7A7',
   };
   for (const [slug, accent] of Object.entries(FACTORY)) {
     const brand = await resolveBrand(slug);
@@ -144,7 +140,7 @@ test('P5-T6 C1 round 1: bare rows fall back to the legacy accent, and the fabric
 // ---------------------------------------------------------------------------
 import { bySlug } from '../yt-brands/brands.mjs';
 
-const LIVE4 = ['money-rulebook', 'quotequarry', 'investors-compass', 'debt-free-doctrine'];
+const LIVE3 = ['money-rulebook', 'quotequarry', 'investors-compass'];
 const registryRow = (slug) => JSON.parse(fs.readFileSync(path.join(ROOT, 'yt-mcp', 'studio-channels.json'), 'utf8')).channels.find((c) => c.slug === slug);
 
 test('#5 pilot pin: money-rulebook resolves its own voice and slot (bm_daniel @ 00:05), not the fabricated am_michael @ 22:35', () => {
@@ -166,7 +162,7 @@ test('#5 registry kit.slots is a declared value (the Studio writes slots under k
 });
 
 test('#5 legacy channels keep every hand-tuned field the registry does not declare', () => {
-  for (const slug of LIVE4) {
+  for (const slug of LIVE3) {
     const legacy = bySlug[slug];
     const row = registryRow(slug);
     const r = resolveBrand(slug);
@@ -179,8 +175,8 @@ test('#5 legacy channels keep every hand-tuned field the registry does not decla
   }
 });
 
-test('#5 the four live channels no longer collapse onto one voice', () => {
-  const voices = new Set(LIVE4.map((s) => resolveBrand(s).voice));
+test('#5 the three live channels no longer collapse onto one voice', () => {
+  const voices = new Set(LIVE3.map((s) => resolveBrand(s).voice));
   assert.ok(voices.size > 1, `expected distinct per-channel voices, got ${[...voices]}`);
   assert.equal([...voices].includes('am_michael') && voices.size === 1, false);
 });

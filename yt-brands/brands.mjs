@@ -90,31 +90,6 @@ export const BRANDS = [
     description: 'Money rules that quietly build wealth — one principle per Short. Pay yourself first, automate savings, kill lifestyle creep. Personal finance in 60 seconds, new rule every day. Subscribe and let the rules compound.',
     script: { targetSeconds: 32, points: 4, lineWords: '9-12', titleStyle: 'numbered money listicle with a $ figure', titleExamples: '"7 Money Habits That Quietly Make You Rich", "6 Rules for Your First $10,000"' }
   },
-  {
-    slug: 'debt-free-doctrine',
-    label: 'OLD MONEY CODE',
-    handle: '@debtfreedoctrine', active: true, // rebranded 10-03: was DEBT-FREE DOCTRINE (0 subs — dead niche); identity = parked old-money-code
-    niche: 'Old money habits & quiet wealth',
-    cpmTier: '$15-30 (finance-adjacent, huge reach)',
-    accent: '#D9C7A7', bg: '#12100C', ink: '#F3EDE2',
-    eyebrow: 'QUIET WEALTH // OLD MONEY CODE',
-    tagline: 'Wealth whispers.',
-    keyword: 'old money habits', kwShort: 'old money', theme: 'Quiet Wealth',
-    niches: [
-      'silent wealth standards',
-      'stealth wealth etiquette',
-      'generational wealth rules',
-      'taste over flash',
-      'quiet confidence habits'
-    ],
-    authority: 'Old Money Philosophy',
-    tags: ['old money', 'old money habits', 'quiet luxury', 'old money aesthetic', 'generational wealth', 'elegance', 'classy lifestyle', 'wealth habits', 'success habits', 'old money rules', 'style', 'self improvement'],
-    voice: 'am_fenrir',
-    musicFeels: ['calming', 'bright'], // refined understated energy (approved pool is primary anyway)
-    slots: ['00:35'], longSlot: '01:30', docDay: 'Fri', // long: 9:30p ET
-    description: 'Old money habits, quiet luxury, and the rules of understated wealth — in 60 seconds. How generational wealth thinks, spends, and stays silent. New Shorts daily. Subscribe and learn why wealth whispers.',
-    script: { targetSeconds: 32, points: 4, lineWords: '9-12', titleStyle: 'journey/stakes framing', titleExamples: '"POV: You Start Thinking Like Old Money", "10 Old Money Habits That Change Everything"' }
-  },
 ];
 
 export const bySlug = Object.fromEntries(BRANDS.map(b => [b.slug, b]));

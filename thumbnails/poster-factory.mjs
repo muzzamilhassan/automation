@@ -48,17 +48,6 @@ const CHANNELS = {
       /rich|poor|broke|salary|income|money rule/i.test(t) ? 'MONEY RULES' :
       /psycholog|habit|trap|why you/i.test(t) ? 'PSYCHOLOGY' : 'MONEY RULES',
   },
-  dfd: {
-    name: 'DEBT-FREE DOCTRINE', wordmark: '◆ DEBTFREEDOCTRINE',
-    accent: '#4ADE80', accentText: '#5BEA8C', accentSoft: '#A7F3C9',
-    edge: ['#4ADE80', '#14532D'], shade: '7,18,12',
-    powers: ['TRAP', 'TRAPPED', 'DEBT', 'FREE', 'YEARS', 'SNOWBALL', 'WORKS'],
-    chip: (t) =>
-      /snowball|avalanche|payoff|pay off/i.test(t) ? 'PAYOFF PLAN' :
-      /credit card|debt|loan|student|borrow/i.test(t) ? 'DEBT' :
-      /budget|save|saving|emergency fund/i.test(t) ? 'FREEDOM PLAN' :
-      /mortgage|car loan|interest/i.test(t) ? 'LOANS' : 'DEBT FREE',
-  },
   qq: {
     name: 'QUOTE QUARRY', wordmark: '◆ QUOTEQUARRY',
     accent: '#F5E31C', accentText: '#F5E31C', accentSoft: '#FBF3A0',

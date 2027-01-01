@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        channel: ${{ fromJSON(inputs.channel && format('["{0}"]', inputs.channel) || '["investors-compass", "money-rulebook", "debt-free-doctrine", "quotequarry"]') }}
+        channel: ${{ fromJSON(inputs.channel && format('["{0}"]', inputs.channel) || '["investors-compass", "money-rulebook", "quotequarry"]') }}
     outputs:
       testmode: ${{ steps.cfg.outputs.test }}
     steps:
@@ -80,7 +80,6 @@ jobs:
           MASTER_KEY: ${{ secrets.MASTER_KEY }} #120: vault v2 — CI loader needs the master key
           YT_TOKEN_INVESTORS_COMPASS: ${{ secrets.YT_TOKEN_INVESTORS_COMPASS }}
           YT_TOKEN_MONEY_RULEBOOK: ${{ secrets.YT_TOKEN_MONEY_RULEBOOK }}
-          YT_TOKEN_DEBT_FREE_DOCTRINE: ${{ secrets.YT_TOKEN_DEBT_FREE_DOCTRINE }}
           YT_TOKEN_QUOTEQUARRY: ${{ secrets.YT_TOKEN_QUOTEQUARRY }}
         run: node make-longform.mjs --channel ${{ matrix.channel }} ${{ steps.cfg.outputs.test }}
 

@@ -29,18 +29,6 @@ the YT monogram avatars (yt-brands/avatars/).
 - Picture: grit-fitness-logo.jpg (or yt-brands/avatars/money-rulebook.jpg)
 - Category: Digital creator / Finance
 
-## 3. Boundaries Club IG — @muzzamilhassan3028
-- Name: `Debt-Free Doctrine`
-- Suggested username: `@debtfreedoctrine.hq` (if taken: `@debtfree.daily`)
-- Bio:
-```
-🚫 Boundaries, self respect & debt-free living
-💪 Daily psychology for strong minds
-👇 Follow the Doctrine
-```
-- Picture: boundaries-club-logo.jpg (or yt-brands/avatars/debt-free-doctrine.jpg)
-- Category: Digital creator / Finance
-
 ## 4. Reliq North IG — @quotequarry8
 ✅ Already fully branded — no action needed.
 

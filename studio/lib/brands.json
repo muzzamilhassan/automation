@@ -141,51 +141,5 @@
       "credit card payment",
       "vault door bank"
     ]
-  },
-  "debt-free-doctrine": {
-    "label": "Debt-Free Doctrine",
-    "handle": "@debtfreedoctrine",
-    "niche": "Old money habits & quiet wealth",
-    "accent": "#D9C7A7",
-    "bg": "#12100C",
-    "voice": "am_fenrir",
-    "slots": [
-      "00:35"
-    ],
-    "longSlot": "01:30",
-    "musicFeels": [
-      "calming",
-      "bright"
-    ],
-    "active": true,
-    "niches": [
-      "silent wealth standards",
-      "stealth wealth etiquette",
-      "generational wealth rules",
-      "taste over flash",
-      "quiet confidence habits"
-    ],
-    "tags": [
-      "old money",
-      "old money habits",
-      "quiet luxury",
-      "old money aesthetic",
-      "generational wealth",
-      "elegance",
-      "classy lifestyle",
-      "wealth habits",
-      "success habits",
-      "old money rules",
-      "style",
-      "self improvement"
-    ],
-    "hashtags": "#Stoicism #DailyWisdom #Mindset",
-    "docDay": "Fri",
-    "brollQueries": [
-      "luxury mansion exterior",
-      "classic vintage car",
-      "old library books",
-      "luxury yacht"
-    ]
   }
 }

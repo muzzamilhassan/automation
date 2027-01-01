@@ -25,8 +25,7 @@ const PAGE_MAP = new Proxy({}, { get: (_t, slug) => registryFbPageId(String(slug
 const HASHTAGS = {
   'quotequarry': '#MotivationalSpeech #Motivation #Discipline',
   'investors-compass': '#InvestingPsychology #StockMarket #WealthBuilding',
-  'money-rulebook': '#MoneyRules #PersonalFinance #FinancialFreedom',
-  'debt-free-doctrine': '#DebtFree #FinancialFreedom #MoneyTips'
+  'money-rulebook': '#MoneyRules #PersonalFinance #FinancialFreedom'
 };
 
 function graphPostForm(pageId, fields, fileBuf) {

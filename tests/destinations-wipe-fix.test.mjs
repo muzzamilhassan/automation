@@ -78,7 +78,6 @@ test('R6 the engine feed SHALL carry the restored destinations of the 3 wiped ch
   const dest = (slug) => feed.find((c) => c.slug === slug)?.destinations;
   assert.deepEqual(dest('quotequarry'), { fbPageId: '114550268199751', threadsHandle: 'strongerbymorning' });
   assert.deepEqual(dest('investors-compass'), { fbPageId: '116157974886564' });
-  assert.deepEqual(dest('debt-free-doctrine'), { fbPageId: '106473735839651' });
   for (const slug of LEGACY_SLUGS) {
     assert.equal(dest(slug)?.fbPageId, fbPageId(slug), `${slug}: stored FB page id equals the engine's canonical one`);
   }

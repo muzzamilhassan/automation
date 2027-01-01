@@ -17,8 +17,8 @@ test('CF1: a folder row wins over the shared row; other channels stay', () => {
   assert.equal(allRivals({ shared, dir: path.join(dir, 'none') }).channels.length, 2);
   fs.rmSync(dir, { recursive: true });
 });
-test('CF1: all six channels are still in the daily check, each once', () => {
-  assert.deepEqual(allRivals().channels.map((c) => c.slug).sort(), ['debt-free-doctrine', 'fajrofquran', 'investors-compass', 'money-rulebook', 'quotequarry', 'yt-bot']);
+test('CF1: all five channels are still in the daily check, each once', () => {
+  assert.deepEqual(allRivals().channels.map((c) => c.slug).sort(), ['fajrofquran', 'investors-compass', 'money-rulebook', 'quotequarry', 'yt-bot']);
   assert.equal(researchRow('yt-bot').label, 'Behind The AI Bill'); assert.equal(researchRow('yt-bot').topicsFrom, 'bank'); assert.ok(researchRow('yt-bot').search.not);
 });
 test('CF2: kit files only from the two known places, and every choice of the workflow exists', () => {

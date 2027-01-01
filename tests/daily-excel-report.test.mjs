@@ -23,7 +23,7 @@ function tmpDir(t, name) {
   return dir;
 }
 
-test('T4b reportChannels: the legacy 4 keep byte-identical labels/handles/fbPageIds (same report rows as the hardcoded array)', () => {
+test('T4b reportChannels: the legacy channels keep byte-identical labels/handles/fbPageIds (same report rows as the hardcoded array)', () => {
   const chans = reportChannels();
   const bySlug = Object.fromEntries(chans.map((c) => [c.slug, c]));
   // 2026-12-23: the feed is slug-sorted since the 15 Nov sync guard and yt-bot
@@ -34,13 +34,12 @@ test('T4b reportChannels: the legacy 4 keep byte-identical labels/handles/fbPage
     activeRegistryChannels(loadRegistryChannels()).map((c) => c.slug),
     'every active registry channel reports, in registry order',
   );
-  for (const slug of ['quotequarry', 'investors-compass', 'money-rulebook', 'debt-free-doctrine']) {
+  for (const slug of ['quotequarry', 'investors-compass', 'money-rulebook']) {
     assert.ok(bySlug[slug], `${slug} (live fleet) still reports`);
   }
   assert.deepEqual([bySlug['quotequarry'].label, bySlug['quotequarry'].handle, bySlug['quotequarry'].fbPageId], ['Stronger By Morning', '@strongerbymorning', '114550268199751']);
   assert.deepEqual([bySlug['investors-compass'].label, bySlug['investors-compass'].handle, bySlug['investors-compass'].fbPageId], ["Investor's Compass", '@investorscompasshq', '116157974886564']);
   assert.deepEqual([bySlug['money-rulebook'].label, bySlug['money-rulebook'].handle, bySlug['money-rulebook'].fbPageId], ['The Money Rulebook', '@themoneyrulebook-p4y', '1077306835630491']);
-  assert.deepEqual([bySlug['debt-free-doctrine'].label, bySlug['debt-free-doctrine'].handle, bySlug['debt-free-doctrine'].fbPageId], ['Debt-Free Doctrine', '@debtfreedoctrine', '106473735839651']);
 
   // An inactive/paused channel in a synthetic fixture stays excluded from reporting:
   const filtered = activeRegistryChannels([

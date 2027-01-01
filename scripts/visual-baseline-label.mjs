@@ -15,7 +15,7 @@ const PORT = +arg('port', 4785);
 const LABELS = path.join(DIR, 'labels.json');
 const manifest = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'utf8'));
 
-const CHANNEL = { 'yt-bot': 'Behind The AI Bill', 'debt-free-doctrine': 'Debt-Free Doctrine', 'investors-compass': "Investor's Compass", 'money-rulebook': 'The Money Rulebook', quotequarry: 'Quote Quarry' };
+const CHANNEL = { 'yt-bot': 'Behind The AI Bill', 'investors-compass': "Investor's Compass", 'money-rulebook': 'The Money Rulebook', quotequarry: 'Quote Quarry' };
 const SHOT_ANSWERS = ['fits', 'partly', 'no', 'cant'];
 const SAME_ANSWERS = ['yes', 'partly', 'no'];
 

@@ -11,7 +11,7 @@ import { enforceLimits } from '@/lib/rate-limit.mjs';
 
 export const dynamic = 'force-dynamic';
 
-const SLUGS = ['quotequarry', 'investors-compass', 'money-rulebook', 'debt-free-doctrine'];
+const SLUGS = ['quotequarry', 'investors-compass', 'money-rulebook'];
 const cache = { at: 0, data: null };
 
 // 10-08: env (legacy) → local file → encrypted registry token (wizard channels)

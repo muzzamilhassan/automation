@@ -25,8 +25,7 @@ const PAGE_MAP = new Proxy({}, { get: (_t, slug) => registryFbPageId(String(slug
 const HASHTAGS = {
   'quotequarry': '#motivationalspeech #motivation #discipline #mindset #nevergiveup',
   'investors-compass': '#investingpsychology #stockmarket #wealthbuilding #investing #moneymindset',
-  'money-rulebook': '#moneyrules #personalfinance #financialfreedom #moneytips #wealth',
-  'debt-free-doctrine': '#debtfree #moneytips #financialfreedom #debtpayoff #moneymindset'
+  'money-rulebook': '#moneyrules #personalfinance #financialfreedom #moneytips #wealth'
 };
 const hashtagsFor = (slug) => channelHashtags(slug) || HASHTAGS[slug] || '#motivation #mindset #success';
 

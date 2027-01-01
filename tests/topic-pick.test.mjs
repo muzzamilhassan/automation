@@ -39,7 +39,7 @@ test('TR4: a broken AI gives null, never an error', async () => {
   assert.equal(await researchTopic({ slug: 'nobody', kind: 'long', look: 'page', file, log }), null);
 });
 test('TR2: every channel has a row and a known switch; the environment wins', () => {
-  for (const s of ['money-rulebook', 'investors-compass', 'debt-free-doctrine', 'yt-bot', 'quotequarry', 'fajrofquran']) assert.ok(['bank', 'shorts', 'research'].includes(researchRow(s).topicsFrom), s);
+  for (const s of ['money-rulebook', 'investors-compass', 'yt-bot', 'quotequarry', 'fajrofquran']) assert.ok(['bank', 'shorts', 'research'].includes(researchRow(s).topicsFrom), s);
   assert.equal(researchRow('fajrofquran').topicsFrom, 'bank');
   assert.equal(fromResearch('yt-bot', { env: { TOPICS_FROM: 'research' } }), true); assert.equal(fromResearch('yt-bot', { env: { TOPICS_FROM: 'bank' } }), false);
   assert.match(longTheme({ topic: 'When you feel late in life.' }, 'speech', 'X'), /late in life\. Speak to someone/);

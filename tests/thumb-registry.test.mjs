@@ -280,12 +280,12 @@ describe('P5-T4 — the launch thumb-set assignments (kit JSONB, D13)', () => {
   const CHANNELS = JSON.parse(
     fs.readFileSync(path.join(ROOT, 'yt-mcp/studio-channels.json'), 'utf8'),
   ).channels;
-  const LAUNCH_SLUGS = ['money-rulebook', 'investors-compass', 'debt-free-doctrine', 'quotequarry'];
+  const LAUNCH_SLUGS = ['money-rulebook', 'investors-compass', 'quotequarry'];
   const catalogOrder = (ids) => [...ids].sort((a, b) => QA_POOL.indexOf(a) - QA_POOL.indexOf(b));
 
   // feedback r1 A2 (2026-11-20): the panel's picker lets the owner tick 2-5 designs that rotate on uploads (the launch
   // sets had 2-3; quotequarry was re-picked in the panel on 2026-11-23 with 4).
-  test('each of the four launch channels declares kit.thumbTemplates with 2-5 ids (D13 storage, feedback r1 A2)', () => {
+  test('each of the launch channels declares kit.thumbTemplates with 2-5 ids (D13 storage, feedback r1 A2)', () => {
     for (const slug of LAUNCH_SLUGS) {
       const ch = CHANNELS.find((c) => c.slug === slug);
       assert.ok(ch, `${slug} is a launch channel in yt-mcp/studio-channels.json`);
@@ -337,7 +337,6 @@ describe('P5-T4 — the launch thumb-set assignments (kit JSONB, D13)', () => {
     const EXPECTED = {
       'investors-compass': ['gold-standard', 'coinflip', 'price-fight'],
       'money-rulebook': ['price-fight', 'ledger', 'coinflip'],
-      'debt-free-doctrine': ['gold-standard', 'pillar'],
     };
     for (const [slug, set] of Object.entries(EXPECTED)) {
       const ch = CHANNELS.find((c) => c.slug === slug);

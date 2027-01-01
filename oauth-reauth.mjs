@@ -29,7 +29,6 @@ const MATCH = {
   'quotequarry': ['quotequarry'],
   'investors-compass': ['investorscompass', "investor's compass", 'investors compass'],
   'money-rulebook': ['moneyrulebook', 'money rulebook'],
-  'debt-free-doctrine': ['debtfreedoctrine', 'debt-free doctrine', 'debt free doctrine'],
 };
 
 const oAuth2 = new google.auth.OAuth2(CLIENT_ID, CLIENT_SECRET, REDIRECT);

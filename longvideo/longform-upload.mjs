@@ -23,12 +23,11 @@ const ONLY_SLUG = ONLY > 0 ? process.argv[ONLY + 1] : null;
 
 
 
-const SLOT_ET = { "investors-compass": "19:00", "money-rulebook": "19:45", "debt-free-doctrine": "20:30", "quotequarry": "21:15" };
+const SLOT_ET = { "investors-compass": "19:00", "money-rulebook": "19:45", "quotequarry": "21:15" };
 // documentary thumbnail style (approved 09-19): brand kicker + serif phrase + giant key word
 const BRAND = {
   "investors-compass": { label: "INVESTOR'S COMPASS DOCUMENTARIES", monogram: "IC", serif: "THE INSIDE STORY OF" },
   "money-rulebook": { label: "THE MONEY RULEBOOK DOCUMENTARIES", monogram: "MR", serif: "THE TRUE STORY OF" },
-  "debt-free-doctrine": { label: "DEBT-FREE DOCTRINE DOCUMENTARIES", monogram: "DFD", serif: "THE FALL OF" },
   "quotequarry": { label: "QUOTE QUARRY DOCUMENTARIES", monogram: "QQ", serif: "THE MIND OF" },
 };
 const CLIENT_ID = process.env.YOUTUBE_CLIENT_ID || "";
@@ -86,7 +85,7 @@ function channelAuth(slug) {
 // KEEP THIS BLOCK when syncing the uploader between repos — it is the live
 // thumbnail style; the doc style below is only a fallback.
 import { resolvePosterPhoto } from "./poster-photo.mjs";
-const POSTER_KEY = { "investors-compass": "ic", "money-rulebook": "mr", "debt-free-doctrine": "dfd", "quotequarry": "qq" };
+const POSTER_KEY = { "investors-compass": "ic", "money-rulebook": "mr", "quotequarry": "qq" };
 async function buildPoster(slug, meta) {
   const key = POSTER_KEY[slug] || "ic";
   const out = path.join(THUMB_DIR, "demos", `poster-${slug}.png`);

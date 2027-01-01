@@ -32,7 +32,6 @@ const ONLY = args.find(a => !a.startsWith('--'));
 const HASHTAG_FALLBACKS = {
   'investors-compass': '#InvestingPsychology #StockMarket #WealthBuilding',
   'money-rulebook': '#MoneyRules #PersonalFinance #FinancialFreedom',
-  'debt-free-doctrine': '#DebtFree #MoneyTips #FinancialFreedom',
   'quotequarry': '#MotivationalSpeech #Motivation #Discipline'
 };
 

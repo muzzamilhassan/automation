@@ -165,21 +165,15 @@ test('initials do not end a sentence', async () => {
   assert.deepEqual(sentences('He worked at J. C. Penney. Harry S. Truman paid.'), ['He worked at J. C. Penney.', 'Harry S. Truman paid.']);
 });
 
-test('QD7d: finished scripts come first, each once, in the episode shape', async () => {
+test('QD7d: finished scripts come first, each once, in the episode shape; an empty bank means the AI writes', async () => {
   const { QUIET_BANK, nextFinished, finishedScript, finishedPackaging } = await import('../lib/quiet-bank.mjs');
-  const n = (t) => t.split(/\s+/).length;
-  for (const b of QUIET_BANK) {
-    assert.equal(b.chapters.length, 8, b.who);
-    assert.ok(b.chapters.every((c) => n(c.text) >= 120 && c.title.length <= 40), b.who);
-    assert.ok(n(b.thumb) <= 4 && b.title.length <= 60 && b.sources.length, b.who);
-    assert.doesNotMatch([b.intro, ...b.chapters.map((c) => c.text), b.outro].join(' '), /[“”"]|\b(buy|choose|pick) (stocks|shares|funds)\b/i, b.who);
-    assert.equal(finishedScript(b).factCheck.status, 'passed');
-    assert.equal(finishedPackaging(b).description.resources[0], b.sources[0]);
-  }
-  assert.equal(new Set(QUIET_BANK.map((b) => b.title)).size, QUIET_BANK.length);
-  assert.equal(nextFinished([]).who, QUIET_BANK[0].who);
-  assert.notEqual(nextFinished([QUIET_BANK[0].title])?.who, QUIET_BANK[0].who);
-  assert.equal(nextFinished(QUIET_BANK.map((b) => b.title)), null);
+  assert.equal(QUIET_BANK.length, 0, 'its channel was removed on 1 Jan 2027'); assert.equal(nextFinished([]), null);
+  const one = (title) => ({ title, who: 'A Person', thumb: 'Nobody Knew', topics: ['one thing'], sources: ['https://example.org/A_Person'], intro: 'He sat down. Who was he?', chapters: [{ title: 'First', text: 'A day.' }], outro: 'And you?' });
+  const bank = [one('The First Story'), one('The Second Story')];
+  assert.equal(nextFinished([], bank), bank[0]); assert.equal(nextFinished(['The First Story | Channel'], bank), bank[1]);
+  assert.equal(nextFinished(bank.map((b) => b.title), bank), null);
+  const s = finishedScript(bank[0]); assert.equal(s.factCheck.status, 'passed'); assert.deepEqual(s.script.chapters, bank[0].chapters);
+  assert.equal(finishedPackaging(bank[0]).description.resources[0], bank[0].sources[0]);
 });
 
 test('QD10: Shorts cut from it use the template accent; other templates keep the channel accent', async () => {

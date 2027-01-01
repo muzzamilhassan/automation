@@ -77,9 +77,9 @@ test('P0-23: the ntfy topic is not printed in the UI', () => {
   assert.deepEqual(offenders, []);
 });
 
-test('P0-10: one channel, one name — the stale brands.json label is gone', () => {
+test('the channel removed by the owner on 1 Jan 2027 stays out of the brand list', () => {
   const b = JSON.parse(read('lib/brands.json'));
-  assert.equal(b['debt-free-doctrine'].label, 'Debt-Free Doctrine');
+  assert.equal('debt-free-doctrine' in b, false);
 });
 
 // ---- P1 slice 4a regression guard (2026-11-19): the codemod wrote

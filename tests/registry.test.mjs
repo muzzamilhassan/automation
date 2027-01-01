@@ -24,7 +24,7 @@ test('mergeChannels: legacy + wizard channels merge, legacy wins on slug collisi
 
 // --- real-file behavior ---
 
-test('listChannels includes all four legacy slugs from lib/brands.json', () => {
+test('listChannels includes all legacy slugs from lib/brands.json', () => {
   const slugs = listChannels().map((c) => c.slug);
   for (const s of LEGACY_SLUGS) assert.ok(slugs.includes(s), `missing ${s}`);
 });
@@ -55,12 +55,12 @@ test('getChannel returns undefined for an unknown slug (no silent fallback)', ()
 
 // --- FB page destinations (regression: #38 yt-daily posted QQ frames to the retired page) ---
 
-test('fbPageId: canonical page ids for all four legacy channels (09-20 page swap)', () => {
+test('fbPageId: canonical page ids for all legacy channels (09-20 page swap)', () => {
   // Reliq North replaced Strategic Silence as QQ's page on 09-20 — 114550268199751 is canonical.
   assert.equal(fbPageId('quotequarry'), '114550268199751');
   assert.equal(fbPageId('investors-compass'), '116157974886564');
   assert.equal(fbPageId('money-rulebook'), '1077306835630491');
-  assert.equal(fbPageId('debt-free-doctrine'), '106473735839651');
+  assert.equal(fbPageId('debt-free-doctrine'), undefined, 'removed 1 Jan 2027');
 });
 
 test('fbPageId: wizard channel without a destination and unknown slugs return undefined', () => {

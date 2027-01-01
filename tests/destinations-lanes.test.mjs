@@ -54,7 +54,7 @@ test('T4c destinationsFor: the legacy 4 resolve through the FB oracle — byte-i
 });
 
 test('T4c destinationsFor: channels without a destination resolve absent — never a fallback', () => {
-  for (const slug of ['investors-compass', 'money-rulebook', 'debt-free-doctrine']) {
+  for (const slug of ['investors-compass', 'money-rulebook']) {
     assert.equal(destinationsFor(slug).threadsHandle, undefined, `${slug} has no seeded Threads handle`);
     assert.equal(destinationsFor(slug).igHandle, undefined, `${slug} has no seeded IG handle`);
     assert.equal(destinationsFor(slug).tiktokHandle, undefined, `${slug} has no seeded TikTok handle`);
@@ -302,10 +302,9 @@ test('T4c reportChannels: every channel carries its resolved destinations', () =
   assert.equal(bySlug['quotequarry'].threadsHandle, 'strongerbymorning', 'the seeded Threads handle carries onto reportChannels');
   assert.equal(bySlug['investors-compass'].fbPageId, '116157974886564', "Investor's Compass resolves via the oracle");
   assert.equal(bySlug['money-rulebook'].fbPageId, '1077306835630491', 'The Money Rulebook resolves via the oracle');
-  assert.equal(bySlug['debt-free-doctrine'].fbPageId, '106473735839651', 'Debt-Free Doctrine resolves via the oracle');
-  assert.equal(bySlug['debt-free-doctrine'].tiktokHandle, undefined, 'absent destinations stay absent');
+  assert.equal(bySlug['money-rulebook'].tiktokHandle, undefined, 'absent destinations stay absent');
   assert.equal(destinationsFor('quotequarry')?.threadsHandle, 'strongerbymorning', 'the seeded Threads handle resolves from the registry');
-  assert.equal(destinationsFor('debt-free-doctrine')?.tiktokHandle, undefined, 'absent destinations stay absent');
+  assert.equal(destinationsFor('money-rulebook')?.tiktokHandle, undefined, 'absent destinations stay absent');
 });
 
 test('T4c buildExcel: channels with a threadsHandle get a Threads row — the global profile read only adds followers', async (t) => {

@@ -5,8 +5,6 @@
       "search": { "words": ["personal finance money rules explained", "money mistakes to avoid", "how money works explained"], "lang": "en", "region": "US", "title": "money|financ|debt|sav(e|ing)|budget|retire|econom|bank|salary|tax|rich|wealth|invest|credit|loan" } },
     { "label": "Investor's Compass", "slug": "investors-compass", "topicsFrom": "bank", "rivals": ["@ThePlainBagel", "@BenFelixCSI", "@NewMoneyYouTube", "@WallStreetMillennial", "@InvestorCenter"],
       "search": { "words": ["index fund investing explained", "stock market explained for beginners", "how to invest money long term"], "lang": "en", "region": "US", "title": "invest|stock|index|fund|etf|market|dividend|portfolio|compound|crash|bond|s&p" } },
-    { "label": "Debt-Free Doctrine", "slug": "debt-free-doctrine", "topicsFrom": "bank", "rivals": ["@HowMoneyWorks", "@GeorgeKamel", "@MoneyGuyShow", "@TheRamseyShow"],
-      "search": { "words": ["old money habits", "quiet wealth habits", "how wealthy families keep money"], "lang": "en", "region": "US", "title": "old money|wealth|rich|debt|habit|frugal|millionaire|billionaire|inherit|money" } },
     { "label": "Stronger By Morning", "slug": "quotequarry", "topicsFrom": "shorts", "rivals": ["@BenLionelScott", "@motiversity", "@MulliganBrothers", "@AbsoluteMotivation"],
       "search": { "words": ["motivational speech", "discipline motivation speech", "motivational speech when you want to give up"], "lang": "en", "region": "US", "title": "motivat|disciplin|speech|mindset|give up|quit|strong|focus|yourself|lazy|excuse" } },
     { "label": "Psychology Tested", "slug": "fajrofquran", "topicsFrom": "bank", "rivals": ["@Psych2go", "@BrainyDose", "@sprouts", "UCO3TZHlYahBuErqLXW4_8gg"],

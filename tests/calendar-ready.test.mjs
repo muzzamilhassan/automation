@@ -6,10 +6,9 @@ import path from 'node:path';
 import { STEPS, madeAt, planChannel, runsLow, sameTitle, stepsFromStrip, unusedOf, withSteps } from '../studio/lib/calendar-ready.mjs';
 import { isDupTitle, findDup } from '../lib/dup-gate.mjs';
 import { buildStock, stockFiles, STOCK_DIR } from '../lib/script-stock.mjs';
-import { QUIET_BANK, nextFinished } from '../lib/quiet-bank.mjs';
+import { nextFinished } from '../lib/quiet-bank.mjs';
 import { PAGE_LONG_BANK } from '../lib/page-long-bank.mjs';
 import { nextPageShort } from '../lib/page-short.mjs';
-import { nextQuietShort } from '../lib/quiet-short.mjs';
 import { nextSimpleShort } from '../lib/simple-short.mjs';
 import { nextCompassShort, compassShortBank } from '../lib/compass-short.mjs';
 import { compassBank } from '../lib/compass-write.mjs';
@@ -25,7 +24,6 @@ const stock = (over = {}) => ({ long: { mode: 'then-ai', match: 'start', items: 
 test('CR2: the calendar hands out the same scripts in the same order as the makers', async () => {
   const compassShorts = await compassShortBank(); const compassLong = await compassBank();
   const makers = {
-    'debt-free-doctrine': [(u) => nextFinished(u, QUIET_BANK)?.title, (u) => nextQuietShort({ recentTitles: u, now: NOW })?.title],
     'money-rulebook': [(u) => nextFinished(u, PAGE_LONG_BANK)?.title, null],
     'yt-bot': [(u) => nextFinished(u, SIMPLE_LONG_BANK)?.title, (u) => nextSimpleShort({ recentTitles: u, now: NOW })?.title],
     'investors-compass': [(u) => nextFinished(u, compassLong)?.title, (u) => nextCompassShort({ recentTitles: u, now: NOW, bank: compassShorts })?.title],

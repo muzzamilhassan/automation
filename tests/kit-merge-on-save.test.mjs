@@ -130,6 +130,5 @@ test('data: the engine feed holds kit.gateCron = cron for every channel with a d
   const kit = (slug) => feed.find((c) => c.slug === slug)?.kit || {};
   assert.equal(kit('quotequarry').gateCron, '13 2 * * *');
   assert.equal(kit('investors-compass').gateCron, '47 2 * * *');
-  assert.equal(kit('debt-free-doctrine').gateCron, '53 3 * * *');
   for (const c of feed) if (c.cron) assert.equal(c.kit?.gateCron, c.cron, `${c.slug}: kit.gateCron mirrors the top-level cron`);
 });
