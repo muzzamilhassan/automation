@@ -49,7 +49,7 @@ import { QUIET_BANK, finishedPackaging, finishedScript, nextFinished } from './l
 import { quietPack, quietSubject, quietTheme } from './lib/quiet-subjects.mjs';
 import { speechLongTheme, speechLongTitle } from './lib/speech-short.mjs';
 import { usedSources } from './lib/used-sources.mjs';
-import { speechPack } from './lib/speech-themes.mjs';
+import { dropCopied, speechPack } from './lib/speech-themes.mjs';
 import { patternTitle, realMinutes } from './lib/speech-titles.mjs';
 import { plainEnglishReport } from './lib/plain-english.mjs';
 // #106 INCIDENT: the doc lane's frame helpers as pure lib functions — the
@@ -1662,6 +1662,15 @@ if (quietStory && !quietFinished) {
     ask: async (p) => { const r = await routeAndCall('script-gen', { slug, jobId: `facts:${slug}:${today()}`, prompt: p, temperature: 0.3 }); if (!r.ok) throw new Error(r.error || 'no provider answered'); return JSON.parse(String(r.content).replace(/^[^{]*/, '').replace(/[^}]*$/, '')); },
   });
   script.intro = kept.script.intro; script.chapters = kept.script.chapters; script.outro = kept.script.outro;
+}
+
+if (isSpeechTemplate(docTemplate)) { // DS16: no sentence read out of an encyclopedia; its source goes with it
+  const kept = dropCopied(script, grounded.pack?.facts);
+  if (kept.dropped.length) {
+    console.log(`[long] ${kept.dropped.length} encyclopedia sentence(s) taken out of the speech: ${kept.dropped[0].slice(0, 90)}`);
+    script.intro = kept.script.intro; script.chapters = kept.script.chapters; script.outro = kept.script.outro;
+    grounded.claims = grounded.claims.filter((c) => !kept.dropped.some((s) => s.includes(c.claim) || c.claim.includes(s)));
+  }
 }
 
 // Script Intelligence Phase 4 (spec §10, P1–P5): typed title variants, thumbnail text, description parts and

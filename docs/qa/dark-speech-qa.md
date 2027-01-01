@@ -29,3 +29,4 @@
 | 25 | DS19: long titles in turn, topics from research | tests, then a private test for the owner | switch stays off until the owner's yes | tests PASS; private test: open |
 | 26 | DS20: clips follow the mood; "like" is no longer a phone | tests | pass | PASS (tests). FAULT FOUND: every "like" in a speech asked for a phone clip (the phone on "like who you see", 28 Dec). First real Short: open |
 | 27 | Everything else unchanged | whole suite | 0 failures | PASS 1 Jan 2027: 4,390 tests, 0 failures |
+| 28 | DS16: no sentence read out of an encyclopedia | private long script 1 Jan 2027, then tests | spoken words only | FAULT FOUND in the private test: with on-topic pages the AI copied 16 definitions into the speech. Now it gets at most 5 short facts, and copied sentences (7 words in a row) are taken out: 1,561 to 1,287 words, 16 of 16 gone. First real long: open |

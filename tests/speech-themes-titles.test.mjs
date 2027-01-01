@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lastTheme, speechPack, speechPages, themeOf } from '../lib/speech-themes.mjs';
+import { dropCopied, lastTheme, SPEECH_FACTS, speechPack, speechPages, themeOf } from '../lib/speech-themes.mjs';
 import { bankSpeech, hookFor, speechShortProblems, speechShortPrompt, speechShortTopic, SPEECH_HOOKS, SPEECH_TOPICS } from '../lib/speech-short.mjs';
 import { patternTitle, realMinutes, titlePattern, titleProblems } from '../lib/speech-titles.mjs';
 import { packagedTitle } from '../lib/doc-packaging.mjs';
@@ -35,7 +35,13 @@ test('DS16: the facts come from fixed pages about the mind', async () => {
   const asked = []; const text = 'Self-control is a part of motivation and resilience that people can train over 12 weeks. '.repeat(8);
   const fetchImpl = async (u) => { asked.push(u); const title = decodeURIComponent(u.split('titles=')[1]); return { ok: true, text: async () => JSON.stringify({ query: { pages: { 1: { title, extract: text } } } }) }; };
   const p = await speechPack()({ theme: 'wanting to quit. Speak to someone who is living it tonight', queries: ['vampire'], niches: [], fetchImpl, sleep: async () => {} });
-  assert.equal(asked.length, 5); assert.ok(asked.every((u) => u.includes('titles=') && !u.includes('vampire'))); assert.ok(p.facts.length);
+  assert.equal(asked.length, 5); assert.ok(asked.every((u) => u.includes('titles=') && !u.includes('vampire'))); assert.ok(p.facts.length && p.facts.length <= SPEECH_FACTS);
+});
+test('DS16: a sentence read out of an encyclopedia is taken out, the coach\'s own words stay', () => {
+  const facts = [{ text: 'Psychological resilience is the ability to cope mentally and emotionally with a crisis, or to return to pre-crisis status quickly.' }];
+  const r = dropCopied({ title: 'T', intro: 'Get up.', chapters: [{ title: 'A', text: 'You hide. Psychological resilience is the ability to cope mentally and emotionally with a crisis. People who bend come back. Stand up.' }], outro: 'Go.' }, facts);
+  assert.equal(r.chapters, undefined); assert.equal(r.script.chapters[0].text, 'You hide. People who bend come back. Stand up.'); assert.equal(r.dropped.length, 1); assert.equal(r.script.intro, 'Get up.');
+  assert.deepEqual(dropCopied({ intro: 'a', chapters: [], outro: 'b' }).dropped, []);
 });
 test('DS19: title forms in turn, no names, no promises, the real number of minutes', async () => {
   const sat = Date.UTC(2027, 0, 2), wed = Date.UTC(2027, 0, 6), D = 864e5;
