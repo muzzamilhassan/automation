@@ -1,5 +1,5 @@
 {
-  "lastRunDate": "2026-12-31",
+  "lastRunDate": "2027-01-01",
   "usedThemes": [
     "why minimum payments keep you broke",
     "the snowball vs avalanche race",
@@ -7,10 +7,10 @@
   ],
   "lastVideos": [
     {
-      "videoId": "AnyGVMHhufk",
-      "publishAt": "2026-12-31T21:20:00Z",
-      "title": "The Minimum Payment Trap",
-      "text": "Say you owe $5,000 on a credit card, at 22 percent a year.\n\nYou pay $125 a month, and you never miss one.\n\nIt takes you more than six years.\n\nYou pay back more than $9,000.\n\nNow change one thing. Pay $200 a month instead.\n\nIt is over in less than three years.\n\nYou pay back about $6,750.\n\nThe debt is the same. The card is the same.\n\nThe only thing that moved was $75 a month.\n\nA small payment feels safe.\n\nIt is the most expensive way to feel safe."
+      "videoId": "gfWhad3mHBw",
+      "publishAt": "2027-01-01T21:20:00Z",
+      "title": "Ten Dimes On A Table",
+      "text": "Oseola McCarty washed other people's clothes for a living.\n\nShe had left school in the sixth grade, to look after her aunt.\n\nShe never owned a car.\n\nShe pushed a shopping cart nearly a mile to get her groceries.\n\nAnd she saved, a little at a time, for a whole lifetime.\n\nTo plan her will, she used ten dimes. Each one was a tenth of what she had.\n\nOne for her church. Three for her relatives.\n\nAnd six for students who could not pay.\n\nThose six were worth about $150,000.\n\nYou do not need a big wage.\n\nYou need to decide where each dime goes. Where would yours go?"
     }
   ],
   "imageDate": "2026-10-20",
@@ -67,12 +67,13 @@
     "5 Habits That Make a Woman Look Rich, Elegant & Royal | Dr. Myles Munroe Motivation",
     "quiet:why you spend more on a bad day",
     "quiet:saying no to lending money without a fight",
-    "quiet:the freedom of an old car that is paid for"
+    "quiet:the freedom of an old car that is paid for",
+    "quiet:comparing your inside with somebody else's outside"
   ],
   "todayTopics": [
     {
-      "at": "2026-12-31",
-      "topic": "quiet:the freedom of an old car that is paid for"
+      "at": "2027-01-01",
+      "topic": "quiet:comparing your inside with somebody else's outside"
     }
   ],
   "titleHistory": [
@@ -286,6 +287,11 @@
       "t": "The Minimum Payment Trap",
       "at": "2026-12-31T21:20:00Z",
       "v": "AnyGVMHhufk"
+    },
+    {
+      "t": "Ten Dimes On A Table",
+      "at": "2027-01-01T21:20:00Z",
+      "v": "gfWhad3mHBw"
     }
   ],
   "usedLongSeeds": [
@@ -362,12 +368,12 @@
   },
   "clipLastPostDate": "2026-12-28",
   "uploadsToday": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2026-12-31T04:07:45.130Z"
+    "checkedAt": "2027-01-01T01:26:35.984Z"
   }
 }
