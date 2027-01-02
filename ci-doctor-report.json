@@ -1,29 +1,29 @@
 {
-  "at": "2027-01-01T19:36:47.757Z",
+  "at": "2027-01-02T01:09:56.990Z",
   "problems": 0,
   "results": [
     {
       "slug": "investors-compass",
       "channel": "Investor's Compass",
       "subs": "9",
-      "totalVideos": "208",
-      "lastUploadHours": 18,
+      "totalVideos": "209",
+      "lastUploadHours": 2,
       "status": "OK"
     },
     {
       "slug": "money-rulebook",
       "channel": "The Money Rulebook",
       "subs": "11",
-      "totalVideos": "183",
-      "lastUploadHours": 16,
+      "totalVideos": "184",
+      "lastUploadHours": 1,
       "status": "OK"
     },
     {
       "slug": "quotequarry",
       "channel": "Stronger By Morning",
-      "subs": "228",
-      "totalVideos": "5",
-      "lastUploadHours": 6,
+      "subs": "230",
+      "totalVideos": "6",
+      "lastUploadHours": 4,
       "status": "OK"
     }
   ],
