@@ -55,27 +55,38 @@
   },
   "yt-bot": {
     "docDays": [
+      "Mon",
       "Thu"
     ],
     "shortDays": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
       "Fri",
       "Sat",
       "Sun"
     ],
     "shortsSource": "generated",
-    "updated": "2026-12-29T20:06:30.749Z",
+    "updated": "2027-01-02T12:45:00.000Z",
     "updatedBy": "owner"
   },
   "fajrofquran": {
     "docDays": [
+      "Thu",
       "Sun"
     ],
     "shortDays": [
+      "Mon",
       "Tue",
-      "Fri"
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun"
     ],
     "shortsSource": "generated",
-    "updated": "2026-12-30T03:17:25.785Z",
+    "updated": "2027-01-02T12:45:00.000Z",
     "updatedBy": "owner"
   }
 }

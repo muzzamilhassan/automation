@@ -1,0 +1,7 @@
+{
+  "note": "Owner rule, 2 Jan 2027. Every channel, every week. tests/week-rules.test.mjs checks yt-mcp/cadence.json against it; scripts/week.mjs counts the videos.",
+  "longPerWeek": 2,
+  "shortsPerDay": 1,
+  "weekStarts": "Mon",
+  "timeZone": "Asia/Karachi"
+}

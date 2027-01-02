@@ -52,3 +52,10 @@ The FullStack Agent OS pipeline is installed in `.agents/skills/` + `.claude/ski
 
 - OS repo (upstream): `github.com/muzzamilhassan/fullstack-agent-os` — update = `git pull` there, re-run `install/install.sh` here.
 - Quality gate: `pnpm verify` pattern applies to the `studio/` workspace.
+
+## Videos per week (owner rule, 2 Jan 2027)
+
+- Every channel: 2 long videos a week and 1 Short a day. Not more, not fewer. Week = Monday to Sunday, Pakistan time.
+- Before making any long video by hand, run `node scripts/week.mjs <slug>`. If it says FULL, do not make it: tell the owner that the channel already has its 2 long videos, name them, and offer next week.
+- No extra scripts, videos or samples unless the owner asks for them.
+- When the owner plans a second week, save it (finished scripts, `node scripts/script-stock.mjs`, a note in memory) so the panel calendar shows it.

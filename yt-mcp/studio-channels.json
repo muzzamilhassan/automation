@@ -11,7 +11,7 @@
       "voice": "ur-pk-tutor-1",
       "accent": "#38BDF8",
       "slots": [
-        "15:00"
+        "16:30"
       ],
       "docDay": "",
       "autopilot": true,
@@ -48,7 +48,7 @@
           "marquee"
         ],
         "slots": [
-          "15:00"
+          "16:30"
         ],
         "longSlot": "15:00",
         "autoApproveHours": "now",
@@ -400,7 +400,7 @@
         "longSlot": "17:00",
         "storyShape": "template",
         "templateId": "simple-explainer",
-        "description": "The money behind artificial intelligence, explained simply. Who pays for AI, who profits, and what happens when the bill arrives. We follow the deals, the data centers, the rises and the collapses with clear animated diagrams and real sources. New video every Thursday. Education only, not financial advice. Made with the help of AI tools.\n",
+        "description": "The money behind artificial intelligence, explained simply. Who pays for AI, who profits, and what happens when the bill arrives. We follow the deals, the data centers, the rises and the collapses with clear animated diagrams and real sources. New videos every Monday and Thursday. Education only, not financial advice. Made with the help of AI tools.\n",
         "hasChapters": null,
         "templateMajor": 1,
         "thumbTemplates": [
