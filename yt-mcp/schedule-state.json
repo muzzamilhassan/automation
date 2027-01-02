@@ -1273,7 +1273,7 @@
     "reviewGate": {
       "assigned": true,
       "gated": true,
-      "checkedAt": "2027-01-01T08:36:57.193Z"
+      "checkedAt": "2027-01-02T01:15:00.128Z"
     },
     "usedLongSeeds": [
       "How To Find Business Ideas, Identify Market Gaps & Make Money | Udit Chawla | FO592 Raj Shamani",
@@ -1288,7 +1288,7 @@
       "text": "You type a question. You press send. A few seconds later, you have an answer. It feels like magic, and it feels free. But something happened in between. Some big computers did some work. And somebody paid for that work. So let us follow one small question. We go all the way there, and all the way back. At the end, you will know what you are really paying for.\n\nWhat does the AI see when you write to it? Let us take an easy question. How do I boil an egg? You see a sentence. The AI does not. First, your sentence is cut into small pieces. Imagine a baker with a loaf of bread. He takes a knife, and he cuts it into slices. Your text is the bread. The slices are called tokens. A token is just a small piece of text. A short word is often one token. A long word can be cut into two or three. So how many slices are in your text? Here is an easy rule for English. One hundred tokens are about seventy-five words. Our egg question is very short, so it is only a few slices. Why should you care? Because the baker does not count loaves. He counts slices. AI companies do the same. They do not count your questions. They count your tokens. From now on, everything in this story is counted in slices.\n\nWhere do the slices go now? They do not stay in your phone. Your phone is only the waiter. It takes your order, and it runs to the kitchen. The kitchen is a very big building, full of computers. It is called a data center. And the computers in it are special. Think of the chip in your laptop as one great cook. She can make any dish. But she makes one thing after the other. The chips for AI are different. Each one is like a kitchen with thousands of helpers. Every helper can only do one small thing. But they all do it at the same time. Why does AI need that? Because your question becomes a mountain of small sums. Not one hard sum. Millions of easy ones. One great cook would need a very long time. Thousands of helpers finish it fast. That is why your answer comes in seconds. And that is why AI companies need so many of these chips.\n\nWhat does the kitchen do first? It reads your order. And reading is quick. Imagine you get a letter from a friend. You open it, and the whole page is in front of you. You can look at all of it at once. The AI can do that too. All your slices are there from the start. So the many helpers can share the work. One takes this slice, one takes that slice, all at the same time. It does not matter much if your question has ten words or fifty words. The helpers are done very fast. This is why companies ask only a little money for reading. There is a price list for it. It has two lines. One line is for the slices that go in. That is your question. The other line is for the slices that come out. That is the answer. And the two prices are not the same. Can you guess which one is higher?\n\nWhy is the answer the expensive part? Now you must write a letter back to your friend. Can you write the whole page at once? No. You write one word. Then the next word. And every new word must fit the words before it. The AI has the same problem. It writes one slice. Then it looks at everything again, and it writes the next slice. And then the next one. For every new slice, the big kitchen has to work again. A short answer is a few rounds of work. A long answer is hundreds of rounds. So the price list is different here. We looked at the prices of OpenAI, in December 2026. For three of its models, one slice out costs five times as much as one slice in. Five times! So your question is almost never the big part of the bill. The answer is. Now you know why some answers stop, and ask you: shall I go on?\n\nWhat happens when you ask a second question? You write: and how long for a soft egg? You think you send only this one line. But the AI has no memory of the first question. Imagine a helper who forgets everything after each answer. So he keeps a notebook. Every question goes in, and every answer goes in. When you ask again, he must read the notebook from page one. Only then can he answer you. An AI chat works like this. With your new line, the old chat goes back to the kitchen too. Let us count it. Say every message is one page. For the first message, he reads one page. For the second, two pages. For the tenth message, ten pages. Add them all up, and he has read fifty-five pages. You sent only ten. That is why a very long chat can use up your limit so fast. You are not asking more. He is reading more.\n\nHow much does one question really need? Google has measured this for its own AI, called Gemini. They took a normal text question, right in the middle, not the biggest one and not the smallest one. It needed less power than nine seconds of TV. And it needed about five drops of water, to keep the computers cool. That is tiny. So why does everybody talk about the cost of AI? Think of a dripping tap. One drop is nothing. But now think of a million taps, dripping all day and all night. One small question is a drop. All the people in the world together are the million taps. The big kitchens have to be built, and the chips have to be bought. The lights are on all night. Somebody must pay for that. If you have a paid plan, you pay a part of it. If you use the free one, the company has to cover it. That is also why free plans have a limit.\n\nWhat can you take home from this? Three small things. The first one is about the answer. Writing is the expensive part. So if you need only one line, ask for one line. Say it in your question. Short answer, please. You get it faster, and it uses less of your limit. The second one is about the notebook. When you start a new topic, start a new chat. Then the helper does not have to read all the old pages about eggs, when you want to talk about shoes. The third one is about trust. The AI writes slice by slice. It looks for a next slice that fits well. But a slice that fits well is not always true. OpenAI says it too. An AI can sound very sure, and still be wrong. So when it is important, look it up in a second place. That is all. You do not need to know anything about computers. You only need to think of the baker, the kitchen and the notebook.\n\nSo remember this: you do not pay for the question, you pay for the slices, and most of all for the ones that come back. Next time we ask something that sounds strange: if the AI has read so much, why does it still make things up?"
     },
     "uploadsToday": {
-      "date": "2026-12-30",
+      "date": "2027-01-01",
       "count": 1
     },
     "clipQueue": {
@@ -1333,10 +1333,10 @@
     "clipLastPostDate": "2026-12-27",
     "lastVideos": [
       {
-        "videoId": "VXPkmyQeVWs",
-        "publishAt": "2027-01-01T16:35:00Z",
-        "title": "Why Long Chats Eat Your Limit",
-        "text": "Why does one long AI chat use up your limit so fast?\n\nImagine a helper with no memory.\n\nYou ask a question.\n\nThe helper writes it in a notebook, and answers you.\n\nThen you ask again.\n\nBut the helper has forgotten everything.\n\nSo first, he reads the whole notebook, from page one.\n\nAn AI chat works the same way.\n\nWhen you press send, your whole chat goes back to the AI.\n\nNot just your last message.\n\nLet's count it.\n\nSay every message is one page.\n\nFirst message, one page to read.\n\nBy the tenth message, ten pages.\n\nAdd them all up.\n\nYou sent ten messages, but the AI read fifty-five pages.\n\nNow start a new chat after five messages.\n\nSame ten messages, but only thirty pages.\n\nSo remember.\n\nNew topic? New chat.\n\nChat too long? Ask for a short summary, and start fresh with it.\n\nYour AI is reading your whole chat, every single time."
+        "videoId": "otYiltdG6AE",
+        "publishAt": "2027-01-02T16:35:00Z",
+        "title": "Why AI Makes Things Up",
+        "text": "Why does AI sometimes tell you something that is simply not true?\n\nThink of a school test.\n\nYou do not know the answer to question five.\n\nIf you leave it empty, you get zero points.\n\nIf you guess, you may get lucky.\n\nSo you guess.\n\nAI learned the same thing.\n\nIt was trained and tested again and again.\n\nA right answer gets a point.\n\nSaying I do not know gets nothing.\n\nSo guessing wins.\n\nOpenAI looked at this problem, and said the same: the tests reward guessing.\n\nAnd here is the hard part.\n\nA guess sounds exactly as sure as a fact.\n\nThe AI is not lying to you.\n\nIt is filling in the empty space.\n\nSo what can you do?\n\nAsk where the answer comes from.\n\nOpen the page, and look for yourself.\n\nAnd tell the AI: if you are not sure, say so.\n\nTrust it like a clever friend who never says, I do not know."
       }
     ],
     "titleHistory": [
@@ -1384,19 +1384,25 @@
         "t": "Why Long Chats Eat Your Limit",
         "at": "2027-01-01T16:35:00Z",
         "v": "VXPkmyQeVWs"
+      },
+      {
+        "t": "Why AI Makes Things Up",
+        "at": "2027-01-02T16:35:00Z",
+        "v": "otYiltdG6AE"
       }
     ],
-    "lastRunDate": "2026-12-30",
-    "healedDate": "2026-12-30",
+    "lastRunDate": "2027-01-02",
+    "healedDate": "2027-01-02",
     "healedCount": 1,
     "usedTrendSeeds": [
-      "simple:why AI answers appear word by word"
+      "simple:why AI answers appear word by word",
+      "simple:why AI can sound right and be wrong"
     ],
     "cooldownSeeds": [],
     "todayTopics": [
       {
-        "at": "2026-12-30",
-        "topic": "simple:why AI answers appear word by word"
+        "at": "2027-01-02",
+        "topic": "simple:why AI can sound right and be wrong"
       }
     ]
   }
