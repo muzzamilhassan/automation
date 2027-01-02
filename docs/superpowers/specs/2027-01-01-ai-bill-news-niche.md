@@ -1,6 +1,9 @@
-# Behind The AI Bill: new niche, world tech news in easy words
+# Behind The AI Bill: the bill behind AI first, tech news as an extra
 
-Owner order, 1 Jan 2027: the channel name can stay, the niche becomes the latest worldwide news about AI, cyber security and any
+**Correction by the owner, 2 Jan 2027: the main work of the channel stays the bill behind AI. Tech news is allowed as an extra, it does not
+replace the niche.** The plan below follows this.
+
+First order, 1 Jan 2027: the channel name can stay, the niche becomes the latest worldwide news about AI, cyber security and any
 tech. Sources: his seven websites plus YouTube research. Status: **research done, tools built and switched off. Nothing live changes
 before the owner says yes.**
 
@@ -48,13 +51,15 @@ wrote, and videos made from one template with little difference. Drawings and AI
 
 ## How the channel will be
 
-- **Promise to the viewer:** "Tech news in easy words." One story a video, our drawings, and always "what this means for you".
-- **Subjects:** AI about 40%, cyber attacks and scams 30%, robots, chips and big tech 20%, tech rules and your rights 10%.
-- **Long video:** Thursday, the biggest story of the week, 8 to 10 minutes.
-- **Shorts:** first on the days the panel has now; four a week once ten have been checked. Made on the same day.
+- **Promise to the viewer:** unchanged: what AI really costs, who pays, and how it works, in easy words.
+- **Main subject (every long video, at least 3 of 4 Shorts):** AI prices and plans, limits, power, water, chips, data centers, who pays, and
+  how AI works behind the screen. Fresh news about the bill ("a plan got dearer") belongs here too.
+- **Extra (at most 1 of 4 Shorts):** other tech news: new AI, hacks and scams, robots, big tech, tech rules. Always with "what this means for you".
+- **Long video:** Thursday, always the main subject.
+- **Shorts:** on the days the panel has now.
 - **Look, voice, thumbnails:** unchanged (light drawings, Achird voice, no people or animals).
 - **No good story that day:** a finished "how it works" script is used. Never a weak or doubtful news story.
-- **Name:** fits AI news well, cyber news less. Kept, as the owner said.
+- **Name:** stays, and fits the main subject.
 
 ## Rules (EARS)
 
@@ -74,20 +79,22 @@ wrote, and videos made from one template with little difference. Drawings and AI
 - **NW9** The system shall never tell the same story twice.
 - **NW10** If no story passes, then the system shall return nothing, and the channel uses a finished script.
 - **NW11** The description shall name and link the sources.
+- **NW13** The system shall rank a story about the bill behind AI (cost, price, power, water, limits, who pays) above other stories.
+- **NW14** The system shall use other tech news for at most one Short in four, and never for the long video.
 - **NW12** While the owner has not said yes, nothing of this shall be connected to the daily job.
 
 ## Parts
 
 `channels/yt-bot/news/` (this channel's own folder, no shared code): `sources.mjs` (read the sites), `pick.mjs` (leave out, join, rank),
 `facts.mjs` (read the articles), `write.mjs` (the Short), `try.mjs` (run by hand, uploads nothing).
-The long news video and the connection to the daily job come after the owner has seen the sample and said yes.
+The connection to the daily job comes after the owner has seen the sample and said yes.
 
 ## Steps after the yes
 
-1. New channel text and tagline. 2. Connect Shorts only, look at the first three before they go public. 3. Long news video as a private
-test. 4. After four weeks compare the views of news with "how it works" videos and keep what wins.
+1. Connect the one news Short in four, look at the first three before they go public. 2. After eight news Shorts compare their views with
+the main ones. The channel text stays; no long news video.
 
 ## Risks, said plainly
 
 News gets old in about a week. A wrong fact in the news hurts more than in an explainer, so many days will give no story. Big
-channels are faster. Changing the niche can lower views for some weeks, because YouTube has to find a new audience.
+channels are faster. Too much other news would confuse the audience, so it stays at one Short in four.

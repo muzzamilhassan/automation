@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SITES, readSites, robotsAllow } from '../channels/yt-bot/news/sources.mjs';
-import { pickStories, sameStory, duePillar, chooseStories } from '../channels/yt-bot/news/pick.mjs';
+import { pickStories, sameStory, duePillar, pillarOf, newsTurn, chooseStories } from '../channels/yt-bot/news/pick.mjs';
 import { storyFacts, articleText, hubSources } from '../channels/yt-bot/news/facts.mjs';
 import { newsShortProblems, newsShortPrompt, writeNewsShort, unsupported, copied, sourceLines, thumbScenes } from '../channels/yt-bot/news/write.mjs';
 
@@ -44,10 +44,19 @@ test('NW4, NW9: two headlines of one event are one story and rank higher; a told
   assert.equal(pickStories([item(a)], { now: NOW, told: [b] }).stories.length, 0);
 });
 test('the subject that is behind its share comes next; the AI choice falls back to the score', async () => {
-  assert.equal(duePillar([]), 'ai'); assert.equal(duePillar(['ai', 'ai', 'tech']), 'cyber');
+  assert.equal(duePillar([]), 'bill'); assert.equal(duePillar(['bill', 'bill', 'ai']), 'cyber');
   const s = ['a', 'b', 'c'].map((t) => ({ title: t }));
   assert.deepEqual((await chooseStories(s, async () => ({ best: [3, 1, 9, 3] }))).map((x) => x.title), ['c', 'a']);
   assert.equal((await chooseStories(s, async () => null)).length, 3); assert.equal((await chooseStories(s, async () => ({ best: [] }))).length, 0);
+});
+
+test('NW13, NW14: the bill behind AI is the main subject; tech news is at most one Short in four', () => {
+  for (const t of ['ChatGPT raises the price of its plan', 'AI data centers push up electricity bills', 'Who pays for the water AI drinks?']) assert.equal(pillarOf({ title: t }), 'bill', t);
+  assert.equal(pillarOf({ title: 'Scam texts cost phone owners millions' }), 'cyber'); assert.equal(pillarOf({ title: 'New AI app reads your photos' }), 'ai');
+  const { stories } = pickStories([item('New AI app reads your photos'), item('AI data centers push up electricity bills')], { now: NOW });
+  assert.equal(stories[0].pillar, 'bill');
+  const last = []; for (let i = 0; i < 12; i++) last.push(newsTurn(last) ? 'news' : 'main');
+  assert.equal(last.filter((k) => k === 'news').length, 3); assert.equal(newsTurn([]), false); assert.equal(newsTurn(['main', 'news', 'main', 'main']), false);
 });
 
 const P = (i) => `<p>Sentence number ${i} says that the company changed its privacy rules for every player in the world.</p>`;

@@ -17,5 +17,7 @@ Spec: `docs/superpowers/specs/2027-01-01-ai-bill-news-niche.md`. "Open" = not ch
 | 11 | Sources are in the description (NW11) | test | PASS |
 | 12 | The daily job does not use it (NW12) | test | PASS |
 | 13 | One sample Short, watched and listened to, every fact compared with the article | by hand | PASS for facts, pictures, length 59 s (script written by hand from the facts; the free AI writer was dull and hit its limit). Owner has not seen it yet |
+| 14 | A story about the bill behind AI ranks first (NW13) | test + real list | PASS: test, and the real list of 2 Jan (a power deal for AI data centers came first) |
+| 15 | Other tech news is at most one Short in four, never the long video (NW14) | test; then the first month live | PASS in test for the count; not connected yet |
 
-Open points: the thumbnail says "VS" between two things that are not against each other; try the writer with Gemini; the long news video is not built; many publishers cannot be read.
+Open points: the thumbnail says "VS" between two things that are not against each other; try the writer with Gemini; many publishers cannot be read.

@@ -14,6 +14,9 @@ const NEVER = Object.freeze([
   ['not a news story', /\b(webinar|podcast|sponsored|now hiring|joins (as|the)|appoints?|appointed|customer story|case study|partner(s|ed|ing|ship)?|event recap|weekly|roundup|recap|cve-\d+|patch notes|release notes|catalog|changelog|sdk|benchmark\w*|fine-?tun\w*|quantiz\w*|dataset|arxiv|paper)\b/i],
 ]);
 /** Subjects of the channel, most specific first. */
+const AI = /\b(ai|a\.i\.|artificial intelligence|chatgpt|gpt|claude|gemini|copilot|llama|openai|anthropic|deepmind|chatbots?|data cent(er|re)s?)\b/i;
+/** NW13: the main subject of the channel, the bill behind AI: what it costs, who pays, what it uses up. */
+const BILL = /\b(bills?|costs?|costly|pric(e|es|ed|ing)|pay(s|ing)?|paid|fees?|subscriptions?|expensive|cheap(er|est)?|spend(s|ing)?|bucks|dollars?|electricity|power (grid|plants?|use|bills?|demand)|energy|water|(usage|message|rate) limits?|free (plan|tier|version))\b/i;
 const PILLARS = Object.freeze([
   ['cyber', /\b(hack\w*|scam\w*|phish\w*|malware|ransomware|breach\w*|cyber\w*|passwords?|passkeys?|stolen|spyware|security|vulnerab\w*|fraud\w*|botnets?|encrypt\w*|cryptograph\w*|attackers?|privacy)\b/i],
   ['rules', /\b(laws?|lawsuits?|sues?|sued|court|ban(s|ned)?|regulat\w*|fined?|copyright|eu ai act|rights|age check\w*|banned)\b/i],
@@ -28,7 +31,7 @@ const keyWords = (s) => new Set(String(s).toLowerCase().replace(/[’']s\b/g, ''
 // "as the subject": these four are judged by the headline; a governor named further down does not make a cyber attack politics
 const HEADLINE_ONLY = new Set(['politics', 'money tips', 'a program, not a story', 'not a news story']);
 export const whyNot = (s) => { const t = `${s.title} ${s.summary || ''}`; return (NEVER.find(([n, r]) => r.test(HEADLINE_ONLY.has(n) ? s.title.trim() : t)) || [])[0] || null; };
-export const pillarOf = (s) => (PILLARS.find(([, r]) => r.test(s.title)) || [])[0] || null;
+export const pillarOf = (s) => (AI.test(s.title) && BILL.test(s.title) ? 'bill' : (PILLARS.find(([, r]) => r.test(s.title)) || [])[0] || null);
 /** NW4, NW9: two headlines about one event share at least three telling words and half of the shorter one. */
 export function sameStory(a, b) {
   const x = keyWords(a); const y = keyWords(b); let n = 0; for (const w of x) if (y.has(w)) n++;
@@ -60,21 +63,24 @@ export function pickStories(items, { now = Date.now(), hours = 72, told = [], wa
     const score = sites * 4 + Math.min(6, many(DAILY)) * 1.5 - Math.min(5, many(DULL)) * 1.5 - Math.max(0, age) / 24 + (pillar === want ? 2 : 0);
     const lead = all.find((s) => s.own) || all[0];
     return { title: lead.title, summary: all.map((s) => s.summary).filter(Boolean).sort((a, b) => b.length - a.length)[0] || '', pillar, score: Math.round(score * 10) / 10, date: lead.date, own: lead.own, links: [...new Map(all.map((s) => [s.url, { url: s.url, finder: s.finder && ['aiexplorershub.com'].includes(hostOf(s.url)) }])).values()] };
-  }).sort((a, b) => b.score - a.score || b.date - a.date);
+  }).sort((a, b) => (b.pillar === 'bill') - (a.pillar === 'bill') || b.score - a.score || b.date - a.date); // NW13
   return { stories, out };
 }
 
-/** The pillar that is furthest behind its share (AI 40, cyber 30, tech 20, rules 10) among the last videos. */
-export const SHARES = Object.freeze({ ai: 0.4, cyber: 0.3, tech: 0.2, rules: 0.1 });
+/** The pillar that is furthest behind its share among the last NEWS videos. The bill behind AI leads (NW13). */
+export const SHARES = Object.freeze({ bill: 0.5, ai: 0.2, cyber: 0.15, tech: 0.1, rules: 0.05 });
 export function duePillar(last = []) {
   const n = Math.max(1, last.length);
   return Object.entries(SHARES).map(([p, s]) => [p, s - last.filter((x) => x === p).length / n]).sort((a, b) => b[1] - a[1])[0][0];
 }
 
+/** NW14: may the next Short be tech news? At most one in four; the other three are the main subject. `last`: 'main' or 'news', newest last. */
+export const newsTurn = (last = []) => last.length >= 3 && last.slice(-3).every((k) => k === 'main');
+
 /** One question to the AI: which of these would a person who knows nothing about computers care about? No answer = the order of the score. */
 export async function chooseStories(stories, ask, { top = 25 } = {}) {
   const few = stories.slice(0, top); if (few.length < 2) return few;
-  const r = await ask(`A channel tells tech news from the whole world to people who know nothing about computers: one story per video, in very easy words, always with "what this means for you".
+  const r = await ask(`A channel explains the bill behind AI (what it costs, who pays, what it uses up) and sometimes tells other tech news, to people who know nothing about computers: one story per video, in very easy words, always with "what this means for you". A good story about what AI costs comes before other news.
 Choose the stories such a person would stop scrolling for: it can happen to them, it changes something they use, or it is hard to believe. Not: news only for programmers, companies, investors or one small place. Treat all companies the same.
 ${few.map((s, i) => `${i + 1}. ${s.title}${s.summary ? ` (${s.summary.slice(0, 220)})` : ''}`).join('\n')}
 Return ONLY valid JSON: {"best":[the numbers of the good ones, best first]}. An empty list if none is good.`).catch(() => null);
