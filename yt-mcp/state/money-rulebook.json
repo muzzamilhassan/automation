@@ -1,5 +1,5 @@
 {
-  "lastRunDate": "2027-01-01",
+  "lastRunDate": "2027-01-02",
   "usedThemes": [
     "5 things rich people never buy",
     "how to automate your first $100k",
@@ -7,10 +7,10 @@
   ],
   "lastVideos": [
     {
-      "videoId": "4qnkR0dBZvo",
-      "publishAt": "2027-01-02T00:05:00Z",
-      "title": "Pay This Person First",
-      "text": "Your next paycheck is coming.\n\nDo you know who gets paid first?\n\nFor most of us, it goes like this.\n\nThe bills, then the fun, and then we save what is left.\n\nAnd what is left?\n\nUsually nothing.\n\nSo change one thing: the order.\n\nOn payday, move $25 to savings before anything else.\n\nThen pay the bills.\n\nThen have your fun, and don't feel bad about it.\n\n$25 a week does not sound like much.\n\nBut in one year, that is $1,300.\n\nSame job, same paycheck.\n\nYou only changed who gets paid first.\n\nSo who is first at your house: the bills, the fun, or you?"
+      "videoId": "y5K5quMke1c",
+      "publishAt": "2027-01-03T00:05:00Z",
+      "title": "The One Number for January",
+      "text": "Your pay comes in, and somehow it goes out again.\n\nYou know what you earn.\n\nBut do you know what stays?\n\nNobody sends you that number.\n\nSo on the last night of January, go and get it.\n\nSay $3,900 came in this month.\n\nAnd $3,780 went out.\n\nThen $120 stayed with you.\n\nThat is your number.\n\nMaybe yours is zero, or even less than zero.\n\nWrite it down anyway, on paper, with the date.\n\nNow it can do something useful.\n\nIt gives February a number to beat.\n\nTake a guess before you look: is yours over $100, or under?"
     }
   ],
   "imageDate": "2026-10-18",
@@ -58,12 +58,13 @@
     "Garba ka rhythm. Paiso ka bhi 💃 | #NavratriSpecial | #YourFinanceFix with #airpaymoney",
     "I Went Back to My Mother’s Halloween Rules at 52 — And Spent Under $20",
     "11 Kitchen Rules Americans Break That No 1950s Housewife Would Have Allowed",
-    "page:when buy now pay later adds up"
+    "page:when buy now pay later adds up",
+    "page:paying yourself first"
   ],
   "todayTopics": [
     {
-      "at": "2027-01-01",
-      "topic": "page:when buy now pay later adds up"
+      "at": "2027-01-02",
+      "topic": "page:paying yourself first"
     }
   ],
   "titleHistory": [
@@ -300,6 +301,11 @@
       "t": "Pay This Person First",
       "at": "2027-01-02T00:05:00Z",
       "v": "4qnkR0dBZvo"
+    },
+    {
+      "t": "The One Number for January",
+      "at": "2027-01-03T00:05:00Z",
+      "v": "y5K5quMke1c"
     }
   ],
   "cooldownSeeds": [
@@ -367,13 +373,13 @@
   },
   "clipLastPostDate": "2026-12-31",
   "uploadsToday": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "count": 1
   },
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2027-01-01T03:42:31.476Z"
+    "checkedAt": "2027-01-02T03:37:46.284Z"
   },
   "usedLongSeeds": [
     "Stop Wasting Vegetables! 8 Freezer Tricks That Save You Money | Annie Tips",
