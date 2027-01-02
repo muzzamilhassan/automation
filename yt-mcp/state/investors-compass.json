@@ -1,5 +1,5 @@
 {
-  "lastRunDate": "2027-01-01",
+  "lastRunDate": "2027-01-02",
   "usedThemes": [
     "how the rich buy the crash",
     "the 90-year rule that beats day trading",
@@ -7,10 +7,10 @@
   ],
   "lastVideos": [
     {
-      "videoId": "aE3AZlsLF3s",
-      "publishAt": "2027-01-01T23:35:00Z",
-      "title": "How a Bank Died Between Wednesday and Friday",
-      "text": "How can a big bank be open on Wednesday and gone on Friday?\n\nOn March 8, 2023, Silicon Valley Bank said it needed new money.\n\nThe next day, its customers took out more than $40 billion.\n\nThe bank expected $100 billion more to leave on Friday.\n\nTogether, that was about 85% of all the money people kept there.\n\nIn 2008, another big bank lost $19 billion in 16 days.\n\nThis one lost more than twice that in a single day.\n\nThe fear moved through social media.\n\nAnd a bank does not keep your money in a drawer, because most of it is lent or invested.\n\nSo a bank lives on trust.\n\nSo could your trust be there on Wednesday, and gone on Friday?"
+      "videoId": "_4s55-zlIXo",
+      "publishAt": "2027-01-02T23:35:00Z",
+      "title": "What a Top Economist Said Before the 1929 Crash",
+      "text": "\"What looks like a permanently high plateau.\"\n\nWho said that about stocks, less than two weeks before the crash of 1929?\n\nIt was Irving Fisher, one of the best known economists in America.\n\nFrom 63 to 381, that is how far the Dow had climbed in eight years.\n\nThen came the end of October, and the floor broke.\n\nFrom 381, the Dow went down to 41 by the summer of 1932.\n\nThat is a fall of 89%, so $100 became about $11.\n\nFisher was not stupid, and he was not lying.\n\nHe looked at a long climb, and he called it a floor.\n\nSo when somebody sounds very sure about tomorrow, will you think of that permanently high plateau?"
     }
   ],
   "imageDate": "2026-10-17",
@@ -61,12 +61,13 @@
     "How do Strong Process and Risk Management Help to Manage Investments Better Nippon India Mutual Fund",
     "compass:why red days feel bigger",
     "research:asqFNG6PKnk",
-    "compass:the price and the business"
+    "compass:the price and the business",
+    "compass:why a fall of half needs a double"
   ],
   "todayTopics": [
     {
-      "at": "2027-01-01",
-      "topic": "compass:the price and the business"
+      "at": "2027-01-02",
+      "topic": "compass:why a fall of half needs a double"
     }
   ],
   "titleHistory": [
@@ -286,6 +287,11 @@
       "t": "How a Bank Died Between Wednesday and Friday",
       "at": "2027-01-01T23:35:00Z",
       "v": "aE3AZlsLF3s"
+    },
+    {
+      "t": "What a Top Economist Said Before the 1929 Crash",
+      "at": "2027-01-02T23:35:00Z",
+      "v": "_4s55-zlIXo"
     }
   ],
   "cooldownSeeds": [
@@ -293,7 +299,7 @@
     "Still Waiting For the Market Crash? Watch This Right Now | Weekend Investing | Alok Jain"
   ],
   "uploadsToday": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "count": 1
   },
   "usedLongSeeds": [
@@ -380,6 +386,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2027-01-01T03:07:37.500Z"
+    "checkedAt": "2027-01-02T01:15:16.268Z"
   }
 }
