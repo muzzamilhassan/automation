@@ -1,5 +1,5 @@
 {
-  "at": "2027-01-02T01:09:56.990Z",
+  "at": "2027-01-02T10:05:51.546Z",
   "problems": 0,
   "results": [
     {
@@ -7,7 +7,7 @@
       "channel": "Investor's Compass",
       "subs": "9",
       "totalVideos": "209",
-      "lastUploadHours": 2,
+      "lastUploadHours": 9,
       "status": "OK"
     },
     {
@@ -15,7 +15,7 @@
       "channel": "The Money Rulebook",
       "subs": "11",
       "totalVideos": "184",
-      "lastUploadHours": 1,
+      "lastUploadHours": 6,
       "status": "OK"
     },
     {
@@ -23,7 +23,7 @@
       "channel": "Stronger By Morning",
       "subs": "230",
       "totalVideos": "6",
-      "lastUploadHours": 4,
+      "lastUploadHours": 9,
       "status": "OK"
     }
   ],
