@@ -59,3 +59,10 @@ The FullStack Agent OS pipeline is installed in `.agents/skills/` + `.claude/ski
 - Before making any long video by hand, run `node scripts/week.mjs <slug>`. If it says FULL, do not make it: tell the owner that the channel already has its 2 long videos, name them, and offer next week.
 - No extra scripts, videos or samples unless the owner asks for them.
 - When the owner plans a second week, save it (finished scripts, `node scripts/script-stock.mjs`, a note in memory) so the panel calendar shows it.
+
+## LOCKED channel: Stronger By Morning (owner rule, 2 Jan 2027)
+
+- The owner is happy with this channel (`quotequarry`). Do not change its scripts, hooks, titles, voice, look, thumbnails, Shorts or long videos, and do not propose changes.
+- If a request would change any of these, even from the owner, STOP and warn first: "You locked Stronger By Morning on 2 January because you liked it. Do you really want to change this?" Say what would change. Go on only after a new, clear yes.
+- Allowed without asking: the daily videos, upload days and times, and a repair when a video fails or is broken. A repair must not change the style; tell the owner about it.
+- `tests/channel-lock.test.mjs` fails when a locked part changes. After a new yes only: `node scripts/lock-channel.mjs quotequarry --owner-said-yes`. Never run it just to make the test pass.

@@ -1,0 +1,55 @@
+{
+  "note": "LOCKED by the owner on 2 Jan 2027: no changes to scripts, hooks, titles, voice, look, Shorts or long videos. See AGENTS.md.",
+  "slug": "quotequarry",
+  "template": "dark-speech",
+  "files": [
+    "lib/speech-bank.mjs",
+    "lib/speech-clips-used.mjs",
+    "lib/speech-faces.mjs",
+    "lib/speech-reel.mjs",
+    "lib/speech-render.mjs",
+    "lib/speech-short.mjs",
+    "lib/speech-themes.mjs",
+    "lib/speech-thumb.mjs",
+    "lib/speech-titles.mjs",
+    "lib/used-sources.mjs"
+  ],
+  "channel": [
+    "label",
+    "niche",
+    "voice",
+    "kit.voice",
+    "kit.voiceProfile",
+    "kit.templateId",
+    "kit.templateVersion",
+    "kit.niches",
+    "kit.tags",
+    "kit.audience",
+    "kit.tagline",
+    "kit.thumbTemplates",
+    "kit.storyShape",
+    "kit.keyword",
+    "kit.description"
+  ],
+  "rivals": [
+    "topicsFrom",
+    "longTitles",
+    "rivals",
+    "search"
+  ],
+  "parts": {
+    "lib/speech-bank.mjs": "d10182775ecaceed",
+    "lib/speech-clips-used.mjs": "a328f1e943744ba0",
+    "lib/speech-faces.mjs": "bba42a4f1aeb79f6",
+    "lib/speech-reel.mjs": "32f50157059fb3bf",
+    "lib/speech-render.mjs": "e37b0c82c630b6eb",
+    "lib/speech-short.mjs": "f298aab7bd6131f3",
+    "lib/speech-themes.mjs": "a1318839f8a80649",
+    "lib/speech-thumb.mjs": "14e0c3851c8c4c5d",
+    "lib/speech-titles.mjs": "5efee3e1bbdbbf15",
+    "lib/used-sources.mjs": "8302e23300b59f03",
+    "template dark-speech": "1b64ed11184d12ce",
+    "channel settings": "17587e7c7a28ec6d",
+    "topic search": "3694a41016de7f75"
+  }
+}
