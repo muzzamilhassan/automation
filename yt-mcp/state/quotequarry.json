@@ -1,17 +1,17 @@
 {
-  "lastRunDate": "2027-01-01",
+  "lastRunDate": "2027-01-02",
   "todayTopics": [
     {
-      "at": "2027-01-01",
-      "topic": "research:6ihRQA-FeJA"
+      "at": "2027-01-02",
+      "topic": "research:ZJYd0mEYjWc"
     }
   ],
   "lastVideos": [
     {
-      "videoId": "PbD4z4MmLGU",
-      "publishAt": "2027-01-01T21:05:00Z",
-      "title": "CHOOSE CONSISTENT GRIND - Motivational Speech",
-      "text": "You chase the hype, then it disappears.\n\nYou chase the hype, then you stare at the phone.\n\nYou chase the hype, then you lose the day.\n\nYou get up, you make the bed, you start the grind.\n\nNow.\n\nSet a timer, work ten minutes, then another.\n\nKeep that rhythm every morning, no excuses.\n\nDo it."
+      "videoId": "LJDL0YPI2Fs",
+      "publishAt": "2027-01-02T21:05:00Z",
+      "title": "SHUT THE DOOR - Motivational Speech",
+      "text": "You keep the noise on so you don't have to listen to yourself.\n\nYou're afraid of what's waiting when the room goes dark.\n\nSilence makes you see your real work.\n\nSilence makes you see the mess on your floor.\n\nSilence makes you look at what you've been avoiding all day.\n\nThat quiet isn't empty.\n\nIt's where you finally hear your own mind.\n\nPut the phone down.\n\nShut the door."
     }
   ],
   "deepdiveDate": "2026-12-30",
@@ -35,7 +35,8 @@
     "speech:staying in the fight when you are worn out",
     "speech:feeling behind everyone your age",
     "research:5Khco-oU_V4",
-    "research:6ihRQA-FeJA"
+    "research:6ihRQA-FeJA",
+    "research:ZJYd0mEYjWc"
   ],
   "imageDate": "2026-10-20",
   "titleHistory": [
@@ -303,13 +304,18 @@
       "t": "CHOOSE CONSISTENT GRIND - Motivational Speech",
       "at": "2027-01-01T21:05:00Z",
       "v": "PbD4z4MmLGU"
+    },
+    {
+      "t": "SHUT THE DOOR - Motivational Speech",
+      "at": "2027-01-02T21:05:00Z",
+      "v": "LJDL0YPI2Fs"
     }
   ],
   "cooldownSeeds": [
     "THE POWER OF SOLITUDE WILL CHANGE YOUR LIFE | Jim Rohn Motivation"
   ],
   "uploadsToday": {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
     "count": 1
   },
   "clipQueue": {
@@ -402,6 +408,6 @@
   "reviewGate": {
     "assigned": true,
     "gated": true,
-    "checkedAt": "2027-01-01T02:37:31.468Z"
+    "checkedAt": "2027-01-02T01:15:01.078Z"
   }
 }
