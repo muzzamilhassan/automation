@@ -1483,7 +1483,7 @@ async function renderSpeechScriptShort(page, brand, script, music, opts) {
   const meta = REGISTRY_META[opts.templateId || await resolveTemplateId(slug)] || null;
   console.log(`[YouTube Speech Short] ${brand.label} ("${script.thumbHeadline}", ${script.source})...`);
   const workDir = path.resolve(POOL_DIR, `speech-short-${page.id}`);
-  const r = await renderSpeechShort({ kit: { ...brand, voiceSpeed: voiceSettingsFor(slug).speed }, script, pres: docPresentation(meta, brand), music, workDir });
+  const r = await renderSpeechShort({ slug, kit: { ...brand, voiceSpeed: voiceSettingsFor(slug).speed }, script, pres: docPresentation(meta, brand), music, workDir });
   const buffer = fs.readFileSync(r.file);
   const thumbs = [];
   try {

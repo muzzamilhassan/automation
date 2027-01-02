@@ -33,6 +33,7 @@ Owner, 1 Jan 2027 ("start all five steps, fix the wrong sources first"):
 - DS18 THE Short SHALL open in one of three ways, in turn by day: a hard truth, a challenge, the exact moment the listener is in. Every chapter of a long speech SHALL ask at least one question; the work is two or three small things.
 - DS19 WHERE the channel's row in yt-brands/rivals.json has `longTitles: "patterns"`, long titles SHALL take four forms in turn: "will find you", the short command, "the N minutes", the change. No speaker's name, no promise. N is the finished video's real length. No usable title = the short command. Off until the owner has seen a private test. `SCRIPT_TRY_FILE=<file>` writes one script and stops: nothing saved, made or uploaded.
 - DS20 WHERE a line has no picture of its own, THE clip SHALL follow the speech's mood: still and closed for pain, moving for work.
+- DS21 (2 Jan 2027: 5 clips of one Short were in the next one too) THE system SHALL write down the clips of every finished speech video of the channel (the last 14) and SHALL use a clip of these only when a search has no other one, the longest-unused first. IF the list is missing or broken THEN the video SHALL be made as before.
 
 ## Not included
 Real speakers' voices, film clips, a second voice in one video, automatic face finding.

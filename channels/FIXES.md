@@ -5,3 +5,4 @@ For each fix write: done (commit), not needed (why) or open. A channel that stil
 
 | Date | Fix | yt-bot (own code) | quotequarry | money-rulebook | fajrofquran | investors-compass |
 |---|---|---|---|---|---|---|
+| 2 Jan 2027 | The same stock clips in two speech videos in a row | not needed (draws its pictures) | old code | open: uses stock film too | not needed (draws its pictures) | not needed (draws its pictures) |

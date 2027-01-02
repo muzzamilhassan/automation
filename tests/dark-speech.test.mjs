@@ -9,6 +9,7 @@ import path from 'node:path';
 import { REGISTRY_META } from '../studio/lib/template-registry.data.js';
 import { validateRegistryMeta } from '../studio/lib/template-registry.js';
 import { SPEECH_LIMITS, PHRASE_CHARS, isSpeechTemplate, hasSpeechShorts, splitPhrases, speechTimeline, speechCaptions, speechCuts, searchesFor, assignClips, clipAllowed, speechAss } from '../lib/speech-reel.mjs';
+import { clipsUsed, rememberClips, restedFirst } from '../lib/speech-clips-used.mjs';
 import { SPEECH_VOICE, speechVoicePlans, googleVoiceOf, speakLines, searchClips, gatherClips } from '../lib/speech-render.mjs';
 import { addHashtags } from '../lib/review-seams.mjs';
 import { speechShortProblems, speechShortPrompt, speechScript, isSpeechScript, speechTitle, speechMeta, speechLongTheme, speechLongTitle, speechShortTopic, bankSpeech, SPEECH_TOPICS } from '../lib/speech-short.mjs';
@@ -92,6 +93,23 @@ test('DS5: a search for every cut, never the same twice running, within the limi
   assert.equal(q.length, cuts.length); assert.ok(q.every(Boolean)); assert.ok(new Set(q).size <= SPEECH_LIMITS.maxSearches);
   assert.ok(clipAllowed('https://www.pexels.com/video/man-walking-alone-123/'));
   for (const bad of ['woman-in-bikini', 'illuminated-hotel-building-at-night', 'man-holding-gun', 'person-with-green-screen']) assert.equal(clipAllowed(`https://www.pexels.com/video/${bad}-9/`), false, bad);
+});
+
+test('DS21: a clip of the last videos comes only after all the others, and a broken memory changes nothing', async () => {
+  const root = tmp(); const o = { root, log: () => {} };
+  assert.equal(clipsUsed('a-channel', o).size, 0); assert.equal(rememberClips('../x', ['px1'], o), false); assert.equal(clipsUsed(null, o).size, 0);
+  rememberClips('a-channel', ['px1', 'px2', 'px1'], o); rememberClips('a-channel', ['px2', 'px3'], o);
+  const used = clipsUsed('a-channel', o);
+  assert.deepEqual([...used].sort(), [['px1', 2], ['px2', 1], ['px3', 1]]); assert.equal(clipsUsed('other', o).size, 0);
+  assert.deepEqual(restedFirst(['px1', 'px2', 'px8', 'px9'].map((id) => ({ id })), used).map((c) => c.id), ['px8', 'px9', 'px1', 'px2']);
+  for (let i = 0; i < 20; i++) rememberClips('a-channel', [`n${i}`], o);
+  assert.equal(clipsUsed('a-channel', o).size, 14);
+  fs.writeFileSync(path.join(root, 'yt-mcp/state/asset-usage/speech-clips/a-channel.json'), '{broken'); assert.equal(clipsUsed('a-channel', o).size, 0);
+  const cuts = voiced(SAYS).cuts.slice(0, 17); const go = (u) => gatherClips(cuts, { dir: path.join(root, 'c'), vertical: true, minSide: 720, keys: { pixabay: 'b' }, used: u, fetchFn: async () => reply(pb(200)), get: async () => ({ path: 'x', mean: 60 }), log: () => {} });
+  const day1 = await go(new Map()); const ids = new Set(day1.map((c) => c.id)); const day2 = await go(new Map([...ids].map((id) => [id, 1])));
+  assert.deepEqual(day2.filter((c) => ids.has(c.id)).map((c) => c.id), [], `no clip two videos in a row (${ids.size} then ${new Set(day2.map((c) => c.id)).size})`);
+  assert.match(searchesFor([{ text: 'on your floor.' }])[0], /messy|clothes/);
+  fs.rmSync(root, { recursive: true, force: true });
 });
 
 const reply = (body) => ({ ok: true, status: 200, json: async () => body });
